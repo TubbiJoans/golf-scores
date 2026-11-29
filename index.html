@@ -20,8 +20,9 @@
    IDEA: the paper scorecard and the leaderboard board by the 9th green
    PICTURE: the live leaderboard itself, big point totals
    COLOUR/TYPE: fairway green ground, white cards, flag red accent; Barlow Condensed numbers, Inter text
-   LAYOUT: one column, sticky header + tabs, 44px+ targets for thumbs on the course */
-:root{--g:#0e3b2c;--g2:#1f5c44;--g3:#e8f1ec;--ink:#13201a;--mut:#5b6b63;--line:#d9e2dc;--bg:#f4f7f5;--red:#e63946;--card:#fff;--gold:#f4b740;--up:#15803d;
+   LAYOUT: opens on a menu (Handicaps, Leaderboard & scores, Events, Setup); each section has a sticky bar with a way back
+   to the menu and its own tabs. 44px+ targets for thumbs on the course */
+:root{--g:#0e3b2c;--g2:#1f5c44;--g3:#e6efe9;--ink:#13201a;--mut:#56645d;--line:#e3ded2;--bg:#f2eee6;--red:#e63946;--card:#fff;--gold:#f4b740;--up:#15803d;
 --f0:#1f7a4d;--f1:#2b6cb0;--f2:#b7791f}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -39,12 +40,15 @@ h1{font:700 26px/1.05 "Barlow Condensed",system-ui,sans-serif;margin:0;letter-sp
 .net.live::before{animation:blink 2.4s ease-in-out infinite}
 .net.off::before{background:#fbbf24}.net.sync::before{background:#93c5fd}
 @keyframes blink{50%{opacity:.35}}
-.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 46px;gap:2px;background:var(--g);padding:0 max(8px,env(safe-area-inset-left)) 8px}
-.tabs button{border:0;background:none;color:#cfe3d8;padding:10px 4px;font-weight:600;font-size:15px;border-radius:10px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px}
-.tabs button svg{width:17px;height:17px;flex:none}
-.tabs button.on{background:#fff;color:var(--g)}
-.tabs button.gear{padding:10px 0}.tabs button.gear svg{width:21px;height:21px}
-@media (max-width:520px){.tabs button:not(.gear){flex-direction:column;gap:2px;font-size:13px;line-height:1.15;padding:7px 2px;white-space:nowrap}}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-auto-flow:column;grid-template-columns:46px;grid-auto-columns:minmax(0,1fr);gap:6px;background:#0b3326;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));box-shadow:0 8px 18px -12px rgba(0,0,0,.55)}
+.tabs button{border:0;background:rgba(255,255,255,.07);color:#d6e8dd;padding:8px 6px;font-weight:600;font-size:15px;border-radius:13px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;cursor:pointer}
+.tabs button svg{width:18px;height:18px;flex:none}
+.tabs button.on{background:#fff;color:var(--g);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.tabs .hb{padding:0;background:rgba(255,255,255,.13);color:#fff}.tabs .hb svg{width:22px;height:22px}
+.tabs [data-s]{display:none}
+body[data-sec=scores] .tabs [data-s=scores],body[data-sec=events] .tabs [data-s=events],body[data-sec=setup] .tabs [data-s=setup]{display:flex}
+.tabs .stitle{align-items:center;color:#fff;font:700 24px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.3px;padding-left:4px}
+body[data-sec=home] .tabs{display:none}
 /* today's format (tap for the rules), Players/Teams switch, match and skins cards */
 .fban{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border:0;background:var(--card);border-radius:14px;padding:9px 14px;margin-bottom:10px;box-shadow:0 1px 0 var(--line);min-height:52px;cursor:pointer;text-align:left}
 .fban span{display:block;overflow:hidden}
@@ -454,27 +458,69 @@ h2.sec{font:700 22px "Barlow Condensed",system-ui,sans-serif;margin:0 0 8px}
 @keyframes birdtag{0%{opacity:0;transform:translate(-50%,-40%) scale(.5)}14%{opacity:1;transform:translate(-50%,-110%) scale(1.1)}24%{transform:translate(-50%,-115%) scale(1)}78%{opacity:1;transform:translate(-50%,-150%)}100%{opacity:0;transform:translate(-50%,-175%)}}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:min(90vw,440px);z-index:80;text-align:center}
 #toast.show{opacity:1}
+/* ---- the look: clubhouse green with a contour-line pattern (the Jebel behind the course), warm sand ground, gold accents ---- */
+.top{position:relative;overflow:hidden;background:radial-gradient(130% 160% at 105% -10%,#2a7a59 0%,rgba(42,122,89,0) 55%),linear-gradient(165deg,#114634 0%,#0b3326 70%)}
+.top::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='240' viewBox='0 0 420 240' fill='none' stroke='white' stroke-width='1.3'%3E%3Cpath d='M300 18c52-8 112 18 118 66s-44 88-110 90-118-28-122-72 60-78 114-84z'/%3E%3Cpath d='M303 44c38-5 82 13 86 48s-32 64-80 66-84-20-86-52 40-57 80-62z'/%3E%3Cpath d='M307 70c25-3 52 8 55 30s-21 41-51 42-54-13-55-33 26-36 51-39z'/%3E%3Cpath d='M312 94c12-1 24 4 25 14s-10 18-23 18-24-6-24-15 11-16 22-17z'/%3E%3Cpath d='M-10 200c70-34 140-12 200-34s130-46 240-22'/%3E%3Cpath d='M-10 224c70-28 150-8 210-28s128-40 230-18'/%3E%3C/svg%3E") right top/auto 100% no-repeat}
+.top>*{position:relative;z-index:1}
+.top .brand small.eyb{display:none;font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+body[data-sec=home] .top{padding-top:calc(env(safe-area-inset-top) + 26px);padding-bottom:66px;border-radius:0 0 30px 30px;align-items:flex-start}
+body[data-sec=home] .top .brand small.eyb{display:block}
+body[data-sec=home] h1{font-size:40px}
+body[data-sec=home] .top p{font-size:15px}
+body[data-sec=home] .brand svg{width:50px;height:50px}
+body[data-sec=home] main{margin-top:-48px;position:relative;z-index:2}
+.top p{font-size:14px}
+.panel{border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(32,40,30,.06),0 10px 24px -16px rgba(32,40,30,.28)}
+h2.sec{font-size:24px;letter-spacing:.2px}
+h2.sec::before{content:"";display:inline-block;width:4px;height:.78em;border-radius:2px;background:var(--gold);margin-right:9px;vertical-align:-1px}
+.note{font-size:14px}
+label{font-size:14px}
+.btn{border-radius:14px}
+/* the menu */
+#v-home{display:grid;gap:12px}
+.tile{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;border:0;background:var(--card);border-radius:22px;padding:16px 14px 16px 16px;min-height:88px;box-shadow:0 1px 2px rgba(32,40,30,.06),0 14px 28px -18px rgba(32,40,30,.4);color:var(--ink);text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.tile .ti{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#24775a,#0e3b2c);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.tile .ti svg{width:28px;height:28px}
+.tile b{display:block;font:700 26px/1.05 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.2px}
+.tile small{display:block;font-size:14px;line-height:1.35;color:var(--mut);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .chev{color:#a39d8f;font-size:30px;line-height:1;font-weight:300}
+.tile.hc .ti{background:linear-gradient(145deg,#f8cf6a,#d4961a);color:#3a2900}
+.tile.ev .ti{background:linear-gradient(145deg,#ee6b74,#b5202e)}
+.tile.lv{box-shadow:0 0 0 2px var(--gold),0 14px 28px -16px rgba(32,40,30,.45)}
+.tile small.live{color:#15803d;font-weight:600}
+.tile small.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:7px;vertical-align:1px;animation:blink 1.6s ease-in-out infinite}
+.tile.st{min-height:66px;padding:10px 14px 10px 16px;grid-template-columns:42px minmax(0,1fr) auto;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px var(--line)}
+.tile.st .ti{width:42px;height:42px;border-radius:13px;background:#e4e0d6;color:var(--g);box-shadow:none}.tile.st .ti svg{width:22px;height:22px}
+.tile.st b{font-size:21px}
+@media (max-width:369px){.tile b{font-size:23px}.tile{gap:12px}}
+.hmfoot{text-align:center;color:var(--mut);font-size:13px;margin:6px 0 0}
+.ehow{margin:12px 2px 0}.ehow>summary{cursor:pointer;color:var(--g);font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center;list-style:none}
+.ehow>summary::-webkit-details-marker{display:none}.ehow>summary::after{content:"▾";margin-left:6px}.ehow[open]>summary::after{content:"▴"}
+.ehow p{margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-sec="home">
 <header class="top">
   <div class="brand">
     <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="15" y="4" width="2.4" height="24" fill="#fff"/><path d="M17.4 4.5 28 8.5 17.4 12.6z" fill="#e63946"/><ellipse cx="17" cy="29" rx="11" ry="3" fill="#1f5c44"/></svg>
-    <div><h1 id="title">Friday Golf</h1><p id="sub">Jebel Sifah · Front 9</p></div>
+    <div><small class="eyb" id="eyb"></small><h1 id="title">Friday Golf</h1><p id="sub">Jebel Sifah · Front 9</p></div>
   </div>
   <span id="net" class="net">Connecting…</span>
 </header>
 <nav class="tabs" role="tablist">
-  <button data-v="board" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Leaderboard</button>
-  <button data-v="score"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5l4 4L8 20H4v-4z"/></svg>Enter scores</button>
-  <button data-v="ecl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.4 6.6 19.4l1.3-6L3.4 9.3l6-.7z"/></svg>Eclectic</button>
-  <button data-v="setup" class="gear" aria-label="Setup (organisers)" title="Setup (organisers)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+  <button data-v="home" class="hb" aria-label="Back to the menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button data-v="board" data-s="scores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Leaderboard</button>
+  <button data-v="score" data-s="scores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5l4 4L8 20H4v-4z"/></svg>Enter scores</button>
+  <button data-v="ecl" data-s="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.4 6.6 19.4l1.3-6L3.4 9.3l6-.7z"/></svg>Eclectic</button>
+  <button data-v="hist" data-s="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>Past rounds</button>
+  <span class="stitle" data-s="setup">Setup</span>
 </nav>
 <main>
   <div id="banner"></div>
   <div id="inst" hidden></div>
-  <section id="v-board" class="show"></section>
+  <section id="v-home" class="show"></section>
+  <section id="v-board" hidden></section>
   <section id="v-score" hidden></section>
   <section id="v-setup" hidden></section>
   <section id="v-results" hidden></section>
@@ -971,7 +1017,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const pkey=p=>(p.n+' '+(p.l||'')).trim();                       // unique player key (first + surname)
 let dEdit=false,dPick=null,drawSel=new Set(ls.get('gs-draw2',[])),draft=null,shareNext=false,sharedIds=null,dq='',dbal=false,useArmed=0;
-let P=ROSTER.map(([n,l,h])=>({n,l,h})),R=structuredClone(DEF),S={},user=null,view='board',fs=null,au=null,db=null,auth=null,setupDirty=false;
+let P=ROSTER.map(([n,l,h])=>({n,l,h})),R=structuredClone(DEF),S={},user=null,view='home',fs=null,au=null,db=null,auth=null,setupDirty=false;
 let ready=false,live=false,resSrc=null,hist=null,lastPop=null;
 const LOCAL=!firebaseConfig,APPV=3;let FMD=null;   // FMD: the format as last chosen (rounds/format); APPV: bumped when older app versions must update
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1265,7 +1311,8 @@ const autoTitle=t=>!t||t===DEF.title||t==='Pairs 3-3-3 Stableford'||t==='Mix 3-3
 const rTitle=(RR=R)=>{const t=String((RR&&RR.title)||'').trim();return autoTitle(t)?DEF.title:t};
 function render(kind){loadFeed();
   $('title').textContent=rTitle();$('sub').textContent=R.course||'';
-  if(view==='board')renderBoard();
+  if(view==='home')renderHome();
+  else if(view==='board')renderBoard();
   else if(view==='score'){if(document.activeElement&&/^(pairsel|tname)$/.test(document.activeElement.id))return;renderScore()}
   else if(view==='results')renderResults();
   else if(view==='hist')renderHist();
@@ -1273,6 +1320,26 @@ function render(kind){loadFeed();
   else if(kind!=='scores'&&!setupDirty){if(document.activeElement&&document.activeElement.matches('#v-setup input,#v-setup select'))setupStale=true;else renderSetup()}   // never redraw under the organiser's fingers…
   else{updArch();applySetupLock();if(fsel.flow==='pick'&&!fsel.spin)fmtDraw()}                         // …but the archive lock and the round lock follow the scores live
 }
+// ---------- the menu the app opens on ----------
+const HI={hc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+  lb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
+  ev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M12 12.6l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/></svg>',
+  st:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>'};
+function renderHome(){const el=$('v-home');if(!el)return;
+  try{$('eyb').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}catch{}
+  let sc='No round set up yet',live=false;
+  try{const n=R.pairs.length;if(n){const st=standings(),out=st.rows.filter(r=>r.c.started).length;
+    if(st.fin){const w=winnerOf(st);sc=w&&st.X.kind!=='match'?`Finished · 🏆 ${w.name}`:'Finished · see the results'}
+    else if(out){live=true;sc=`Live · ${out} of ${n} teams out`}
+    else sc=`${curFmt().name} · ${n} teams`}}catch{}
+  const se=eclSeason(eclLiveY),t=today(),ev=`Eclectic ${se.name} · ${t<se.from?'starts 1 Nov':t<=se.to?'open':'final'}`;
+  const me=user&&user.email&&user.email!==EMAIL?uname(user.email):'';
+  const tile=(cls,attr,ic,b,sm,smc='')=>`<${attr.startsWith('href')?'a':'button type="button"'} class="tile ${cls}" ${attr}><span class="ti">${HI[ic]}</span><span><b>${b}</b><small${smc?` class="${smc}"`:''}>${esc(sm)}</small></span><span class="chev" aria-hidden="true">›</span></${attr.startsWith('href')?'a':'button'}>`;
+  el.innerHTML=tile('hc','href="handicap/"','hc','Handicaps','Your Index and rounds')
+    +tile('lb'+(live?' lv':''),'data-go="board"','lb','Leaderboard &amp; scores',sc,live?'live':'')
+    +tile('ev','data-go="ecl"','ev','Events',ev)
+    +tile('st','data-go="setup"','st','Setup',isAdmin()?'Organiser tools':'Organisers only')
+    +(me?`<p class="hmfoot">Signed in as <b>${esc(me)}</b></p>`:'')}
 function renderBoard(){
   const el=$('v-board');
   if(!R.pairs.length){el.innerHTML=`<div class="empty"><div class="ill">⛳</div><h2>No pairs yet</h2><p>The organiser draws the teams in <b>Setup</b>. The leaderboard appears here as soon as they do.</p></div>${moreBtns()}`;return}
@@ -1417,7 +1484,7 @@ function reqShow(){const m=myPair(),r=m&&teamBy(m)?.dev===DEV?teamReq(m):null,on
 function renderScore(){renderScore0();const el=$('v-score');if(user&&user.email&&user.email!==EMAIL&&!$('sfoot'))el.insertAdjacentHTML('beforeend',`<div class="sfoot" id="sfoot"><span>Signed in as <b>${esc(uname(user.email))}</b></span><button class="btn ghost" id="sout" type="button">Sign out</button></div>`)}
 function renderScore0(){
   const el=$('v-score');
-  if(!user){el.innerHTML=pinForm('Sign in with your own username and password, or leave the username empty and use the scorer PIN. Anyone can view the leaderboard without signing in.');return}
+  if(!user){el.innerHTML=pinForm('Your username and password, or leave the username empty and use the scorer PIN.');return}
   if(!R.pairs.length){el.innerHTML=`<div class="empty"><div class="ill">📝</div><h2>No pairs yet</h2><p>Wait for the organiser to draw the teams in <b>Setup</b>, then pick your pair here.</p></div>`;return}
   {const bad=fmtBadNow();if(bad){el.innerHTML=`<div class="slock busy" role="status"><b>⏸ Scoring is paused</b>${esc(curFmt().name)} can’t be played with today’s teams (${esc(bad.why.toLowerCase())}). The organiser needs to choose another format in Setup.</div>`;return}}
   if(want&&!R.pairs.some(x=>x.id===want))want=null;
@@ -1581,7 +1648,7 @@ function eclMsg(){const se=eclSeason(eclY),t=today(),over=t>se.to,nr=eclRows('ne
     ...(need.length?['',`Need more rounds to qualify (${ECL_MIN} minimum): ${need.join(', ')}`]:[]),
     ...(miss.length?['',`No total yet (a hole with no score): ${miss.join(', ')}`]:[]),
     ...(outs.length?['',`Fewer than ${ECL_MIN} rounds, so not placed: ${outs.join(', ')}`]:[]),
-    '',`Ties are split on countback. Full table: ${appUrl()}`].join('\n')}
+    '',`Ties are split on countback. Full table: ${appUrl()}#ecl`].join('\n')}
 async function copyText(txt,ok){try{await navigator.clipboard.writeText(txt);toast(ok,3500)}catch{toast('Could not copy. Use Share on WhatsApp instead.')}}
 // what the card being typed would do: its total, and the holes where it beats the player's best so far
 function eclFormSum(){const f=eform;if(!f)return '';const vals=f.s.map(v=>+v||0),n=vals.filter(v=>v>0).length;if(!n)return 'Type the score for each hole. Leave a hole empty if they picked up.';
@@ -1621,9 +1688,9 @@ function renderEcl(kind){const el=$('v-ecl');if(kind==='scores')return;eclFollow
       <tr><td>Par</td>${par.map(v=>`<td>${v}</td>`).join('')}<td>${par.reduce((a,v)=>a+v,0)}</td></tr>
       <tr><td>Best</td>${r.best.map((b,i)=>`<td class="${ring(b.v,par[i])}"><span>${b.v??'–'}</span></td>`).join('')}<td class="tot">${r.gross}</td></tr>
       ${r.rs.map((rd,j)=>`<tr class="erd"><td>${adm?`<button class="elink" type="button" data-eedit="${esc(r.id)}" data-rid="${esc(rd.rid)}">${esc(dShort(rd.d))} ✎</button>`:esc(dShort(rd.d))}</td>${par.map((_,i)=>`<td class="${r.best[i].from===j?'eb':''}">${+rd.s[i]||'·'}</td>`).join('')}<td>${rd.s.reduce((a,v)=>a+(+v||0),0)}</td></tr>`).join('')}</table></div>
-    </details></li>`).join('')}</ol><p class="note" style="margin:10px 2px 0">Gross = your best score on each hole added up. Net = gross minus 25% of handicap. Lowest wins both; ties are split on countback (holes 7–9, then 4–9, then the 9th). You need at least ${ECL_MIN} rounds to count at the end, and can play up to ${ECL_MAX}. Tap a player to see their cards; the scores in bold are the ones that count.</p>`
+    </details></li>`).join('')}</ol><details class="ehow"><summary>How it works</summary><p class="note">Gross = your best score on each hole added up. Net = gross minus 25% of handicap. Lowest wins both; ties are split on countback (holes 7–9, then 4–9, then the 9th). You need at least ${ECL_MIN} rounds to count at the end, and can play up to ${ECL_MAX}. Tap a player to see their cards; the scores in bold are the ones that count.</p></details>`
     :`<div class="empty"><div class="ill">⭐</div><h2>No cards yet</h2><p>${t<se.from?'The season starts on 1 November.':!cur&&adm?`Add the ${se.name} cards with the button above, one card per player per round.`:'After each round the organiser adds your 9-hole card here. Your best score on every hole builds your eclectic.'}</p></div>`;
-  h+=`<div class="efoot"><a class="elink" href="handicap/">Handicaps ›</a>${cur?`<button class="elink" type="button" data-eyear="${eclY-1}">‹ Last season (${eclSeason(eclY-1).name})</button>`:`<button class="btn ghost" type="button" data-eyear="${eclLiveY}">Back to this season ›</button>`}</div>`;
+  h+=`<div class="efoot">${cur?`<button class="elink" type="button" data-eyear="${eclY-1}">‹ Last season (${eclSeason(eclY-1).name})</button>`:`<button class="btn ghost" type="button" data-eyear="${eclLiveY}">Back to this season ›</button>`}</div>`;
   el.innerHTML=h}
 // save (rd) or delete (rd = null) one card of one player; info = their name and handicap as they are now
 function eclPut(id,info,rid,rd){const base={kind:'eclectic',year:eclY,par:eclPar()};
@@ -1678,8 +1745,8 @@ function orgsSave(list){list=orgsClean(list);
   return fs.setDoc(fs.doc(db,'rounds','organisers'),{emails:list,at:Date.now()}).then(()=>true,e=>{toast('Not saved: '+(e.code||e.message),4000);return false})}
 function renderSetup(){
   const el=$('v-setup');
-  if(!isAdmin()){const me=user&&user.email&&user.email!==EMAIL;el.innerHTML=pinForm((me?`You're signed in as <b>${esc(uname(user.email))}</b>, which isn't an organiser. `:'')+'Setup is for organisers only: pairs, handicaps, players, archiving and clearing scores. The scorer PIN does not open it.','admin')+(me?`<div class="sfoot"><span>Signed in as <b>${esc(uname(user.email))}</b></span><button class="btn ghost" id="out" type="button">Sign out</button></div>`:'');return}
-  setupDirty=false;const on=$('orgname'),onV=on&&on.value,onF=!!on&&document.activeElement===on,oa=$('orgadd'),oaV=oa&&oa.value,oaF=!!oa&&document.activeElement===oa;
+  if(!isAdmin()){const me=user&&user.email&&user.email!==EMAIL;el.innerHTML=pinForm((me?`You're signed in as <b>${esc(uname(user.email))}</b>, which isn't an organiser. `:'')+'For organisers only.','admin')+(me?`<div class="sfoot"><span>Signed in as <b>${esc(uname(user.email))}</b></span><button class="btn ghost" id="out" type="button">Sign out</button></div>`:'');return}
+  setupDirty=false;const oa=$('orgadd'),oaV=oa&&oa.value,oaF=!!oa&&document.activeElement===oa;
   const keys=new Set(P.map(pkey));for(const k of[...drawSel])if(!keys.has(k))drawSel.delete(k);   // drop ticks for players no longer on the list
   const scored=R.pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null));
   el.innerHTML=`<div id="slock" class="slock" role="status" hidden></div>
@@ -1687,11 +1754,10 @@ function renderSetup(){
     <div><label for="t-title">Title</label><input id="t-title" value="${esc(rTitle())}"></div>
     <div><label for="t-course">Course</label><input id="t-course" value="${esc(R.course)}"></div>
     <div class="ttime"><label for="t-time">Tee-off time</label><div class="tt"><input id="t-time" type="time" value="${esc(R.time||'')}"><button class="btn ghost" id="t-time-x" type="button" aria-label="Clear the tee-off time">Clear</button></div></div></div>
-    <p class="note" style="margin:6px 0 0">The tee-off time goes in the WhatsApp teams message (Clear it to leave it out). It stays from week to week, so check it before you share the teams.</p></div>
+</div>
   <div class="panel"><h2 class="sec">Random team draw</h2>
-    <p class="note" style="margin:0">Tick everyone who's playing, then draw. The pairs replace the list below, and scorers then pick their pair in Enter scores.</p>
     <details class="wl" id="wl"${wl.open?' open':''}><summary>📋 Paste the WhatsApp list</summary>
-      <p class="note" style="margin:0 0 8px">In the group, long-press the “who's playing” message → Copy, then paste it here. The numbered names (1, 2, 3…) get ticked below and everything else in the message is ignored.</p>
+      <p class="note" style="margin:0 0 8px">Long-press the “who's playing” message → Copy, then paste it here.</p>
       <textarea id="wltext" placeholder="Friday golf, who's in?&#10;1. Bradley&#10;2. Tim&#10;3. …" autocomplete="off" autocapitalize="words">${esc(wl.text)}</textarea>
       <div class="row"><button class="btn ghost" id="wlpaste" type="button" style="flex:0 0 auto">Paste</button><button class="btn" id="wlgo" type="button">Tick these players</button></div>
       <div id="wlres">${wlHtml()}</div></details>
@@ -1701,33 +1767,27 @@ function renderSetup(){
     <div class="segc" id="dsize" style="margin:8px 0 0"><button type="button" data-dsize="2" class="${dsz()===2?'on':''}">Pairs</button><button type="button" data-dsize="4" class="${dsz()===4?'on':''}">Teams of 4</button></div>
     <button class="btn" id="ddraw" type="button" style="width:100%;margin-top:8px"><span id="dwhat">${dsz()===4?'Draw teams of 4':'Draw pairs'}</span> (<span id="dcount">${drawSel.size}</span> playing)</button>
     <div id="dres" class="dres"></div></div>
-  <div class="panel"><h2 class="sec">Pairs</h2><p class="note" style="margin:0">Tap a player box to pick from the players list, or start typing to narrow it. Their handicap fills in automatically. A guest who isn't on the list: just type their name and handicap. Use normal 18-hole handicaps; the app halves them for 9 holes and applies each format's %. Plus handicaps: type +2 (or −2).</p>
+  <div class="panel"><h2 class="sec">Pairs</h2>
     <div id="pairs">${R.pairs.map(pairRow).join('')}</div>
     <div class="row" style="margin-top:6px"><button class="btn ghost" id="addp" type="button">+ Add pair</button>${R.pairs.length?`<a class="btn warn" id="pclear" href="#" role="button" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Remove all pairs</a>`:''}</div>
     <div class="row" style="margin-top:8px"><a class="btn wa" id="pshare" href="#" target="_blank" rel="noopener">Share teams on WhatsApp</a><a class="btn ghost copy" id="pcopy" href="#" role="button" style="flex:0 0 auto">Copy</a></div></div>
   <div class="panel" id="fmtp"><h2 class="sec">Format</h2><div id="fmtbox">${(fsel.spin=false,fsel.busy=false,fmtHtml())}</div></div></fieldset>
   <fieldset class="lk" id="lk-players"><details class="panel"><summary class="sec" style="cursor:pointer">Players &amp; handicaps (${P.length})</summary>
-    <p class="note">Update a handicap here once and it fills in automatically from then on. Changes don't alter pairs already saved: re-pick the name to refresh.</p>
     <div id="players">${[...P].sort((a,b)=>a.n.localeCompare(b.n)).map(playerRow).join('')}</div>
     <div class="row" style="margin-top:8px"><button class="btn ghost" id="addpl" type="button">+ Add player</button><button class="btn" id="savep" type="button">Save players</button></div></details></fieldset>
   <fieldset class="lk" id="lk-course"><div class="panel"><h2 class="sec">Course card</h2><div class="scroll"><table class="course"><tr><th></th>${[...Array(9)].map((_,i)=>`<th>${i+1}</th>`).join('')}</tr>
     <tr><th>Par</th>${R.par.map((v,i)=>`<td><input inputmode="numeric" data-par="${i}" value="${esc(v)}" aria-label="Par hole ${i+1}"></td>`).join('')}</tr>
     <tr><th>SI</th>${R.si.map((v,i)=>`<td><input inputmode="numeric" data-si="${i}" value="${esc(v)}" aria-label="Stroke index hole ${i+1}"></td>`).join('')}</tr></table></div>
-    <p class="note">Strokes go to the lowest SI first. Change these if you play the back 9.</p></div>
+</div>
   <button class="btn" id="save" type="button" style="width:100%">Save setup</button></fieldset>
   <fieldset class="lk" id="lk-finish"><div class="panel" style="margin-top:16px"><h2 class="sec">Finish the round</h2>
-    <p class="note" style="margin:0 0 10px">Archive saves the final standings to <b>Past rounds</b> for everyone to see. Then clear the scores for the next round.</p>
     <p class="note" id="archnote" style="margin:0 0 10px;color:#8a5a00" hidden></p>
     <div class="row"><button class="btn gold" id="arch" type="button">🗂 Archive this round</button>
     <button class="btn warn" id="clear" type="button">Clear all scores</button></div></div></fieldset>
-  <div class="panel"><h2 class="sec">Other</h2>
-    <label for="orgname">Your name</label><input id="orgname" placeholder="e.g. Bradley" autocomplete="off" autocapitalize="words" value="${esc(orgName())}">
-    <p class="note" style="margin:4px 0 10px">Shown to another organiser who opens Setup while you're in it.</p>
-    <h2 class="sec" style="margin-top:16px">Organisers</h2><p class="note" style="margin:0 0 8px">These logins can open Setup, type in Eclectic cards and post handicaps for anyone. The shared organiser login (admin) always can.</p>
+  <div class="panel"><h2 class="sec">Organisers</h2>
     <div id="orgs">${orgsHtml()}</div>
     <div class="row" style="margin-top:8px"><input id="orgadd" placeholder="Username, e.g. bradley" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Organiser username to add"><button class="btn ghost" id="orgaddb" type="button" style="flex:0 0 auto">Add</button></div>
-    <div class="row" style="margin-top:16px"><button class="btn ghost" id="out" type="button">Lock (sign out)</button></div><p class="note">Signed in as organiser${user&&user.email&&user.email!==ADMIN?` (${esc(uname(user.email))})`:''}. You can also enter scores.</p></div>`;
-  if(on){const n=$('orgname');n.value=onV;if(onF)n.focus()}
+    <div class="sfoot"><span>Signed in as <b>${esc(uname(user&&user.email||ADMIN))}</b></span><button class="btn ghost" id="out" type="button">Lock (sign out)</button></div></div>`;
   if(oa&&oaV){const n=$('orgadd');if(n){n.value=oaV;if(oaF)n.focus()}}
   showDraft();updArch();lockChanged();lockTick();
 }
@@ -1744,7 +1804,7 @@ const DEV=(()=>{const mk=()=>Math.random().toString(36).slice(2,10);try{const st
 let wasLive=null,lock=null,lockSeen=0,lockOkAt=0,lockWas=null,lockOvr=false,takeArm=0,ovrArm=0,claimP=null,lockOff=false,lockQuiet=false;
 function lockSet(l){l=l&&l.dev?l:null;if(!l||!lock||l.dev!==lock.dev||l.at!==lock.at)lockSeen=Date.now();lock=l;if(l&&l.dev===DEV)lockOkAt=Date.now()}
 lockSet(LOCAL?ls.get('gs-demo-L',null):null);
-const orgName=()=>ls.get('gs-org-name','');
+const orgName=()=>{const e=String(user&&user.email||'').toLowerCase();if(e&&e!==ADMIN&&e!==EMAIL){const n=uname(e);return n.charAt(0).toUpperCase()+n.slice(1)}return ls.get('gs-org-name','')};   // your own login's name (the shared admin login: whatever was typed before)
 const lockAge=()=>lock?Date.now()-lockSeen:Infinity;
 const lockOther=()=>lock&&lock.dev!==DEV&&lockAge()<LOCK_STALE?lock:null;
 const lockMine=()=>!!lock&&lock.dev===DEV;
@@ -2052,7 +2112,7 @@ function teamsMsg(teams){
   const nm=t=>t.name.replace(/[*_~`]/g,'').trim();
   return `⛳ ${rTitle()}${R.course?' · '+R.course:''}\n${fmtTime(R.time)?`🕖 Tee-off: *${fmtTime(R.time)}*\n`:''}${fmtMsg(curFmt())}\nTeams and starting holes:\n\n`+
     teeGroups(teams,t=>t.ps.length>2).map(g=>`*Hole ${g.hole}*${g.second?' (2nd group)':''}\n`+g.xs.map(t=>`${t.num}. ${nm(t)?`*${nm(t)}*: `:''}${who(t)}`).join('\n')).join('\n\n')+
-    `\n\nLive scores: ${appUrl()}`}
+    `\n\nLive scores: ${appUrl()}#board`}
 const savedTeams=()=>R.pairs.filter(p=>p.p1||p.p2).map((p,i)=>({num:i+1,tg:p.tg,name:p.name||'',ps:[{n:p.p1||'Player 1',h:p.h1},{n:p.p2||'Player 2',h:p.h2},...(p.p3?[{n:p.p3,h:p.h3}]:[]),...(p.p3&&p.p4?[{n:p.p4,h:p.h4}]:[]),...(p.p3&&p.p4&&p.p5?[{n:p.p5,h:p.h5}]:[])]}));
 const pairIds=()=>R.pairs.map(p=>p.id).join();
 const waUrl=txt=>'https://wa.me/?text='+encodeURIComponent(txt);
@@ -2108,8 +2168,8 @@ async function loadHist(){if(LOCAL)return ls.get('gs-demo-H',[]);
   const q=await fs.getDocs(fs.collection(db,'rounds'));const out=[];q.forEach(d=>{if(d.id.startsWith('arch-'))out.push({id:d.id,...d.data()})});
   return out.sort((a,b)=>String(b.at).localeCompare(String(a.at)))}
 function renderHist(){
-  const el=$('v-hist'),head=`<div class="rhead"><button class="back" data-go="board">‹ Back</button><div><h2>Past rounds</h2><small>Archived by the organiser</small></div></div>`;
-  if(hist===null){el.innerHTML=head+`<p class="note">Loading…</p>`;hist=undefined;
+  const el=$('v-hist'),head=`<div class="rhead"><div><h2>Past rounds</h2><small>Friday rounds, final standings</small></div></div>`;
+  if(hist===null){el.innerHTML=head+`<p class="note">Loading…</p>`;if(!LOCAL&&!db)return;hist=undefined;
     loadHist().then(h=>{hist=h;if(view==='hist')renderHist()}).catch(e=>{hist=[];el.innerHTML=head+`<div class="empty"><p>Couldn't load past rounds (${esc(e.code||e.message)}).</p></div>`});return}
   if(hist===undefined)return;
   el.innerHTML=head+(hist.length?`<ul class="hist">${hist.map(a=>{const s=summary({R:a,S:a.scores||{}}),w=winnerOf(s);
@@ -2214,13 +2274,19 @@ function applyScores(n){
   render('scores')}
 
 // ---------- events ----------
+// which part of the app a screen belongs to: the menu, Leaderboard & scores, Events (Eclectic, past rounds) or Setup
+const secOf=v=>v==='home'?'home':v==='setup'?'setup':v==='ecl'||v==='hist'||(v==='results'&&resSrc)?'events':'scores';
 function showView(v,fromBack){sugClose();if(view==='setup'&&setupDirty&&v!=='setup'&&!confirmLeave())return false;
   if(view==='setup'&&v!=='setup')lockRelease();if(v!==view){lockWas=null;wasLive=null;lockOvr=false;takeArm=ovrArm=0;fxClear()}
   if(!fromBack&&v!==view)navTo(v);
-  view=v;const tab=v==='results'||v==='hist'?'board':v;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===tab));
-  for(const s of['board','score','setup','results','hist','ecl']){const e=$('v-'+s);e.hidden=s!==view;e.classList.remove('show');if(s===view){void e.offsetWidth;e.classList.add('show')}}
+  view=v;const tab=v==='results'?(resSrc?'hist':'board'):v;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===tab));
+  document.body.dataset.sec=secOf(v);
+  for(const s of['home','board','score','setup','results','hist','ecl']){const e=$('v-'+s);e.hidden=s!==view;e.classList.remove('show');if(s===view){void e.offsetWidth;e.classList.add('show')}}
   setupDirty=false;if(v==='hist')hist=null;renderInstall();render();scrollTo(0,0);return true}
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;buzz();if(b.dataset.v==='board')resSrc=null;showView(b.dataset.v)});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;buzz();const v=b.dataset.v,same=v!=='home'&&v!==view&&nav.depth>0&&secOf(v)===secOf(view);
+  if(view==='results'&&nav.depth>0&&v===(resSrc?'hist':'board')){history.back();return}   // the screen Results came from is the step below: act like ‹ Back, no duplicate step
+  if(v==='board'||v==='hist')resSrc=null;
+  if(same){if(showView(v,true))history.replaceState({gs:'v',v,n:nav.depth},'')}else showView(v)});
 let leaveArmed=0;function confirmLeave(){if(Date.now()-leaveArmed<3000){leaveArmed=0;return true}leaveArmed=Date.now();toast('Unsaved setup changes — tap again to leave');return false}
 document.addEventListener('click',async e=>{const go=e.target.closest('[data-go]');
   if(go){buzz();if(go.classList.contains('back')&&nav.depth>0){history.back();return}resSrc=null;showView(go.dataset.go);return}
@@ -2230,7 +2296,7 @@ document.addEventListener('click',async e=>{const go=e.target.closest('[data-go]
       setTimeout(()=>{if(delArm[id]===t0){delete delArm[id];if(view==='hist')renderHist()}},4000);return}
     delete delArm[id];del.disabled=true;try{await deleteArchive(id);toast('Past round deleted')}
     catch(err){del.disabled=false;del.classList.remove('armed');del.textContent='🗑';toast('Not deleted: '+(err.code||err.message)+(String(err.code).includes('permission')?' (Firestore rules need updating)':''),5000)}return}
-  const ar=e.target.closest('[data-arch]');if(ar){const a=(hist||[]).find(x=>x.id===ar.dataset.arch);if(a){resSrc={R:{...structuredClone(DEF),...a},S:a.scores||{},at:a.at};if(view!=='results')navTo('results');view='results';showView('results')}return}
+  const ar=e.target.closest('[data-arch]');if(ar){const a=(hist||[]).find(x=>x.id===ar.dataset.arch);if(a){resSrc={R:{...structuredClone(DEF),...a},S:a.scores||{},at:a.at};if(view!=='results')navTo('results',{arch:a.id});view='results';showView('results')}return}
   if(e.target.closest('[data-reload]')){location.reload();return}
   if(e.target.closest('[data-rules]')){buzz();openRules();return}
   const bv=e.target.closest('[data-bv]');if(bv){ls.set('gs-bview',bv.dataset.bv);renderBoard();return}
@@ -2417,7 +2483,7 @@ addEventListener('beforeinstallprompt',e=>{if(!isAndroid||instOff())return;e.pre
 addEventListener('appinstalled',()=>{instEvt=null;ls.set('gs-inst-done',1);renderInstall()});
 function renderInstall(){
   const el=$('inst');if(!el)return;
-  const hide=instOff()||view!=='board'||!(isIOS||isAndroid);       // desktop: nothing to do
+  const hide=instOff()||!['home','board','ecl'].includes(view)||!(isIOS||isAndroid);       // desktop: nothing to do
   el.hidden=!!hide;if(hide)return;
   const u=appUrl(),host=location.host+location.pathname;
   const copy=`<button class="btn ghost" data-inst="copy">Copy link</button>`,later=`<button class="btn ghost" data-inst="later">Not now</button>`,
@@ -2455,31 +2521,32 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-inst
 renderInstall();
 
 // ---------- phone back button (Android) ----------
-// History: [root] [Leaderboard step] [other screens…] [share-image pop-up]. Back closes what is in front (the share
+// History: [root] [menu step] [other screens…] [share-image pop-up]. Back closes what is in front (the share
 // image or a celebration) first, then steps back through screens. In the installed Android app, back on the
-// Leaderboard asks before leaving. If a step is added with no tap since the page loaded (or since the last back),
+// menu asks before leaving. If a step is added with no tap since the page loaded (or since the last back),
 // Chrome lets the back button skip ALL the app's steps and close it, so steps are only added after a tap, and "staying put" steps forward onto the existing
 // step instead of adding a new one.
 const askBeforeExit=()=>isStandalone()&&isAndroid;
 const delArm={};   // past-round id -> time its 🗑 was tapped once (kept across live re-renders)
-const nav={depth:0,skip:0,ov:null,guard:false};
+const nav={depth:0,skip:0,ov:null,guard:false,rootV:'home'};
 try{history.scrollRestoration='manual'}catch{}
-function armGuard(){if(nav.guard||!askBeforeExit())return;nav.guard=true;history.pushState({gs:'v',v:'board',n:0},'')}
-function navTo(v){armGuard();if(v==='board'){if(nav.depth>0){nav.skip++;history.go(-nav.depth);nav.depth=0}return}
-  nav.depth++;history.pushState({gs:'v',v,n:nav.depth},'')}
+function armGuard(){if(nav.guard||!askBeforeExit())return;nav.guard=true;history.pushState({gs:'v',v:nav.rootV,n:0},'')}
+function navTo(v,x){armGuard();if(v==='home'){nav.rootV='home';if(nav.depth>0){nav.skip++;history.go(-nav.depth);nav.depth=0}return}
+  nav.depth++;history.pushState({gs:'v',v,n:nav.depth,...x},'')}
 function ovOpen(name,close){if(nav.ov){if(nav.ov.name===name)nav.ov.close=close;return}armGuard();nav.ov={name,close};history.pushState({gs:'ov',ov:name,n:nav.depth},'')}
 function ovDone(name,fn){if(nav.ov&&nav.ov.name===name&&(!fn||nav.ov.close===fn)){nav.ov=null;nav.skip++;history.back()}}
 {const s0=history.state;                                             // after a reload: go back to the first step we made
-  if(s0&&(s0.gs==='v'||s0.gs==='ov')){const k=(s0.n||0)+(s0.gs==='ov'?1:0)+(s0.gs==='v'&&s0.v==='board'||askBeforeExit()&&(s0.n||0)>0?1:0);if(k>0&&history.length>k){nav.skip++;history.go(-k)}else history.replaceState({gs:'root',n:0},'')}
+  if(s0&&(s0.gs==='v'||s0.gs==='ov')){const k=(s0.n||0)+(s0.gs==='ov'?1:0)+(s0.gs==='v'&&!s0.n||askBeforeExit()&&(s0.n||0)>0?1:0);if(k>0&&history.length>k){nav.skip++;history.go(-k)}else history.replaceState({gs:'root',n:0},'')}
   else history.replaceState({gs:'root',n:0},'')}
 addEventListener('pointerup',armGuard,{capture:true,passive:true});   // the first tap adds the "ask before exit" step
 addEventListener('popstate',e=>{
   if(nav.skip>0){nav.skip--;return}                                   // our own history.back()/go()/forward(), not the user
   if(nav.ov){const o=nav.ov;nav.ov=null;o.close();return}             // the share image: back closes it
   const st=e.state||{};
-  if(st.gs==='root'){const was=nav.depth;nav.depth=0;if(nav.guard&&askBeforeExit())askExit();else if(!showView('board',true)){nav.depth=was;nav.skip++;history.forward()}return}
-  if(st.gs==='v'){const was=nav.depth;nav.depth=st.n||0;if(st.v==='results')resSrc=null;   // back only ever lands on the live Results
-    if(st.v!==view&&!showView(st.v,true)){nav.depth=was;nav.skip++;history.forward()}       // unsaved Setup: stay on it
+  if(st.gs==='root'){const was=nav.depth;nav.depth=0;if(nav.guard&&askBeforeExit())askExit();else if(!showView(nav.rootV,true)){nav.depth=was;nav.skip++;history.forward()}return}
+  if(st.gs==='v'){const was=nav.depth;nav.depth=st.n||0;const tv=st.n?st.v:nav.rootV;   // step 0 is whatever the bottom screen is now
+    if(tv==='results'){const a=st.arch&&(hist||[]).find(x=>x.id===st.arch);resSrc=a?{R:{...structuredClone(DEF),...a},S:a.scores||{},at:a.at}:null}   // an archived round, or the live Results
+    if(tv!==view&&!showView(tv,true)){nav.depth=was;nav.skip++;history.forward()}       // unsaved Setup: stay on it
     return}
   if(st.gs==='ov'){nav.skip++;history.back()}                         // a left-over pop-up step: skip it
 });
@@ -2487,8 +2554,12 @@ function askExit(){const m=$('modal');m.dataset.kind='exit';
   m.innerHTML=`<div class="box" role="alertdialog" aria-label="Exit Golf Scores?"><h2 class="sec" style="margin:4px 0 6px">Exit Golf Scores?</h2>
     <p class="note" style="margin:0 0 12px">Press <b>back</b> again to close the app.<br>Scores keep updating when you open it again.</p>
     <button class="btn" data-exit="stay" type="button" style="width:100%">Stay</button></div>`;m.hidden=false}
-function exitChoice(){const m=$('modal');m.hidden=true;m.dataset.kind='';nav.skip++;history.forward()}   // back onto the Leaderboard step
+function exitChoice(){const m=$('modal');m.hidden=true;m.dataset.kind='';nav.skip++;history.forward()}   // back onto the menu step
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const LINKV=['board','score','ecl','hist','setup'];
+{const h=location.hash.slice(1);if(LINKV.includes(h)){try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}nav.rootV=h;showView(h,true)}}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!LINKV.includes(h))return;   // the jump to #… made a new step: it becomes this screen's step
+  nav.depth++;try{history.replaceState({gs:'v',v:h,n:nav.depth},'',location.pathname+location.search)}catch{}if(h!==view)showView(h,true)});
 render();start();
 }
 </script>

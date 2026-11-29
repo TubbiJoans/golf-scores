@@ -9,24 +9,29 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Same look as the live scores app: fairway green, white cards, flag red accent, Barlow Condensed numbers, Inter text */
-:root{--g:#0e3b2c;--g2:#1f5c44;--g3:#e8f1ec;--ink:#13201a;--mut:#5b6b63;--line:#d9e2dc;--bg:#f4f7f5;--red:#e63946;--card:#fff;--gold:#f4b740;--up:#15803d}
+/* Same look as the live scores app: clubhouse green header with contour lines, warm sand ground, white cards, gold accents, Barlow Condensed numbers, Inter text */
+:root{--g:#0e3b2c;--g2:#1f5c44;--g3:#e6efe9;--ink:#13201a;--mut:#56645d;--line:#e3ded2;--bg:#f2eee6;--red:#e63946;--card:#fff;--gold:#f4b740;--up:#15803d}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(24px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
-.top{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 10px;display:flex;gap:12px;align-items:center;justify-content:space-between}
-h1{font:700 26px/1.05 "Barlow Condensed",system-ui,sans-serif;margin:0}
-.top p{margin:2px 0 0;font-size:13px;opacity:.8}
-.top a{color:#fff;font-size:13px;opacity:.85}
-.tabs{display:flex;background:var(--g);padding:0 10px 10px;gap:6px;position:sticky;top:0;z-index:5;overflow-x:auto}
-.tabs button{flex:1 0 auto;border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:9px 9px;font-weight:600;font-size:13.5px;min-height:44px}
-.tabs button.on{background:#fff;color:var(--g)}
+.top{position:relative;overflow:hidden;color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px 12px;display:flex;gap:12px;align-items:center;background:radial-gradient(130% 160% at 105% -10%,#2a7a59 0%,rgba(42,122,89,0) 55%),linear-gradient(165deg,#114634 0%,#0b3326 70%)}
+.top::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='240' viewBox='0 0 420 240' fill='none' stroke='white' stroke-width='1.3'%3E%3Cpath d='M300 18c52-8 112 18 118 66s-44 88-110 90-118-28-122-72 60-78 114-84z'/%3E%3Cpath d='M303 44c38-5 82 13 86 48s-32 64-80 66-84-20-86-52 40-57 80-62z'/%3E%3Cpath d='M307 70c25-3 52 8 55 30s-21 41-51 42-54-13-55-33 26-36 51-39z'/%3E%3Cpath d='M312 94c12-1 24 4 25 14s-10 18-23 18-24-6-24-15 11-16 22-17z'/%3E%3Cpath d='M-10 200c70-34 140-12 200-34s130-46 240-22'/%3E%3Cpath d='M-10 224c70-28 150-8 210-28s128-40 230-18'/%3E%3C/svg%3E") right top/auto 100% no-repeat}
+.top>*{position:relative;z-index:1}
+h1{font:700 30px/1.05 "Barlow Condensed",system-ui,sans-serif;margin:0}
+.top p{margin:2px 0 0;font-size:14px;opacity:.8}
+#back{flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.13);color:#fff}
+#back svg{width:22px;height:22px}
+.tabs{display:flex;background:#0b3326;padding:0 10px 10px;gap:6px;position:sticky;top:0;z-index:5;overflow-x:auto;box-shadow:0 8px 18px -12px rgba(0,0,0,.55)}
+.tabs button{flex:1 0 auto;border:0;background:rgba(255,255,255,.07);color:#d6e8dd;border-radius:13px;padding:9px 10px;font-weight:600;font-size:14.5px;min-height:46px;cursor:pointer}
+.tabs:empty{display:none}
+.tabs button.on{background:#fff;color:var(--g);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 main{max-width:640px;margin:0 auto;padding:14px 16px}
-.panel{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-h2{font:700 20px/1.1 "Barlow Condensed",system-ui,sans-serif;margin:0 0 10px;letter-spacing:.2px}
+.panel{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(32,40,30,.06),0 10px 24px -16px rgba(32,40,30,.28)}
+h2{font:700 24px/1.1 "Barlow Condensed",system-ui,sans-serif;margin:0 0 10px;letter-spacing:.2px}
+h2::before{content:"";display:inline-block;width:4px;height:.78em;border-radius:2px;background:var(--gold);margin-right:9px;vertical-align:-1px}
 h3{font-size:15px;margin:14px 0 6px}
-label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-height:44px}
 input:focus,select:focus{outline:2px solid var(--g2);outline-offset:1px}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
@@ -35,7 +40,7 @@ input:focus,select:focus{outline:2px solid var(--g2);outline-offset:1px}
 .btn.warn{background:#fde8ea;color:#a01826}.btn.armed{background:var(--red);color:#fff}
 .btn.wide{width:100%;margin-top:12px}
 .btn:disabled{opacity:.5}
-.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.note{font-size:14px;color:var(--mut);margin:6px 0 0}
 .note.warn{color:#a01826}
 .big{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
 .big b{font:700 64px/0.9 "Barlow Condensed",system-ui,sans-serif;color:var(--g)}
@@ -84,8 +89,10 @@ input:focus,select:focus{outline:2px solid var(--g2);outline-offset:1px}
 </style>
 </head>
 <body>
-<header class="top"><div><h1>Handicaps</h1><p id="sub">World Handicap System · for Friday golf</p></div><a href="../" id="back">← Live scores</a></header>
+<header class="top"><a href="../" id="back" aria-label="Back to the menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div><h1>Handicaps</h1><p id="sub">World Handicap System · Friday golf</p></div></header>
 <nav class="tabs" id="tabs"></nav>
+<script>// back to the menu: step back when we came from it (so phone-back doesn't bounce between the two pages), otherwise load it
+document.getElementById('back').addEventListener('click', e => { try { if (history.length > 1 && document.referrer && new URL(document.referrer).href.split('#')[0] === new URL('../', location.href).href) { e.preventDefault(); history.back() } } catch {} });</script>
 <main id="main"></main>
 <div id="toast" role="status"></div>
 <script type="module">
@@ -255,7 +262,7 @@ function scorerHtml() {
     <button class="btn wide" id="out" type="button">Sign out</button></div>`;
 }
 function signInHtml() {
-  return `<div class="panel"><h2>Sign in</h2><p class="note" style="margin:0 0 6px">Use the username and password the organiser gave you, the same login as for scoring. Only you (and the organisers) can post scores to your record.</p>
+  return `<div class="panel"><h2>Sign in</h2><p class="note" style="margin:0 0 6px">The same username and password you use for scoring.</p>
     <form id="signin"><label for="em">Username</label><input id="em" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e.g. bradley" required ${LOCAL ? 'list="demousers"' : ''}>
     ${LOCAL ? `<datalist id="demousers">${DEMO_USERS.map(u => `<option value="${u}">`).join('')}</datalist>` : ''}
     <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" ${LOCAL ? '' : 'required'}>
