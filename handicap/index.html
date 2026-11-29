@@ -147,10 +147,18 @@ let ORGS = [];
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 // Official ratings: Emirates Golf Federation course handicap tables for Al Sifah Resort Golf Club. Those are 18-hole figures for the
 // nine played twice (par 72); a 9-hole round uses half the Course Rating and the same Slope (doubled again for "18 holes, twice round").
-// Black 74.0/127, Blue 72.6/125, White 71.0/122, Yellow 68.6/116 are the men's; Red 71.6/121 is the ladies' (no men's Red sheet).
+// Black 74.0/127, Blue 72.6/125, White 71.0/122, Yellow 68.6/116 are the men's; Red 71.6/121 is the ladies'. There is no men's Red sheet:
+// 66.7/112 is estimated from the men's tees (the same figure the scores app uses: 33.35 for 9 holes). Both are called "Red"; g says whose rating it is,
+// and a player sees the one for them (the ♀ on the players list in the scores app's Setup).
 // The printed tables leave out (Course Rating - Par); the WHS formula here includes it, so they can differ by a shot or more.
-const SIFAH_TEES = [['black', 'Black', 74.0, 127], ['blue', 'Blue', 72.6, 125], ['white', 'White', 71.0, 122], ['yellow', 'Yellow', 68.6, 116], ['red', 'Red (ladies)', 71.6, 121]]
-  .map(([id, name, cr18, slope]) => ({ id, name, cr: Math.round(cr18 / 2 * 10) / 10, slope }));
+const SIFAH_TEES = [['black', 'Black', 74.0, 127], ['blue', 'Blue', 72.6, 125], ['white', 'White', 71.0, 122], ['yellow', 'Yellow', 68.6, 116], ['red', 'Red', 71.6, 121, 'w'], ['redm', 'Red', 66.7, 112, 'm']]
+  .map(([id, name, cr18, slope, g]) => ({ id, name, cr: Math.round(cr18 / 2 * 100) / 100, slope, ...(g ? { g } : {}) }));
+// a Jebel Sifah saved before the men's Red: its ladies-only Red gets the new name and the men's Red is added
+const sifahNow = c => { if (!c || c.id !== 'jebel-sifah' || c.tees.some(t => t.id === 'redm')) return c;
+  const red = c.tees.find(t => t.id === 'red' && /ladies/i.test(t.name)); if (!red) return c;
+  const men = c.tees.find(t => t !== red && /red/i.test(t.name) && /\bmen\b/i.test(t.name));
+  return { ...c, tees: [...c.tees.map(t => t === red ? { ...t, name: 'Red', g: 'w' } : t === men ? { ...t, name: 'Red', g: 'm' } : t),
+    ...(men ? [] : [{ id: 'redm', name: 'Red', cr: 33.35, slope: 112, front: null, back: null, g: 'm' }])] } };
 const JEBEL = { id: 'jebel-sifah', name: 'Jebel Sifah', holes: 9, par: [4,4,5,4,5,3,4,3,4], si: [13,1,5,15,9,11,3,17,7], tees: SIFAH_TEES, owner: 'admin' };
 const TEE_COLOURS = [['Black', '⚫'], ['Blue', '🔵'], ['White', '⚪'], ['Yellow', '🟡'], ['Red', '🔴'], ['Gold', '🟠'], ['Green', '🟢']];
 const teeDot = name => { const n = String(name || '').toLowerCase(), m = TEE_COLOURS.find(([c]) => n.includes(c.toLowerCase())); return m ? m[1] + ' ' : '' };
@@ -161,7 +169,7 @@ const DEMO_COURSES = [   // Jebel Sifah with its official ratings; Ghala's are m
 // a phone that saved demo courses before the official ratings went in still has the made-up Jebel Sifah ones: swap those for the real ones
 const demoCourses = () => { const C = ls.get('hc-demo-C', null); return Array.isArray(C) ? C.map(c => c && c.id === JEBEL.id && c.example ? { ...JEBEL, approved: true } : c) : DEMO_COURSES };
 const DEMO_USERS = ['admin@sifah.golf', 'fiona@sifah.golf', 'ben@sifah.golf', 'chon@sifah.golf'];
-const ROSTER_DEMO = ['Fiona Stone', 'Ben Moore', 'Chumban Tate', 'Bradley Vos', 'Tim Fisher', 'Emma Fisher'];
+const ROSTER_DEMO = [['Fiona Stone', 1], ['Ben Moore'], ['Chumban Tate'], ['Bradley Vos'], ['Tim Fisher'], ['Emma Fisher', 1]].map(([name, w]) => ({ name, full: name, w: !!w }));
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -225,8 +233,8 @@ const store = {
     await fs.deleteDoc(fs.doc(db, 'hcPlayers', uid, 'scores', id));
   },
   async courses() {
-    if (LOCAL) return demoCourses().map(cleanCourse).filter(Boolean);
-    const q = await fs.getDocs(fs.collection(db, 'hcCourses')); const out = q.docs.map(d => cleanCourse({ ...d.data(), id: d.id })).filter(Boolean);
+    if (LOCAL) return demoCourses().map(cleanCourse).filter(Boolean).map(sifahNow);
+    const q = await fs.getDocs(fs.collection(db, 'hcCourses')); const out = q.docs.map(d => cleanCourse({ ...d.data(), id: d.id })).filter(Boolean).map(sifahNow);
     return out.some(c => c.id === JEBEL.id) ? out : [JEBEL, ...out];
   },
   async saveCourse(c) {
@@ -234,8 +242,9 @@ const store = {
     const { id, ...rest } = c; await fs.setDoc(fs.doc(db, 'hcCourses', id), rest);
   },
   async roster() {
-    if (LOCAL) return ROSTER_DEMO;
-    try { const d = await fs.getDoc(fs.doc(db, 'rounds', 'roster')); const p = d.exists() && d.data().players; return Array.isArray(p) ? p.map(x => x.n).filter(Boolean) : [] } catch { return [] }
+    if (LOCAL) { const r = ls.get('hc-demo-roster', null); return Array.isArray(r) ? r : ROSTER_DEMO }   // tests can set a players list
+    try { const d = await fs.getDoc(fs.doc(db, 'rounds', 'roster')); const p = d.exists() && d.data().players;
+      return Array.isArray(p) ? p.filter(x => x && x.n).map(x => ({ name: String(x.n), full: [x.n, x.l].filter(Boolean).join(' '), w: !!x.w })) : [] } catch { return [] }
   },
 };
 
@@ -248,7 +257,8 @@ function cleanProfiles(o) { const out = {};
 function cleanCourse(c) {
   if (!c || (c.holes !== 9 && c.holes !== 18) || !Array.isArray(c.par) || !Array.isArray(c.si) || !Array.isArray(c.tees) || !c.tees.length) return null;
   const tee = t => ({ id: String(t?.id ?? ''), name: String(t?.name ?? '').slice(0, 40), cr: fnum(t?.cr), slope: fnum(t?.slope),
-    front: t?.front ? { cr: fnum(t.front.cr), slope: fnum(t.front.slope) } : null, back: t?.back ? { cr: fnum(t.back.cr), slope: fnum(t.back.slope) } : null });
+    front: t?.front ? { cr: fnum(t.front.cr), slope: fnum(t.front.slope) } : null, back: t?.back ? { cr: fnum(t.back.cr), slope: fnum(t.back.slope) } : null,
+    ...(t?.g === 'm' || t?.g === 'w' ? { g: t.g } : {}) });
   return { ...c, id: String(c.id), name: String(c.name ?? '').slice(0, 60), par: c.par.slice(0, c.holes).map(v => Number.isInteger(v) ? v : ''), si: c.si.slice(0, c.holes).map(v => Number.isInteger(v) ? v : ''),
            tees: c.tees.map(tee), owner: String(c.owner ?? ''), approved: c.approved === true } }
 
@@ -257,6 +267,12 @@ let user = null, view = 'me', P = {}, C = [], mine = [], others = {}, roster = [
 const isAdmin = () => !!user && (user.email === ADMIN || ORGS.includes(user.email));
 const isScorer = () => !!user && user.email === SCORER;   // the shared scorer PIN login has no handicap record
 const me = () => user && P[user.uid];
+const foldN = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const ladyOf = uid => { const n = foldN(P[uid]?.name); if (!n) return null;
+  const full = roster.filter(x => foldN(x.full) === n), hits = full.length ? full : roster.filter(x => foldN(x.name) === n);
+  return hits.length && hits.every(x => x.w === hits[0].w) ? hits[0].w : null };   // not on the list, or a shared first name with different marks: unknown
+const teesFor = (c, uid) => { const w = uid ? ladyOf(uid) : null; return c.tees.filter(t => !t.g || w == null || (t.g === 'w') === w) };
+const teeName = (t, list) => list.some(x => x !== t && x.name === t.name) && t.cr != null && t.slope ? `${t.name} ${(+t.cr).toFixed(1)}/${t.slope}` : t.name;
 const recOf = (scores, prof) => W.computeRecord(scores, { startHI: prof && prof.startHI, today: today() });
 
 async function loadAll() {
@@ -303,7 +319,7 @@ function whoHtml() {
   const taken = new Set(Object.values(P).map(p => (p.name || '').toLowerCase()));
   return `<div class="panel"><h2>Who are you?</h2><p class="note" style="margin:0">Pick your name as it appears on the Friday player list, so your handicap lines up with the team draw.</p>
     <label for="who">Your name</label><input id="who" list="rosterl" autocomplete="name">
-    <datalist id="rosterl">${roster.filter(n => !taken.has(n.toLowerCase())).map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <datalist id="rosterl">${roster.map(r => r.name).filter(n => !taken.has(n.toLowerCase())).map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     <button class="btn wide" id="whosave" type="button">Continue</button>${isAdmin() ? `<button class="btn ghost wide" id="whoskip" type="button">Skip: organiser tools only</button>` : ''}<button class="btn ghost wide" id="out" type="button">Sign out</button></div>`;
 }
 function accountHtml() {
@@ -382,7 +398,7 @@ function calcHtml(hi, uid) {
   if (hi == null || !courses.length) return '';
   const sel = ls.get(calcKey(uid), {}) || {};
   const c = courses.find(x => x.id === sel.course) || courses.find(x => x.id === JEBEL.id) || courses[0];
-  const tees = c.tees.filter(t => t.cr != null && t.slope), last = ls.get(lastTeeKey(uid, c.id), null);   // a player's own tee (e.g. Red for ladies) once they've posted from it
+  const tees = teesFor(c, uid).filter(t => t.cr != null && t.slope), last = ls.get(lastTeeKey(uid, c.id), null);   // a player's own tee (e.g. Red for ladies) once they've posted from it
   const t = tees.find(x => x.id === sel.tee) || tees.find(x => x.id === last) || tees.find(x => /white/i.test(x.name)) || tees[0];
   const row = (label, play) => { const s = W.roundSpec(c, t.id, play), ch = W.courseHandicap(hi, s.tee, s.holes); return { label, ch, ph: W.playingHandicap(ch) } };
   let rows;
@@ -390,7 +406,7 @@ function calcHtml(hi, uid) {
   else { const f = row('Front 9', 'front'), b = row('Back 9', 'back'); rows = f.ch.ch === b.ch.ch && f.ph === b.ph ? [{ ...f, label: '9 holes' }, row('18 holes', '18')] : [f, b, row('18 holes', '18')] }
   return `<div class="panel" id="calc"><h2>Course handicap</h2>
     <div class="row kc"><div><label for="kcourse">Course</label><select id="kcourse">${courses.map(x => `<option value="${esc(x.id)}" ${x.id === c.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
-      <div><label for="ktee">Tees</label><select id="ktee">${tees.map(x => `<option value="${esc(x.id)}" ${x.id === t.id ? 'selected' : ''}>${teeDot(x.name)}${esc(x.name)}</option>`).join('')}</select></div></div>
+      <div><label for="ktee">Tees</label><select id="ktee">${tees.map(x => `<option value="${esc(x.id)}" ${x.id === t.id ? 'selected' : ''}>${teeDot(x.name)}${esc(teeName(x, tees))}</option>`).join('')}</select></div></div>
     <div class="chc"><span></span><div class="hd">Course</div><div class="hd">Playing 95%</div>
       ${rows.map(x => `<span>${esc(x.label)}</span><b data-ch="${esc(x.label)}">${esc(W.fmtCH(x.ch.ch))}</b><b class="ph" data-ph="${esc(x.label)}">${esc(W.fmtCH(x.ph))}</b>`).join('')}</div></div>`;
 }
@@ -417,7 +433,7 @@ function playersHtml() {
   return `<div class="panel"><h2>Players</h2><p class="note" style="margin:0">Everyone's Handicap Index, worked out from the scores they've posted. Tap a name to see their scores.</p>
     <ul class="plist" style="margin-top:8px">${list.map(([uid, p]) => `<li data-open="${esc(uid)}"><span>${esc(p.name || p.email || uid)}<small>${esc(nOf(uid, p))} score${nOf(uid, p) === 1 ? '' : 's'}${p.email ? '' : ' · no login'}</small></span><b>${others[uid] ? W.fmtHI(hiOf(uid, p)) : '…'}</b></li>`).join('') || '<li>No players yet.</li>'}</ul>
     ${isAdmin() ? `<h3>Add a player without a login</h3><p class="note" style="margin:0">For someone who won't use the app: you post their scores for them.</p><div class="row" style="margin-top:6px"><input id="newp" placeholder="Name" list="rosterl2"><button class="btn" id="addp" type="button" style="flex:0 0 auto">Add</button></div>
-      <datalist id="rosterl2">${roster.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+      <datalist id="rosterl2">${roster.map(r => `<option value="${esc(r.name)}">`).join('')}</datalist>
       <p class="note">Players with a login appear here once they sign in for the first time. Create their logins in the Firebase console (Authentication → Users → Add user).</p>` : ''}</div>`;
 }
 // ---- posting a score
@@ -425,7 +441,7 @@ let post = { date: null, course: null, tee: null, play: null, mode: 'holes', gro
 const lastTeeKey = (uid, cid) => `hc-tee-${uid}-${cid}`;
 function postSpec() { const c = C.find(x => x.id === post.course) || C[0]; if (!c) return null;
   const remembered = postWho() ? ls.get(lastTeeKey(postWho(), c.id), null) : null;
-  const tee = c.tees.find(t => t.id === post.tee) || c.tees.find(t => t.id === remembered) || c.tees.find(t => /white/i.test(t.name)) || c.tees[0];
+  const tl = teesFor(c, postWho()), tee = tl.find(t => t.id === post.tee) || tl.find(t => t.id === remembered) || tl.find(t => /white/i.test(t.name)) || tl[0] || c.tees[0];
   const play = post.play && (c.holes === 9 ? ['9', '9x2'] : ['18', 'front', 'back']).includes(post.play) ? post.play : (c.holes === 9 ? '9' : '18');
   return { c, tee, play, spec: W.roundSpec(c, tee.id, play) } }
 function postHtml() {
@@ -439,7 +455,7 @@ function postHtml() {
     ${isAdmin() ? `<label for="pfor">Posting for</label><select id="pfor"><option value="">Choose a player…</option>${players.map(([u, p]) => `<option value="${esc(u)}" ${u === who ? 'selected' : ''}>${esc(p.name || u)}</option>`).join('')}</select>` : ''}
     <div class="row"><div><label for="pdate">Date played</label><input id="pdate" type="date" max="${today()}" value="${esc(post.date)}"></div>
       <div><label for="pcourse">Course</label><select id="pcourse">${C.map(x => `<option value="${esc(x.id)}" ${x.id === c.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div></div>
-    <label for="ptee">Tees</label><select id="ptee">${c.tees.map(t => `<option value="${esc(t.id)}" ${t.id === tee.id ? 'selected' : ''}>${teeDot(t.name)}${esc(t.name)}${t.cr == null || !t.slope ? ' (not rated yet)' : ''}</option>`).join('')}</select>
+    <label for="ptee">Tees</label><select id="ptee">${teesFor(c, who).map((t, _, tl) => `<option value="${esc(t.id)}" ${t.id === tee.id ? 'selected' : ''}>${teeDot(t.name)}${esc(teeName(t, tl))}${t.cr == null || !t.slope ? ' (not rated yet)' : ''}</option>`).join('')}</select>
     <label>Holes played</label><div class="seg" id="pplay">${plays.map(([v, n]) => `<button type="button" data-play="${v}" class="${v === play ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${c.approved ? '' : `<p class="note warn">This course's ratings haven't been checked by an organiser yet, so scores can't be posted to it.</p>`}
     <p class="note">${spec.tee.cr != null && spec.tee.slope ? `Course Rating ${esc(+(+spec.tee.cr).toFixed(1))} · Slope ${esc(spec.tee.slope)} · Par ${esc(spec.tee.par)}${spec.approx ? ' · no 9-hole rating for this nine, so half the 18-hole rating is used' : ''}` : `<span class="note warn">This tee has no Course Rating and Slope yet. ${isAdmin() || c.owner === user.uid ? 'Add them under Courses.' : 'Ask an organiser to add them under Courses.'}</span>`}</p>
@@ -524,7 +540,7 @@ function courseFormHtml(c) {
       ${c.holes === 18 ? `<details ${t.front || t.back ? 'open' : ''} style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:var(--mut)">9-hole ratings (optional, for front or back 9 rounds)</summary><div class="row"><div><label>Front 9 rating / slope</label><div class="row"><input data-t="fcr" inputmode="decimal" value="${esc(t.front?.cr ?? '')}" placeholder="rating"><input data-t="fsl" inputmode="numeric" value="${esc(t.front?.slope ?? '')}" placeholder="slope"></div></div>
         <div><label>Back 9 rating / slope</label><div class="row"><input data-t="bcr" inputmode="decimal" value="${esc(t.back?.cr ?? '')}" placeholder="rating"><input data-t="bsl" inputmode="numeric" value="${esc(t.back?.slope ?? '')}" placeholder="slope"></div></div></div></details>` : ''}
       ${c.tees.length > 1 ? `<button class="btn warn" type="button" data-trm="${k}" style="margin-top:8px">Remove tee</button>` : ''}</div>`).join('')}
-    <p class="note">Add every tee on the scorecard, each with its own rating and slope. If the card rates a tee differently for men and ladies, add it twice, e.g. "Red (men)" and "Red (ladies)".</p>
+    <p class="note">Add every tee on the scorecard, each with its own rating and slope. If the card gives a tee one rating for men and another for women, add that tee twice, once with each rating.</p>
     <div class="chips" style="margin-top:8px">${TEE_COLOURS.slice(0, 5).filter(([n]) => !c.tees.some(t => t.name.toLowerCase() === n.toLowerCase())).map(([n, d]) => `<button class="btn ghost" type="button" data-tq="${n}" style="min-height:40px;padding:6px 12px">${d} + ${n}</button>`).join('')}
       <button class="btn ghost" id="tadd" type="button" style="min-height:40px;padding:6px 12px">+ Other tee</button></div></fieldset>
     ${isAdmin() ? `<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin-top:14px"><input type="checkbox" id="capprove" style="width:22px;min-height:22px;flex:none" ${c.approved ? 'checked' : ''}> Ratings checked against the official scorecard (scores can be posted)</label>`
@@ -575,7 +591,7 @@ document.addEventListener('change', async e => { const t = e.target;
   else if ((t.id === 'kcourse' || t.id === 'ktee') && me()) { const k = calcKey(user.uid);
     ls.set(k, t.id === 'kcourse' ? { course: t.value, tee: null } : { course: $('kcourse').value, tee: t.value });
     const el = $('calc'); if (el) el.outerHTML = calcHtml(recOf(mine, me()).working, user.uid) }
-  else if (t.id === 'pfor') { postFor = t.value || null; post.gross = {}; post.total = ''; post.marker = ''; render() } });
+  else if (t.id === 'pfor') { postFor = t.value || null; post.tee = null; post.gross = {}; post.total = ''; post.marker = ''; render() } });
 document.addEventListener('click', async e => { const t = e.target.closest('button,[data-open],[data-course]') || e.target; const id = t.id;
   if (id === 'out') { await store.signOut(); user = null; P = {}; mine = []; others = {}; postFor = null; try { sessionStorage.removeItem('hc-skip-who') } catch {} render(); return }
   if (id === 'whoskip' && isAdmin()) { try { sessionStorage.setItem('hc-skip-who', user.uid) } catch {} view = 'players'; await loadEveryone(); render(); return }
@@ -591,7 +607,7 @@ document.addEventListener('click', async e => { const t = e.target.closest('butt
   if (id === 'psave' && isAdmin()) { const raw = $('pstart').value.trim(); let st = null;
     if (raw) { const m = /^(\+)?(\d{1,2}(\.\d)?)$/.exec(raw); if (!m || +m[2] > 54) { toast('Starting Index like 18.4, or +1.2 for a plus handicap'); return } st = m[1] ? -m[2] : +m[2] }
     await store.saveProfile(openPlayer, { name: $('pname').value.trim() || P[openPlayer].name, startHI: st }); P = await store.profiles(); await refreshCache(openPlayer); toast('Saved'); render(); return }
-  if (id === 'ppost') { postFor = openPlayer; post.gross = {}; post.total = ''; post.marker = ''; view = 'post'; openPlayer = null; render(); scrollTo(0, 0); return }
+  if (id === 'ppost') { postFor = openPlayer; post.tee = null; post.gross = {}; post.total = ''; post.marker = ''; view = 'post'; openPlayer = null; render(); scrollTo(0, 0); return }
   if (id === 'pdel' && isAdmin()) { if (!armed.pdel) { armed.pdel = Date.now(); render(); setTimeout(() => { if (armed.pdel) { armed = {}; if (view === 'players') render() } }, 4000); return }
     await store.deleteProfile(openPlayer); P = await store.profiles(); openPlayer = null; armed = {}; toast('Player deleted'); render(); return }
   if (id === 'addp' && isAdmin()) { const n = $('newp').value.trim().slice(0, 40); if (!n) return;
