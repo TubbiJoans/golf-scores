@@ -168,8 +168,14 @@ const DEMO_COURSES = [   // Jebel Sifah with its official ratings; Ghala's are m
     tees: [{ id: 'white', name: 'White', cr: 71.2, slope: 131, front: { cr: 35.4, slope: 129 }, back: { cr: 35.8, slope: 133 } }, { id: 'red', name: 'Red', cr: 73.1, slope: 127 }], owner: 'admin', example: true, approved: true }];
 // a phone that saved demo courses before the official ratings went in still has the made-up Jebel Sifah ones: swap those for the real ones
 const demoCourses = () => { const C = ls.get('hc-demo-C', null); return Array.isArray(C) ? C.map(c => c && c.id === JEBEL.id && c.example ? { ...JEBEL, approved: true } : c) : DEMO_COURSES };
-const DEMO_USERS = ['admin@sifah.golf', 'fiona@sifah.golf', 'ben@sifah.golf', 'chon@sifah.golf'];
-const ROSTER_DEMO = [['Fiona Stone', 1], ['Ben Moore'], ['Chumban Tate'], ['Bradley Vos'], ['Tim Fisher'], ['Emma Fisher', 1]].map(([name, w]) => ({ name, full: name, w: !!w }));
+const DEMO_USERS = ['admin@sifah.golf', 'fiona@sifah.golf', 'ben@sifah.golf', 'chon@sifah.golf', 'emma.f@sifah.golf'];
+// a player's username: first name, a dot, the surname's first letter (Bradley Vos -> bradley.v); more letters when two would clash. Same rule as the scores app.
+const lgf = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const loginOf = (p, all) => { if (p.u) return p.u; const fn = lgf(p.n), ln = lgf(p.l), taken = new Set(all.filter(y => y !== p && y.u).map(y => y.u)); if (!ln) return fn;
+  const same = all.filter(y => y !== p && !y.u && lgf(y.n) === fn).map(y => lgf(y.l)); let k = 1;
+  while (k < ln.length && (same.some(l => l.startsWith(ln.slice(0, k))) || taken.has(fn + '.' + ln.slice(0, k)))) k++; return fn + '.' + ln.slice(0, k) };   // a saved username (p.u) never changes
+const withLogins = r => r.map(x => ({ ...x, user: loginOf(x, r) }));
+const ROSTER_DEMO = withLogins([['Fiona Stone', 1], ['Ben Moore'], ['Chumban Tate'], ['Bradley Vos'], ['Tim Fisher'], ['Emma Fisher', 1]].map(([full, w]) => { const [n, ...l] = full.split(' '); return { n, l: l.join(' '), name: full, full, w: !!w } }));
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -242,9 +248,9 @@ const store = {
     const { id, ...rest } = c; await fs.setDoc(fs.doc(db, 'hcCourses', id), rest);
   },
   async roster() {
-    if (LOCAL) { const r = ls.get('hc-demo-roster', null); return Array.isArray(r) ? r : ROSTER_DEMO }   // tests can set a players list
+    if (LOCAL) { const r = ls.get('hc-demo-roster', null); return Array.isArray(r) ? withLogins(r) : ROSTER_DEMO }   // tests can set a players list
     try { const d = await fs.getDoc(fs.doc(db, 'rounds', 'roster')); const p = d.exists() && d.data().players;
-      return Array.isArray(p) ? p.filter(x => x && x.n).map(x => ({ name: String(x.n), full: [x.n, x.l].filter(Boolean).join(' '), w: !!x.w })) : [] } catch { return [] }
+      return Array.isArray(p) ? withLogins(p.filter(x => x && x.n).map(x => ({ n: String(x.n), l: String(x.l || ''), ...(typeof x.u === 'string' && x.u ? { u: x.u } : {}), name: String(x.n), full: [x.n, x.l].filter(Boolean).join(' '), w: !!x.w }))) : [] } catch { return [] }
   },
 };
 
@@ -268,7 +274,9 @@ const isAdmin = () => !!user && (user.email === ADMIN || ORGS.includes(user.emai
 const isScorer = () => !!user && user.email === SCORER;   // the shared scorer PIN login has no handicap record
 const me = () => user && P[user.uid];
 const foldN = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-const ladyOf = uid => { const n = foldN(P[uid]?.name); if (!n) return null;
+const rosterOfLogin = email => { const e = String(email || '').toLowerCase(), u = e && e !== ADMIN && e !== SCORER ? uname(e) : ''; return u ? roster.find(x => x.user === u) || null : null };
+const ladyOf = uid => { const byLogin = rosterOfLogin(user && uid === user.uid ? user.email : P[uid]?.email); if (byLogin) return byLogin.w;
+  const n = foldN(P[uid]?.name); if (!n) return null;
   const full = roster.filter(x => foldN(x.full) === n), hits = full.length ? full : roster.filter(x => foldN(x.name) === n);
   return hits.length && hits.every(x => x.w === hits[0].w) ? hits[0].w : null };   // not on the list, or a shared first name with different marks: unknown
 const teesFor = (c, uid) => { const w = uid ? ladyOf(uid) : null; return c.tees.filter(t => !t.g || w == null || (t.g === 'w') === w) };
@@ -318,7 +326,7 @@ function signInHtml() {
 function whoHtml() {
   const taken = new Set(Object.values(P).map(p => (p.name || '').toLowerCase()));
   return `<div class="panel"><h2>Who are you?</h2><p class="note" style="margin:0">Pick your name as it appears on the Friday player list, so your handicap lines up with the team draw.</p>
-    <label for="who">Your name</label><input id="who" list="rosterl" autocomplete="name">
+    <label for="who">Your name</label><input id="who" list="rosterl" autocomplete="name" value="${esc(rosterOfLogin(user && user.email)?.full || '')}">
     <datalist id="rosterl">${roster.map(r => r.name).filter(n => !taken.has(n.toLowerCase())).map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     <button class="btn wide" id="whosave" type="button">Continue</button>${isAdmin() ? `<button class="btn ghost wide" id="whoskip" type="button">Skip: organiser tools only</button>` : ''}<button class="btn ghost wide" id="out" type="button">Sign out</button></div>`;
 }

@@ -1124,6 +1124,13 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const pkey=p=>(p.n+' '+(p.l||'')).trim();                       // unique player key (first + surname)
+// a player's username: first name, a dot, the surname's first letter (Bradley Vos -> bradley.v). Two players with the same first name and initial get more letters of the surname until they differ (Sam Lee -> sam.lee, Sam Lewis -> sam.lew).
+const lgf=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+// Once saved (Save players stores it as p.u) a player's username never changes, even when names on the list change later.
+const loginOf=(p,all)=>{if(p.u)return p.u;const fn=lgf(p.n),ln=lgf(p.l),taken=new Set(all.filter(y=>y!==p&&y.u).map(y=>y.u));if(!ln)return fn;const same=all.filter(y=>y!==p&&!y.u&&lgf(y.n)===fn).map(y=>lgf(y.l));let k=1;while(k<ln.length&&(same.some(l=>l.startsWith(ln.slice(0,k)))||taken.has(fn+'.'+ln.slice(0,k))))k++;return fn+'.'+ln.slice(0,k)};
+let meC={P:null,n:-1,e:null,v:null};
+const meP=()=>{const e=user&&user.email?String(user.email).toLowerCase():'';if(meC.P===P&&meC.n===P.length&&meC.e===e)return meC.v;   // this login's player, from its username (worked out once per players list)
+  const u=e&&e!==EMAIL&&e!==ADMIN?uname(e):'';meC={P,n:P.length,e,v:u?P.find(p=>loginOf(p,P)===u)||null:null};return meC.v};
 let dEdit=false,dPick=null,drawSel=new Set(ls.get('gs-draw2',[])),draft=null,shareNext=false,sharedIds=null,dq='',dbal=false,useArmed=0;
 let P=ROSTER.map(([n,l,h])=>({n,l,h})),R=structuredClone(DEF),S={},user=null,view='home',fs=null,au=null,db=null,auth=null,setupDirty=false;
 let ready=false,live=false,resSrc=null,hist=null,lastPop=null;
@@ -1442,7 +1449,7 @@ function hcSync(){const k=user&&user.email&&String(user.email).toLowerCase()!==E
   if(!db){hcKey=null;return}
   const fail=()=>{if(hcKey===k){hcKey=null;hcFailAt=Date.now()}};
   try{fs.getDoc(fs.doc(db,'hcPlayers',k)).then(d=>{if(hcKey!==k)return;hcMe=d.exists()?d.data():null;render()}).catch(fail)}catch{fail()}}   // no profile: the app works as before
-const PKS=['p1','p2','p3','p4','p5'],isMe=nm=>{if(!hcMe||!hcMe.name||!nm)return false;const f=fold(hcMe.name);if(fold(nm)===f)return true;const pl=findP(nm);return !!pl&&fold(pkey(pl))===f},myTeamIn=p=>PKS.some(k=>isMe(p[k]));
+const PKS=['p1','p2','p3','p4','p5'],isMe=nm=>{if(!nm)return false;const mp=meP();if(mp){const pl=findP(nm);if(!pl)return false;if(fold(nm)===fold(pl.n)&&P.filter(y=>fold(y.n)===fold(pl.n)).length>1)return false;return pkey(pl)===pkey(mp)}if(!hcMe||!hcMe.name)return false;const f=fold(hcMe.name);if(fold(nm)===f)return true;const pl=findP(nm);return !!pl&&fold(pkey(pl))===f},myTeamIn=p=>PKS.some(k=>isMe(p[k]));
 function render(kind){loadFeed();hcSync();
   $('title').textContent=rTitle();$('sub').textContent=R.course||'';
   if(view==='home')renderHome();
@@ -1805,6 +1812,7 @@ function eclMsg(){const se=eclSeason(eclY),t=today(),over=t>se.to,nr=eclRows('ne
     ...(miss.length?['',`No total yet (a hole with no score): ${miss.join(', ')}`]:[]),
     ...(outs.length?['',`Fewer than ${ECL_MIN} rounds, so not placed: ${outs.join(', ')}`]:[]),
     '',`Ties are split on countback. Full table: ${appUrl()}#ecl`].join('\n')}
+const loginList=()=>[...P].sort((a,b)=>pkey(a).localeCompare(pkey(b))).map(p=>`${pkey(p)}: ${loginOf(p,P)}`).join(String.fromCharCode(10));
 async function copyText(txt,ok){try{await navigator.clipboard.writeText(txt);toast(ok,3500)}catch{toast('Could not copy. Use Share on WhatsApp instead.')}}
 // what the card being typed would do: its total, and the holes where it beats the player's best so far
 function eclFormSum(){const f=eform;if(!f)return '';const vals=f.s.map(v=>+v||0),n=vals.filter(v=>v>0).length;if(!n)return 'Type the score for each hole. Leave a hole empty if they picked up.';
@@ -1976,7 +1984,8 @@ function renderSetup(){
   <div class="panel" id="fmtp"><h2 class="sec">Format</h2><div id="fmtbox">${(fsel.spin=false,fsel.busy=false,fmtHtml())}</div></div></fieldset>
   <fieldset class="lk" id="lk-players"><details class="panel"><summary class="sec" style="cursor:pointer">Players &amp; handicaps (${P.length})</summary>
     <div id="players">${[...P].sort((a,b)=>a.n.localeCompare(b.n)).map(playerRow).join('')}</div>
-    <div class="row" style="margin-top:8px"><button class="btn ghost" id="addpl" type="button">+ Add player</button><button class="btn" id="savep" type="button">Save players</button></div></details></fieldset>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="addpl" type="button">+ Add player</button><button class="btn" id="savep" type="button">Save players</button></div>
+    <button class="elink" id="plogins" type="button">Copy everyone’s username (for making logins)</button></details></fieldset>
   <fieldset class="lk" id="lk-course"><div class="panel"><h2 class="sec">Course card</h2><div class="scroll"><table class="course"><tr><th></th>${[...Array(9)].map((_,i)=>`<th>${i+1}</th>`).join('')}</tr>
     <tr><th>Par</th>${R.par.map((v,i)=>`<td><input inputmode="numeric" data-par="${i}" value="${esc(v)}" aria-label="Par hole ${i+1}"></td>`).join('')}</tr>
     <tr><th>SI</th>${R.si.map((v,i)=>`<td><input inputmode="numeric" data-si="${i}" value="${esc(v)}" aria-label="Stroke index hole ${i+1}"></td>`).join('')}</tr></table></div>
@@ -2128,13 +2137,13 @@ addEventListener('resize',()=>{if(sugFor)sugDraw()});
 if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if(sugFor)sugDraw()});visualViewport.addEventListener('scroll',()=>{if(sugFor)sugDraw()})}
 const findP=v=>{v=String(v||'').trim().toLowerCase().replace(/\s+/g,' ');return v&&(P.find(p=>pkey(p).toLowerCase()===v)||P.find(p=>sugName(p).toLowerCase()===v)||P.find(p=>p.n.toLowerCase()===v))};
 const parseH=v=>{v=String(v??'').trim().replace(/\s/g,'');if(v==='')return 0;const n=parseFloat(v.replace(/^\+/,'-').replace(/^[−–]/,'-').replace(',','.'));return isFinite(n)?n:0};
-const playerRow=p=>`<div class="prow"><input data-pn value="${esc(p.n||'')}" placeholder="First name" aria-label="First name"><input data-pl value="${esc(p.l||'')}" placeholder="Surname" aria-label="Surname"><input data-ph inputmode="decimal" value="${esc(fmtH(p.h))}" placeholder="H'cap" aria-label="Handicap"><button class="lady${p.w?' on':''}" type="button" data-pw aria-pressed="${!!p.w}" aria-label="Lady (plays off Red)">♀</button><button class="x" type="button" data-prm aria-label="Remove player">×</button>${hcIdxHtml(p)}${akaHtml(p.a)}</div>`;
+const playerRow=p=>`<div class="prow"${p.u?` data-pu="${esc(p.u)}"`:''}><input data-pn value="${esc(p.n||'')}" placeholder="First name" aria-label="First name"><input data-pl value="${esc(p.l||'')}" placeholder="Surname" aria-label="Surname"><input data-ph inputmode="decimal" value="${esc(fmtH(p.h))}" placeholder="H'cap" aria-label="Handicap"><button class="lady${p.w?' on':''}" type="button" data-pw aria-pressed="${!!p.w}" aria-label="Lady (plays off Red)">♀</button><button class="x" type="button" data-prm aria-label="Remove player">×</button>${hcIdxHtml(p)}${akaHtml(p.a)}</div>`;
 // the Index the handicap page has for this player (organisers can read every profile), with one tap to use it
 let hcAll=null,hcAllAt=0;
 function hcAllLoad(){if(!isAdmin()||Date.now()-hcAllAt<60000)return;hcAllAt=Date.now();
   if(LOCAL){hcAll=Object.values(ls.get('hc-demo-P',{}));return}
   if(!db)return;try{fs.getDocs(fs.collection(db,'hcPlayers')).then(q=>{hcAll=[];q.forEach(d=>hcAll.push(d.data()));if(view==='setup'&&!setupDirty)renderSetup()}).catch(()=>{})}catch{}}
-const hcIdxOf=p=>{const f=fold(pkey(p)),x=(hcAll||[]).find(o=>o&&fold(o.name)===f&&typeof o.hi==='number');return x?x.hi:null};
+const hcIdxOf=p=>{const f=fold(pkey(p)),u=lgf(p.n)?loginOf(p,P):'',x=(hcAll||[]).find(o=>o&&(fold(o.name)===f||u&&uname(String(o.email||'').toLowerCase())===u)&&typeof o.hi==='number');return x?x.hi:null};
 const hcIdxHtml=p=>{const hi=hcIdxOf(p);return hi==null||Math.abs(hi-(+p.h||0))<.05?'':`<div class="hcidx">Handicap page: <b>${esc(fmtH(hi))}</b><button type="button" class="elink" data-puse="${esc(fmtH(hi))}">Use it</button></div>`};
 const akaHtml=a=>(a&&a.length)?`<div class="aka" data-pa="${esc(JSON.stringify(a))}">Also known as ${a.map(x=>`<span>${esc(x)}<button type="button" data-akarm="${esc(x)}" aria-label="Forget the name ${esc(x)}">×</button></span>`).join('')}</div>`:'';
 const dlistHtml=()=>[...P].sort((a,b)=>a.n.localeCompare(b.n)).map(p=>{const k=pkey(p),q=k.toLowerCase();return `<label class="chk" data-q="${esc(q)}" ${dq&&!q.includes(dq)?'hidden':''}><input type="checkbox" data-dp="${esc(k)}" ${drawSel.has(k)?'checked':''}><span>${esc(p.n)}<small>${esc(p.l)} · ${esc(fmtH(p.h))}</small></span></label>`}).join('');
@@ -2623,13 +2632,16 @@ $('v-setup').addEventListener('click',async e=>{const t=e.target.closest('button
     tsizeNext=draft0size;$('save').click();if(scored)toast('Pairs replaced. Clear the old scores below when you start the new round.',4500)}
   else if(t.id==='t-time-x'){const i=$('t-time');if(i.value){i.value='';setupDirty=true}}
   else if(t.id==='addpl'){$('players').insertAdjacentHTML('beforeend',playerRow({}));setupDirty=true}
+  else if(t.id==='plogins'){if(!P.length){toast('No players yet');return}copyText(loginList(),'Usernames copied: each login is the username@sifah.golf. Save players first if you just added someone.')}
   else if(t.matches('[data-prm]')){t.closest('.prow').remove();setupDirty=true}
   else if(t.matches('[data-pw]')){const on=!t.classList.contains('on');t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);setupDirty=true}
   else if(t.matches('[data-puse]')){const r=t.closest('.prow');r.querySelector('[data-ph]').value=t.dataset.puse;t.closest('.hcidx').remove();setupDirty=true;toast('Tap Save players to keep it')}
   else if(t.matches('[data-akarm]')){const box=t.closest('.aka'),a=JSON.parse(box.dataset.pa||'[]').filter(x=>x!==t.dataset.akarm);box.outerHTML=akaHtml(a)||'<div class="aka" data-pa="[]" hidden></div>';setupDirty=true;toast('Tap Save players to forget that name.',3000)}
-  else if(t.id==='savep'){if(!setupWriteOk())return;const list=[...document.querySelectorAll('.prow')].map(r=>{const o={n:r.querySelector('[data-pn]').value.trim(),l:r.querySelector('[data-pl]').value.trim(),h:parseH(r.querySelector('[data-ph]').value),...(r.querySelector('[data-pw].on')?{w:1}:{})},ak=r.querySelector('[data-pa]'),a=ak?JSON.parse(ak.dataset.pa||'[]'):[];if(a.length)o.a=a;return o}).filter(p=>p.n);
+  else if(t.id==='savep'){if(!setupWriteOk())return;const list=[...document.querySelectorAll('.prow')].map(r=>{const o={n:r.querySelector('[data-pn]').value.trim(),l:r.querySelector('[data-pl]').value.trim(),h:parseH(r.querySelector('[data-ph]').value),...(r.querySelector('[data-pw].on')?{w:1}:{}),...(r.dataset.pu?{u:r.dataset.pu}:{})},ak=r.querySelector('[data-pa]'),a=ak?JSON.parse(ak.dataset.pa||'[]'):[];if(a.length)o.a=a;return o}).filter(p=>p.n);
     const seen=new Set(),dup=list.find(p=>{const k=pkey(p).toLowerCase();if(seen.has(k))return true;seen.add(k)});if(dup){toast(`${pkey(dup)} is on the list twice`);return}
-    try{t.disabled=true;await savePlayers(list);P=list;setupDirty=false;toast('Players saved')}catch(err){toast('Not saved: '+(err.code||err.message))}finally{t.disabled=false}}
+    {const c=list.map(p=>p.u||(lgf(p.n)?loginOf(p,list):''));list.forEach((p,i)=>{if(c[i])p.u=c[i]})}{const us=new Map();const two=list.find(p=>{if(!p.u)return false;if(us.has(p.u))return true;us.set(p.u,p)});   // each player's username is fixed from now on
+      if(two){toast(`${pkey(us.get(two.u))} and ${pkey(two)} would both have the username “${two.u}”. Change one of the names.`,6000);list.forEach(p=>{const o=P.find(x=>pkey(x)===pkey(p));if(!o||!o.u)delete p.u});return}}
+    try{t.disabled=true;await savePlayers(list);P=list;setupDirty=false;toast('Players saved');document.querySelectorAll('.prow').forEach(r=>{const n=r.querySelector('[data-pn]').value.trim(),l=r.querySelector('[data-pl]').value.trim(),q=list.find(x=>x.n===n&&(x.l||'')===l);if(q&&q.u)r.dataset.pu=q.u})}catch(err){toast('Not saved: '+(err.code||err.message))}finally{t.disabled=false}}
   else if(t.id==='save'){if(!setupWriteOk())return;const pairs=[...document.querySelectorAll('.pair')].map(r=>{const o={id:r.dataset.id};if(r.dataset.tg!=null&&r.dataset.tg!=='')o.tg=+r.dataset.tg;
       r.querySelectorAll('[data-f]').forEach(i=>{const f=i.dataset.f,v=i.value.trim();o[f]=f[0]==='h'?parseH(v):v});
       {const ex=[3,4,5].map(k=>[o['p'+k],o['h'+k]]).filter(x=>x[0]);[3,4,5].forEach((k,i)=>{if(ex[i]){o['p'+k]=ex[i][0];o['h'+k]=ex[i][1]}else{delete o['p'+k];delete o['h'+k]}})}   // an emptied box: the players below move up
