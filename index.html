@@ -1128,7 +1128,7 @@ let dEdit=false,dPick=null,drawSel=new Set(ls.get('gs-draw2',[])),draft=null,sha
 let P=ROSTER.map(([n,l,h])=>({n,l,h})),R=structuredClone(DEF),S={},user=null,view='home',fs=null,au=null,db=null,auth=null,setupDirty=false;
 let ready=false,live=false,resSrc=null,hist=null,lastPop=null;
 let curHole=null;const stepOpen=new Set();   // Enter scores: the hole on show ({pid, h}; null = work it out again), entries with the − / + stepper open ("pid|key")
-const LOCAL=!firebaseConfig,APPV=4;let FMD=null;   // FMD: the format as last chosen (rounds/format); APPV: bumped when older app versions must update
+const LOCAL=!firebaseConfig,APPV=5;let FMD=null;   // FMD: the format as last chosen (rounds/format); APPV: bumped when older app versions must update
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch{}};
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
@@ -1161,7 +1161,7 @@ const fmtIcon=f=>f.key==='house'?'🏠':f.segs.length>1?'🎲':F[f.segs[0].f].ic
 const segsOf=(RR=R)=>{const f=curFmt(RR);return f.segs.length>1?f.segs.map((s,i)=>({n:F[s.f].short,c:SEGC[i],fid:s.f,holes:s.holes})):E.THIRDS.map((h,i)=>({n:`Holes ${h[0]}–${h[2]}`,c:SEGC[i],fid:f.segs[0].f,holes:h}))};
 // the whole round, scored by the engine: pairs become its teams, and the groups are the tee groups the teams were sent out in
 // Official Emirates Golf Federation ratings for Al Sifah (18-hole figures; the course is its 9 holes played twice). Ladies play Red.
-const TEES={black:['Black',74.0,127],blue:['Blue',72.6,125],white:['White',71.0,122],yellow:['Yellow',68.6,116],red:['Red',71.6,121]},MEN_TEES=['black','blue','white','yellow'];
+const TEES={black:['Black',74.0,127],blue:['Blue',72.6,125],white:['White',71.0,122],yellow:['Yellow',68.6,116],redm:['Red',66.7,112],red:['Red',71.6,121]},MEN_TEES=['black','blue','white','yellow','redm'];   // redm: men off the reds, estimated from the men's tees (no official men's rating for Red)
 const hcOn=RR=>!!(RR&&RR.hc&&RR.hc.v>=2),menTee=RR=>RR&&RR.hc&&TEES[RR.hc.tee]&&RR.hc.tee!=='red'?RR.hc.tee:'white';
 const rosterOf=nm=>findP(nm)||null;   // pair boxes hold the short name (sugName); findP resolves full name, short name or first name
 const ladyIn=(p,k)=>p['w'+k]!=null?!!p['w'+k]:!!rosterOf(p['p'+k])?.w;   // an archived round keeps who played off Red
@@ -1551,7 +1551,7 @@ function openRules(f=curFmt()){const one=f.segs.length===1,X=E.compute({...calcI
     f.segs.map(s=>{const i=F[s.f];return `<h3>Holes ${s.holes[0]}–${s.holes[s.holes.length-1]} · ${i.icon} ${esc(i.name)}</h3>${li(i)}${allowHTML(s.f)}`}).join('');
   const hl=(R.pairs||[]).map(p=>{const T=X.teams[p.id],pa=Object.keys(T.hc).filter(fid=>F[fid].kind!=='bbb').map(fid=>{const H=T.hc[fid];return (one?'':F[fid].short+': ')+(H.p?T.team.players.map((q,i)=>first(q.n)+' '+fmtH(H.p[i])).join(', '):'ball '+fmtH(H.t))});
     return pa.length?`<div><b>${esc(teamName(p))}</b><span>${esc(pa.join(' · '))}</span></div>`:''}).join('');
-  if(hl)h+=`<h3>Today’s playing handicaps</h3><div class="hl">${hl}</div><p class="note">${hcOn(R)?`9-hole course handicap from the tees (men ${TEES[menTee(R)][0]}, ladies Red), then the format’s allowance.`:'18-hole handicaps are halved for 9 holes, then the format’s allowance is applied.'}</p>`;
+  if(hl)h+=`<h3>Today’s playing handicaps</h3><div class="hl">${hl}</div><p class="note">${hcOn(R)?`9-hole course handicap from the ${menTee(R)==='redm'?'Red tees':`tees (men ${TEES[menTee(R)][0]}, ladies Red)`}, then the format’s allowance.`:'18-hole handicaps are halved for 9 holes, then the format’s allowance is applied.'}</p>`;
   const m=$('modal');m.dataset.kind='rules';m.innerHTML=`<div class="box rules">${h}<button class="btn" data-close type="button" style="width:100%;margin-top:12px">Got it</button></div>`;m.hidden=false;ovOpen('modal',()=>{m.hidden=true})}
 const moreBtns=()=>`<div class="more"><button class="btn ghost" data-go="results">📊 Results</button><button class="btn ghost" data-go="hist">🗂 Past rounds</button></div>`;
 function celebrate(rows,X){const k='fin:'+sig()+':'+rows.map(r=>r.c.tot).join('-');if(ls.get('gs-cele','')===k)return;ls.set('gs-cele',k);confetti();const wn=winnerOf({rows,X});toast('🏆 Round complete!'+(X.kind==='match'||!wn?'':' '+wn.name+wn.verb),3500)}
@@ -1954,7 +1954,7 @@ function renderSetup(){
   <fieldset class="lk" id="lk-round"><div class="panel"><h2 class="sec">Round</h2><div class="row">
     <div><label for="t-title">Title</label><input id="t-title" value="${esc(rTitle())}"></div>
     <div><label for="t-course">Course</label><input id="t-course" value="${esc(R.course)}"></div>
-    <div><label for="t-tee">Men's tees</label><select id="t-tee">${MEN_TEES.map(k=>`<option value="${k}"${menTee(R)===k?' selected':''}>${TEES[k][0]} ${TEES[k][1].toFixed(1)}/${TEES[k][2]}</option>`).join('')}</select><small class="tnote">Ladies: Red</small></div>
+    <div><label for="t-tee">Men's tees</label><select id="t-tee">${MEN_TEES.map(k=>`<option value="${k}"${menTee(R)===k?' selected':''}>${TEES[k][0]} ${TEES[k][1].toFixed(1)}/${TEES[k][2]}</option>`).join('')}</select></div>
     <div class="ttime"><label for="t-time">Tee-off time</label><div class="tt"><input id="t-time" type="time" value="${esc(R.time||'')}"><button class="btn ghost" id="t-time-x" type="button" aria-label="Clear the tee-off time">Clear</button></div></div></div>
 </div>
   <div class="panel"><h2 class="sec">Random team draw</h2>
@@ -2671,7 +2671,8 @@ async function start(){
     const slow=setTimeout(()=>net('off'),10000);setTimeout(()=>{ready=true},8000);
     fs.onSnapshot(fs.doc(db,'rounds','setup-lock'),d=>{lockSet(d.exists()?d.data():null);lockChanged()},()=>{});
     fs.onSnapshot(fs.doc(db,'rounds','roster'),s=>{const d=s.exists()&&s.data().players;if(Array.isArray(d)&&d.length){P=d;render('roster')}},()=>{});
-    fs.onSnapshot(fs.doc(db,'rounds','format'),d=>{const x=d.exists()?d.data():{};FMD=fmtOK(x.fmt)?x.fmt:null;if(x.appv>APPV)needUpdate();if(FMD&&!fmtOK(R.fmt)){R.fmt=FMD;render('round')}},()=>{});
+    fs.onSnapshot(fs.doc(db,'rounds','format'),d=>{const x=d.exists()?d.data():{};FMD=fmtOK(x.fmt)?x.fmt:null;if(x.appv>APPV)needUpdate();else if((x.appv||0)<APPV&&isAdmin()&&hcOn(R)&&R.hc.tee==='redm')fs.setDoc(fs.doc(db,'rounds','format'),{appv:APPV},{merge:true}).catch(()=>{});   // an organiser phone on an older version lowered it: older phones must still be told to update (they don't know the men's Red)
+    if(FMD&&!fmtOK(R.fmt)){R.fmt=FMD;render('round')}},()=>{});
     eclFollow();
     fs.onSnapshot(fs.doc(db,'rounds','current'),{includeMetadataChanges:true},s=>{
       if(s.exists())R={...structuredClone(DEF),...s.data()};if(!fmtOK(R.fmt)&&FMD)R.fmt=FMD;   // an older app saved Setup and dropped the format: put it back
