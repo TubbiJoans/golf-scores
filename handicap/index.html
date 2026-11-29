@@ -3,14 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e3b2c">
+<meta name="theme-color" content="#0e3b2c" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b3326" media="(prefers-color-scheme: dark)">
+<script>/* appearance: same setting as the scores app menu (localStorage gs-theme = light | dark, absent = follow the phone) */
+(function(){const ap=()=>{let t='auto';try{const v=localStorage.getItem('gs-theme');if(v==='light'||v==='dark')t=v}catch{}const d=document.documentElement;if(t==='auto')delete d.dataset.theme;else d.dataset.theme=t;
+  document.querySelectorAll('meta[name=theme-color]').forEach(m=>{const dk=t==='auto'?/dark/.test(m.media):t==='dark';m.content=dk?'#0b3326':'#0e3b2c'})};
+  ap();addEventListener('storage',e=>{if(e.key==='gs-theme'||e.key===null)ap()});addEventListener('pageshow',ap)})();</script>
 <title>Handicaps</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Same look as the live scores app: clubhouse green header with contour lines, warm sand ground, white cards, gold accents, Barlow Condensed numbers, Inter text */
-:root{--g:#0e3b2c;--g2:#1f5c44;--g3:#e6efe9;--ink:#13201a;--mut:#56645d;--line:#e3ded2;--bg:#f2eee6;--red:#e63946;--card:#fff;--gold:#f4b740;--up:#15803d}
+:root{--g:#0e3b2c;--g2:#1f5c44;--g3:#e6efe9;--ink:#13201a;--mut:#56645d;--line:#e3ded2;--bg:#f2eee6;--red:#e63946;--card:#fff;--gold:#f4b740;--up:#15803d;
+--gt:#0e3b2c;--field:#fff;--fline:#e3ded2;--chip:#fff;--tabon:#fff;--tgold:#fff4d6;--tgold-ink:#6b4e00;--tred:#fde8ea;--tred-ink:#a01826;--tred-deep:#7a1220;--toast:#13201a;--toast-ink:#fff;--redbg:#e63946;--off:#9aa6a0;--ph:#8a6200;--tg:#1f5c44;color-scheme:light}
+/* dark: follows the phone unless the scores app menu sets <html data-theme> (same localStorage key gs-theme) */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--g:#1f6f4f;--g2:#3f9a70;--g3:#1d3128;--ink:#ecebe3;--mut:#97a39a;--line:rgba(236,235,227,.1);--bg:#0b1410;--red:#f2636f;--card:#14211b;--gold:#f0c75e;--up:#4ade80;--gt:#7ccf9f;--field:#0f1a15;--fline:rgba(236,235,227,.2);--chip:#24382e;--tabon:#ecebe3;--tgold:#2e2610;--tgold-ink:#f0d48a;--tred:#3a1c20;--tred-ink:#ffb3ba;--tred-deep:#ffc9ce;--toast:#ecebe3;--toast-ink:#13201a;--redbg:#cf3a49;--off:#6f7d74;--ph:#f0c75e;--tg:#7ccf9f;color-scheme:dark}}
+:root[data-theme=dark]{--g:#1f6f4f;--g2:#3f9a70;--g3:#1d3128;--ink:#ecebe3;--mut:#97a39a;--line:rgba(236,235,227,.1);--bg:#0b1410;--red:#f2636f;--card:#14211b;--gold:#f0c75e;--up:#4ade80;--gt:#7ccf9f;--field:#0f1a15;--fline:rgba(236,235,227,.2);--chip:#24382e;--tabon:#ecebe3;--tgold:#2e2610;--tgold-ink:#f0d48a;--tred:#3a1c20;--tred-ink:#ffb3ba;--tred-deep:#ffc9ce;--toast:#ecebe3;--toast-ink:#13201a;--redbg:#cf3a49;--off:#6f7d74;--ph:#f0c75e;--tg:#7ccf9f;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(24px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
@@ -25,29 +34,29 @@ h1{font:700 30px/1.05 "Barlow Condensed",system-ui,sans-serif;margin:0}
 .tabs{display:flex;background:#0b3326;padding:0 10px 10px;gap:6px;position:sticky;top:0;z-index:5;overflow-x:auto;box-shadow:0 8px 18px -12px rgba(0,0,0,.55)}
 .tabs button{flex:1 0 auto;border:0;background:rgba(255,255,255,.07);color:#d6e8dd;border-radius:13px;padding:9px 10px;font-weight:600;font-size:14.5px;min-height:46px;cursor:pointer}
 .tabs:empty{display:none}
-.tabs button.on{background:#fff;color:var(--g);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.tabs button.on{background:var(--tabon);color:#0e3b2c;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 main{max-width:640px;margin:0 auto;padding:14px 16px}
 .panel{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(32,40,30,.06),0 10px 24px -16px rgba(32,40,30,.28)}
 h2{font:700 24px/1.1 "Barlow Condensed",system-ui,sans-serif;margin:0 0 10px;letter-spacing:.2px}
 h2::before{content:"";display:inline-block;width:4px;height:.78em;border-radius:2px;background:var(--gold);margin-right:9px;vertical-align:-1px}
 h3{font-size:15px;margin:14px 0 6px}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
-input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-height:44px}
+input,select{width:100%;border:1px solid var(--fline);border-radius:10px;padding:10px 12px;background:var(--field);min-height:44px}
 input:focus,select:focus{outline:2px solid var(--g2);outline-offset:1px}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;background:var(--g);color:#fff;font-weight:600;padding:10px 16px;min-height:44px;cursor:pointer;text-decoration:none}
-.btn.ghost{background:var(--g3);color:var(--g)}
-.btn.warn{background:#fde8ea;color:#a01826}.btn.armed{background:var(--red);color:#fff}
+.btn.ghost{background:var(--g3);color:var(--gt)}
+.btn.warn{background:var(--tred);color:var(--tred-ink)}.btn.armed{background:var(--redbg);color:#fff}
 .btn.wide{width:100%;margin-top:12px}
 .btn:disabled{opacity:.5}
 .note{font-size:14px;color:var(--mut);margin:6px 0 0}
-.note.warn{color:#a01826}
+.note.warn{color:var(--tred-ink)}
 .big{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
-.big b{font:700 64px/0.9 "Barlow Condensed",system-ui,sans-serif;color:var(--g)}
+.big b{font:700 64px/0.9 "Barlow Condensed",system-ui,sans-serif;color:var(--gt)}
 .big span{font-size:14px;color:var(--mut);padding-bottom:6px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--g3);color:var(--g);font-weight:600}
-.chip.red{background:#fde8ea;color:#a01826}.chip.gold{background:#fff4d6;color:#6b4e00}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--g3);color:var(--gt);font-weight:600}
+.chip.red{background:var(--tred);color:var(--tred-ink)}.chip.gold{background:var(--tgold);color:var(--tgold-ink)}
 .rec{list-style:none;margin:0;padding:0}
 .rec li{border-top:1px solid var(--line)}
 .rec summary{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 2px;cursor:pointer;list-style:none}
@@ -55,17 +64,37 @@ input:focus,select:focus{outline:2px solid var(--g2);outline-offset:1px}
 .rec .when{font-size:14px}.rec .when small{display:block;color:var(--mut);font-size:12px}
 .rec .sc{font:600 18px "Barlow Condensed",system-ui,sans-serif;text-align:right}.rec .sc small{display:block;font:12px Inter,system-ui,sans-serif;color:var(--mut)}
 .rec .df{font:700 22px "Barlow Condensed",system-ui,sans-serif;min-width:52px;text-align:center;border-radius:10px;padding:2px 6px}
-.rec .df.counts{background:var(--g);color:#fff}
-.rec .df.out{color:#9aa6a0}
+.rec .df.counts{background:var(--gold);color:#3b2a00;box-shadow:inset 0 0 0 1px #d99a1e}
+.rec .df.out{color:var(--off)}
+.rec li.old{opacity:.45}
+.key{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--gold);vertical-align:-1px;margin-right:6px}
+.trend{position:relative;height:104px;margin:16px 0 4px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.trend .plot{position:absolute;left:36px;right:6px;top:0;bottom:0}
+.trend svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.trend .grid{stroke:var(--line);stroke-width:1}
+.trend .area{fill:url(#tg)}
+.trend .ln{fill:none;stroke:var(--g2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.trend .ax{position:absolute;left:0;width:30px;text-align:right;font:600 14px/1 "Barlow Condensed",system-ui,sans-serif;color:var(--mut);transform:translateY(-50%)}
+.trend .dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--card);pointer-events:none}
+.trend .dot.hv{background:var(--g)}
+.trend .xh{position:absolute;top:0;bottom:0;width:1px;background:var(--mut);opacity:.35;pointer-events:none}
+.trend .tip{position:absolute;top:-8px;transform:translate(-50%,-100%);background:var(--toast);color:var(--toast-ink);font-size:12px;padding:3px 8px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:2}
+.trend .tip.l{transform:translate(-12px,-100%)}.trend .tip.r{transform:translate(calc(-100% + 12px),-100%)}
+.kc>*{flex:1 1 100%}
+.chc{display:grid;grid-template-columns:1fr auto auto;gap:4px 18px;align-items:baseline;margin-top:12px}
+.chc .hd{font-size:12px;color:var(--mut);text-align:center}
+.chc b{font:700 34px/1 "Barlow Condensed",system-ui,sans-serif;color:var(--gt);text-align:center;min-width:64px}
+.chc b.ph{color:var(--ph)}
+.chc span{font-size:15px;font-weight:600}
 .rec .more{padding:0 2px 12px;font-size:13px;color:var(--mut)}
 .rec .when .chips{margin-top:4px;gap:4px}.rec .when .chip{font-size:11px;padding:2px 7px}
 .holes{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;text-align:center;font-size:12px;margin:8px 0}
 .holes div{padding:3px 0;border-radius:6px;background:var(--bg)}
-.holes div.cap{background:#fde8ea;color:#a01826;font-weight:700}.holes div.np{background:#fff4d6}
+.holes div.cap{background:var(--tred);color:var(--tred-ink);font-weight:700}.holes div.np{background:var(--tgold)}
 .grid{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin-top:8px}
 .grid .h{font-weight:600}.grid .h small{display:block;font-weight:400;color:var(--mut);font-size:12px}
 .grid .mx{font-size:12px;color:var(--mut);text-align:right;min-width:62px}
-.grid .mx.hit{color:#a01826;font-weight:700}
+.grid .mx.hit{color:var(--tred-ink);font-weight:700}
 .grid input{text-align:center;font-size:18px;font-weight:600;padding:8px}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .sum div{background:var(--bg);border-radius:12px;padding:8px;text-align:center}
@@ -73,19 +102,19 @@ input:focus,select:focus{outline:2px solid var(--g2);outline-offset:1px}
 .sum small{font-size:12px;color:var(--mut)}
 .plist{list-style:none;margin:0;padding:0}
 .plist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer}
-.plist li b{font:700 24px "Barlow Condensed",system-ui,sans-serif;color:var(--g)}
+.plist li b{font:700 24px "Barlow Condensed",system-ui,sans-serif;color:var(--gt)}
 .plist li small{color:var(--mut);font-size:12px;display:block}
 .seg{display:flex;background:var(--g3);border-radius:12px;padding:3px;gap:3px;margin-top:4px}
-.seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px 6px;font-weight:600;font-size:14px;color:var(--g);min-height:40px}
-.seg button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.1)}
-.err{background:#fde8ea;color:#7a1220;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px 6px;font-weight:600;font-size:14px;color:var(--gt);min-height:40px}
+.seg button.on{background:var(--chip);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.err{background:var(--tred);color:var(--tred-deep);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
 .err:empty{display:none}
 .tee{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
 .parsi{display:grid;grid-template-columns:auto repeat(9,1fr);gap:3px;font-size:12px;align-items:center;margin-top:6px}
 .parsi input{padding:6px 2px;text-align:center;min-height:36px;font-size:14px}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:min(90vw,440px);z-index:80;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--toast);color:var(--toast-ink);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:min(90vw,440px);z-index:80;text-align:center}
 #toast.show{opacity:1}
-.demo{background:#fff4d6;color:#6b4e00;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+.demo{background:var(--tgold);color:var(--tgold-ink);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -255,6 +284,7 @@ function render() {
   if (!me() && view === 'me') view = 'players';
   m.innerHTML = demo + (view === 'me' ? meHtml() : view === 'post' ? postHtml() : view === 'players' ? playersHtml() : coursesHtml()) + accountHtml();
   if (view === 'post') postCalc();
+  bindTrends(m);
 }
 const skipWho = () => { try { return sessionStorage.getItem('hc-skip-who') === (user && user.uid) } catch { return false } };
 function scorerHtml() {
@@ -283,7 +313,6 @@ function accountHtml() {
 }
 function chipsFor(r) {
   const c = [];
-  if (r.counts) c.push('<span class="chip">Counts</span>');
   if (r.kind === '9+expected') c.push(`<span class="chip gold">9 holes + expected ${r.expected}</span>`);
   if (r.kind === '9+9') c.push(`<span class="chip gold">${r.diff == null ? 'Paired with a later 9' : 'Paired 9s'}</span>`);
   if (r.waiting) c.push('<span class="chip gold">Waiting for another 9</span>');
@@ -297,36 +326,81 @@ function recordHtml(scores, prof, uid, canDel) {
   if (!scores.length) return `<p class="note">No scores posted yet.</p>`;
   return `<ul class="rec">${r.rows.map(x => { const s = byId[x.id] || {}, holes = s.idx ? s.idx : [];
     const fresh = !s.at || Date.now() - s.at < 864e5, del = canDel && (isAdmin() || fresh);
-    return `<li><details><summary><div class="when">${fmtDate(x.date)}<small>${esc(s.courseName || '')} · ${esc(s.teeName || '')} · ${s.play === 'front' ? 'Front 9' : s.play === 'back' ? 'Back 9' : esc(x.holes) + ' holes'}</small><div class="chips">${chipsFor(x)}</div></div>
+    const old = !x.recent && !x.waiting;
+    return `<li class="${old ? 'old' : ''}"><details><summary><div class="when">${fmtDate(x.date)}<small>${esc(s.courseName || '')} · ${esc(s.teeName || '')} · ${s.play === 'front' ? 'Front 9' : s.play === 'back' ? 'Back 9' : esc(x.holes) + ' holes'}</small><div class="chips">${chipsFor(x)}</div></div>
       <div class="sc">${esc(x.ags)}<small>${x.total != null ? 'adjusted' : x.played != null && x.played < x.holes ? `${esc(x.played)} of ${esc(x.holes)} played` : x.gross !== x.ags ? 'gross ' + esc(x.gross) : 'gross'}</small></div>
-      <div class="df ${x.counts ? 'counts' : x.recent ? '' : 'out'}" title="Score Differential">${x.diff != null ? W.fmtHI(x.diff) : '…'}</div></summary>
+      <div class="df ${x.counts ? 'counts' : old ? 'out' : ''}" title="Score Differential${x.counts ? ' (counts toward the Index)' : ''}">${x.diff != null ? W.fmtHI(x.diff) : '…'}</div></summary>
       <div class="more">
         ${x.adj ? `<div class="holes">${x.adj.map((a, i) => `<div class="${esc(x.changed[i])}" title="Hole ${esc(holes[i] || i + 1)}"><small>${esc(holes[i] || i + 1)}</small><br>${esc(a)}</div>`).join('')}</div>
           <p class="note" style="margin:0">Red = brought down to net double bogey · Yellow = not played, counted as net par</p>` : ''}
         <p class="note">${x.holes === 9 ? `9-hole differential ${W.fmtHI(x.diffHoles)}. ` : ''}Course Rating ${esc(s.tee?.cr != null ? (+s.tee.cr).toFixed(1) : '–')} · Slope ${esc(s.tee?.slope ?? '–')} · Par ${esc(s.tee?.par ?? '–')}${x.ch ? ` · Course Handicap ${W.fmtCH(x.ch.ch)}` : ''}${x.hiAfter != null ? ` · Index after: ${W.fmtHI(x.hiAfter)}` : ''}${s.marker ? ` · Played with ${esc(s.marker)}` : ''}${s.byName ? ` · Posted by ${esc(s.byName)}` : ''}</p>
         ${del ? `<button class="btn warn" data-del="${esc(uid)}:${esc(x.id)}" type="button" style="margin-top:8px">Delete this score</button>` : canDel ? `<p class="note">Posted more than a day ago: ask an organiser to delete it.</p>` : ''}</div></details></li>` }).join('')}</ul>
-    <p class="note">The number on the right is each round's Score Differential. Green ones are the ${r.diffs.length >= 20 ? '8 best of your last 20' : 'ones used so far'}; grey ones are older than your last 20.</p>`;
+    ${r.rows.some(x => x.counts) ? `<p class="note" id="legend"><i class="key"></i>Counts${r.rows.some(x => !x.recent && !x.waiting) ? ' · faded: older than the last 20' : ' toward the Index'}</p>` : ''}`;
 }
-function indexCard(scores, prof, title) {
+function indexCard(scores, prof, title, chart) {
   const r = recOf(scores, prof);
   const head = r.hi != null ? `<div class="big"><b>${W.fmtHI(r.hi)}</b><span>Handicap Index</span></div>`
     : `<div class="big"><b>–</b><span>No Handicap Index yet</span></div><p class="note">${prof && prof.startHI != null ? `Post ${r.needed} more round${r.needed === 1 ? '' : 's'} (9 or 18 holes) to get your own Index.` : `Post ${r.needed} more 18-hole round${r.needed === 1 ? '' : 's'} (or two 9-hole rounds for each) to get your first Index.`}${r.waiting9 ? ' One 9-hole round is waiting for another 9 to pair with.' : ''}</p>
        ${prof && prof.startHI != null && prof.startHI !== '' ? `<p class="note">Until then your starting Index ${W.fmtHI(+prof.startHI)} is used for net double bogey and 9-hole rounds.</p>` : ''}`;
-  const chs = r.working == null ? '' : C.filter(c => c.approved).flatMap(c => c.tees.filter(t => t.cr != null && t.slope).map(t => {
-    const s = W.roundSpec(c, t.id, c.holes === 9 ? '9' : '18'), ch = W.courseHandicap(r.working, s.tee, s.holes);
-    const d = c.holes === 9 ? W.roundSpec(c, t.id, '9x2') : null, ch2 = d ? W.courseHandicap(r.working, d.tee, d.holes) : null;
-    return `<li><span>${esc(c.name)} · ${teeDot(t.name)}${esc(t.name)}<small>${esc(s.holes)} holes${ch2 ? ` · 18 holes (twice round): ${esc(W.fmtCH(ch2.ch))}` : ''}</small></span><b>${esc(W.fmtCH(ch.ch))}</b></li>` })).join('');
   return `<div class="panel"><h2>${esc(title)}</h2>${head}
     <div class="chips">${r.low != null ? `<span class="chip">Low Index (last 12 months) ${W.fmtHI(r.low)}</span>` : ''}${r.capped ? `<span class="chip red">${r.capped.kind} cap: would be ${W.fmtHI(r.capped.from)}</span>` : ''}<span class="chip">${scores.length} score${scores.length === 1 ? '' : 's'} posted</span></div>
-    ${chs ? `<h3>Course Handicap (shots you get)</h3><ul class="plist">${chs}</ul>` : ''}</div>`;
+    ${chart ? trendHtml(r) : ''}</div>`;
+}
+// ---- Index trend: the Index after each of the last 20 revisions, as a small line chart (tap or hover a point for its value and date)
+function trendHtml(r) {
+  const pts = W.indexTrend(r, 20); if (pts.length < 2) return '';
+  const w = 300, h = 104, pt = 10, pb = 10, vals = pts.map(p => p.hi), lo = Math.min(...vals), hi = Math.max(...vals);
+  const fx = i => i / (pts.length - 1), fy = v => hi === lo ? 0.5 : (pt + (hi - v) / (hi - lo) * (h - pt - pb)) / h;
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${(fx(i) * w).toFixed(1)} ${(fy(p.hi) * h).toFixed(1)}`).join(' ');
+  const data = pts.map((p, i) => ({ x: +fx(i).toFixed(4), y: +fy(p.hi).toFixed(4), l: `${W.fmtHI(p.hi)} · ${fmtDate(p.date)}` })), end = data[data.length - 1];
+  const pc = v => (v * 100).toFixed(2) + '%', gy = v => (fy(v) * h).toFixed(1);
+  return `<div class="trend" data-pts="${esc(JSON.stringify(data))}" role="img" aria-label="Index after each of the last ${pts.length} scores: from ${esc(W.fmtHI(pts[0].hi))} to ${esc(W.fmtHI(pts[pts.length - 1].hi))}">
+    <span class="ax mx" style="top:${pc(fy(hi))}">${esc(W.fmtHI(hi))}</span>${hi !== lo ? `<span class="ax mn" style="top:${pc(fy(lo))}">${esc(W.fmtHI(lo))}</span>` : ''}
+    <div class="plot"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--tg)" stop-opacity=".22"/><stop offset="1" stop-color="#1f5c44" stop-opacity="0"/></linearGradient></defs>
+      <line class="grid" x1="0" x2="${w}" y1="${gy(hi)}" y2="${gy(hi)}" vector-effect="non-scaling-stroke"/><line class="grid" x1="0" x2="${w}" y1="${gy(lo)}" y2="${gy(lo)}" vector-effect="non-scaling-stroke"/>
+      <path class="area" d="${line} L${w} ${h} L0 ${h} Z"/><path class="ln" d="${line}" vector-effect="non-scaling-stroke"/></svg>
+      <i class="dot" style="left:${pc(end.x)};top:${pc(end.y)}"></i><i class="xh" hidden></i><i class="dot hv" hidden></i><span class="tip" hidden></span></div></div>`;
+}
+function bindTrends(root) {
+  root.querySelectorAll('.trend[data-pts]').forEach(el => {
+    const pts = JSON.parse(el.dataset.pts), plot = el.querySelector('.plot'), dot = el.querySelector('.dot.hv'), xh = el.querySelector('.xh'), tip = el.querySelector('.tip');
+    const show = e => { const b = plot.getBoundingClientRect(), f = (e.clientX - b.left) / b.width;
+      const p = pts.reduce((a, q) => Math.abs(q.x - f) < Math.abs(a.x - f) ? q : a);
+      dot.hidden = xh.hidden = tip.hidden = false; dot.style.left = xh.style.left = tip.style.left = p.x * 100 + '%'; dot.style.top = p.y * 100 + '%';
+      tip.textContent = p.l; tip.className = 'tip' + (p.x < 0.2 ? ' l' : p.x > 0.8 ? ' r' : '') };
+    el.addEventListener('pointermove', show); el.addEventListener('pointerdown', show);
+    el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') dot.hidden = xh.hidden = tip.hidden = true });
+  });
+}
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.trend')) document.querySelectorAll('.trend .hv,.trend .xh,.trend .tip').forEach(x => { x.hidden = true }) });
+// ---- Course and Playing Handicap for a chosen course and tee (WHS: Index x Slope / 113 + (CR - Par); 9 holes: half the Index,
+// the 9-hole rating and par). Playing Handicap: 95% (individual stroke play) of the unrounded Course Handicap, then rounded.
+const calcKey = uid => 'hc-calc-' + uid;
+function calcHtml(hi, uid) {
+  const courses = C.filter(c => c.approved && c.tees.some(t => t.cr != null && t.slope));
+  if (hi == null || !courses.length) return '';
+  const sel = ls.get(calcKey(uid), {}) || {};
+  const c = courses.find(x => x.id === sel.course) || courses.find(x => x.id === JEBEL.id) || courses[0];
+  const tees = c.tees.filter(t => t.cr != null && t.slope), last = ls.get(lastTeeKey(uid, c.id), null);   // a player's own tee (e.g. Red for ladies) once they've posted from it
+  const t = tees.find(x => x.id === sel.tee) || tees.find(x => x.id === last) || tees.find(x => /white/i.test(x.name)) || tees[0];
+  const row = (label, play) => { const s = W.roundSpec(c, t.id, play), ch = W.courseHandicap(hi, s.tee, s.holes); return { label, ch, ph: W.playingHandicap(ch) } };
+  let rows;
+  if (c.holes === 9) rows = [row('9 holes', '9'), row('18 holes', '9x2')];
+  else { const f = row('Front 9', 'front'), b = row('Back 9', 'back'); rows = f.ch.ch === b.ch.ch && f.ph === b.ph ? [{ ...f, label: '9 holes' }, row('18 holes', '18')] : [f, b, row('18 holes', '18')] }
+  return `<div class="panel" id="calc"><h2>Course handicap</h2>
+    <div class="row kc"><div><label for="kcourse">Course</label><select id="kcourse">${courses.map(x => `<option value="${esc(x.id)}" ${x.id === c.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
+      <div><label for="ktee">Tees</label><select id="ktee">${tees.map(x => `<option value="${esc(x.id)}" ${x.id === t.id ? 'selected' : ''}>${teeDot(x.name)}${esc(x.name)}</option>`).join('')}</select></div></div>
+    <div class="chc"><span></span><div class="hd">Course</div><div class="hd">Playing 95%</div>
+      ${rows.map(x => `<span>${esc(x.label)}</span><b data-ch="${esc(x.label)}">${esc(W.fmtCH(x.ch.ch))}</b><b class="ph" data-ph="${esc(x.label)}">${esc(W.fmtCH(x.ph))}</b>`).join('')}</div></div>`;
 }
 function meHtml() {
-  return indexCard(mine, me(), me().name) + `<div class="panel"><h2>My scores</h2>${recordHtml(mine, me(), user.uid, true)}</div>`;
+  return indexCard(mine, me(), me().name, true) + calcHtml(recOf(mine, me()).working, user.uid) + `<div class="panel"><h2>My scores</h2>${recordHtml(mine, me(), user.uid, true)}</div>`;
 }
 function playersHtml() {
   if (openPlayer) {
     const p = P[openPlayer] || {}, sc = others[openPlayer] || [];
-    return `<button class="btn ghost" id="pback" type="button" style="margin-bottom:12px">← All players</button>` + indexCard(sc, p, p.name || '?') +
+    return `<button class="btn ghost" id="pback" type="button" style="margin-bottom:12px">← All players</button>` + indexCard(sc, p, p.name || '?', isAdmin()) +
       (isAdmin() ? `<div class="panel"><h2>Organiser</h2>
         <label for="pname">Name</label><input id="pname" value="${esc(p.name || '')}">
         <label for="pstart">Starting Index (optional)</label><input id="pstart" inputmode="decimal" placeholder="e.g. 18.4, or +1.2" value="${p.startHI != null && p.startHI !== '' ? esc(W.fmtHI(+p.startHI)) : ''}">
@@ -370,7 +444,7 @@ function postHtml() {
     ${c.approved ? '' : `<p class="note warn">This course's ratings haven't been checked by an organiser yet, so scores can't be posted to it.</p>`}
     <p class="note">${spec.tee.cr != null && spec.tee.slope ? `Course Rating ${esc(+(+spec.tee.cr).toFixed(1))} · Slope ${esc(spec.tee.slope)} · Par ${esc(spec.tee.par)}${spec.approx ? ' · no 9-hole rating for this nine, so half the 18-hole rating is used' : ''}` : `<span class="note warn">This tee has no Course Rating and Slope yet. ${isAdmin() || c.owner === user.uid ? 'Add them under Courses.' : 'Ask an organiser to add them under Courses.'}</span>`}</p>
     <label>How do you want to enter it?</label><div class="seg" id="pmode"><button type="button" data-mode="holes" class="${post.mode === 'holes' ? 'on' : ''}">Hole by hole</button><button type="button" data-mode="total" class="${post.mode === 'total' ? 'on' : ''}">Total only</button></div>
-    ${post.mode === 'holes' ? `<p class="note">Enter your strokes on each hole. <b>P</b> = picked up. Leave a hole empty if you didn't play it. The app brings any hole down to your maximum (net double bogey) for you.</p>
+    ${post.mode === 'holes' ? `<p class="note">Enter your strokes on each hole. <b>P</b> = picked up.${spec.holes === 9 ? ' All 9 holes must be played.' : " Leave a hole empty if you didn't play it."} The app brings any hole down to your maximum (net double bogey) for you.</p>
       <div class="grid">${spec.idx.map((h, i) => `<div class="h">Hole ${h}<small>Par ${spec.par[i]} · SI ${spec.si[i]}</small></div><input data-hole="${i}" inputmode="numeric" autocomplete="off" maxlength="2" value="${esc(g[i] ?? '')}" aria-label="Hole ${h} strokes"><div class="mx" id="mx${i}"></div>`).join('')}</div>`
       : `<label for="ptotal">Adjusted gross score (${spec.holes} holes)</label><input id="ptotal" inputmode="numeric" value="${esc(post.total)}">
       <p class="note">Total only: you must bring each hole down to its maximum yourself before adding up. Maximums for you today: <span id="maxes"></span></p>`}
@@ -396,7 +470,7 @@ async function postCalc() {
   const hiB = W.computeRecord(prev.filter(x => x.date <= s.date), { startHI: prof && prof.startHI }).working;
   if (post.mode === 'holes') {
     const a = W.adjustScore(s.gross.map(x => Number.isNaN(x) ? null : x), s.par, s.si, hiB, s.tee);
-    s.gross.forEach((g, i) => { const e = $('mx' + i); if (!e) return; e.textContent = g == null ? `net par ${a.netPar[i]}` : `max ${a.cap[i]}`; e.className = 'mx' + (g != null && a.adj[i] !== g ? ' hit' : '') });
+    s.gross.forEach((g, i) => { const e = $('mx' + i); if (!e) return; e.textContent = g == null && s.holes === 18 ? `net par ${a.netPar[i]}` : `max ${a.cap[i]}`; e.className = 'mx' + (g != null && a.adj[i] !== g ? ' hit' : '') });
   } else { const a = W.adjustScore(s.par.map(() => 0), s.par, s.si, hiB, s.tee); const m = $('maxes'); if (m) m.textContent = a.cap.map((x, i) => `${s.idx[i]}: ${x}`).join(' · ') }
   const errs = W.checkScore(s, hiB).filter(e => !/every hole|at least|Enter the total|whole numbers/.test(e) || ($('perr').dataset.tried === '1'));
   if (s.date > today()) errs.push("The date can't be in the future.");
@@ -498,6 +572,9 @@ document.addEventListener('input', e => { const t = e.target;
 document.addEventListener('change', async e => { const t = e.target;
   if (t.id === 'pcourse') { post.course = t.value; post.tee = null; post.play = null; render() }
   else if (t.id === 'ptee') { post.tee = t.value; render() }
+  else if ((t.id === 'kcourse' || t.id === 'ktee') && me()) { const k = calcKey(user.uid);
+    ls.set(k, t.id === 'kcourse' ? { course: t.value, tee: null } : { course: $('kcourse').value, tee: t.value });
+    const el = $('calc'); if (el) el.outerHTML = calcHtml(recOf(mine, me()).working, user.uid) }
   else if (t.id === 'pfor') { postFor = t.value || null; post.gross = {}; post.total = ''; post.marker = ''; render() } });
 document.addEventListener('click', async e => { const t = e.target.closest('button,[data-open],[data-course]') || e.target; const id = t.id;
   if (id === 'out') { await store.signOut(); user = null; P = {}; mine = []; others = {}; postFor = null; try { sessionStorage.removeItem('hc-skip-who') } catch {} render(); return }

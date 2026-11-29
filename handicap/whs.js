@@ -5,6 +5,7 @@
 //  - Score Differential = (113 / Slope) × (Adjusted Gross Score − Course Rating − PCC), to one decimal.
 //  - Adjusted Gross Score: each hole capped at net double bogey (par + 2 + strokes received, never more than par + 5
 //    when a player gets 4+ strokes on a hole); par + 5 before a Handicap Index exists. Holes not played count as net par.
+//  - Holes played (2024): a 9-hole score must have all 9 holes; an 18-hole one at least 14 (see minHoles).
 //  - Handicap Index = average of the lowest 8 of the most recent 20 differentials; fewer than 20 use the Rule 5.2a table.
 //  - Exceptional score reduction (−1 at 7.0–9.9 better than the Index, −2 at 10.0+), applied to the most recent 20.
 //  - Soft cap (half of any rise above 3.0 over the Low Handicap Index) and hard cap (5.0), once there are 20 scores.
@@ -106,8 +107,26 @@ export function adjustScore(gross, par, si, hi, tee) {
            gross: gross.reduce((a, g) => a + (g > 0 ? g : 0), 0), changed: adj.map((a, i) => gross[i] == null ? 'np' : a !== gross[i] ? 'cap' : '') };
 }
 
-/** fewest holes that must be played for a 9- or 18-hole score; and a player without an Index must finish every hole */
-export const minHoles = (holes, hasIndex) => !hasIndex ? holes : holes === 9 ? 7 : 14;
+/** fewest holes that must be played to post a 9- or 18-hole score.
+ *  WHS 2024 (Rule 2.2): a 9-hole score needs all 9 holes played (P for a pick-up still counts as played).
+ *  18 holes: a player without an Index must finish every hole; with one, 14 (holes not played count as net par, the 2020
+ *  method: the 2024 expected-score method for 10–17 holes isn't done here). Scores already posted with 7 or 8 of 9 holes
+ *  aren't rejected or changed: computeRecord still counts their missing holes as net par, as when they were posted. */
+export const minHoles = (holes, hasIndex) => holes === 9 ? 9 : !hasIndex ? holes : 14;
+
+/** Playing Handicap (WHS Appendix C): the allowance is applied to the unrounded Course Handicap, then rounded.
+ *  pct: 95 for individual stroke play. Returns null without a Course Handicap. */
+export function playingHandicap(ch, pct = 95) {
+  if (!ch || ch.raw == null) return null;
+  return r0(ch.raw * pct / 100);
+}
+
+/** The Handicap Index after each score that changed the record (one point per score, oldest first), the last n of them. */
+export function indexTrend(rec, n = 20) {
+  const out = [];
+  for (const h of rec.history || []) { if (out.length && out[out.length - 1].id === h.id) out.pop(); out.push({ id: h.id, date: h.date, hi: h.hi }) }
+  return out.slice(-n);
+}
 
 /** Score Differential for the holes played (not yet converted to 18 holes), unrounded. pcc is the 18-hole PCC value. */
 export function rawDifferential(ags, tee, holes, pcc = 0) {
@@ -146,7 +165,9 @@ export function checkScore(s, hiBefore) {
     else if (s.total > caps) out.push(`That's more than your maximum for these holes (${caps}). Bring each hole down to its maximum before adding up.`);
   } else {
     const played = s.gross.filter(g => g != null).length, need = minHoles(s.holes, hiBefore != null);
-    if (played < need) out.push(hiBefore == null
+    if (played < need) out.push(s.holes === 9
+      ? `A 9-hole score needs every hole played (P for a pick-up).`
+      : hiBefore == null
       ? `Enter a score for every hole (until you have a Handicap Index, every hole must be played).`
       : `Play at least ${need} of the ${s.holes} holes to post a ${s.holes}-hole score.`);
     if (s.gross.some(g => g != null && (g < 0 || g > 20 || !Number.isInteger(g)))) out.push('Hole scores must be whole numbers from 1 to 20 (or P for a pick-up).');
@@ -165,7 +186,7 @@ export function computeRecord(scores, opts = {}) {
   const start = opts.startHI != null && opts.startHI !== '' ? Math.min(+opts.startHI, MAX_HI) : null;
   const diffs = [];      // 18-hole Score Differentials: { ids:[…], date, diff (rounded), raw, esr (reductions applied) }
   const rows = [];       // one per score posted
-  const history = [];    // { date, hi, n } after each new differential
+  const history = [];    // { id (the score), date, hi, n } after each new differential
   let own = null, wait9 = null;
   const cur = () => own != null ? own : start;
 
@@ -218,13 +239,13 @@ export function computeRecord(scores, opts = {}) {
         if (cut) { diffs.slice(-20).forEach(x => { x.esr += cut }); row.esr = cut }
       }
       const had = own != null, now = indexNow(s.date);
-      if (now.hi != null) { own = now.hi; history.push({ date: s.date, hi: own, n: diffs.length }) }
+      if (now.hi != null) { own = now.hi; history.push({ id: s.id, date: s.date, hi: own, n: diffs.length }) }
       row.hiAfter = cur(); row.capped = now.capped || null;
       if (!had && own != null && wait9) {   // first Index just arrived: a 9 still waiting for a partner now counts with the expected score
         const e = r1(expected9(own)), v = r1(wait9.raw) + e, w = wait9.row;
         diffs.push({ ids: [wait9.id], date: s.date, raw: v, diff: r1(v), esr: 0, kind: '9+expected', expected: e });
         Object.assign(w, { waiting: false, diff: r1(v), kind: '9+expected', expected: e }); wait9 = null;
-        const n2 = indexNow(s.date); if (n2.hi != null) { own = n2.hi; history.push({ date: s.date, hi: own, n: diffs.length }) } row.hiAfter = own;
+        const n2 = indexNow(s.date); if (n2.hi != null) { own = n2.hi; history.push({ id: s.id, date: s.date, hi: own, n: diffs.length }) } row.hiAfter = own;
       }
     }
     rows.push(row);
