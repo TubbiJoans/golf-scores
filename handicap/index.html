@@ -317,7 +317,7 @@ function scorerHtml() {
 }
 function signInHtml() {
   return `<div class="panel"><h2>Sign in</h2><p class="note" style="margin:0 0 6px">The same username and password you use for scoring.</p>
-    <form id="signin"><label for="em">Username</label><input id="em" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e.g. bradley" required ${LOCAL ? 'list="demousers"' : ''}>
+    <form id="signin"><label for="em">Username</label><input id="em" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e.g. bradley.v" required ${LOCAL ? 'list="demousers"' : ''}>
     ${LOCAL ? `<datalist id="demousers">${DEMO_USERS.map(u => `<option value="${u}">`).join('')}</datalist>` : ''}
     <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" ${LOCAL ? '' : 'required'}>
     <button class="btn wide" type="submit">Sign in</button></form>

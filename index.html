@@ -1579,7 +1579,7 @@ function sparks({x,y,n,cols,pow,up=0,dx=0,round=false}){
     return{x:x*dpr,y:y*dpr,vx:Math.cos(a)*s+dx*dpr,vy:Math.sin(a)*s-up*dpr,g:(round?.18:.32)*dpr,dr:.975,life:round?1.9:3.2,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.35,
       w:(round?4+Math.random()*4:6+Math.random()*7)*dpr,h:(4+Math.random()*5)*dpr,c:cols[Math.random()*cols.length|0],round}}))}
 function pinForm(msg,role='scorer'){const a=role==='admin';return `<div class="panel"><h2 class="sec">${a?'Organiser sign-in':'Sign in to score'}</h2><p class="note" style="margin:0 0 10px">${msg}</p>
-  <form class="row pinf" data-role="${role}"><div style="flex-basis:100%"><label for="user-${role}">Your username</label><input id="user-${role}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${a?'e.g. bradley (empty: admin login)':'e.g. bradley (empty: scorer PIN)'}"></div>
+  <form class="row pinf" data-role="${role}"><div style="flex-basis:100%"><label for="user-${role}">Your username</label><input id="user-${role}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${a?'e.g. bradley.v (empty: admin login)':'e.g. bradley.v (empty: scorer PIN)'}"></div>
   <div><label for="pin-${role}">${a?'Password':'Password or scorer PIN'}</label><input id="pin-${role}" type="password" autocomplete="current-password" required></div><button class="btn" style="flex:0 0 auto">Unlock</button></form></div>`}
 const pairGet=()=>{if(LOCAL)try{const v=sessionStorage.getItem('gs-pair');if(v!==null)return JSON.parse(v)}catch{}return ls.get('gs-pair',null)};
 const pairSet=v=>{if(LOCAL)try{sessionStorage.setItem('gs-pair',JSON.stringify(v));return}catch{}ls.set('gs-pair',v)};
@@ -1997,7 +1997,7 @@ function renderSetup(){
     <button class="btn warn" id="clear" type="button">Clear all scores</button></div></div></fieldset>
   <div class="panel"><h2 class="sec">Organisers</h2>
     <div id="orgs">${orgsHtml()}</div>
-    <div class="row" style="margin-top:8px"><input id="orgadd" placeholder="Username, e.g. bradley" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Organiser username to add"><button class="btn ghost" id="orgaddb" type="button" style="flex:0 0 auto">Add</button></div>
+    <div class="row" style="margin-top:8px"><input id="orgadd" placeholder="Username, e.g. bradley.v" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Organiser username to add"><button class="btn ghost" id="orgaddb" type="button" style="flex:0 0 auto">Add</button></div>
     <div class="sfoot"><span>Signed in as <b>${esc(uname(user&&user.email||ADMIN))}</b></span><button class="btn ghost" id="out" type="button">Lock (sign out)</button></div></div>`;
   if(oa&&oaV){const n=$('orgadd');if(n){n.value=oaV;if(oaF)n.focus()}}
   showDraft();updArch();lockChanged();lockTick();
