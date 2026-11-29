@@ -468,7 +468,7 @@ function postHtml() {
     ${c.approved ? '' : `<p class="note warn">This course's ratings haven't been checked by an organiser yet, so scores can't be posted to it.</p>`}
     <p class="note">${spec.tee.cr != null && spec.tee.slope ? `Course Rating ${esc(+(+spec.tee.cr).toFixed(1))} · Slope ${esc(spec.tee.slope)} · Par ${esc(spec.tee.par)}${spec.approx ? ' · no 9-hole rating for this nine, so half the 18-hole rating is used' : ''}` : `<span class="note warn">This tee has no Course Rating and Slope yet. ${isAdmin() || c.owner === user.uid ? 'Add them under Courses.' : 'Ask an organiser to add them under Courses.'}</span>`}</p>
     <label>How do you want to enter it?</label><div class="seg" id="pmode"><button type="button" data-mode="holes" class="${post.mode === 'holes' ? 'on' : ''}">Hole by hole</button><button type="button" data-mode="total" class="${post.mode === 'total' ? 'on' : ''}">Total only</button></div>
-    ${post.mode === 'holes' ? `<p class="note">Enter your strokes on each hole. <b>P</b> = picked up.${spec.holes === 9 ? ' All 9 holes must be played.' : " Leave a hole empty if you didn't play it."} The app brings any hole down to your maximum (net double bogey) for you.</p>
+    ${post.mode === 'holes' ? `<p class="note">Enter your strokes on each hole. <b>P</b> (or 0) = picked up.${spec.holes === 9 ? ' All 9 holes must be played.' : " Leave a hole empty if you didn't play it."} The app brings any hole down to your maximum (net double bogey) for you.</p>
       <div class="grid">${spec.idx.map((h, i) => `<div class="h">Hole ${h}<small>Par ${spec.par[i]} · SI ${spec.si[i]}</small></div><input data-hole="${i}" inputmode="numeric" autocomplete="off" maxlength="2" value="${esc(g[i] ?? '')}" aria-label="Hole ${h} strokes"><div class="mx" id="mx${i}"></div>`).join('')}</div>`
       : `<label for="ptotal">Adjusted gross score (${spec.holes} holes)</label><input id="ptotal" inputmode="numeric" value="${esc(post.total)}">
       <p class="note">Total only: you must bring each hole down to its maximum yourself before adding up. Maximums for you today: <span id="maxes"></span></p>`}
@@ -588,8 +588,16 @@ document.addEventListener('submit', async e => { if (e.target.id !== 'signin') r
   const em = acct($('em').value), pw = $('pw').value;
   try { user = await store.signIn(em, pw); await loadAll(); view = me() || !isAdmin() ? 'me' : 'players'; if (isAdmin()) await loadEveryone(); render() }
   catch (err) { const c = err.code || ''; toast(/invalid-credential|wrong-password|user-not-found|invalid-login|invalid-email/.test(c) ? 'Wrong username or password' : /network/.test(c) ? 'No signal: signing in needs internet' : (err.message || c), 3500) } });
+// typing a hole's score moves on to the next hole (no tapping each box): P, 0 and 2-9 at once, two digits at once,
+// a lone 1 after a moment on a par 3 only (an ace there; on a par 4 or 5 it waits for the second digit or a tap); the last hole closes the keyboard
+let holeT = null;
+document.addEventListener('focusin', e => { const t = e.target; if (t.dataset && t.dataset.hole != null) setTimeout(() => { if (document.activeElement === t) t.setSelectionRange(0, t.value.length) }) });
+function holeNext(t, par) { clearTimeout(holeT); const v = t.value, go = () => { if (document.activeElement !== t || t.value !== v) return;
+    const n = document.querySelector(`input[data-hole="${+t.dataset.hole + 1}"]`); if (n) { n.focus(); n.setSelectionRange(0, n.value.length) } else t.blur() };
+  if (v.length === 2 || v === 'P' || /^[02-9]$/.test(v)) go(); else if (v === '1' && par === 3) holeT = setTimeout(go, 900) }
 document.addEventListener('input', e => { const t = e.target;
-  if (t.dataset.hole != null) { const k = gkey(); (post.gross[k] ??= {})[t.dataset.hole] = t.value.toUpperCase().replace(/[^0-9P]/g, ''); t.value = post.gross[k][t.dataset.hole]; postCalc() }
+  if (t.dataset.hole != null) { const k = gkey(); (post.gross[k] ??= {})[t.dataset.hole] = t.value.toUpperCase().replace(/[^0-9P]/g, ''); t.value = post.gross[k][t.dataset.hole]; postCalc();
+    if (['insertText', 'insertFromPaste', 'insertReplacementText'].includes(e.inputType)) holeNext(t, +(postSpec()?.spec.par[+t.dataset.hole])) }
   else if (t.id === 'ptotal') { post.total = t.value.replace(/\D/g, ''); t.value = post.total; postCalc() }
   else if (t.id === 'pmark') post.marker = t.value;
   else if (t.id === 'pdate') { post.date = t.value; postCalc() } });
