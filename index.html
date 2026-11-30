@@ -1135,7 +1135,7 @@ let dEdit=false,dPick=null,drawSel=new Set(ls.get('gs-draw2',[])),draft=null,sha
 let P=ROSTER.map(([n,l,h])=>({n,l,h})),R=structuredClone(DEF),S={},user=null,view='home',fs=null,au=null,db=null,auth=null,setupDirty=false;
 let ready=false,live=false,resSrc=null,hist=null,lastPop=null;
 let curHole=null;const stepOpen=new Set();   // Enter scores: the hole on show ({pid, h}; null = work it out again), entries with the − / + stepper open ("pid|key")
-const LOCAL=!firebaseConfig,APPV=5;let FMD=null;   // FMD: the format as last chosen (rounds/format); APPV: bumped when older app versions must update
+const LOCAL=!firebaseConfig,APPV=6;let FMD=null;   // FMD: the format as last chosen (rounds/format); APPV: bumped when older app versions must update
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch{}};
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
@@ -1167,18 +1167,20 @@ const fmtIcon=f=>f.key==='house'?'🏠':f.segs.length>1?'🎲':F[f.segs[0].f].ic
 // the three boxes under a team: the three formats of a 3-3-3, or the three thirds of a one-format round
 const segsOf=(RR=R)=>{const f=curFmt(RR);return f.segs.length>1?f.segs.map((s,i)=>({n:F[s.f].short,c:SEGC[i],fid:s.f,holes:s.holes})):E.THIRDS.map((h,i)=>({n:`Holes ${h[0]}–${h[2]}`,c:SEGC[i],fid:f.segs[0].f,holes:h}))};
 // the whole round, scored by the engine: pairs become its teams, and the groups are the tee groups the teams were sent out in
-// Official Emirates Golf Federation ratings for Al Sifah (18-hole figures; the course is its 9 holes played twice). Ladies play Red.
-const TEES={black:['Black',74.0,127],blue:['Blue',72.6,125],white:['White',71.0,122],yellow:['Yellow',68.6,116],redm:['Red',66.7,112],red:['Red',71.6,121]},MEN_TEES=['black','blue','white','yellow','redm'];   // redm: men off the reds, estimated from the men's tees (no official men's rating for Red)
+// Al Sifah ratings as in the GHIN app (18-hole figures; the course is its 9 holes played twice). Men pick a tee; ladies play Red. redm: men off the reds.
+// TEES2: the older Emirates Golf Federation sheets (men's Red estimated), kept for rounds set up with them (hc.v 2), so their handicaps don't change.
+const TEES={black:['Black',74.2,127],blue:['Blue',72.6,125],white:['White',71.0,123],yellow:['Yellow',68.6,120],redm:['Red',66.6,118],red:['Red',71.6,121]},MEN_TEES=['black','blue','white','yellow','redm'];
+const TEES2={black:['Black',74.0,127],blue:['Blue',72.6,125],white:['White',71.0,122],yellow:['Yellow',68.6,116],redm:['Red',66.7,112],red:['Red',71.6,121]},HCV=3,teesOf=RR=>RR&&RR.hc&&RR.hc.v===2?TEES2:TEES;
 const hcOn=RR=>!!(RR&&RR.hc&&RR.hc.v>=2),menTee=RR=>RR&&RR.hc&&TEES[RR.hc.tee]&&RR.hc.tee!=='red'?RR.hc.tee:'white';
 const rosterOf=nm=>findP(nm)||null;   // pair boxes hold the short name (sugName); findP resolves full name, short name or first name
 const ladyIn=(p,k)=>p['w'+k]!=null?!!p['w'+k]:!!rosterOf(p['p'+k])?.w;   // an archived round keeps who played off Red
-const ch9=(h,tee,par9)=>{const t=TEES[tee]||TEES.white;return (+h||0)/2*t[2]/113+(t[1]/2-par9)};
+const ch9=(h,tee,par9,TT=TEES)=>{const t=TT[tee]||TT.white;return (+h||0)/2*t[2]/113+(t[1]/2-par9)};
 function calcI(RR,SS){const ps=RR.pairs||[],real=ps.filter(x=>x.p1||x.p2);
   const groups=teeGroups(real,is3).map(g=>({teams:g.xs.map(x=>x.id),tee:g.hole}));ps.forEach(p=>{if(!real.includes(p))groups.push({teams:[p.id],tee:1})});
   const sc={};ps.forEach(p=>sc[p.id]={v:(SS&&SS[p.id])||{},t:{}});
   return{round:{par:(RR.par||DEF.par).map(v=>+v||4),si:RR.si||DEF.si,format:curFmt(RR),three:RR.three,tsize:RR.tsize,groups,
     teams:ps.map(p=>({id:p.id,name:teamName(p),players:[{n:pn(p,'a'),h:p.h1,k:1},{n:pn(p,'b'),h:p.h2,k:2},...(is3(p)?[{n:pn(p,'c'),h:p.h3,k:3}]:[]),...(is4(p)?[{n:pn(p,'d'),h:p.h4,k:4}]:[]),...(is5(p)?[{n:pn(p,'e'),h:p.h5,k:5}]:[])]
-      .map(q=>{const{k,...x}=q;return hcOn(RR)?{...x,ch:ch9(x.h,ladyIn(p,k)?'red':menTee(RR),(RR.par||DEF.par).reduce((a,v)=>a+(+v||4),0))}:x})}))},sc}}
+      .map(q=>{const{k,...x}=q;return hcOn(RR)?{...x,ch:ch9(x.h,ladyIn(p,k)?'red':menTee(RR),(RR.par||DEF.par).reduce((a,v)=>a+(+v||4),0),teesOf(RR))}:x})}))},sc}}
 const calc=(RR=R,SS=S)=>{const i=calcI(RR,SS);return E.compute(i.round,i.sc)},calcIn=(RR,SS)=>calcI(RR,SS).round;
 // one team's card, in the shape the screens draw. X = calc() when the caller already has it.
 function card(p,RR=R,SS=S,X){X=X||calc(RR,SS);const T=X.teams[p.id],k=X.kind,ptsK=k==='pts'||k==='mstab',sg=segsOf(RR);
@@ -1962,7 +1964,7 @@ function renderSetup(){
   <fieldset class="lk" id="lk-round"><div class="panel"><h2 class="sec">Round</h2><div class="row">
     <div><label for="t-title">Title</label><input id="t-title" value="${esc(rTitle())}"></div>
     <div><label for="t-course">Course</label><input id="t-course" value="${esc(R.course)}"></div>
-    <div><label for="t-tee">Men's tees</label><select id="t-tee">${MEN_TEES.map(k=>`<option value="${k}"${menTee(R)===k?' selected':''}>${TEES[k][0]} ${TEES[k][1].toFixed(1)}/${TEES[k][2]}</option>`).join('')}</select></div>
+    <div><label for="t-tee">Men's tees</label><select id="t-tee">${MEN_TEES.map(k=>`<option value="${k}"${menTee(R)===k?' selected':''}>${teesOf(R)[k][0]} ${teesOf(R)[k][1].toFixed(1)}/${teesOf(R)[k][2]}</option>`).join('')}</select></div>
     <div class="ttime"><label for="t-time">Tee-off time</label><div class="tt"><input id="t-time" type="time" value="${esc(R.time||'')}"><button class="btn ghost" id="t-time-x" type="button" aria-label="Clear the tee-off time">Clear</button></div></div></div>
 </div>
   <div class="panel"><h2 class="sec">Random team draw</h2>
@@ -2648,7 +2650,7 @@ $('v-setup').addEventListener('click',async e=>{const t=e.target.closest('button
       return o});
     const par=[...document.querySelectorAll('[data-par]')].map(i=>Math.min(7,Math.max(3,parseInt(i.value)||4))),si=[...document.querySelectorAll('[data-si]')].map(i=>parseInt(i.value)||0);
     if(new Set(si).size!==9||si.some(v=>v<1||v>18)){shareNext=false;tsizeNext=null;toast('Each hole needs its own SI (1–18). Check the course card.');return}
-    try{t.disabled=true;const savedTs=(tsizeNext??R.tsize)===4?4:undefined;const tee=MEN_TEES.includes($('t-tee')?.value)?$('t-tee').value:menTee(R),anyS=R.pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null)),hc=anyS&&!hcOn(R)?R.hc:{v:2,tee},teeKept=anyS&&!hcOn(R)&&tee!==menTee(R);
+    try{t.disabled=true;const savedTs=(tsizeNext??R.tsize)===4?4:undefined;const tee=MEN_TEES.includes($('t-tee')?.value)?$('t-tee').value:menTee(R),anyS=R.pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null)),hc=anyS&&!hcOn(R)?R.hc:{v:anyS?R.hc.v:HCV,tee},teeKept=anyS&&!hcOn(R)&&tee!==menTee(R);
       if(hc&&!LOCAL)fs.setDoc(fs.doc(db,'rounds','format'),{appv:APPV},{merge:true}).catch(()=>{});   // older phones see "update now" before they score this round
       await saveRound({title:$('t-title').value.trim(),course:$('t-course').value.trim(),time:$('t-time').value||'',par,si,pairs:assignTees(pairs),...(hc?{hc}:{}),...(fmtOK(R.fmt)?{fmt:R.fmt}:{}),...(R.three?{three:R.three}:{}),...(savedTs?{tsize:4}:{})});tsizeNext=null;setupDirty=false;{const rr=calcIn({...R,pairs,tsize:savedTs},{}),bad=rr.teams.length>=2&&curFmt().segs.map(x=>E.suits(x.f,rr)).find(r=>!r.ok);toast((bad?`Setup saved. But ${curFmt().name} doesn’t suit these teams (${bad.why.toLowerCase()}): choose another format.`:'Setup saved')+(teeKept?(bad?' ':'. ')+'Scores are already in on the old handicaps, so the tee change was not applied. Pick it again when you set up the next round.':''),bad&&teeKept?9000:bad||teeKept?6000:2400)}fmtDraw();
       if(shareNext){shareNext=false;sharedIds=pairs.map(p=>p.id).join();Object.assign(fsel,{flow:'pick',open:true,res:null,note:''});showDraft();fmtDraw();const d=$('fmtp');if(d)d.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}}
@@ -2681,13 +2683,17 @@ async function start(){
     au.onAuthStateChanged(auth,u=>{user=u&&u.email?u:null;if(user)teamCheck(scFresh);else eform=null;render()});
     fs.onSnapshot(fs.doc(db,'rounds','organisers'),d=>{const was=isAdmin();ORGS=orgsClean(d.exists()?d.data().emails:[]);if(was!==isAdmin())render();else{const o=$('orgs');if(o)o.innerHTML=orgsHtml()}},()=>{});
     const slow=setTimeout(()=>net('off'),10000);setTimeout(()=>{ready=true},8000);
+    // an organiser phone on an older version lowered rounds/format appv: older phones must still be told to update (they don't know the men's Red
+    // or the GHIN ratings). Checked when either the format or the round arrives, whichever comes second.
+    let FAPPV=null;const appvUp=()=>{if(FAPPV!=null&&FAPPV<APPV&&isAdmin()&&hcOn(R)&&(R.hc.v>=3||R.hc.tee==='redm')){const was=FAPPV;FAPPV=APPV;fs.setDoc(fs.doc(db,'rounds','format'),{appv:APPV},{merge:true}).catch(()=>{if(FAPPV===APPV)FAPPV=was})}};   // a failed write (offline) is tried again on the next round update
     fs.onSnapshot(fs.doc(db,'rounds','setup-lock'),d=>{lockSet(d.exists()?d.data():null);lockChanged()},()=>{});
     fs.onSnapshot(fs.doc(db,'rounds','roster'),s=>{const d=s.exists()&&s.data().players;if(Array.isArray(d)&&d.length){P=d;render('roster')}},()=>{});
-    fs.onSnapshot(fs.doc(db,'rounds','format'),d=>{const x=d.exists()?d.data():{};FMD=fmtOK(x.fmt)?x.fmt:null;if(x.appv>APPV)needUpdate();else if((x.appv||0)<APPV&&isAdmin()&&hcOn(R)&&R.hc.tee==='redm')fs.setDoc(fs.doc(db,'rounds','format'),{appv:APPV},{merge:true}).catch(()=>{});   // an organiser phone on an older version lowered it: older phones must still be told to update (they don't know the men's Red)
+    fs.onSnapshot(fs.doc(db,'rounds','format'),d=>{const x=d.exists()?d.data():{};FMD=fmtOK(x.fmt)?x.fmt:null;FAPPV=x.appv||0;if(FAPPV>APPV)needUpdate();else appvUp();
     if(FMD&&!fmtOK(R.fmt)){R.fmt=FMD;render('round')}},()=>{});
     eclFollow();
     fs.onSnapshot(fs.doc(db,'rounds','current'),{includeMetadataChanges:true},s=>{
       if(s.exists())R={...structuredClone(DEF),...s.data()};if(!fmtOK(R.fmt)&&FMD)R.fmt=FMD;   // an older app saved Setup and dropped the format: put it back
+      appvUp();
       if(!s.metadata.fromCache){clearTimeout(slow);net('live');teamCheck(scFresh)}render('round')},e=>{net('off');toast('Cannot load round: '+e.code)});
     fs.onSnapshot(fs.collection(db,'scores'),{includeMetadataChanges:true},q=>{
       scFresh=!q.metadata.fromCache;const n={},c={};q.forEach(d=>{const x=d.data();n[d.id]={...(x.s||{})};if(x.by||x.req)c[d.id]={...(x.by?{by:x.by}:{}),...(x.req?{req:x.req}:{})}});C=c;

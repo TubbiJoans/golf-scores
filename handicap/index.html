@@ -119,7 +119,7 @@ input:focus,select:focus{outline:2px solid var(--g2);outline-offset:1px}
 </style>
 </head>
 <body>
-<header class="top"><a href="../" id="back" aria-label="Back to the menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div><h1>Handicaps</h1><p id="sub">World Handicap System · Friday golf</p></div></header>
+<header class="top"><a href="../" id="back" aria-label="Back to the menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div><h1>Handicaps</h1><p id="sub">Friday golf · unofficial handicaps</p></div></header>
 <nav class="tabs" id="tabs"></nav>
 <script>// back to the menu: step back when we came from it (so phone-back doesn't bounce between the two pages), otherwise load it
 document.getElementById('back').addEventListener('click', e => { try { if (history.length > 1 && document.referrer && new URL(document.referrer).href.split('#')[0] === new URL('../', location.href).href) { e.preventDefault(); history.back() } } catch {} });</script>
@@ -146,21 +146,22 @@ const uname = e => String(e || '').replace(/@sifah\.golf$/i, '');
 const orgsClean = a => Array.isArray(a) ? a.filter(x => typeof x === 'string').map(acct).filter(x => x !== SCORER) : [];
 let ORGS = [];
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
-// Official ratings: Emirates Golf Federation course handicap tables for Al Sifah Resort Golf Club. Those are 18-hole figures for the
-// nine played twice (par 72); a 9-hole round uses half the Course Rating and the same Slope (doubled again for "18 holes, twice round").
-// Black 74.0/127, Blue 72.6/125, White 71.0/122, Yellow 68.6/116 are the men's; Red 71.6/121 is the ladies'. There is no men's Red sheet:
-// 66.7/112 is estimated from the men's tees (the same figure the scores app uses: 33.35 for 9 holes). Both are called "Red"; g says whose rating it is,
-// and a player sees the one for them (the ♀ on the players list in the scores app's Setup).
-// The printed tables leave out (Course Rating - Par); the WHS formula here includes it, so they can differ by a shot or more.
-const SIFAH_TEES = [['black', 'Black', 74.0, 127], ['blue', 'Blue', 72.6, 125], ['white', 'White', 71.0, 122], ['yellow', 'Yellow', 68.6, 116], ['red', 'Red', 71.6, 121, 'w'], ['redm', 'Red', 66.7, 112, 'm']]
-  .map(([id, name, cr18, slope, g]) => ({ id, name, cr: Math.round(cr18 / 2 * 100) / 100, slope, ...(g ? { g } : {}) }));
-// a Jebel Sifah saved before the men's Red: its ladies-only Red gets the new name and the men's Red is added
-const sifahNow = c => { if (!c || c.id !== 'jebel-sifah' || c.tees.some(t => t.id === 'redm')) return c;
-  const red = c.tees.find(t => t.id === 'red' && /ladies/i.test(t.name)); if (!red) return c;
-  const men = c.tees.find(t => t !== red && /red/i.test(t.name) && /\bmen\b/i.test(t.name));
-  return { ...c, tees: [...c.tees.map(t => t === red ? { ...t, name: 'Red', g: 'w' } : t === men ? { ...t, name: 'Red', g: 'm' } : t),
-    ...(men ? [] : [{ id: 'redm', name: 'Red', cr: 33.35, slope: 112, front: null, back: null, g: 'm' }])] } };
-const JEBEL = { id: 'jebel-sifah', name: 'Jebel Sifah', holes: 9, par: [4,4,5,4,5,3,4,3,4], si: [13,1,5,15,9,11,3,17,7], tees: SIFAH_TEES, owner: 'admin' };
+// Al Sifah ratings as the GHIN app gives them (they replace the older Emirates Golf Federation sheets: men's Black 74.0, White /122,
+// Yellow /116, and an estimated men's Red 66.7/112). 18-hole figures for the nine played twice (par 72); a 9-hole round uses half the
+// Course Rating and the same Slope (doubled again for "18 holes, twice round"). Every tee has a men's and a ladies' rating; g says whose
+// it is, and a player sees only theirs (the ♀ on the players list in the scores app's Setup). Someone not on the list sees both, told
+// apart by their ratings. The ids of the older tees are kept (black…yellow and redm for men, red for ladies), so a remembered tee still works.
+const SIFAH_TEES = [['black', 'Black', 74.2, 127, 'm'], ['blue', 'Blue', 72.6, 125, 'm'], ['white', 'White', 71.0, 123, 'm'], ['yellow', 'Yellow', 68.6, 120, 'm'], ['redm', 'Red', 66.6, 118, 'm'],
+  ['blackw', 'Black', 77.0, 127, 'w'], ['bluew', 'Blue', 78.8, 129, 'w'], ['whitew', 'White', 76.8, 126, 'w'], ['yelloww', 'Yellow', 74.0, 123, 'w'], ['red', 'Red', 71.6, 121, 'w']]
+  .map(([id, name, cr18, slope, g]) => ({ id, name, cr: Math.round(cr18 / 2 * 100) / 100, slope, front: null, back: null, g }));
+// a Jebel Sifah saved with the older ratings gets these tees; any other tee an organiser added is kept after them (except an older
+// hand-made "Red (men)" or "Red (ladies)", which these replace).
+// Rounds already posted keep the rating they were played off (each score carries its own copy of the tee).
+const SIFAH_IDS = new Set(SIFAH_TEES.map(t => t.id));
+// tv 2 marks a course already on these tees, so the organiser's later edits (or a tee they removed) are left alone.
+const sifahNow = c => !c || c.id !== 'jebel-sifah' || c.tv === 2 ? c
+  : { ...c, tv: 2, tees: [...SIFAH_TEES, ...c.tees.filter(t => !SIFAH_IDS.has(t.id) && !/^red\b.*\b(men|ladies)\b/i.test(t.name))] };
+const JEBEL = { id: 'jebel-sifah', tv: 2, name: 'Jebel Sifah', holes: 9, par: [4,4,5,4,5,3,4,3,4], si: [13,1,5,15,9,11,3,17,7], tees: SIFAH_TEES, owner: 'admin' };
 const TEE_COLOURS = [['Black', '⚫'], ['Blue', '🔵'], ['White', '⚪'], ['Yellow', '🟡'], ['Red', '🔴'], ['Gold', '🟠'], ['Green', '🟢']];
 const teeDot = name => { const n = String(name || '').toLowerCase(), m = TEE_COLOURS.find(([c]) => n.includes(c.toLowerCase())); return m ? m[1] + ' ' : '' };
 const DEMO_COURSES = [   // Jebel Sifah with its official ratings; Ghala's are made-up examples so the demo has an 18-hole course
@@ -562,7 +563,7 @@ async function submitPost() {
 function coursesHtml() {
   if (editCourse) return courseFormHtml(editCourse);
   return `<div class="panel"><h2>Courses</h2><p class="note" style="margin:0">Course Rating and Slope come from the course's scorecard or the national association. They decide how hard each course counts, so they need to be the official numbers.</p>
-    <ul class="plist" style="margin-top:8px">${C.map(c => `<li data-course="${esc(c.id)}"><span>${esc(c.name)}<small>${esc(c.holes)} holes · ${c.tees.map(t => `${teeDot(t.name)}${esc(t.name)} ${t.cr != null && t.slope ? `${esc((+t.cr).toFixed(1))}/${esc(t.slope)}` : '(no rating)'}`).join(' · ')}${c.approved ? '' : ' · <b>ratings not checked yet</b>'}</small></span><span class="chip">${isAdmin() || c.owner === user.uid ? 'Edit' : 'View'}</span></li>`).join('')}</ul>
+    <ul class="plist" style="margin-top:8px">${C.map(c => `<li data-course="${esc(c.id)}"><span>${esc(c.name)}<small>${esc(c.holes)} holes · ${c.tees.map(t => `${teeDot(t.name)}${esc(t.name)}${t.g === 'w' ? ' ♀' : ''} ${t.cr != null && t.slope ? `${esc((+t.cr).toFixed(1))}/${esc(t.slope)}` : '(no rating)'}`).join(' · ')}${c.approved ? '' : ' · <b>ratings not checked yet</b>'}</small></span><span class="chip">${isAdmin() || c.owner === user.uid ? 'Edit' : 'View'}</span></li>`).join('')}</ul>
     <button class="btn ghost wide" id="cadd" type="button">+ Add a course</button>
     <p class="note">Anyone can add a course they played; organisers can correct any course. Rounds already posted keep the ratings they were posted with.</p></div>`;
 }
@@ -576,7 +577,7 @@ function courseFormHtml(c) {
     <h3>Par and stroke index</h3>${nines.map(o => `<div class="parsi"><span>Hole</span>${[...Array(9)].map((_, i) => `<span style="text-align:center">${o + i + 1}</span>`).join('')}
       <span>Par</span>${[...Array(9)].map((_, i) => `<input data-par="${o + i}" inputmode="numeric" value="${esc(c.par[o + i] ?? '')}" aria-label="Par hole ${o + i + 1}">`).join('')}
       <span>SI</span>${[...Array(9)].map((_, i) => `<input data-si="${o + i}" inputmode="numeric" value="${esc(c.si[o + i] ?? '')}" aria-label="Stroke index hole ${o + i + 1}">`).join('')}</div>`).join('')}
-    <h3>Tees</h3>${c.tees.map((t, k) => `<div class="tee" data-tee="${k}"><b>${teeDot(t.name) || '⛳ '}${esc(t.name || 'New tee')}</b><div class="row"><div><label>Tee name</label><input data-t="name" value="${esc(t.name)}"></div>
+    <h3>Tees</h3>${c.tees.map((t, k) => `<div class="tee" data-tee="${k}"><b>${teeDot(t.name) || '⛳ '}${esc(t.name || 'New tee')}${t.g === 'w' ? ' ♀' : ''}</b><div class="row"><div><label>Tee name</label><input data-t="name" value="${esc(t.name)}"></div>
       <div><label>Course Rating${c.holes === 9 ? ' (9 holes)' : ''}</label><input data-t="cr" inputmode="decimal" value="${esc(t.cr ?? '')}" placeholder="e.g. ${c.holes === 9 ? '35.4' : '71.2'}"></div>
       <div><label>Slope</label><input data-t="slope" inputmode="numeric" value="${esc(t.slope ?? '')}" placeholder="55–155"></div></div>
       ${c.holes === 18 ? `<details ${t.front || t.back ? 'open' : ''} style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:var(--mut)">9-hole ratings (optional, for front or back 9 rounds)</summary><div class="row"><div><label>Front 9 rating / slope</label><div class="row"><input data-t="fcr" inputmode="decimal" value="${esc(t.front?.cr ?? '')}" placeholder="rating"><input data-t="fsl" inputmode="numeric" value="${esc(t.front?.slope ?? '')}" placeholder="slope"></div></div>
