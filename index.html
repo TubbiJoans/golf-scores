@@ -570,8 +570,8 @@ label{font-size:14px}
 .resume small.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;margin-right:6px;vertical-align:1px;animation:blink 1.6s ease-in-out infinite}
 .resume .go{flex:none;background:var(--g);color:#fff;font-weight:700;font-size:15px;border-radius:99px;padding:10px 16px}
 .hmfoot{text-align:center;color:var(--mut);font-size:13px;margin:6px 0 0}
-.hmend{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;margin-top:2px}.hmend .appr{margin:0}
-body:has(#v-home.show) main{padding-bottom:16px}#v-home{gap:10px}#v-home .tile{min-height:78px;padding-top:12px;padding-bottom:12px}#v-home .tile.st{min-height:60px;padding-top:8px;padding-bottom:8px}   /* the menu fits one screen: theme switch and About on one line, little space below */
+.hmend{display:flex;flex-direction:column;align-items:center;gap:0;margin-top:2px}.hmend .appr{margin:0}.hmend .hmabout{min-height:44px;padding:6px 12px}
+body:has(#v-home.show) main{padding-bottom:12px}#v-home{gap:10px}#v-home .tile{min-height:78px;padding-top:12px;padding-bottom:12px}#v-home .tile.st{min-height:60px;padding-top:8px;padding-bottom:8px}   /* the menu fits one screen: theme switch in the middle, About under it, little space below */
 .hmabout{justify-self:center;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;padding:10px 12px;min-height:44px;cursor:pointer}
 .appr{justify-self:center;display:inline-flex;gap:2px;padding:4px;border-radius:99px;background:var(--track);margin:0 0 6px}
 .appr button{border:0;background:none;border-radius:99px;min-height:36px;padding:0 13px;font:600 12.5px Inter,system-ui,sans-serif;color:var(--mut);cursor:pointer}
