@@ -290,7 +290,9 @@ const foldN = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLo
 const rosterOfLogin = email => { const e = String(email || '').toLowerCase(), u = e && e !== ADMIN && e !== SCORER ? uname(e) : ''; return u ? roster.find(x => x.user === u) || null : null };
 const ladyOf = uid => { const byLogin = rosterOfLogin(user && uid === user.uid ? user.email : P[uid]?.email); if (byLogin) return byLogin.w;
   const n = foldN(P[uid]?.name); if (!n) return null;
-  const full = roster.filter(x => foldN(x.full) === n), hits = full.length ? full : roster.filter(x => foldN(x.name) === n);
+  // the list keeps surnames short ("Bradley V"); a record named with the full surname still matches
+  const short = x => { const f = foldN(x.n), l = foldN(x.l).replace(/ /g, ''); return !!l && n.startsWith(f + ' ') && n.slice(f.length + 1).replace(/ /g, '').startsWith(l) };
+  const full = roster.filter(x => foldN(x.full) === n || short(x)), hits = full.length ? full : roster.filter(x => foldN(x.name) === n);
   return hits.length && hits.every(x => x.w === hits[0].w) ? hits[0].w : null };   // not on the list, or a shared first name with different marks: unknown
 const teesFor = (c, uid) => { const w = uid ? ladyOf(uid) : null; return c.tees.filter(t => !t.g || w == null || (t.g === 'w') === w) };
 const teeName = (t, list) => list.some(x => x !== t && x.name === t.name) && t.cr != null && t.slope ? `${t.name} ${(+t.cr).toFixed(1)}/${t.slope}` : t.name;

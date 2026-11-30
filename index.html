@@ -570,6 +570,7 @@ label{font-size:14px}
 .resume small.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;margin-right:6px;vertical-align:1px;animation:blink 1.6s ease-in-out infinite}
 .resume .go{flex:none;background:var(--g);color:#fff;font-weight:700;font-size:15px;border-radius:99px;padding:10px 16px}
 .hmfoot{text-align:center;color:var(--mut);font-size:13px;margin:6px 0 0}
+.hmabout{justify-self:center;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;padding:10px 12px;min-height:44px;cursor:pointer}
 .appr{justify-self:center;display:inline-flex;gap:2px;padding:4px;border-radius:99px;background:var(--track);margin:0 0 6px}
 .appr button{border:0;background:none;border-radius:99px;min-height:36px;padding:0 13px;font:600 12.5px Inter,system-ui,sans-serif;color:var(--mut);cursor:pointer}
 .appr button.on{background:var(--chip);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
@@ -1119,6 +1120,7 @@ const uname=e=>String(e||'').replace(/@sifah\.golf$/i,'');
 const orgsClean=a=>Array.isArray(a)?[...new Set(a.filter(x=>typeof x==='string').map(acct).filter(x=>x!==EMAIL&&/^[^@\s]+@[^@\s]+$/.test(x)))].slice(0,30):[];
 const isAdmin=()=>!!user&&(String(user.email||'').toLowerCase()===ADMIN||ORGS.includes(String(user.email||'').toLowerCase()));
 const DEF={title:'Friday Golf',course:'Jebel Sifah · Front 9',par:[4,4,5,4,5,3,4,3,4],si:[13,1,5,15,9,11,3,17,7],pairs:[]};
+// made-up players for the demo (the live list comes from the database)
 const ROSTER=[["Abs", "Al Rashid", 28], ["Adrian", "Carter", 28], ["Alan", "Hayes", 26.2], ["Bradley", "Vos", 19], ["Chris", "MacLeod", 22], ["Elizabeth", "Stone", 36], ["Emma", "Fisher", 36], ["Fiona", "Hart", 36], ["Frans", "Klein", 22], ["Freek", "van Berg", 28], ["Gay", "Carter", 36], ["Gerry", "Wade", 10], ["Heiderose", "Moss", 31], ["Hudson", "Kerr", 14], ["Iain", "Walsh", 23], ["Jaime", "Kerr", 36], ["James", "Turner", 15], ["Jenna", "Vos", 36], ["Johnny", "Andrews", 28], ["Neil", "McKenna", 28], ["Ninien", "Brooks", 30], ["Petra", "Marsh", 31.4], ["Saif", "Al Hadi", 28], ["Sheldon", "Kerr", 18], ["Stephen", "Mills", 28], ["Tim", "Fisher", 10], ["Vanessa", "Jones", 21], ["Willie", "Foster", 28], ["Yvonne", "Gray", 30], ["Jonathan", "Gray", 25], ["Ben", "Mills", 28], ["Mark", "Gerber", 28], ["Esther", "Groen", 28], ["Erwen", "De La Rosa", 18], ["Fred", "van Noord", 28], ["Brian", "Wells", 26], ["Jenny", "Wells", 36], ["Ed", "Palmer", 28], ["Jan-Willen", "van Leer", 18.5], ["Kamil", "Webb", 28], ["Gina", "Sato", 25], ["Cristian", "Sato", 15], ["Chantal", "Visser", 36], ["Chon", "Hollis", 22]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1128,6 +1130,20 @@ const pkey=p=>(p.n+' '+(p.l||'')).trim();                       // unique player
 const lgf=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 // Once saved (Save players stores it as p.u) a player's username never changes, even when names on the list change later.
 const loginOf=(p,all)=>{if(p.u)return p.u;const fn=lgf(p.n),ln=lgf(p.l),taken=new Set(all.filter(y=>y!==p&&y.u).map(y=>y.u));if(!ln)return fn;const same=all.filter(y=>y!==p&&!y.u&&lgf(y.n)===fn).map(y=>lgf(y.l));let k=1;while(k<ln.length&&(same.some(l=>l.startsWith(ln.slice(0,k)))||taken.has(fn+'.'+ln.slice(0,k))))k++;return fn+'.'+ln.slice(0,k)};
+// Surnames are kept to the letters the username uses (Bradley Vos -> Bradley V; Sam Lee and Sam Lewis -> Sam Lee and Sam Lew),
+// so the players list, which anyone can read, never holds a full surname. Each player's username is fixed first, so logins don't change.
+const shortL=(p,all)=>{const l=lgf(p.l);if(!l)return '';const u=p.u||(lgf(p.n)?loginOf(p,all):''),k=u.includes('.')?u.slice(u.indexOf('.')+1):'',x=k&&l.startsWith(k)?k:l[0];return x[0].toUpperCase()+x.slice(1)};
+const shortA=(a,l)=>{const w=String(a).trim().split(/\s+/),sl=lgf(l);if(w.length<2||!sl)return a;for(let k=1;k<w.length;k++){const rest=lgf(w.slice(k).join(''));if(rest.length>sl.length&&rest.startsWith(sl))return w.slice(0,k).join(' ')+' '+l}return a};
+function shortNames(list){const c=list.map(p=>p.u||(lgf(p.n)?loginOf(p,list):'')),n=new Map();c.forEach(u=>u&&n.set(u,(n.get(u)||0)+1));
+  list.forEach((p,i)=>{if(c[i]&&n.get(c[i])===1)p.u=c[i]});const orig=list.map(p=>lgf(p.l)),canon=p=>{const u=String(p.u||'');return u.includes('.')&&lgf(p.l)===u.slice(u.indexOf('.')+1)};
+  list.forEach(p=>{if(p.l)p.l=shortL(p,list)});
+  for(let g=0;g<40;g++){const dup=list.map((p,i)=>orig[i].length>lgf(p.l).length&&list.some((q,j)=>j!==i&&fold(pkey(q))===fold(pkey(p))));
+    const grow=dup.map((d,i)=>d&&(!canon(list[i])||!list.some((q,j)=>j!==i&&dup[j]&&!canon(q)&&fold(pkey(q))===fold(pkey(list[i])))));
+    if(!grow.some(Boolean))break;list.forEach((p,i)=>{if(grow[i]){const x=orig[i].slice(0,lgf(p.l).length+1);p.l=x[0].toUpperCase()+x.slice(1)}})}
+  list.forEach(p=>{if(Array.isArray(p.a)&&p.l)p.a=[...new Set(p.a.map(a=>shortA(a,p.l)))]});return list}
+// a name typed or stored with the full surname ("Bradley Vos") is the player listed as "Bradley V"
+const aliasHit=(name,a)=>{const f=fold(name),w=fold(a).split(' ');if(w.length<2)return false;const h=w.slice(0,-1).join(' '),l=w[w.length-1];return l.length<=3&&f.startsWith(h+' ')&&f.slice(h.length+1).replace(/ /g,'').startsWith(l)};
+const shortHit=(name,p)=>{const f=fold(name),pn=fold(p.n),pl=fold(p.l).replace(/ /g,'');return !!pl&&f.startsWith(pn+' ')&&f.slice(pn.length+1).replace(/ /g,'').startsWith(pl)};
 let meC={P:null,n:-1,e:null,v:null};
 const meP=()=>{const e=user&&user.email?String(user.email).toLowerCase():'';if(meC.P===P&&meC.n===P.length&&meC.e===e)return meC.v;   // this login's player, from its username (worked out once per players list)
   const u=e&&e!==EMAIL&&e!==ADMIN?uname(e):'';meC={P,n:P.length,e,v:u?P.find(p=>loginOf(p,P)===u)||null:null};return meC.v};
@@ -1451,7 +1467,7 @@ function hcSync(){const k=user&&user.email&&String(user.email).toLowerCase()!==E
   if(!db){hcKey=null;return}
   const fail=()=>{if(hcKey===k){hcKey=null;hcFailAt=Date.now()}};
   try{fs.getDoc(fs.doc(db,'hcPlayers',k)).then(d=>{if(hcKey!==k)return;hcMe=d.exists()?d.data():null;render()}).catch(fail)}catch{fail()}}   // no profile: the app works as before
-const PKS=['p1','p2','p3','p4','p5'],isMe=nm=>{if(!nm)return false;const mp=meP();if(mp){const pl=findP(nm);if(!pl)return false;if(fold(nm)===fold(pl.n)&&P.filter(y=>fold(y.n)===fold(pl.n)).length>1)return false;return pkey(pl)===pkey(mp)}if(!hcMe||!hcMe.name)return false;const f=fold(hcMe.name);if(fold(nm)===f)return true;const pl=findP(nm);return !!pl&&fold(pkey(pl))===f},myTeamIn=p=>PKS.some(k=>isMe(p[k]));
+const PKS=['p1','p2','p3','p4','p5'],isMe=nm=>{if(!nm)return false;const mp=meP();if(mp){const pl=findP(nm);if(!pl)return false;if(fold(nm)===fold(pl.n)&&P.filter(y=>fold(y.n)===fold(pl.n)).length>1)return false;return pkey(pl)===pkey(mp)}if(!hcMe||!hcMe.name)return false;const f=fold(hcMe.name);if(fold(nm)===f)return true;const pl=findP(nm);return !!pl&&(fold(pkey(pl))===f||shortHit(hcMe.name,pl))},myTeamIn=p=>PKS.some(k=>isMe(p[k]));
 function render(kind){loadFeed();hcSync();
   $('title').textContent=rTitle();$('sub').textContent=R.course||'';
   if(view==='home')renderHome();
@@ -1489,7 +1505,16 @@ function renderHome(){const el=$('v-home');if(!el)return;
     +tile('pr','data-go="hist"','pr','Past rounds','Every Friday’s final standings')
     +tile('st','data-go="setup"','st','Setup',isAdmin()?'Organiser tools':'Organisers only')
     +(me?`<p class="hmfoot">Signed in as <b>${esc(me)}</b></p>`:'')
+    +'<button type="button" class="hmabout" data-about>About &amp; privacy</button>'
     +(()=>{const t=gsTheme.get();return `<div class="appr" role="group" aria-label="Appearance">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,n])=>`<button type="button" data-theme-set="${k}" aria-pressed="${t===k}"${t===k?' class="on"':''}>${n}</button>`).join('')}</div>`})()}
+function showAbout(){const m=$('modal');m.dataset.kind='about';m.innerHTML=`<div class="box rules"><h3>About</h3>
+<p>An unofficial app for Friday golf at Jebel Sifah, run by the players. It isn’t linked to the club or any golf body, and its handicaps aren’t official.</p>
+<h3>Privacy</h3><ul><li>Stored: names, usernames, Friday handicaps, and the scores and rounds posted. The public players list shows first names and the start of surnames.</li>
+<li>Anyone with the link can see live scores and the players list. Handicap records need a login.</li>
+<li>Kept on Google’s Firebase. No ads, no tracking, nothing sold.</li><li>To have your details removed, ask an organiser.</li></ul>
+<p class="note">Use at your own risk: the organisers aren’t responsible for mistakes in scores or handicaps.</p>
+<button class="btn" data-close type="button" style="width:100%;margin-top:12px">Got it</button></div>`;m.hidden=false;ovOpen('modal',()=>{m.hidden=true})}
+document.addEventListener('click',e=>{if(e.target.closest('[data-about]'))showAbout()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-theme-set]');if(!b)return;gsTheme.set(b.dataset.themeSet);
   b.parentNode.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
 function renderBoard(){
@@ -1958,7 +1983,7 @@ function renderSetup(){
   const el=$('v-setup');hcAllLoad();
   if(!isAdmin()){const me=user&&user.email&&user.email!==EMAIL;el.innerHTML=pinForm((me?`You're signed in as <b>${esc(uname(user.email))}</b>, which isn't an organiser. `:'')+'For organisers only.','admin')+(me?`<div class="sfoot"><span>Signed in as <b>${esc(uname(user.email))}</b></span><button class="btn ghost" id="out" type="button">Sign out</button></div>`:'');return}
   setupDirty=false;const oa=$('orgadd'),oaV=oa&&oa.value,oaF=!!oa&&document.activeElement===oa;
-  const keys=new Set(P.map(pkey));for(const k of[...drawSel])if(!keys.has(k))drawSel.delete(k);   // drop ticks for players no longer on the list
+  drawFix();
   const scored=R.pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null));
   el.innerHTML=`<div id="slock" class="slock" role="status" hidden></div>
   <fieldset class="lk" id="lk-round"><div class="panel"><h2 class="sec">Round</h2><div class="row">
@@ -2145,7 +2170,8 @@ let hcAll=null,hcAllAt=0;
 function hcAllLoad(){if(!isAdmin()||Date.now()-hcAllAt<60000)return;hcAllAt=Date.now();
   if(LOCAL){hcAll=Object.values(ls.get('hc-demo-P',{}));return}
   if(!db)return;try{fs.getDocs(fs.collection(db,'hcPlayers')).then(q=>{hcAll=[];q.forEach(d=>hcAll.push(d.data()));if(view==='setup'&&!setupDirty)renderSetup()}).catch(()=>{})}catch{}}
-const hcIdxOf=p=>{const f=fold(pkey(p)),u=lgf(p.n)?loginOf(p,P):'',x=(hcAll||[]).find(o=>o&&(fold(o.name)===f||u&&uname(String(o.email||'').toLowerCase())===u)&&typeof o.hi==='number');return x?x.hi:null};
+const hcIdxOf=p=>{const f=fold(pkey(p)),u=lgf(p.n)?loginOf(p,P):'',hs=(hcAll||[]).filter(o=>o&&typeof o.hi==='number');
+  const x=hs.find(o=>fold(o.name)===f||u&&uname(String(o.email||'').toLowerCase())===u),sh=x?[]:hs.filter(o=>shortHit(o.name,p));return x?x.hi:sh.length===1?sh[0].hi:null};
 const hcIdxHtml=p=>{const hi=hcIdxOf(p);return hi==null||Math.abs(hi-(+p.h||0))<.05?'':`<div class="hcidx">Handicap page: <b>${esc(fmtH(hi))}</b><button type="button" class="elink" data-puse="${esc(fmtH(hi))}">Use it</button></div>`};
 const akaHtml=a=>(a&&a.length)?`<div class="aka" data-pa="${esc(JSON.stringify(a))}">Also known as ${a.map(x=>`<span>${esc(x)}<button type="button" data-akarm="${esc(x)}" aria-label="Forget the name ${esc(x)}">×</button></span>`).join('')}</div>`:'';
 const dlistHtml=()=>[...P].sort((a,b)=>a.n.localeCompare(b.n)).map(p=>{const k=pkey(p),q=k.toLowerCase();return `<label class="chk" data-q="${esc(q)}" ${dq&&!q.includes(dq)?'hidden':''}><input type="checkbox" data-dp="${esc(k)}" ${drawSel.has(k)?'checked':''}><span>${esc(p.n)}<small>${esc(p.l)} · ${esc(fmtH(p.h))}</small></span></label>`}).join('');
@@ -2199,13 +2225,14 @@ function matchName(name){
   a=P.filter(p=>fold(sugName(p))===f);if(a.length)return sure(a);
   a=P.filter(p=>fold(p.n)===f);if(a.length)return sure(a);                                         // "Bradley"
   a=P.filter(p=>{const x=split(p);return x.gn===x.pn&&x.gl&&lStarts(x.pl,x.gl)});if(a.length)return sure(a);   // "Tim F", "Chris Mac"
+  a=P.filter(p=>(p.a||[]).some(x=>aliasHit(name,x)));if(a.length)return ask(a);                   // "Steve Mills", remembered as "Steve M": ask
   // not sure from here on: ask
   const tol=x=>x.length>=7?2:x.length>=4?1:0;
   a=P.filter(p=>{const x=split(p);return x.gn===x.pn&&x.gl});if(a.length){                          // right first name, other surname: "Ben Smith", "Jenna W"
     const c=a.filter(p=>{const x=split(p);return lev(x.gl,x.pl)<=tol(x.pl)});return ask(c.length?c:a)}
   a=P.filter(p=>{const x=split(p),g=NICK[x.gn]||x.gn;
     const nOK=g===x.pn||(g.length>=4&&g[0]===x.pn[0]&&lev(g,x.pn)<=tol(x.pn))||(w.length===1&&f.length>=3&&x.pn.startsWith(f));   // "Jan-Willem", "Jamie", "Steve", "Jen"
-    return nOK&&(!x.gl||lStarts(x.pl,x.gl)||lev(x.gl,x.pl)<=tol(x.pl))});if(a.length)return ask(a);
+    return nOK&&(!x.gl||lStarts(x.pl,x.gl)||lev(x.gl,x.pl)<=tol(x.pl)||(!!x.pl&&x.gl.replace(/ /g,'').startsWith(x.pl.replace(/ /g,''))))});if(a.length)return ask(a);
   a=P.filter(p=>{const pl=fold(p.l);return !!pl&&(f===pl||(w.length===2&&w[0].length===1&&w[1]===pl&&fold(p.n)[0]===w[0]))});   // "Kerr", "S Kerr"
   return ask(a)}
 function wlRun(){const list=parseWaList(wl.text);
@@ -2239,7 +2266,7 @@ function wlCands(q){const f=fold(q);if(!f)return [];const m=matchName(q),first=m
 function wlSugHtml(i,q){const c=wlCands(q);return c.length?c.map(p=>`<button class="btn" type="button" data-wlas="${i}" data-k="${esc(pkey(p))}">✓ ${esc(pkey(p))}<small>${esc(fmtH(p.h))}</small></button>`).join(''):''}
 // remember that this list name means this player, so the next pasted list ticks them straight away
 async function wlRemember(name,p){const nm=String(name||'').replace(/\s+/g,' ').trim();
-  if(!nm||[pkey(p),p.n,sugName(p),...(p.a||[])].some(x=>fold(x)===fold(nm))||/’s guest$/.test(nm))return false;
+  if(!nm||[pkey(p),p.n,sugName(p),...(p.a||[])].some(x=>fold(x)===fold(nm))||shortHit(nm,p)||/’s guest$/.test(nm))return false;
   if(lockOther()||lockLost())return false;
   const list=P.map(x=>x===p?{...x,a:[...(x.a||[]),nm]}:x);
   try{await savePlayers(list);P=list;const pl=$('players');                                         // show it in the Players panel too
@@ -2250,12 +2277,15 @@ async function wlAs(i,k){const r=wl.res,u=r&&r.unk[+i],p=P.find(x=>pkey(x)===k);
   wlTick(k);r.unk.splice(+i,1);wlDraw();wlSyncTicks();
   const kept=!u.guest&&await wlRemember(u.name,p);
   toast(kept?`${k} ticked. “${u.name}” will be recognised as ${p.n} next time.`:`${k} ticked.`,4000)}
-function wlSyncTicks(){const d=$('dlist');if(d)d.innerHTML=dlistHtml();const c=$('dcount');if(c)c.textContent=drawSel.size}
+function drawFix(){const keys=new Set(P.map(pkey));let ch=false;for(const k of[...drawSel])if(!keys.has(k)){drawSel.delete(k);ch=true;const m=P.filter(p=>shortHit(k,p));if(m.length===1)drawSel.add(pkey(m[0]))}if(ch)ls.set('gs-draw2',[...drawSel])}   // ticks for players no longer on the list go (one saved under a full surname follows the player)
+function wlSyncTicks(){drawFix();const d=$('dlist');if(d)d.innerHTML=dlistHtml();const c=$('dcount');if(c)c.textContent=drawSel.size}
 function wlTick(k){drawSel.add(k);ls.set('gs-draw2',[...drawSel]);if(!wl.res.ticked.includes(k))wl.res.ticked.push(k)}
 async function wlAdd(i,btn){const r=wl.res,u=r&&r.unk[+i];if(!u)return;
   const ni=document.querySelector(`[data-wln="${i}"]`),hi=document.querySelector(`[data-wlh="${i}"]`),name=(ni?ni.value:u.name).replace(/\s+/g,' ').trim(),hv=(hi?hi.value:'').trim();
   if(!name||(u.guest&&fold(name)===fold(u.name))){toast(u.guest?'Type the guest’s name first':'Type their name first');ni&&ni.focus();return}
   const m=matchName(name),have=m&&m.p?m.p:null;                                                   // typed as they are on the players list: just tick them
+  const near=have?[]:P.filter(p=>shortHit(name,p));
+  if(near.length&&!(btn&&btn.dataset.sure===fold(name))){if(btn)btn.dataset.sure=fold(name);toast(`Is that ${near.map(pkey).join(' or ')}? Type the name as it is on the list to tick them, or tap Add again for a new player.`,6000);return}
   if(!have&&(!hv||!/^[+\-−–]?\d{1,2}([.,]\d)?$/.test(hv))){toast(`${name} needs a handicap before they can be added.`,3500);hi&&hi.focus();return}
   const ws=name.split(' '),np={n:ws[0],l:ws.slice(1).join(' '),h:parseH(hv)};
   if(!have){if(!setupWriteOk())return;const list=[...P,np];
@@ -2446,7 +2476,33 @@ async function shareImage(src){
   const url=URL.createObjectURL(blob),m=$('modal');m.innerHTML=`<div class="box"><img src="${url}" alt="Results image"><p class="note" style="margin:0 0 10px">Long-press the image to save or share it, or download it below.</p><div class="row"><a class="btn" href="${url}" download="golf-results.png" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Download</a><button class="btn ghost" data-close>Close</button></div></div>`;if(view!=='results'){URL.revokeObjectURL(url);return}m.dataset.kind='img';m.hidden=false;ovOpen('modal',()=>{m.hidden=true})}
 
 // ---------- data writes ----------
-async function savePlayers(list){
+// Eclectic cards saved under a full surname move to the short name's id (merged with any card already there). full: the players list
+// before shortening, short: after (same order). Returns {id: card} to write and {id: null} to remove.
+function eclShortPatch(cards,full,short){const out={},ids=new Set([...Object.keys(cards||{}),...short.map(eclId)]);
+  const sid=short.map(eclId),who=(c,id)=>{const i=sid.indexOf(id);if(i>=0)return i;const cl=lgf(c.l);return cl?full.findIndex(p=>fold(p.n)===fold(c.n)&&lgf(p.l)===cl):-1};
+  const all=Object.entries(cards||{}).filter(([,c])=>c&&typeof c==='object'),ord=[...all.filter(([id,c])=>who(c,id)>=0),...all.filter(([id,c])=>who(c,id)<0)];   // players on the list first, so a former player can't take their id
+  for(const [id,c] of ord){const cl=lgf(c.l),i=who(c,id);
+    let l=i>=0?short[i].l:cl?cl[0].toUpperCase():'',nid=i>=0?eclId(short[i]):eclId({n:String(c.n||''),l});
+    const clash=l=>short.some(p=>fold(p.n)===fold(c.n)&&lgf(p.l).startsWith(lgf(l)));   // a former player's short name mustn't look like a listed player's ("Sam L" next to Sam Lee and Sam Lew)
+    for(let k=1;i<0&&nid!==id&&(ids.has(nid)||clash(l))&&k<cl.length;){k++;l=cl[0].toUpperCase()+cl.slice(1,k);nid=eclId({n:String(c.n||''),l})}
+    if(nid===id&&c.l===l)continue;
+    const was=out[nid];out[nid]=was?{...was,r:{...(was.r||{}),...(c.r||{})}}:nid!==id&&cards[nid]?{r:{...(c.r||{})}}:{...c,l};   // onto a card already there: just its rounds
+    if(nid!==id&&!out[id])out[id]=null;ids.add(nid)}
+  return out}
+// An organiser's phone moves the live data over to short surnames once: the Eclectic seasons first (they need the full names to match
+// their cards), then the players list. Anything that fails is tried again the next time.
+let namesBusy=false,namesDone=false,rosterLive=false;   // rosterLive: the players list has arrived (until then P is the built-in demo list)
+// Each step reads the players list from the server in the same transaction, so a stale copy on this phone can't move anything.
+// Seasons are checked once per session even when the list is already short (a card saved under a full surname by an older app moves too).
+async function namesUp(){if(LOCAL||!db||!rosterLive||namesBusy||namesDone||!isAdmin())return;
+  namesBusy=true;try{const rref=fs.doc(db,'rounds','roster'),lists=d=>{const full=Array.isArray(d&&d.players)?d.players.map(p=>({...p})):[];return {full,short:shortNames(full.map(p=>({...p})))}};
+    for(let y=eclLiveY;y>=eclLiveY-6;y--){const ref=fs.doc(db,'rounds','eclectic-'+y);
+      await fs.runTransaction(db,async tx=>{const {full,short}=lists((await tx.get(rref)).data()),d=(await tx.get(ref)).data(),w=full.length&&d&&d.cards?eclShortPatch(d.cards,full,short):{};
+        if(Object.keys(w).length)tx.set(ref,{cards:Object.fromEntries(Object.entries(w).map(([k,v])=>[k,v||fs.deleteField()]))},{merge:true})})}
+    await fs.runTransaction(db,async tx=>{const {full,short}=lists((await tx.get(rref)).data());if(full.length&&JSON.stringify(full)!==JSON.stringify(short))tx.set(rref,{players:short})});
+    namesDone=true}catch{}finally{namesBusy=false}}
+async function savePlayers(list){shortNames(list);   // usernames fixed, surnames shortened, in the list the caller keeps
+  {const seen=new Set();for(const p of list){const k=fold(pkey(p));if(seen.has(k))throw new Error(`${pkey(p)} would be on the list twice. Add more of a surname.`);seen.add(k)}}
   if(LOCAL){P=list;ls.set('gs-demo-P',P);return}
   await fs.setDoc(fs.doc(db,'rounds','roster'),{players:list});
 }
@@ -2639,11 +2695,11 @@ $('v-setup').addEventListener('click',async e=>{const t=e.target.closest('button
   else if(t.matches('[data-pw]')){const on=!t.classList.contains('on');t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);setupDirty=true}
   else if(t.matches('[data-puse]')){const r=t.closest('.prow');r.querySelector('[data-ph]').value=t.dataset.puse;t.closest('.hcidx').remove();setupDirty=true;toast('Tap Save players to keep it')}
   else if(t.matches('[data-akarm]')){const box=t.closest('.aka'),a=JSON.parse(box.dataset.pa||'[]').filter(x=>x!==t.dataset.akarm);box.outerHTML=akaHtml(a)||'<div class="aka" data-pa="[]" hidden></div>';setupDirty=true;toast('Tap Save players to forget that name.',3000)}
-  else if(t.id==='savep'){if(!setupWriteOk())return;const list=[...document.querySelectorAll('.prow')].map(r=>{const o={n:r.querySelector('[data-pn]').value.trim(),l:r.querySelector('[data-pl]').value.trim(),h:parseH(r.querySelector('[data-ph]').value),...(r.querySelector('[data-pw].on')?{w:1}:{}),...(r.dataset.pu?{u:r.dataset.pu}:{})},ak=r.querySelector('[data-pa]'),a=ak?JSON.parse(ak.dataset.pa||'[]'):[];if(a.length)o.a=a;return o}).filter(p=>p.n);
+  else if(t.id==='savep'){if(!setupWriteOk())return;const list=[...document.querySelectorAll('.prow')].map(r=>{const o={n:r.querySelector('[data-pn]').value.trim(),l:r.querySelector('[data-pl]').value.trim(),h:parseH(r.querySelector('[data-ph]').value),...(r.querySelector('[data-pw].on')?{w:1}:{}),...(r.dataset.pu?{u:r.dataset.pu}:{})},ak=r.querySelector('[data-pa]'),a=ak?JSON.parse(ak.dataset.pa||'[]'):[];if(a.length)o.a=a;return o}).filter(p=>p.n),rowsN=[...document.querySelectorAll('.prow')].filter(r=>r.querySelector('[data-pn]').value.trim());
     const seen=new Set(),dup=list.find(p=>{const k=pkey(p).toLowerCase();if(seen.has(k))return true;seen.add(k)});if(dup){toast(`${pkey(dup)} is on the list twice`);return}
     {const c=list.map(p=>p.u||(lgf(p.n)?loginOf(p,list):''));list.forEach((p,i)=>{if(c[i])p.u=c[i]})}{const us=new Map();const two=list.find(p=>{if(!p.u)return false;if(us.has(p.u))return true;us.set(p.u,p)});   // each player's username is fixed from now on
       if(two){toast(`${pkey(us.get(two.u))} and ${pkey(two)} would both have the username “${two.u}”. Change one of the names.`,6000);list.forEach(p=>{const o=P.find(x=>pkey(x)===pkey(p));if(!o||!o.u)delete p.u});return}}
-    try{t.disabled=true;await savePlayers(list);P=list;setupDirty=false;toast('Players saved');document.querySelectorAll('.prow').forEach(r=>{const n=r.querySelector('[data-pn]').value.trim(),l=r.querySelector('[data-pl]').value.trim(),q=list.find(x=>x.n===n&&(x.l||'')===l);if(q&&q.u)r.dataset.pu=q.u})}catch(err){toast('Not saved: '+(err.code||err.message))}finally{t.disabled=false}}
+    try{t.disabled=true;await savePlayers(list);P=list;setupDirty=false;toast('Players saved');rowsN.forEach((r,i)=>{const q=list[i];if(!q||!r.isConnected||r.querySelector('[data-pn]').value.trim()!==q.n)return;r.querySelector('[data-pl]').value=q.l||'';if(q.u)r.dataset.pu=q.u})}catch(err){toast('Not saved: '+(err.code||err.message))}finally{t.disabled=false}}
   else if(t.id==='save'){if(!setupWriteOk())return;const pairs=[...document.querySelectorAll('.pair')].map(r=>{const o={id:r.dataset.id};if(r.dataset.tg!=null&&r.dataset.tg!=='')o.tg=+r.dataset.tg;
       r.querySelectorAll('[data-f]').forEach(i=>{const f=i.dataset.f,v=i.value.trim();o[f]=f[0]==='h'?parseH(v):v});
       {const ex=[3,4,5].map(k=>[o['p'+k],o['h'+k]]).filter(x=>x[0]);[3,4,5].forEach((k,i)=>{if(ex[i]){o['p'+k]=ex[i][0];o['h'+k]=ex[i][1]}else{delete o['p'+k];delete o['h'+k]}})}   // an emptied box: the players below move up
@@ -2680,14 +2736,14 @@ async function start(){
     fs=fsM;au=auM;const app=appM.initializeApp(firebaseConfig);
     try{db=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch{db=fs.getFirestore(app)}
     auth=au.getAuth(app);
-    au.onAuthStateChanged(auth,u=>{user=u&&u.email?u:null;if(user)teamCheck(scFresh);else eform=null;render()});
-    fs.onSnapshot(fs.doc(db,'rounds','organisers'),d=>{const was=isAdmin();ORGS=orgsClean(d.exists()?d.data().emails:[]);if(was!==isAdmin())render();else{const o=$('orgs');if(o)o.innerHTML=orgsHtml()}},()=>{});
+    au.onAuthStateChanged(auth,u=>{user=u&&u.email?u:null;if(user)teamCheck(scFresh);else eform=null;render();namesUp()});
+    fs.onSnapshot(fs.doc(db,'rounds','organisers'),d=>{const was=isAdmin();ORGS=orgsClean(d.exists()?d.data().emails:[]);if(was!==isAdmin())render();else{const o=$('orgs');if(o)o.innerHTML=orgsHtml()}namesUp()},()=>{});
     const slow=setTimeout(()=>net('off'),10000);setTimeout(()=>{ready=true},8000);
     // an organiser phone on an older version lowered rounds/format appv: older phones must still be told to update (they don't know the men's Red
     // or the GHIN ratings). Checked when either the format or the round arrives, whichever comes second.
     let FAPPV=null;const appvUp=()=>{if(FAPPV!=null&&FAPPV<APPV&&isAdmin()&&hcOn(R)&&(R.hc.v>=3||R.hc.tee==='redm')){const was=FAPPV;FAPPV=APPV;fs.setDoc(fs.doc(db,'rounds','format'),{appv:APPV},{merge:true}).catch(()=>{if(FAPPV===APPV)FAPPV=was})}};   // a failed write (offline) is tried again on the next round update
     fs.onSnapshot(fs.doc(db,'rounds','setup-lock'),d=>{lockSet(d.exists()?d.data():null);lockChanged()},()=>{});
-    fs.onSnapshot(fs.doc(db,'rounds','roster'),s=>{const d=s.exists()&&s.data().players;if(Array.isArray(d)&&d.length){P=d;render('roster')}},()=>{});
+    fs.onSnapshot(fs.doc(db,'rounds','roster'),s=>{const d=s.exists()&&s.data().players;if(Array.isArray(d)&&d.length){P=d;rosterLive=true;render('roster');namesUp()}},()=>{});
     fs.onSnapshot(fs.doc(db,'rounds','format'),d=>{const x=d.exists()?d.data():{};FMD=fmtOK(x.fmt)?x.fmt:null;FAPPV=x.appv||0;if(FAPPV>APPV)needUpdate();else appvUp();
     if(FMD&&!fmtOK(R.fmt)){R.fmt=FMD;render('round')}},()=>{});
     eclFollow();
