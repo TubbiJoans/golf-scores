@@ -2085,7 +2085,7 @@ function renderB30(kind){const el=$('v-b30');if(!el||kind==='scores')return;b30F
   if(bform&&!bform.aid&&bform.a&&bform.a===bform.b)bform.b='';
   const opt=b30Opt;
   let h=`<div class="etop"><button class="back" type="button" data-evback>‹ Events</button></div>
-  <div class="ehead"><div><h2>Break 30</h2><small>1 Dec – 31 Jan · 2-ball scramble, 9 holes</small><small class="b30tee">Tees: men <b>Reds</b> · ladies <b>Fairway Front</b></small></div><span class="echip${open?' on':''}">${t<B30.from?'Starts 1 Dec':open?'Open':'Final'}</span></div>`;
+  <div class="ehead"><div><h2>Break 30</h2><small>1 Dec – 31 Jan · 2-ball scramble, 9 holes</small><small class="b30tee">Tees: men <b>Reds</b> · ladies <b>yellow markers</b>, moved onto the fairway</small></div><span class="echip${open?' on':''}">${t<B30.from?'Starts 1 Dec':open?'Open':'Final'}</span></div>`;
   h+=b30OnCourse();
   if(adm&&bform){const f=bform,x=f.aid?b30Recs().find(z=>z.aid===f.aid):null;
     h+=`<div class="panel" id="bform"><h2 class="sec">${x?'Change an attempt':'Add an attempt'}</h2>
@@ -2152,7 +2152,7 @@ function b30StartHtml(){const t=today();if(t<B30.from||t>B30.to||b30Mine())retur
 function b30AskStart(){const me=b30Me(),A=b30Find(bcalc.a),B=b30Find(bcalc.b);if(!me||!A||!B||A===B)return;const [P1,P2]=eclId(A)===me?[A,B]:[B,A],x=b30Team(P1,P2),m=$('modal');m.dataset.kind='b30';
   m.innerHTML=`<div class="box" role="alertdialog" aria-label="Start your Break 30 attempt?"><h2 class="sec" style="margin:4px 0 6px">Start your attempt?</h2>
     <p class="b30sp"><b>${esc(pkey(P1))} &amp; ${esc(pkey(P2))}</b><span>Break ${x.num} · shoot ${x.num-1} or better</span></p>
-    <p class="note" style="margin:0 0 14px">Tee off: men from the <b>Reds</b>, ladies from <b>Fairway Front</b>. You score it here, hole by hole, as you play. Starting uses this week’s attempt for both of you, even if you don’t finish.</p>
+    <p class="note" style="margin:0 0 14px">Tee off: men from the <b>Reds</b>, ladies from the <b>yellow markers</b>, moved onto the fairway for this challenge. You score it here, hole by hole, as you play. Starting uses this week’s attempt for both of you, even if you don’t finish.</p>
     <div class="row"><button class="btn ghost" data-close type="button">Not now</button><button class="btn gold" data-b30do="start" type="button">Start</button></div></div>`;m.hidden=false;ovOpen('modal',()=>{m.hidden=true})}
 function b30Start(){const me=b30Me(),A=b30Find(bcalc.a),B=b30Find(bcalc.b),t=today();if(!me||!A||!B||A===B||!user)return;
   if(t<B30.from||t>B30.to){toast('Break 30 isn’t open today.');return}
@@ -2229,7 +2229,7 @@ $('v-b30p').addEventListener('click',e=>{const t=e.target.closest('button');if(!
   if(t.dataset.br){n=+t.dataset.br;if(n===g)return}
   else if(t.dataset.bd){const d=+t.dataset.bd;n=g?g+d:d>0?pr+3:Math.max(1,pr-3);if(n<1)n=0;if(n>15)n=15}
   if(n==null)return;buzz();bpop={h:H,t:Date.now()};b30Save(x.aid,{hs:{[H]:n},up:Date.now()});b30Cheer(H,n,pr)});
-const b30How=()=>`<details class="ehow"><summary>How it works</summary><p class="note">Pick a partner and play a 2-ball scramble, 9 holes, any day. Tap <b>Start our attempt</b> before you tee off and score it here as you play: everyone can follow it live. Men tee off the Reds; ladies from Fairway Front. Your number is 30 plus your team's scramble handicap (35% of the lower course handicap plus 15% of the higher: men on the White rating, ladies on the Red). Shoot under it to break it. One attempt per player per week (Monday to Sunday): once started it counts, finished or not. Furthest under wins the week; furthest under over the two months wins the challenge. Ties are split on countback (holes 7–9, then 4–9, then the 9th).</p></details>`;
+const b30How=()=>`<details class="ehow"><summary>How it works</summary><p class="note">Pick a partner and play a 2-ball scramble, 9 holes, any day. Tap <b>Start our attempt</b> before you tee off and score it here as you play: everyone can follow it live. Men tee off the Reds; ladies from the yellow markers, which are moved onto the fairway for this challenge. Your number is 30 plus your team's scramble handicap (35% of the lower course handicap plus 15% of the higher: men on the White rating, ladies on the Red). Shoot under it to break it. One attempt per player per week (Monday to Sunday): once started it counts, finished or not. Furthest under wins the week; furthest under over the two months wins the challenge. Ties are split on countback (holes 7–9, then 4–9, then the 9th).</p></details>`;
 // the update for the WhatsApp group: the board, the latest week, the leaders, the link
 function b30Msg(){const t=today(),over=t>B30.to,xs=b30Att(),brk=xs.filter(x=>x.m>0),cl=x=>String(x).replace(/[*_~`]/g,'').trim(),N=10,w=b30Weeks(xs)[0],r=b30Players(xs);
   const out=[`🎯 *Break 30* · ${over?'final results':'update '+dShort(t)}`,`${plur(xs.length,'attempt')} · ${brk.length?'broken '+plur(brk.length,'time'):'not broken yet'}`];
