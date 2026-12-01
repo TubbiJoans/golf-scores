@@ -594,6 +594,18 @@ body:has(#v-home.show) main{padding-bottom:12px}#v-home{gap:10px}#v-home .tile{m
 .b30rows .b30m{flex:none;text-align:right;font:700 20px/1.1 "Barlow Condensed",system-ui,sans-serif}
 .b30rows .b30m small{font:400 12px Inter,system-ui,sans-serif}
 .b30rows li.brk{border-left:4px solid var(--gold)}
+.hnew{display:flex;align-items:stretch;background:var(--card);border-radius:16px;box-shadow:0 1px 0 var(--line);border-left:5px solid var(--gold);overflow:hidden}
+.hnewgo{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:center;text-align:left;background:none;border:0;padding:9px 4px 9px 14px;color:var(--ink);font:inherit;cursor:pointer}
+.hnewgo .hnk{grid-column:1;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mut);color:color-mix(in srgb,var(--gold) 55%,var(--ink))}
+.hnewgo b{grid-column:1;font:700 20px/1.1 "Barlow Condensed",system-ui,sans-serif}.hnewgo small{grid-column:1;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hnewgo .chev{grid-column:2;grid-row:1/4;font-size:24px;color:var(--mut)}
+@media (max-height:740px){#v-home:has(.hnew) .tile:not(.st){min-height:64px;padding-top:7px;padding-bottom:7px}#v-home:has(.hnew){gap:6px}.hnewgo{padding-top:5px;padding-bottom:5px}.hnewgo small{display:none}}   /* a short phone: the menu still fits with the New event note */
+.hnewx{flex:0 0 44px;background:none;border:0;color:var(--mut);font-size:22px;cursor:pointer}
+.lb.b30 .who small{white-space:normal}
+.b30pk{flex:1 1 220px;min-width:0}.b30pk select{width:100%}
+.ehls.tie .hlc{grid-column:1/-1}.ehls.tie .hlc b{font-size:19px}
+.hlc .b30tie{display:flex;align-items:baseline;gap:10px;padding:3px 0;font:inherit;text-transform:none;letter-spacing:0;color:inherit}.hlc .b30tie+.b30tie{border-top:1px solid var(--line)}
+.b30tie>i{flex:1;min-width:0;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b30tie>em{font-style:normal;font-weight:600;color:var(--mut);white-space:nowrap}
 .lb.b30cards li:first-child .pos{background:none;color:var(--gt);padding:0}
 .evc{position:relative;overflow:hidden;display:block;width:100%;text-align:left;border:0;border-radius:24px;padding:18px 18px 16px;color:#fff;cursor:pointer;font:inherit;background:radial-gradient(120% 140% at 100% 0%,#2a7a59 0%,rgba(42,122,89,0) 60%),linear-gradient(160deg,#114634,#0b3326);box-shadow:0 18px 32px -20px rgba(11,51,38,.75)}
 .evc>*{position:relative;z-index:1;display:block}
@@ -1516,7 +1528,8 @@ function renderHome(){const el=$('v-home');if(!el)return;
   const me=user&&user.email&&user.email!==EMAIL?uname(user.email):'';
   const tile=(cls,attr,ic,b,sm,smc='')=>`<${attr.startsWith('href')?'a':'button type="button"'} class="tile ${cls}" ${attr}><span class="ti">${HI[ic]}</span><span><b>${b}</b><small${smc?` class="${smc}"`:''}>${esc(sm)}</small></span><span class="chev" aria-hidden="true">›</span></${attr.startsWith('href')?'a':'button'}>`;
   const hi=hcMe&&typeof hcMe.hi==='number'?hcMe.hi:null;
-  el.innerHTML=rs+tile('hc','href="handicap/"','hc','Handicaps',hi==null?'Your Index and rounds':`Your Index ${hi<0?'+'+(-hi).toFixed(1):hi.toFixed(1)}`)
+  const nw=t>=B30.from&&t<=B30.to&&!ls.get('gs-seen-b30',0)?`<div class="hnew"><button type="button" class="hnewgo" data-go="b30"><span class="hnk">New event</span><b>Break 30 is on</b><small>2-ball scramble · 1 Dec – 31 Jan</small><span class="chev" aria-hidden="true">›</span></button><button type="button" class="hnewx" data-newx aria-label="Close">×</button></div>`:'';
+  el.innerHTML=nw+rs+tile('hc','href="handicap/"','hc','Handicaps',hi==null?'Your Index and rounds':`Your Index ${hi<0?'+'+(-hi).toFixed(1):hi.toFixed(1)}`)
     +tile('lb'+(live?' lv':''),'data-go="board"','lb','Leaderboard &amp; scores',sc,live?'live':'')
     +tile('ev','data-go="events"','ev','Events',ev)
     +tile('pr','data-go="hist"','pr','Past rounds','Every Friday’s final standings')
@@ -1531,6 +1544,7 @@ function showAbout(){const m=$('modal');m.dataset.kind='about';m.innerHTML=`<div
 <p class="note">Use at your own risk: the organisers aren’t responsible for mistakes in scores or handicaps.</p>
 <button class="btn" data-close type="button" style="width:100%;margin-top:12px">Got it</button></div>`;m.hidden=false;ovOpen('modal',()=>{m.hidden=true})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-about]'))showAbout()});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-newx]'))return;buzz();ls.set('gs-seen-b30',1);renderHome();document.querySelector('#v-home .tile')?.focus()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-theme-set]');if(!b)return;gsTheme.set(b.dataset.themeSet);
   b.parentNode.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
 function renderBoard(){
@@ -1945,7 +1959,7 @@ function eclUp(){const st=history.state||{};
   if(nav.depth===0){nav.rootV='events';showView('events',true);return}
   if(showView('events',true))history.replaceState({gs:'v',v:'events',n:nav.depth},'')}
 // ---------- Break 30: the pairs challenge, 1 Dec – 31 Jan ----------
-// A pair plays a 9-hole 2-ball scramble on any day but Friday golf. Their number is 30 plus the pair's scramble handicap: 35% of the
+// A pair plays a 9-hole 2-ball scramble on any day. Their number is 30 plus the pair's scramble handicap: 35% of the
 // lower 9-hole Course Handicap plus 15% of the higher, rounded, as the engine's scramble allowance. Men's Course Handicaps use the White
 // rating and ladies' the Red (they play from the reds / a forward spot, which has no rating of its own). Under the number breaks it.
 // One attempt per player per week (Monday to Sunday). Organisers type the cards in; everyone can look and work out a pair's number.
@@ -1980,6 +1994,7 @@ function b30Players(xs=b30Att()){const by=new Map();
 // the weeks with attempts, newest first, each with its winning card(s)
 function b30Weeks(xs=b30Att()){const w={};for(const x of xs)(w[b30Wk(x.d)]=w[b30Wk(x.d)]||[]).push(x);
   return Object.entries(w).map(([k,ys])=>{ys.sort(b30Cmp);return {k,xs:ys,top:ys.filter(x=>!b30Cmp(x,ys[0]))}}).sort((a,b)=>b.k.localeCompare(a.k))}
+const b30Uniq=xs=>{const seen=new Set;return xs.filter(x=>{const k=x.p.map(q=>q.id).sort().join('|');if(seen.has(k))return false;seen.add(k);return true})};
 const b30Top=xs=>{const s=[...xs].sort(b30Cmp);return s.length?s.filter(x=>!b30Cmp(x,s[0])):[]};
 function b30Follow(){if(b30On||(!LOCAL&&!db))return;b30On=true;
   if(LOCAL){B3=ls.get('gs-demo-B30',{});return}
@@ -1988,41 +2003,45 @@ function b30Follow(){if(b30On||(!LOCAL&&!db))return;b30On=true;
 function b30Put(aid,rec){const base={kind:'break30'};
   if(LOCAL){const d={...ls.get('gs-demo-B30',{}),...base};d.a={...(d.a||{})};if(rec)d.a[aid]=rec;else delete d.a[aid];ls.set('gs-demo-B30',d);B3=d;return}
   fs.setDoc(fs.doc(db,'rounds',B30.doc),{...base,a:{[aid]:rec||fs.deleteField()}},{merge:true}).catch(e=>toast('Not saved: '+(e.code||e.message)+(String(e.code).includes('permission')?' (sign in as organiser)':''),5000))}
+const b30Opt=(sel,not)=>{const roster=[...P].sort((a,b)=>pkey(a).localeCompare(pkey(b))).filter(p=>eclId(p)!==not);   // Player leaves out the Partner and the other way round
+  return `${roster.some(p=>eclId(p)===sel)?'':'<option value="" selected disabled>Choose…</option>'}${roster.map(p=>{const id=eclId(p);return `<option value="${esc(id)}"${id===sel?' selected':''}>${esc(pkey(p))} · ${esc(fmtH(+p.h||0))}${p.w?' ♀':''}</option>`}).join('')}`};
 const b30F=v=>v<0?'+'+(-v).toFixed(1):v.toFixed(1);
 const b30Find=id=>id?P.find(p=>eclId(p)===id)||null:null;
-function b30NumHtml(a,b){if(!a||!b)return `<p class="note">Choose a pair to see their number.</p>`;if(a===b)return `<p class="note">Choose two different players.</p>`;
+function b30NumHtml(a,b){if(!a!==!b)return `<p class="note">Pick ${a?'a partner':'a player'} to see the number.</p>`;if(!a||!b)return `<p class="note">Choose a pair to see their number.</p>`;if(a===b)return `<p class="note">Choose two different players.</p>`;
   const x=b30Team(a,b);return `<b>Break ${x.num}</b><small>Shoot ${x.num-1} or better · team handicap ${fmtH(x.t)} (35% of ${b30F(x.lo)} + 15% of ${b30F(x.hi)})</small>`}
 function b30FormSum(){const f=bform;if(!f)return '';const x=f.aid?b30Att().find(z=>z.aid===f.aid):null,A=x?null:b30Find(f.a),B=x?null:b30Find(f.b),num=x?x.num:A&&B&&A!==B?b30Team(A,B).num:null;
   const vals=f.s.map(v=>+v||0),n=vals.filter(v=>v>0).length,tot=vals.reduce((a,v)=>a+v,0);
   if(!n)return num!=null?`Their number: <b>Break ${num}</b>. Type the score for each hole.`:'Choose the pair, then type the score for each hole.';
   return `Total <b>${tot}</b>${n<9?` after ${plur(n,'hole')}`:''}${num==null?'':` · Break ${num}${n<9?'':tot<num?` · <b>broken by ${num-tot}</b> 🎉`:tot===num?' · level, not broken':` · ${tot-num} over`}`}${n<9||num==null?'.':''}`}
 const b30Tab=()=>{const t=ls.get('gs-b30-tab','players');return ['players','board','weeks','cards'].includes(t)?t:'players'};
-function renderB30(kind){const el=$('v-b30');if(!el||kind==='scores')return;b30Follow();
+function renderB30(kind){const el=$('v-b30');if(!el||kind==='scores')return;b30Follow();if(!ls.get('gs-seen-b30',0))ls.set('gs-seen-b30',1);   // seen it: the menu's New event note goes
   if(!isAdmin())bform=null;
   if(kind!=='force'&&el.contains(document.activeElement)&&document.activeElement.closest('#bform'))return;   // a live update never redraws under an organiser typing a card
   const t=today(),open=t>=B30.from&&t<=B30.to,over=t>B30.to,adm=isAdmin(),xs=b30Att(),par=b30Par(),tab=b30Tab(),brk=xs.filter(x=>x.m>0);
   if(bform&&bform.aid&&!xs.some(z=>z.aid===bform.aid)){bform=null;toast('That attempt was deleted on another phone.',3500)}
   const was=new Set([...el.querySelectorAll('details[data-id][open]')].map(d=>d.dataset.id));
   if(!bcalc.a&&!bcalc.b){const m=meP();if(m)bcalc.a=eclId(m)}
-  const roster=[...P].sort((a,b)=>pkey(a).localeCompare(pkey(b)));
-  const opt=sel=>`${b30Find(sel)?'':'<option value="" selected disabled>Choose…</option>'}${roster.map(p=>{const id=eclId(p);return `<option value="${esc(id)}"${id===sel?' selected':''}>${esc(pkey(p))} · ${esc(fmtH(+p.h||0))}${p.w?' ♀':''}</option>`}).join('')}`;
+  if(bcalc.a&&bcalc.a===bcalc.b){bcalc={...bcalc,b:''};ls.set('gs-b30-calc',bcalc)}   // the same person twice (an old choice): pick another partner
+  if(bform&&!bform.aid&&bform.a&&bform.a===bform.b)bform.b='';
+  const opt=b30Opt;
   let h=`<div class="etop"><button class="back" type="button" data-evback>‹ Events</button></div>
   <div class="ehead"><div><h2>Break 30</h2><small>1 Dec – 31 Jan · 2-ball scramble, 9 holes</small></div><span class="echip${open?' on':''}">${t<B30.from?'Starts 1 Dec':open?'Open':'Final'}</span></div>`;
   if(adm&&bform){const f=bform,x=f.aid?xs.find(z=>z.aid===f.aid):null;
     h+=`<div class="panel" id="bform"><h2 class="sec">${x?'Change an attempt':'Add an attempt'}</h2>
-      <div class="row"><div style="flex:1 1 150px"><label for="bfa">Player</label><select id="bfa"${x?' disabled':''}>${x?`<option selected>${esc(b30Pn(x.p[0]))}</option>`:opt(f.a)}</select></div>
-      <div style="flex:1 1 150px"><label for="bfb">Partner</label><select id="bfb"${x?' disabled':''}>${x?`<option selected>${esc(b30Pn(x.p[1]))}</option>`:opt(f.b)}</select></div></div>
+      <div class="row"><div class="b30pk"><label for="bfa">Player</label><select id="bfa"${x?' disabled':''}>${x?`<option selected>${esc(b30Pn(x.p[0]))}</option>`:opt(f.a,f.b)}</select></div>
+      <div class="b30pk"><label for="bfb">Partner</label><select id="bfb"${x?' disabled':''}>${x?`<option selected>${esc(b30Pn(x.p[1]))}</option>`:opt(f.b,f.a)}</select></div></div>
       <div class="row"><div><label for="bfd">Date played</label><input id="bfd" type="date" min="${B30.from}" max="${B30.to<t?B30.to:t}" value="${esc(f.d)}"></div></div>
       <div class="egrid">${par.map((v,i)=>`<label><span>${i+1}</span><small>par ${v}</small><input data-bs="${i}" inputmode="numeric" maxlength="2" autocomplete="off" enterkeyhint="next" value="${esc(f.s[i]||'')}" aria-label="Hole ${i+1}"></label>`).join('')}</div>
       <p class="note" id="bsum">${b30FormSum()}</p>
       <div class="row"><button class="btn ghost" id="bcancel" type="button">Cancel</button>${x?`<button class="btn warn" id="bdel" type="button">Delete</button>`:''}<button class="btn" id="bsave" type="button">Save</button></div></div>`}
   else{
-    h+=`<div class="panel" id="bcalc"><h2 class="sec">What's our number?</h2><div class="row"><div style="flex:1 1 150px"><label for="bca">Player</label><select id="bca">${opt(bcalc.a)}</select></div><div style="flex:1 1 150px"><label for="bcb">Partner</label><select id="bcb">${opt(bcalc.b)}</select></div></div><div class="b30n" id="bcn">${b30NumHtml(b30Find(bcalc.a),b30Find(bcalc.b))}</div></div>`;
+    h+=`<div class="panel" id="bcalc"><h2 class="sec">What's our number?</h2><div class="row"><div class="b30pk"><label for="bca">Player</label><select id="bca">${opt(bcalc.a,bcalc.b)}</select></div><div class="b30pk"><label for="bcb">Partner</label><select id="bcb">${opt(bcalc.b,bcalc.a)}</select></div></div><div class="b30n" id="bcn">${b30NumHtml(b30Find(bcalc.a),b30Find(bcalc.b))}</div></div>`;
     if(adm)h+=`<button class="btn" id="badd" type="button" style="width:100%;margin-bottom:12px">＋ Add an attempt</button>`;
     if(adm&&xs.length)h+=`<div class="row" style="margin:-4px 0 12px"><a class="btn wa" id="bwa" href="#" target="_blank" rel="noopener">Share update on WhatsApp</a><a class="btn ghost copy" id="bcopy" href="#" role="button" style="flex:0 0 auto">Copy</a></div>`}
-  if(!xs.length){el.innerHTML=h+`<div class="empty"><div class="ill">🎯</div><h2>No attempts yet</h2><p>${t<B30.from?'The challenge starts on 1 December.':'Play a 2-ball scramble with a partner, any day but Friday golf. The organiser adds your card here.'}</p></div>`+b30How();return}
-  const top=b30Top(xs),best=top[0];
-  h+=`<div class="hls ehls"><div class="hlc" style="--c:var(--gold)"><span>${over?'Winner':'Leader'}</span><b>${esc(top.map(b30Pair).join(' · '))}</b><small>${best.tot} · Break ${best.num} · ${b30Mg(best.m)}${top.length>1?' · tied':''}</small></div>
+  if(!xs.length){el.innerHTML=h+`<div class="empty"><div class="ill">🎯</div><h2>No attempts yet</h2><p>${t<B30.from?'The challenge starts on 1 December.':'Play a 2-ball scramble with a partner, any day. The organiser adds your card here.'}</p></div>`+b30How();return}
+  const top=b30Uniq(b30Top(xs)),best=top[0];
+  const tie=top.length>1;
+  h+=`<div class="hls ehls${tie?' tie':''}"><div class="hlc" style="--c:var(--gold)"><span>${over?'Winner':'Leader'}${tie?`s · ${top.length} pairs tied`:''}</span>${tie?`<b>${top.map(x=>`<span class="b30tie"><i>${esc(b30Pair(x))}</i><em>${x.tot} v ${x.num}</em></span>`).join('')}</b><small>${b30Mg(best.m)} each · level on countback too</small>`:`<b>${esc(b30Pair(best))}</b><small>${best.tot} · Break ${best.num} · ${b30Mg(best.m)}</small>`}</div>
     <div class="hlc" style="--c:var(--g2)"><span>Broken</span><b>${brk.length?plur(brk.length,'time'):'Not yet'}</b><small>${plur(xs.length,'attempt')}</small></div></div>
     <div class="segc" role="tablist">${[['players','Players'],['board','Board'],['weeks','Weeks'],['cards','Cards']].map(([k,n])=>`<button type="button" role="tab" data-btab="${k}" aria-selected="${tab===k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`;
   const ring=(v,p)=>{const lv=lvOf(v,p);return lv===4?'bd alb':lv===3?'bd ace':lv===2?'bd eg':lv===1?'bd':''};
@@ -2032,7 +2051,7 @@ function renderB30(kind){const el=$('v-b30');if(!el||kind==='scores')return;b30F
   if(tab==='players'){const pl=b30Players(xs);
     h+=`<ol class="lb elb b30">${pl.map(r=>`<li><details data-id="p-${esc(r.id)}"${was.has('p-'+r.id)?' open':''}><summary>
       <span class="pos">${r.tied?'=':''}${r.rank}</span>
-      <span class="who"><b>${esc(r.name)}</b><small>${plur(r.n,'attempt')} · best with ${esc(r.with)}</small></span>
+      <span class="who"><b>${esc(r.name)}</b><small>best with ${esc(r.with)}</small><small>${plur(r.n,'attempt')}</small></span>
       <span class="thru"><b>${r.best.tot}</b>v ${r.best.num}</span>
       <span class="pts">${Math.abs(r.best.m)}<small>${r.best.m>0?'under':r.best.m<0?'over':'level'}</small></span></summary>
       <p class="proj">Best: ${esc(dShort(r.best.d))} with ${esc(r.with)}, ${r.best.tot} against Break ${r.best.num}.</p>${card(r.best)}</details></li>`).join('')}</ol>`}
@@ -2047,7 +2066,7 @@ function renderB30(kind){const el=$('v-b30');if(!el||kind==='scores')return;b30F
       <span class="pts">${Math.abs(x.m)}<small>${x.m>0?'under':x.m<0?'over':'level'}</small></span></summary>
       ${adm?`<p class="proj"><button class="elink" type="button" data-bedit="${esc(x.aid)}">Change this card ✎</button></p>`:''}${card(x)}</details></li>`).join('')}</ol>`;
   el.innerHTML=h+b30How()}
-const b30How=()=>`<details class="ehow"><summary>How it works</summary><p class="note">Pick a partner and play a 2-ball scramble, 9 holes, any day but Friday golf. Men tee off the reds; ladies from a forward spot. Your number is 30 plus your team's scramble handicap (35% of the lower course handicap plus 15% of the higher: men on the White rating, ladies on the Red). Shoot under it to break it. One attempt per player per week (Monday to Sunday): post in the group before you tee off. Furthest under wins the week; furthest under over the two months wins the challenge. Ties are split on countback (holes 7–9, then 4–9, then the 9th).</p></details>`;
+const b30How=()=>`<details class="ehow"><summary>How it works</summary><p class="note">Pick a partner and play a 2-ball scramble, 9 holes, any day. Men tee off the reds; ladies from a forward spot. Your number is 30 plus your team's scramble handicap (35% of the lower course handicap plus 15% of the higher: men on the White rating, ladies on the Red). Shoot under it to break it. One attempt per player per week (Monday to Sunday): post in the group before you tee off. Furthest under wins the week; furthest under over the two months wins the challenge. Ties are split on countback (holes 7–9, then 4–9, then the 9th).</p></details>`;
 // the update for the WhatsApp group: the board, the latest week, the leaders, the link
 function b30Msg(){const t=today(),over=t>B30.to,xs=b30Att(),brk=xs.filter(x=>x.m>0),cl=x=>String(x).replace(/[*_~`]/g,'').trim(),N=10,w=b30Weeks(xs)[0],r=b30Players(xs);
   const out=[`🎯 *Break 30* · ${over?'final results':'update '+dShort(t)}`,`${plur(xs.length,'attempt')} · ${brk.length?'broken '+plur(brk.length,'time'):'not broken yet'}`];
@@ -2061,18 +2080,20 @@ function b30Up(){const st=history.state||{};
   if(nav.depth===0){nav.rootV='events';showView('events',true);return}
   if(showView('events',true))history.replaceState({gs:'v',v:'events',n:nav.depth},'')}
 // the Break 30 card on the Events list
-function b30Card(){b30Follow();const t=today(),open=t>=B30.from&&t<=B30.to,over=t>B30.to,xs=b30Att(),brk=xs.filter(x=>x.m>0).length,top=b30Top(xs);
+function b30Card(){b30Follow();const t=today(),open=t>=B30.from&&t<=B30.to,over=t>B30.to,xs=b30Att(),brk=xs.filter(x=>x.m>0).length,top=b30Uniq(b30Top(xs));
   return `<button class="evc b30c" type="button" data-go="b30"><span class="evk">1 Dec – 31 Jan</span><span class="evchip${open?' on':''}">${t<B30.from?'Starts 1 Dec':open?'Open':'Final'}</span>
     <h3>Break 30</h3><span class="evd">${xs.length?plur(xs.length,'attempt'):'2-ball scramble · beat your number'}</span>
-    <span class="evl"><span><small>${over?'Winner':'Leader'}</small><b>${top.length>1?top.length+' tied':top.length?esc(b30Pair(top[0])):'–'}</b></span><span><small>Broken</small><b>${brk?plur(brk,'time'):'Not yet'}</b></span></span>
+    <span class="evl"><span><small>${over?'Winner':'Leader'}</small><b>${top.length>1?top.length+' pairs tied':top.length?esc(b30Pair(top[0])):'–'}</b></span><span><small>Broken</small><b>${brk?plur(brk,'time'):'Not yet'}</b></span></span>
     <span class="evgo">Open<span aria-hidden="true">›</span></span></button>`}
 $('v-b30').addEventListener('input',e=>{const t=e.target,f=bform;if(!f)return;
   if(t.id==='bfd')f.d=t.value;
   else if(t.dataset.bs!=null){const i=+t.dataset.bs,v=t.value.replace(/\D/g,'').slice(0,2);if(v!==t.value)t.value=v;f.s[i]=v;$('bsum').innerHTML=b30FormSum();
     if(!/^delete/.test(e.inputType||'')&&((v.length===1&&v!=='1')||v.length===2)){const nx=document.querySelector(`[data-bs="${i+1}"]`);if(nx){nx.focus();nx.select()}else t.blur()}}});   // one digit is enough unless it starts with 1
 $('v-b30').addEventListener('change',e=>{const t=e.target;
-  if(t.id==='bca'||t.id==='bcb'){bcalc={...bcalc,[t.id==='bca'?'a':'b']:t.value};ls.set('gs-b30-calc',bcalc);$('bcn').innerHTML=b30NumHtml(b30Find(bcalc.a),b30Find(bcalc.b));return}
-  if(bform&&(t.id==='bfa'||t.id==='bfb')){bform[t.id==='bfa'?'a':'b']=t.value;$('bsum').innerHTML=b30FormSum()}});
+  if(t.id==='bca'||t.id==='bcb'){const k=t.id==='bca'?'a':'b',o=k==='a'?'b':'a';bcalc={...bcalc,[k]:t.value};if(bcalc[o]===t.value)bcalc[o]='';ls.set('gs-b30-calc',bcalc);
+    $(k==='a'?'bcb':'bca').innerHTML=b30Opt(bcalc[o],t.value);$('bcn').innerHTML=b30NumHtml(b30Find(bcalc.a),b30Find(bcalc.b));return}
+  if(bform&&(t.id==='bfa'||t.id==='bfb')){const k=t.id==='bfa'?'a':'b',o=k==='a'?'b':'a';bform[k]=t.value;if(bform[o]===t.value)bform[o]='';
+    $(k==='a'?'bfb':'bfa').innerHTML=b30Opt(bform[o],t.value);$('bsum').innerHTML=b30FormSum()}});
 $('v-b30').addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
   if(t.hasAttribute('data-evback')){buzz();b30Up();return}
   if(t.dataset.btab){buzz();ls.set('gs-b30-tab',t.dataset.btab);renderB30('force');return}
@@ -2092,7 +2113,6 @@ $('v-b30').addEventListener('click',e=>{const t=e.target.closest('button,a');if(
   if(!x&&A===B){toast('Choose two different players');return}
   if(!/^\d{4}-\d\d-\d\d$/.test(f.d)||f.d<B30.from||f.d>B30.to){toast('The date has to be between 1 Dec and 31 Jan.',3500);return}
   if(f.d>td){toast('That date is in the future.');return}
-  if(new Date(f.d+'T12:00:00').getDay()===5&&!(t.dataset.fri===f.d&&Date.now()-(+t.dataset.at||0)<6000)){t.dataset.fri=f.d;t.dataset.at=Date.now();toast('That’s a Friday: Friday golf rounds don’t count. If it was a separate round, tap Save again.',5000);return}
   const vals=f.s.map(v=>+v||0),miss=vals.findIndex(v=>!v);if(miss>=0){toast(`Type the score for hole ${miss+1}.`);document.querySelector(`[data-bs="${miss}"]`)?.focus();return}
   const bad=vals.findIndex(v=>v>15);if(bad>=0){toast(`Check hole ${bad+1}: ${vals[bad]} looks too high.`);return}
   const ids=x?x.p.map(q=>q.id):[eclId(A),eclId(B)],wk=b30Wk(f.d),clash=b30Att().find(z=>z.aid!==f.aid&&b30Wk(z.d)===wk&&z.p.some(q=>ids.includes(q.id)));
