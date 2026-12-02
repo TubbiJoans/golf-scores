@@ -506,8 +506,8 @@ h2.sec{font:700 22px "Barlow Condensed",system-ui,sans-serif;margin:0 0 8px}
 .birdfx .w{transform-origin:21px 19px;animation:wing .13s ease-in-out infinite alternate}
 @keyframes wing{to{transform:scaleY(-.55)}}
 .birdtag{position:fixed;z-index:74;pointer-events:none;font:800 19px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.02em;color:#fff;background:#e63946;border-radius:999px;padding:5px 11px 4px;box-shadow:0 0 0 2px #fff,0 6px 16px rgba(230,57,70,.35);white-space:nowrap;animation:birdtag 1.5s ease-out forwards}
-.goofx{position:fixed;left:0;top:0;z-index:75;pointer-events:none;will-change:transform}
-.goonose{position:fixed;left:0;top:0;z-index:76;pointer-events:none;will-change:transform}.goonose svg{display:block;width:100%;height:100%}
+.goofx{position:fixed;left:0;top:0;z-index:75;pointer-events:none}   /* no will-change, and they grow by size, not scale(): a scaled-up layer is drawn at its starting size and stretched, so the big ones went blurry */
+.goonose{position:fixed;left:0;top:0;z-index:76;pointer-events:none}.goonose svg{display:block;width:100%;height:100%}
 .goofx svg{display:block;width:100%;height:100%;overflow:visible}
 .goofx .drip{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)}
 .birdtag.goo{z-index:77;background:linear-gradient(180deg,#b5dc4f,#7da22a);color:#1f2d05;box-shadow:0 0 0 2px #fff,0 6px 16px rgba(95,138,26,.4)}
@@ -1386,7 +1386,7 @@ function gooLumps(rn,id,cx,cy,r,n){const L=[[cx,cy,r]];for(let i=0;i<n;i++){cons
   return L.map(([x,y,q])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(q+2.4).toFixed(1)}" fill="${GOO.rim}"/>`).join('')
     +L.map(([x,y,q])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${q.toFixed(1)}" fill="url(#${id})"/>`).join('')}
 const gooGrad=(id,cx,cy,r)=>`<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx-r*.35}" cy="${cy-r*.4}" r="${r*1.9}"><stop offset="0" stop-color="${GOO.lite}"/><stop offset=".42" stop-color="${GOO.mid}"/><stop offset="1" stop-color="${GOO.deep}"/></radialGradient></defs>`;
-function splatSvg(seed,drips){const rn=gooRand(seed*7919+13),id='goo'+seed;let s=`<svg viewBox="0 0 100 100" aria-hidden="true">${gooGrad(id,50,48,22)}`;
+function splatSvg(seed,drips){const rn=gooRand(seed*7919+13),id='goo'+seed;let s=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${gooGrad(id,50,48,22)}`;
   // snot strings hanging off the bottom, each with a drop on the end
   for(let i=0;i<drips;i++){const x=34+rn()*32,len=42+rn()*46,w=6+rn()*5,y=54,e=y+len,wb=(rn()-.5)*w*1.6;
     s+=`<g class="drip"><path d="M${(x-w/2).toFixed(1)} ${y} Q${(x-w*.12+wb).toFixed(1)} ${(y+len*.55).toFixed(1)} ${(x-w*.16).toFixed(1)} ${e.toFixed(1)} L${(x+w*.16).toFixed(1)} ${e.toFixed(1)} Q${(x+w*.12+wb).toFixed(1)} ${(y+len*.55).toFixed(1)} ${(x+w/2).toFixed(1)} ${y}Z" fill="${GOO.body}" stroke="${GOO.rim}" stroke-width="1" opacity=".92"/>`
@@ -1399,16 +1399,17 @@ function splatSvg(seed,drips){const rn=gooRand(seed*7919+13),id='goo'+seed;let s
   return s+'<ellipse cx="41" cy="37" rx="7.5" ry="3.6" fill="#fff" opacity=".8" transform="rotate(-30 41 37)"/><circle cx="51" cy="33" r="2" fill="#fff" opacity=".85"/><path d="M62 56 Q66 50 64 44" stroke="#fff" stroke-width="1.8" fill="none" opacity=".45" stroke-linecap="round"/></svg>'}
 const boogSvg=seed=>{const rn=gooRand(seed*31+7),id='goob'+seed;return`<svg viewBox="0 0 40 40" aria-hidden="true">${gooGrad(id,20,20,9)}${gooLumps(rn,id,20,20,9,3)}<circle cx="23" cy="22" r="2" fill="${GOO.crust}" opacity=".75"/><ellipse cx="16" cy="15" rx="3.4" ry="1.8" fill="#fff" opacity=".8" transform="rotate(-30 16 15)"/></svg>`};
 // the nose that sneezes it out
-const NOSE=`<svg viewBox="0 0 60 50" aria-hidden="true"><path d="M30 3 Q23 3 22 17 Q13 21 11 32 Q10 44 21 44 Q25 48 30 46 Q35 48 39 44 Q50 44 49 32 Q47 21 38 17 Q37 3 30 3Z" fill="#f6b996" stroke="#c97b5a" stroke-width="1.8"/>
+const NOSE=`<svg viewBox="0 0 60 50" preserveAspectRatio="none" aria-hidden="true"><path d="M30 3 Q23 3 22 17 Q13 21 11 32 Q10 44 21 44 Q25 48 30 46 Q35 48 39 44 Q50 44 49 32 Q47 21 38 17 Q37 3 30 3Z" fill="#f6b996" stroke="#c97b5a" stroke-width="1.8"/>
   <ellipse cx="22.5" cy="37.5" rx="4.4" ry="2.7" fill="#7a3b2a"/><ellipse cx="37.5" cy="37.5" rx="4.4" ry="2.7" fill="#7a3b2a"/><ellipse cx="27" cy="12" rx="2.2" ry="6" fill="#fff" opacity=".45"/><ellipse cx="18" cy="31" rx="3" ry="2" fill="#fff" opacity=".35"/></svg>`;
+const gooBox=(cx,cy,w,h,o,x)=>Object.assign({width:w+'px',height:h+'px',transform:`translate(${cx-w/2}px,${cy-h/2}px)${x||''}`},o==null?{}:{offset:o});
 function gooFlick(ck,lv,from,to,sz,seed,drips,hold,delay){
-  const f=sprite('goofx',ck,lv,boogSvg(seed)),w=26,h=26,mx=(from.x+to.x)/2,my=Math.min(from.y,to.y)-90;f.style.width=w+'px';f.style.height=h+'px';
-  const k=[...Array(9)].map((_,i)=>{const t=i/8,u=1-t,x=u*u*from.x+2*u*t*mx+t*t*to.x,y=u*u*from.y+2*u*t*my+t*t*to.y,sc=.7+t*t*1.6;
-    return{transform:`translate(${x-w/2}px,${y-h/2}px) rotate(${t*300}deg) scale(${sc})`,offset:t}});
+  const f=sprite('goofx',ck,lv,boogSvg(seed)),mx=(from.x+to.x)/2,my=Math.min(from.y,to.y)-90;f.style.width=f.style.height='26px';
+  const k=[...Array(9)].map((_,i)=>{const t=i/8,u=1-t,x=u*u*from.x+2*u*t*mx+t*t*to.x,y=u*u*from.y+2*u*t*my+t*t*to.y,z=26*(.7+t*t*1.6);
+    return gooBox(x,y,z,z,t,` rotate(${t*300}deg)`)});
   const an=f.animate(k,{duration:380,delay,easing:'cubic-bezier(.45,0,.9,.6)',fill:'both'});
   an.onfinish=()=>{if(!f.isConnected)return;f.remove();
-    const b=sprite('goofx',ck,lv,splatSvg(seed,drips));b.style.width=b.style.height=sz+'px';const at=`translate(${to.x-sz/2}px,${to.y-sz/2}px)`;
-    b.animate([{transform:at+' scale(.2)'},{transform:at+' scale(1.2,.82)',offset:.35},{transform:at+' scale(.93,1.07)',offset:.65},{transform:at+' scale(1)'}],{duration:340,easing:'ease-out',fill:'forwards'});
+    const b=sprite('goofx',ck,lv,splatSvg(seed,drips));b.style.width=b.style.height=sz+'px';const at=`translate(${to.x-sz/2}px,${to.y-sz/2}px)`;b.style.transform=at;
+    b.animate([gooBox(to.x,to.y,sz*.2,sz*.2,0),gooBox(to.x,to.y,sz*1.2,sz*.82,.35),gooBox(to.x,to.y,sz*.93,sz*1.07,.65),gooBox(to.x,to.y,sz,sz,1)],{duration:340,easing:'ease-out'});
     b.querySelectorAll('.drip').forEach((d,i)=>d.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:hold*.8,delay:200+i*90,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'}));
     const out=b.animate([{transform:at,opacity:1},{transform:`translate(${to.x-sz/2}px,${to.y-sz/2+sz*.35}px)`,opacity:0}],{duration:450,delay:340+hold,easing:'ease-in',fill:'forwards'});
     out.onfinish=()=>b.remove();setTimeout(()=>b.remove(),340+hold+900)};
@@ -1416,8 +1417,9 @@ function gooFlick(ck,lv,from,to,sz,seed,drips,hold,delay){
 function goo(ck,d,at){if(reduce||document.hidden)return;
   const W=innerWidth,H=innerHeight;let from=at||{x:W/2,y:H*.6};const seed=Math.floor(Math.random()*1e6)+1,lv=0,word=d===1?'Bogey':d===2?'Double bogey':d===3?'Triple bogey':d===4?'Quadruple bogey':'+'+d;
   const spot=(x0,x1,y0,y1)=>({x:W*(x0+Math.random()*(x1-x0)),y:H*(y0+Math.random()*(y1-y0))}),N=430;
-  const nz=sprite('goonose',ck,lv,NOSE),nw=d>=3?70:56,nh=nw*50/60,nt=`translate(${from.x-nw/2}px,${from.y-nh*.62}px)`;nz.style.width=nw+'px';nz.style.height=nh+'px';
-  nz.animate([{transform:nt+' scale(0)',opacity:1},{transform:nt+' scale(1.06)',offset:.15},{transform:nt+' scale(1)',offset:.28},{transform:nt+' scale(1.1,.9)',offset:.44},{transform:nt+' scale(.84,1.16)',offset:.5},{transform:nt+' scale(1)',offset:.6,opacity:1},{transform:nt+' scale(.5)',opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'}).onfinish=()=>nz.remove();
+  const nz=sprite('goonose',ck,lv,NOSE),nw=d>=3?70:56,nh=nw*50/60,ncx=from.x,ncy=from.y-nh*.12;nz.style.width=nw+'px';nz.style.height=nh+'px';nz.style.transform=`translate(${ncx-nw/2}px,${ncy-nh/2}px)`;
+  const nb=(kx,ky,o,op)=>Object.assign(gooBox(ncx,ncy,nw*kx,nh*ky,o),op==null?{}:{opacity:op});
+  nz.animate([nb(.02,.02,0,1),nb(1.06,1.06,.15),nb(1,1,.28),nb(1.1,.9,.44),nb(.84,1.16,.5),nb(1,1,.6,1),nb(.5,.5,1,0)],{duration:900,easing:'ease-out',fill:'forwards'}).onfinish=()=>nz.remove();
   setTimeout(()=>nz.remove(),1300);from={x:from.x,y:from.y-nh*.62+nh*.75};
   if(d===1){const t=spot(.25,.75,.16,.32);gooFlick(ck,lv,from,t,Math.min(100,W*.27),seed,1,1000,N);vib(20)}
   else if(d===2){const a=spot(.18,.42,.14,.28),b=spot(.58,.82,.22,.36),z=Math.min(140,W*.36);
