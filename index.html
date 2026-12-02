@@ -506,6 +506,11 @@ h2.sec{font:700 22px "Barlow Condensed",system-ui,sans-serif;margin:0 0 8px}
 .birdfx .w{transform-origin:21px 19px;animation:wing .13s ease-in-out infinite alternate}
 @keyframes wing{to{transform:scaleY(-.55)}}
 .birdtag{position:fixed;z-index:74;pointer-events:none;font:800 19px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.02em;color:#fff;background:#e63946;border-radius:999px;padding:5px 11px 4px;box-shadow:0 0 0 2px #fff,0 6px 16px rgba(230,57,70,.35);white-space:nowrap;animation:birdtag 1.5s ease-out forwards}
+.goofx{position:fixed;left:0;top:0;z-index:75;pointer-events:none;will-change:transform}
+.goonose{position:fixed;left:0;top:0;z-index:76;pointer-events:none;will-change:transform}.goonose svg{display:block;width:100%;height:100%}
+.goofx svg{display:block;width:100%;height:100%;overflow:visible}
+.goofx .drip{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)}
+.birdtag.goo{z-index:77;background:linear-gradient(180deg,#b5dc4f,#7da22a);color:#1f2d05;box-shadow:0 0 0 2px #fff,0 6px 16px rgba(95,138,26,.4)}
 .birdtag.eg{background:linear-gradient(180deg,#ffe08a,#f4b740);color:#3d2800;font-size:23px;box-shadow:0 0 0 2px #fff,0 6px 18px rgba(201,138,0,.45)}
 .eaglefx{position:fixed;left:0;top:0;z-index:75;width:104px;height:78px;pointer-events:none;will-change:transform}
 .eaglefx svg{display:block;width:100%;height:100%;overflow:visible}
@@ -603,7 +608,14 @@ body:has(#v-home.show) main{padding-bottom:12px}#v-home{gap:10px}#v-home .tile{m
 .hnewx{flex:0 0 44px;background:none;border:0;color:var(--mut);font-size:22px;cursor:pointer}
 .lb.b30 .who small{white-space:normal}
 .b30pk{flex:1 1 220px;min-width:0}
-.ehead small.b30tee{margin-top:3px;color:var(--ink)}.b30tee b{font-weight:600}
+.ehead small.b30tee{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tee,.tm{--m:#e0242f}.tee.y,.tm.y{--m:#f5c400}
+.tee{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 5px;border-radius:14px;border:1px solid var(--tred-line);background:var(--tred);color:var(--tred-ink);font-size:12.5px;line-height:1.5}
+.tee.y{border-color:var(--tgold-line);background:var(--tgold);color:var(--tgold-ink)}.tee b{font-weight:700}
+.tee i,.tm::before{flex:none;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.9) 0 1.6px,transparent 2.8px),var(--m);box-shadow:inset 0 -2px 0 rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.25)}   /* a tee-marker ball */
+.tm{color:var(--tred-ink);font-weight:700;white-space:nowrap}.tm.y{color:var(--tgold-ink)}
+.tm::before{content:"";display:inline-block;width:11px;height:11px;margin:0 4px 0 1px;vertical-align:-1px}
+.fw{display:inline-block;white-space:nowrap;padding:0 7px;border-radius:999px;color:#fff;font-weight:700;line-height:1.45;text-shadow:0 1px 0 rgba(0,0,0,.3);background:repeating-linear-gradient(90deg,#237a40 0 7px,#2a8448 7px 14px)}   /* mown fairway stripes */
 #bstart:not(:empty){margin-top:12px}.bsnote{margin:0 0 8px}
 .b30live .sec{display:flex;align-items:center;gap:8px}.b30live .b30rows{margin:0}.b30live .b30rows li{border-left:4px solid #4ade80}
 .ldot{width:9px;height:9px;border-radius:50%;background:#4ade80;flex:none;animation:blink 1.6s ease-in-out infinite}
@@ -1287,7 +1299,7 @@ function noteChange(pid,key,g,mine){
   if(!e){saveFeed();return}
   const nm=lv===3&&!/[a-e]$/.test(key)?shotBy(p,S[pid]?.[h+'w']):null,who=/[a-e]$/.test(key)?e.label+' ':nm?nm+' ':'',b=e.bird;   // a hole in one re-entered keeps whose shot it was
   feed.unshift({t:Date.now(),pid,key,b,lv,txt:`${teamName(p)}: ${who}${resWord(+g,hole.par)} on ${h}${e.pt==null?'':`, ${e.pt} pt${e.pt===1?'':'s'}`}`});
-  feed=feed.slice(0,12);saveFeed();tickNew=Date.now();if(lv)hot[pid]={t:Date.now(),lv,key};if(lv&&(mine||live))queueCheer(pid,key,mine)}
+  feed=feed.slice(0,12);saveFeed();tickNew=Date.now();if(lv)hot[pid]={t:Date.now(),lv,key};if(lv&&(mine||live))queueCheer(pid,key,mine);if(!lv&&mine&&e.gross>0&&e.gross>hole.par)queueGoo(pid,key)}
 // another team's birdie or better, on any screen but the leaderboard (which shows it on the team's row and in the ticker):
 // a small banner across the top for a few seconds; tap it to open the leaderboard
 function pingShow(e){if(view==='board'||document.hidden||!e||!e.lv||!$('modal').hidden)return;let r=$('pings');
@@ -1360,6 +1372,66 @@ function fxClear(){document.querySelectorAll('.fxs').forEach(b=>b.remove());docu
 document.addEventListener('visibilitychange',()=>{if(document.hidden)document.querySelectorAll('.fxs').forEach(b=>b.remove())});
 function sprite(cls,ck,lv,html){const b=document.createElement('div');b.className=cls+' fxs';b.dataset.ck=ck;b.dataset.lv=lv;b.innerHTML=html;document.body.appendChild(b);return b}
 function tagAt(ck,lv,txt,x,y,cls){const t=sprite('birdtag'+(cls?' '+cls:''),ck,lv,'');t.textContent=txt;t.style.left=x+'px';t.style.top=y-22+'px';setTimeout(()=>t.remove(),1600);return t}
+// a bogey or worse gets a booger instead (a club joke, bogey = booger): on the scorer's own phone only, flicked off the
+// score at the screen, where it splats. Bogey: one small splat. Double: two, bigger, dripping. Triple or worse: one big
+// splat with drips running down the glass. Taps go straight through it; it slides off within 2-3 seconds.
+const GOO={body:'#b3c636',rim:'#6b7a14',lite:'#eef59b',mid:'#bccf3c',deep:'#7f9318',crust:'#86701f'};
+const gooRand=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+function gooBlob(cx,cy,r,n,rn){const p=[...Array(n)].map((_,i)=>{const a=i/n*Math.PI*2+rn()*.5,k=.6+rn()*.5;return[cx+Math.cos(a)*r*k,cy+Math.sin(a)*r*k]}),f=v=>v.toFixed(1);
+  let d=`M${f(p[0][0])} ${f(p[0][1])}`;
+  for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];d+=`C${f(b[0]+(c[0]-a[0])/6)} ${f(b[1]+(c[1]-a[1])/6)} ${f(c[0]-(e[0]-b[0])/6)} ${f(c[1]-(e[1]-b[1])/6)} ${f(c[0])} ${f(c[1])}`}
+  return d+'Z'}
+// lumps: overlapping blobs, each with its own wet shine; drawn twice (rim, then body) so they read as one gooey lump
+function gooLumps(rn,id,cx,cy,r,n){const L=[[cx,cy,r]];for(let i=0;i<n;i++){const a=rn()*Math.PI*2,d=r*(.5+rn()*.4);L.push([cx+Math.cos(a)*d,cy+Math.sin(a)*d*.85,r*(.38+rn()*.3)])}
+  return L.map(([x,y,q])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(q+2.4).toFixed(1)}" fill="${GOO.rim}"/>`).join('')
+    +L.map(([x,y,q])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${q.toFixed(1)}" fill="url(#${id})"/>`).join('')}
+const gooGrad=(id,cx,cy,r)=>`<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx-r*.35}" cy="${cy-r*.4}" r="${r*1.9}"><stop offset="0" stop-color="${GOO.lite}"/><stop offset=".42" stop-color="${GOO.mid}"/><stop offset="1" stop-color="${GOO.deep}"/></radialGradient></defs>`;
+function splatSvg(seed,drips){const rn=gooRand(seed*7919+13),id='goo'+seed;let s=`<svg viewBox="0 0 100 100" aria-hidden="true">${gooGrad(id,50,48,22)}`;
+  // snot strings hanging off the bottom, each with a drop on the end
+  for(let i=0;i<drips;i++){const x=34+rn()*32,len=42+rn()*46,w=6+rn()*5,y=54,e=y+len,wb=(rn()-.5)*w*1.6;
+    s+=`<g class="drip"><path d="M${(x-w/2).toFixed(1)} ${y} Q${(x-w*.12+wb).toFixed(1)} ${(y+len*.55).toFixed(1)} ${(x-w*.16).toFixed(1)} ${e.toFixed(1)} L${(x+w*.16).toFixed(1)} ${e.toFixed(1)} Q${(x+w*.12+wb).toFixed(1)} ${(y+len*.55).toFixed(1)} ${(x+w/2).toFixed(1)} ${y}Z" fill="${GOO.body}" stroke="${GOO.rim}" stroke-width="1" opacity=".92"/>`
+      +`<circle cx="${x.toFixed(1)}" cy="${e.toFixed(1)}" r="${(w*.42).toFixed(1)}" fill="${GOO.body}" stroke="${GOO.rim}" stroke-width="1"/><circle cx="${(x-w*.14).toFixed(1)}" cy="${(e-w*.14).toFixed(1)}" r="${(w*.12).toFixed(1)}" fill="#fff" opacity=".7"/></g>`}
+  s+=gooLumps(rn,id,50,48,22,6);
+  // dried, crusty bits
+  for(let i=0;i<4;i++){const a=rn()*Math.PI*2,d=rn()*16;s+=`<path d="${gooBlob(50+Math.cos(a)*d,48+Math.sin(a)*d,2.2+rn()*2.6,6,rn)}" fill="${GOO.crust}" opacity=".75"/>`}
+  // a couple of flecks from the sneeze
+  for(let i=0;i<3;i++){const a=rn()*Math.PI*2,d=36+rn()*10;s+=`<circle cx="${(50+Math.cos(a)*d).toFixed(1)}" cy="${(48+Math.sin(a)*d).toFixed(1)}" r="${(1.4+rn()*2).toFixed(1)}" fill="${GOO.body}" stroke="${GOO.rim}" stroke-width=".7"/>`}
+  return s+'<ellipse cx="41" cy="37" rx="7.5" ry="3.6" fill="#fff" opacity=".8" transform="rotate(-30 41 37)"/><circle cx="51" cy="33" r="2" fill="#fff" opacity=".85"/><path d="M62 56 Q66 50 64 44" stroke="#fff" stroke-width="1.8" fill="none" opacity=".45" stroke-linecap="round"/></svg>'}
+const boogSvg=seed=>{const rn=gooRand(seed*31+7),id='goob'+seed;return`<svg viewBox="0 0 40 40" aria-hidden="true">${gooGrad(id,20,20,9)}${gooLumps(rn,id,20,20,9,3)}<circle cx="23" cy="22" r="2" fill="${GOO.crust}" opacity=".75"/><ellipse cx="16" cy="15" rx="3.4" ry="1.8" fill="#fff" opacity=".8" transform="rotate(-30 16 15)"/></svg>`};
+// the nose that sneezes it out
+const NOSE=`<svg viewBox="0 0 60 50" aria-hidden="true"><path d="M30 3 Q23 3 22 17 Q13 21 11 32 Q10 44 21 44 Q25 48 30 46 Q35 48 39 44 Q50 44 49 32 Q47 21 38 17 Q37 3 30 3Z" fill="#f6b996" stroke="#c97b5a" stroke-width="1.8"/>
+  <ellipse cx="22.5" cy="37.5" rx="4.4" ry="2.7" fill="#7a3b2a"/><ellipse cx="37.5" cy="37.5" rx="4.4" ry="2.7" fill="#7a3b2a"/><ellipse cx="27" cy="12" rx="2.2" ry="6" fill="#fff" opacity=".45"/><ellipse cx="18" cy="31" rx="3" ry="2" fill="#fff" opacity=".35"/></svg>`;
+function gooFlick(ck,lv,from,to,sz,seed,drips,hold,delay){
+  const f=sprite('goofx',ck,lv,boogSvg(seed)),w=26,h=26,mx=(from.x+to.x)/2,my=Math.min(from.y,to.y)-90;f.style.width=w+'px';f.style.height=h+'px';
+  const k=[...Array(9)].map((_,i)=>{const t=i/8,u=1-t,x=u*u*from.x+2*u*t*mx+t*t*to.x,y=u*u*from.y+2*u*t*my+t*t*to.y,sc=.7+t*t*1.6;
+    return{transform:`translate(${x-w/2}px,${y-h/2}px) rotate(${t*300}deg) scale(${sc})`,offset:t}});
+  const an=f.animate(k,{duration:380,delay,easing:'cubic-bezier(.45,0,.9,.6)',fill:'both'});
+  an.onfinish=()=>{if(!f.isConnected)return;f.remove();
+    const b=sprite('goofx',ck,lv,splatSvg(seed,drips));b.style.width=b.style.height=sz+'px';const at=`translate(${to.x-sz/2}px,${to.y-sz/2}px)`;
+    b.animate([{transform:at+' scale(.2)'},{transform:at+' scale(1.2,.82)',offset:.35},{transform:at+' scale(.93,1.07)',offset:.65},{transform:at+' scale(1)'}],{duration:340,easing:'ease-out',fill:'forwards'});
+    b.querySelectorAll('.drip').forEach((d,i)=>d.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:hold*.8,delay:200+i*90,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'}));
+    const out=b.animate([{transform:at,opacity:1},{transform:`translate(${to.x-sz/2}px,${to.y-sz/2+sz*.35}px)`,opacity:0}],{duration:450,delay:340+hold,easing:'ease-in',fill:'forwards'});
+    out.onfinish=()=>b.remove();setTimeout(()=>b.remove(),340+hold+900)};
+  setTimeout(()=>f.remove(),delay+1500)}
+function goo(ck,d,at){if(reduce||document.hidden)return;
+  const W=innerWidth,H=innerHeight;let from=at||{x:W/2,y:H*.6};const seed=Math.floor(Math.random()*1e6)+1,lv=0,word=d===1?'Bogey':d===2?'Double bogey':d===3?'Triple bogey':d===4?'Quadruple bogey':'+'+d;
+  const spot=(x0,x1,y0,y1)=>({x:W*(x0+Math.random()*(x1-x0)),y:H*(y0+Math.random()*(y1-y0))}),N=430;
+  const nz=sprite('goonose',ck,lv,NOSE),nw=d>=3?70:56,nh=nw*50/60,nt=`translate(${from.x-nw/2}px,${from.y-nh*.62}px)`;nz.style.width=nw+'px';nz.style.height=nh+'px';
+  nz.animate([{transform:nt+' scale(0)',opacity:1},{transform:nt+' scale(1.06)',offset:.15},{transform:nt+' scale(1)',offset:.28},{transform:nt+' scale(1.1,.9)',offset:.44},{transform:nt+' scale(.84,1.16)',offset:.5},{transform:nt+' scale(1)',offset:.6,opacity:1},{transform:nt+' scale(.5)',opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'}).onfinish=()=>nz.remove();
+  setTimeout(()=>nz.remove(),1300);from={x:from.x,y:from.y-nh*.62+nh*.75};
+  if(d===1){const t=spot(.25,.75,.16,.32);gooFlick(ck,lv,from,t,Math.min(100,W*.27),seed,1,1000,N);vib(20)}
+  else if(d===2){const a=spot(.18,.42,.14,.28),b=spot(.58,.82,.22,.36),z=Math.min(140,W*.36);
+    gooFlick(ck,lv,from,a,z,seed,3,1300,N);gooFlick(ck,lv,from,b,z*.68,seed+1,2,1150,N+170);vib([20,40,20])}
+  else{const c={x:W/2,y:H*.36},z=Math.min(340,W*.82);gooFlick(ck,lv,from,c,z,seed,4,1800,N);
+    [[.16,.2],[.84,.17],[.8,.56],[.2,.6]].slice(0,d>=4?4:3).forEach(([x,y],i)=>gooFlick(ck,lv,from,{x:W*x,y:H*y},z*.24,seed+2+i,1,1450,N+240+i*90));vib([30,40,30,40,90])}
+  setTimeout(()=>{if(!document.hidden&&[...document.querySelectorAll('.goofx')].some(b=>b.dataset.ck===ck))tagAt(ck,lv,word,Math.min(Math.max(from.x,84),W-84),from.y+18,'goo')},N+(d>=3?420:380))}
+function queueGoo(pid,key){const ck=pid+'|'+key;clearTimeout(cheerT[ck]);
+  const fire=()=>{const w=1100-(Date.now()-lastTap);if(w>50){cheerT[ck]=setTimeout(fire,w);return}
+    if(document.hidden||view!=='score'||pid!==myPair())return;const p=R.pairs.find(x=>x.id===pid);if(!p)return;
+    const h=parseInt(key),hole=card(p).holes[h-1],e=hole&&hole.e.find(x=>x.key===key);if(!e||e.lv||!(e.gross>0))return;
+    const d=e.gross-hole.par;if(d<1||document.querySelector('.goofx,.goonose'))return;const id=sig()+'|'+ck+'|'+e.gross;   // several bogeys on one hole (a team's players): one booger at a time
+    if(cheered.has(id))return;cheered.add(id);goo(ck,d,fxOrigin(pid,key))};
+  cheerT[ck]=setTimeout(fire,1100)}
 // keyframes along a curve (start, control, end) between t0 and t1; the flyer leans into where it's heading
 const qp=(P,t)=>{const u=1-t;return{x:u*u*P[0]+2*u*t*P[2]+t*t*P[4],y:u*u*P[1]+2*u*t*P[3]+t*t*P[5]}};
 function flight(P,{t0=0,t1=1,w,h,wob=0,sc=()=>1,lean=[-35,25],warp=u=>u,flip=false}){return[...Array(13)].map((_,i)=>{const t=t0+(t1-t0)*warp(i/12),u=1-t,{x,y}=qp(P,t),
@@ -2085,7 +2157,7 @@ function renderB30(kind){const el=$('v-b30');if(!el||kind==='scores')return;b30F
   if(bform&&!bform.aid&&bform.a&&bform.a===bform.b)bform.b='';
   const opt=b30Opt;
   let h=`<div class="etop"><button class="back" type="button" data-evback>‹ Events</button></div>
-  <div class="ehead"><div><h2>Break 30</h2><small>1 Dec – 31 Jan · 2-ball scramble, 9 holes</small><small class="b30tee">Tees: men <b>Reds</b> · ladies <b>yellow markers</b>, moved onto the fairway</small></div><span class="echip${open?' on':''}">${t<B30.from?'Starts 1 Dec':open?'Open':'Final'}</span></div>`;
+  <div class="ehead"><div><h2>Break 30</h2><small>1 Dec – 31 Jan · 2-ball scramble, 9 holes</small><small class="b30tee"><span class="tee r"><i></i>Men · <b>Reds</b></span><span class="tee y"><i></i><span>Ladies · <b>Yellow markers</b> on the <span class="fw">fairway</span></span></span></small></div><span class="echip${open?' on':''}">${t<B30.from?'Starts 1 Dec':open?'Open':'Final'}</span></div>`;
   h+=b30OnCourse();
   if(adm&&bform){const f=bform,x=f.aid?b30Recs().find(z=>z.aid===f.aid):null;
     h+=`<div class="panel" id="bform"><h2 class="sec">${x?'Change an attempt':'Add an attempt'}</h2>
@@ -2152,7 +2224,7 @@ function b30StartHtml(){const t=today();if(t<B30.from||t>B30.to||b30Mine())retur
 function b30AskStart(){const me=b30Me(),A=b30Find(bcalc.a),B=b30Find(bcalc.b);if(!me||!A||!B||A===B)return;const [P1,P2]=eclId(A)===me?[A,B]:[B,A],x=b30Team(P1,P2),m=$('modal');m.dataset.kind='b30';
   m.innerHTML=`<div class="box" role="alertdialog" aria-label="Start your Break 30 attempt?"><h2 class="sec" style="margin:4px 0 6px">Start your attempt?</h2>
     <p class="b30sp"><b>${esc(pkey(P1))} &amp; ${esc(pkey(P2))}</b><span>Break ${x.num} · shoot ${x.num-1} or better</span></p>
-    <p class="note" style="margin:0 0 14px">Tee off: men from the <b>Reds</b>, ladies from the <b>yellow markers</b>, moved onto the fairway for this challenge. You score it here, hole by hole, as you play. Starting uses this week’s attempt for both of you, even if you don’t finish.</p>
+    <p class="note" style="margin:0 0 14px">Tee off: men from the <b class="tm r">Reds</b>, ladies from the <b class="tm y">yellow markers</b>, moved onto the <span class="fw">fairway</span> for this challenge. You score it here, hole by hole, as you play. Starting uses this week’s attempt for both of you, even if you don’t finish.</p>
     <div class="row"><button class="btn ghost" data-close type="button">Not now</button><button class="btn gold" data-b30do="start" type="button">Start</button></div></div>`;m.hidden=false;ovOpen('modal',()=>{m.hidden=true})}
 function b30Start(){const me=b30Me(),A=b30Find(bcalc.a),B=b30Find(bcalc.b),t=today();if(!me||!A||!B||A===B||!user)return;
   if(t<B30.from||t>B30.to){toast('Break 30 isn’t open today.');return}
@@ -2196,7 +2268,9 @@ function b30pUp(){const st=history.state||{};bres=null;
   if(nav.depth===0){showView('b30',true);return}
   if(showView('b30',true))history.replaceState({gs:'v',v:'b30',n:nav.depth},'')}
 // a birdie or better gets its celebration on the scorer's phone, once the tapping stops
-function b30Cheer(H,n,pr){clearTimeout(bcheer);const lv=lvOf(n,pr);if(!lv)return;
+function b30Cheer(H,n,pr){clearTimeout(bcheer);const lv=lvOf(n,pr);document.querySelectorAll('.fxs').forEach(b=>{if(b.dataset.ck==='b30|'+H)b.remove()});
+  if(!lv){if(n>pr)bcheer=setTimeout(()=>{if(view!=='b30p')return;const b=document.querySelector('#v-b30p .step output')||document.querySelector('#v-b30p .choice.on'),r=b&&b.getBoundingClientRect();
+    goo('b30|'+H,n-pr,r&&r.bottom>0&&r.top<innerHeight?{x:r.left+r.width/2,y:r.top+r.height/2}:null)},900);return}
   bcheer=setTimeout(()=>{if(view!=='b30p')return;const b=document.querySelector('#v-b30p .choice.on')||document.querySelector('#v-b30p .step output'),r=b&&b.getBoundingClientRect();
     const at=r&&r.bottom>0&&r.top<innerHeight?{x:r.left+r.width/2,y:r.top+r.height/2,el:b,row:false}:{x:innerWidth/2,y:innerHeight*.45,el:null,row:false},ck='b30|'+H;
     if(lv===1)birdie(ck,at);else if(lv===2)eagle(ck,at);else{confetti();tagAt(ck,lv,lv===3?'Hole in one!':'Albatross!',at.x,at.y,lv===3?'eg':'al');vib([40,60,40])}},900)}
@@ -2229,7 +2303,7 @@ $('v-b30p').addEventListener('click',e=>{const t=e.target.closest('button');if(!
   if(t.dataset.br){n=+t.dataset.br;if(n===g)return}
   else if(t.dataset.bd){const d=+t.dataset.bd;n=g?g+d:d>0?pr+3:Math.max(1,pr-3);if(n<1)n=0;if(n>15)n=15}
   if(n==null)return;buzz();bpop={h:H,t:Date.now()};b30Save(x.aid,{hs:{[H]:n},up:Date.now()});b30Cheer(H,n,pr)});
-const b30How=()=>`<details class="ehow"><summary>How it works</summary><p class="note">Pick a partner and play a 2-ball scramble, 9 holes, any day. Tap <b>Start our attempt</b> before you tee off and score it here as you play: everyone can follow it live. Men tee off the Reds; ladies from the yellow markers, which are moved onto the fairway for this challenge. Your number is 30 plus your team's scramble handicap (35% of the lower course handicap plus 15% of the higher: men on the White rating, ladies on the Red). Shoot under it to break it. One attempt per player per week (Monday to Sunday): once started it counts, finished or not. Furthest under wins the week; furthest under over the two months wins the challenge. Ties are split on countback (holes 7–9, then 4–9, then the 9th).</p></details>`;
+const b30How=()=>`<details class="ehow"><summary>How it works</summary><p class="note">Pick a partner and play a 2-ball scramble, 9 holes, any day. Tap <b>Start our attempt</b> before you tee off and score it here as you play: everyone can follow it live. Men tee off the <b class="tm r">Reds</b>; ladies from the <b class="tm y">yellow markers</b>, which are moved onto the <span class="fw">fairway</span> for this challenge. Your number is 30 plus your team's scramble handicap (35% of the lower course handicap plus 15% of the higher: men on the White rating, ladies on the Red). Shoot under it to break it. One attempt per player per week (Monday to Sunday): once started it counts, finished or not. Furthest under wins the week; furthest under over the two months wins the challenge. Ties are split on countback (holes 7–9, then 4–9, then the 9th).</p></details>`;
 // the update for the WhatsApp group: the board, the latest week, the leaders, the link
 function b30Msg(){const t=today(),over=t>B30.to,xs=b30Att(),brk=xs.filter(x=>x.m>0),cl=x=>String(x).replace(/[*_~`]/g,'').trim(),N=10,w=b30Weeks(xs)[0],r=b30Players(xs);
   const out=[`🎯 *Break 30* · ${over?'final results':'update '+dShort(t)}`,`${plur(xs.length,'attempt')} · ${brk.length?'broken '+plur(brk.length,'time'):'not broken yet'}`];
