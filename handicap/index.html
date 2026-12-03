@@ -177,7 +177,7 @@ const loginOf = (p, all) => { if (p.u) return p.u; const fn = lgf(p.n), ln = lgf
   const same = all.filter(y => y !== p && !y.u && lgf(y.n) === fn).map(y => lgf(y.l)); let k = 1;
   while (k < ln.length && (same.some(l => l.startsWith(ln.slice(0, k))) || taken.has(fn + '.' + ln.slice(0, k)))) k++; return fn + '.' + ln.slice(0, k) };   // a saved username (p.u) never changes
 const withLogins = r => r.map(x => ({ ...x, user: loginOf(x, r) }));
-const ROSTER_DEMO = withLogins([['Fiona Stone', 1], ['Ben Moore'], ['Chumban Tate'], ['Bradley Vos'], ['Tim Fisher'], ['Emma Fisher', 1]].map(([full, w]) => { const [n, ...l] = full.split(' '); return { n, l: l.join(' '), name: full, full, w: !!w } }));
+const ROSTER_DEMO = withLogins([['Fiona Stone', 1, 'fiona'], ['Ben Moore', 0, 'ben'], ['Chumban Tate', 0, 'chon'], ['Bradley Vos'], ['Tim Fisher'], ['Emma Fisher', 1]].map(([full, w, u]) => { const [n, ...l] = full.split(' '); return { n, l: l.join(' '), name: full, full, w: !!w, ...(u ? { u } : {}) } }));   // the demo logins (fiona, ben, chon) are these players' usernames
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -315,7 +315,9 @@ async function loadAll() {
 function relinks() {
   const by = {}; for (const [k, p] of Object.entries(P)) if (p.email) (by[p.email.toLowerCase()] ??= []).push(k);
   return Object.values(by).map(g => { const to = g.filter(k => P[k].from).sort((a, b) => (P[b].joined || 0) - (P[a].joined || 0))[0];
-    return to && g.length > 1 ? { to, from: g.filter(k => k !== to) } : null }).filter(Boolean);
+    return to && g.length > 1 ? { to, from: g.filter(k => k !== to) } : null }).filter(Boolean)
+    // a login that took over a record made without a login (same name on the Friday list): that record's rounds move across too
+    .concat(Object.entries(P).filter(([k, p]) => p.from && P[p.from] && !P[p.from].email).map(([k, p]) => ({ to: k, from: [p.from] })));
 }
 const roundsOf = k => others[k] ? others[k].length : P[k]?.n || 0;
 async function refreshCache(uid) {       // keep the player's Index on their profile, for the player list and, later, the team draw
@@ -354,11 +356,13 @@ function signInHtml() {
     ${LOCAL ? `<p class="note">Demo accounts: ${DEMO_USERS.map(esc).join(', ')} (any password). admin@ is the organiser.</p>` : `<p class="note">Forgot your password? Ask an organiser to reset it.</p>`}</div>`;
 }
 function whoHtml() {
-  const taken = new Set(Object.values(P).map(p => (p.name || '').toLowerCase()));
-  return `<div class="panel"><h2>Who are you?</h2><p class="note" style="margin:0">Pick your name as it appears on the Friday player list, so your handicap lines up with the team draw.</p>
-    <label for="who">Your name</label><input id="who" list="rosterl" autocomplete="name" value="${esc(rosterOfLogin(user && user.email)?.full || '')}">
-    <datalist id="rosterl">${roster.map(r => r.name).filter(n => !taken.has(n.toLowerCase())).map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-    <button class="btn wide" id="whosave" type="button">Continue</button>${isAdmin() ? `<button class="btn ghost wide" id="whoskip" type="button">Skip: organiser tools only</button>` : ''}<button class="btn ghost wide" id="out" type="button">Sign out</button></div>`;
+  // the name comes from the login (its player on the Friday list), never typed, so nobody can take someone else's name; organisers can still
+  // correct a name from Players
+  const r = rosterOfLogin(user && user.email), taken = r && Object.entries(P).some(([id, p]) => id !== user.uid && p.email && foldN(p.name) === foldN(r.full));   // another login has it (a record without a login is taken over)
+  return `<div class="panel"><h2>Welcome</h2>${r ? (taken ? `<p class="note" style="margin:0">${esc(r.full)} is already set up on another login. Ask an organiser.</p>`
+      : `<p style="margin:0 0 4px;font-size:18px">You’re <b>${esc(r.full)}</b></p><button class="btn wide" id="whosave" type="button">Continue</button>`)
+    : roster.length ? `<p class="note" style="margin:0">Your login isn’t on the Friday player list yet. Ask an organiser to add you.</p>`
+    : `<p class="note" style="margin:0">Couldn’t load the Friday player list. Check your signal and try again.</p><button class="btn wide" id="whoretry" type="button">Try again</button>`}${isAdmin() ? `<button class="btn ghost wide" id="whoskip" type="button">Skip: organiser tools only</button>` : ''}<button class="btn ghost wide" id="out" type="button">Sign out</button></div>`;
 }
 function accountHtml() {
   return `<div class="panel"><h2>Account</h2><p class="note" style="margin:0">Signed in as ${esc(uname(user.email))}${isAdmin() ? ' (organiser)' : ''}. The same login works for scoring.</p>
@@ -450,7 +454,7 @@ function calcHtml(hi, uid) {
       ${rows.map(x => `<span>${esc(x.label)}</span><b data-ch="${esc(x.label)}">${esc(W.fmtCH(x.ch.ch))}</b><b class="ph" data-ph="${esc(x.label)}">${esc(W.fmtCH(x.ph))}</b>`).join('')}</div></div>`;
 }
 function meHtml() {
-  const wait = relinks().some(r => r.to === user.uid) ? `<div class="panel"><p class="note" style="margin:0">Your earlier rounds are still on your old login. An organiser will move them across.</p></div>` : '';
+  const wait = relinks().some(r => r.to === user.uid) ? `<div class="panel"><p class="note" style="margin:0">Your earlier rounds are on your old record. An organiser will move them across.</p></div>` : '';
   return wait + indexCard(mine, me(), me().name, true) + calcHtml(recOf(mine, me()).working, user.uid) + `<div class="panel"><h2>My scores</h2>${recordHtml(mine, me(), user.uid, true)}</div>`;
 }
 function playersHtml() {
@@ -646,13 +650,15 @@ document.addEventListener('change', async e => { const t = e.target;
     const el = $('calc'); if (el) el.outerHTML = calcHtml(recOf(mine, me()).working, user.uid) }
   else if (t.id === 'pfor') { postFor = t.value || null; post.tee = null; post.gross = {}; post.total = ''; post.marker = ''; render() } });
 document.addEventListener('click', async e => { const t = e.target.closest('button,[data-open],[data-course]') || e.target; const id = t.id;
-  if (id === 'out') { await store.signOut(); user = null; P = {}; mine = []; others = {}; postFor = null; try { sessionStorage.removeItem('hc-skip-who') } catch {} render(); return }
+  if (id === 'out') { await store.signOut(); user = null; P = {}; mine = []; others = {}; postFor = null; openPlayer = null; try { sessionStorage.removeItem('hc-skip-who') } catch {} render(); return }
   if (id === 'whoskip' && isAdmin()) { try { sessionStorage.setItem('hc-skip-who', user.uid) } catch {} view = 'players'; await loadEveryone(); render(); return }
   if (id === 'setpw') { const pw = $('npw').value; if (pw.length < 6) { toast('At least 6 characters'); return }
     try { await store.changePassword(pw); toast('Password changed') } catch (err) { toast(/recent/.test(err.code || '') ? 'Sign out and in again, then change it.' : 'Not changed: ' + (err.code || err.message), 3500) } return }
-  if (id === 'whosave') { const n = $('who').value.trim().slice(0, 40); if (!n) { toast('Type your name'); return }
-    if (Object.values(P).some(p => (p.name || '').toLowerCase() === n.toLowerCase())) { toast('That name is already taken. Ask an organiser if it’s you.', 3500); return }
-    try { await store.saveProfile(user.uid, { name: n, email: user.email, n: 0, hi: null, updated: Date.now() }) }
+  if (id === 'whoretry') { await loadAll(); render(); return }
+  if (id === 'whosave') { const n = (rosterOfLogin(user && user.email)?.full || '').slice(0, 40); if (!n) { toast('Your login isn’t on the Friday player list yet. Ask an organiser.', 4000); return }
+    if (Object.entries(P).some(([id, p]) => id !== user.uid && p.email && foldN(p.name) === foldN(n))) { toast('That name is already set up on another login. Ask an organiser.', 3500); return }
+    const was = Object.entries(P).find(([id, p]) => id !== user.uid && !p.email && foldN(p.name) === foldN(n));   // their record from before they had a login: its rounds move across (Players)
+    try { await store.saveProfile(user.uid, { name: n, email: user.email, n: 0, hi: null, updated: Date.now(), ...(was ? { joined: Date.now(), from: was[0] } : {}) }) }
     catch (err) { toast(/permission/.test(err.code || '') ? 'This login can’t be used for handicaps. Sign in with your own login.' : 'Not saved: ' + (err.code || err.message), 4000); return }
     P = await store.profiles(); view = 'me'; render(); return }
   if (t.dataset.move && isAdmin()) { const r = relinks().find(x => x.to === t.dataset.move), k = 'move' + t.dataset.move; if (!r) return;
