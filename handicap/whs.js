@@ -9,7 +9,7 @@
 //  - Handicap Index = average of the lowest 8 of the most recent 20 differentials; fewer than 20 use the Rule 5.2a table.
 //  - Exceptional score reduction (−1 at 7.0–9.9 better than the Index, −2 at 10.0+), applied to the most recent 20.
 //  - Soft cap (half of any rise above 3.0 over the Low Handicap Index) and hard cap (5.0), once there are 20 scores.
-//  - Maximum Handicap Index 54.0. Course Handicap = Index × Slope/113 + (Course Rating − Par); half the Index for 9 holes.
+//  - Maximum Handicap Index 54.0. Course Handicap = Index × Slope/113 + (Course Rating − Par); for 9 holes half the Index, rounded to a tenth (6.1b).
 //  - 9-hole scores (2024): the 9-hole differential plus an expected 9-hole differential for the holes not played.
 //  - Scores are taken in date-played order, so a round posted late slots into the right place.
 // Approximations (the published rules don't give a number to use):
@@ -75,7 +75,7 @@ export function roundSpec(course, teeId, play) {
 /** Course Handicap for the holes being played (unrounded and rounded). The tee's rating, slope and par are for those holes. */
 export function courseHandicap(hi, tee, holes) {
   if (hi == null || !tee || tee.cr == null || !tee.slope) return null;
-  const base = holes === 9 ? hi / 2 : hi;
+  const base = holes === 9 ? r1(hi / 2) : hi;   // Rule 6.1b: for 9 holes, half the Index rounded to the nearest tenth
   const raw = base * (tee.slope / STD_SLOPE) + (tee.cr - tee.par);
   return { raw, ch: r0(raw) };
 }

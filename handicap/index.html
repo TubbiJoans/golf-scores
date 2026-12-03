@@ -325,7 +325,7 @@ async function refreshCache(uid) {       // keep the player's Index on their pro
 
 // ---------- views ----------
 function tabs() {
-  const t = !user || isScorer() ? [] : me() ? [['me', 'My Index'], ['post', 'Post a score'], ['players', 'Players'], ['courses', 'Courses']] : isAdmin() && (user.email === ADMIN || skipWho()) ? [['players', 'Players'], ['post', 'Post for a player'], ['courses', 'Courses']] : [];
+  const t = !user || isScorer() ? [] : me() ? [['me', 'My handicap'], ['post', 'Post a score'], ['players', 'Players'], ['courses', 'Courses']] : isAdmin() && (user.email === ADMIN || skipWho()) ? [['players', 'Players'], ['post', 'Post for a player'], ['courses', 'Courses']] : [];
   $('tabs').innerHTML = t.map(([v, n]) => `<button data-v="${v}" class="${v === view ? 'on' : ''}">${n}</button>`).join('');
   $('tabs').hidden = !t.length;
 }
@@ -384,21 +384,21 @@ function recordHtml(scores, prof, uid, canDel) {
     const old = !x.recent && !x.waiting;
     return `<li class="${old ? 'old' : ''}"><details><summary><div class="when">${fmtDate(x.date)}<small>${esc(s.courseName || '')} · ${esc(s.teeName || '')} · ${s.play === 'front' ? 'Front 9' : s.play === 'back' ? 'Back 9' : esc(x.holes) + ' holes'}</small><div class="chips">${chipsFor(x)}</div></div>
       <div class="sc">${esc(x.ags)}<small>${x.total != null ? 'adjusted' : x.played != null && x.played < x.holes ? `${esc(x.played)} of ${esc(x.holes)} played` : x.gross !== x.ags ? 'gross ' + esc(x.gross) : 'gross'}</small></div>
-      <div class="df ${x.counts ? 'counts' : old ? 'out' : ''}" title="Score Differential${x.counts ? ' (counts toward the Index)' : ''}">${x.diff != null ? W.fmtHI(x.diff) : '…'}</div></summary>
+      <div class="df ${x.counts ? 'counts' : old ? 'out' : ''}" title="Score Differential${x.counts ? ' (counts toward the handicap)' : ''}">${x.diff != null ? W.fmtHI(x.diff) : '…'}</div></summary>
       <div class="more">
         ${x.adj ? `<div class="holes">${x.adj.map((a, i) => `<div class="${esc(x.changed[i])}" title="Hole ${esc(holes[i] || i + 1)}"><small>${esc(holes[i] || i + 1)}</small><br>${esc(a)}</div>`).join('')}</div>
           <p class="note" style="margin:0">Red = brought down to net double bogey · Yellow = not played, counted as net par</p>` : ''}
-        <p class="note">${x.holes === 9 ? `9-hole differential ${W.fmtHI(x.diffHoles)}. ` : ''}Course Rating ${esc(s.tee?.cr != null ? (+s.tee.cr).toFixed(1) : '–')} · Slope ${esc(s.tee?.slope ?? '–')} · Par ${esc(s.tee?.par ?? '–')}${x.ch ? ` · Course Handicap ${W.fmtCH(x.ch.ch)}` : ''}${x.hiAfter != null ? ` · Index after: ${W.fmtHI(x.hiAfter)}` : ''}${s.marker ? ` · Played with ${esc(s.marker)}` : ''}${s.byName ? ` · Posted by ${esc(s.byName)}` : ''}</p>
+        <p class="note">${x.holes === 9 ? `9-hole differential ${W.fmtHI(x.diffHoles)}. ` : ''}Course Rating ${esc(s.tee?.cr != null ? (+s.tee.cr).toFixed(1) : '–')} · Slope ${esc(s.tee?.slope ?? '–')} · Par ${esc(s.tee?.par ?? '–')}${x.ch ? ` · Course Handicap ${W.fmtCH(x.ch.ch)}` : ''}${x.hiAfter != null ? ` · Handicap after: ${W.fmtHI(x.hiAfter)}` : ''}${s.marker ? ` · Played with ${esc(s.marker)}` : ''}${s.byName ? ` · Posted by ${esc(s.byName)}` : ''}</p>
         ${del ? `<button class="btn warn" data-del="${esc(uid)}:${esc(x.id)}" type="button" style="margin-top:8px">Delete this score</button>` : canDel ? `<p class="note">Posted more than a day ago: ask an organiser to delete it.</p>` : ''}</div></details></li>` }).join('')}</ul>
-    ${r.rows.some(x => x.counts) ? `<p class="note" id="legend"><i class="key"></i>Counts${r.rows.some(x => !x.recent && !x.waiting) ? ' · faded: older than the last 20' : ' toward the Index'}</p>` : ''}`;
+    ${r.rows.some(x => x.counts) ? `<p class="note" id="legend"><i class="key"></i>Counts${r.rows.some(x => !x.recent && !x.waiting) ? ' · faded: older than the last 20' : ' toward the handicap'}</p>` : ''}`;
 }
 function indexCard(scores, prof, title, chart) {
   const r = recOf(scores, prof);
-  const head = r.hi != null ? `<div class="big"><b>${W.fmtHI(r.hi)}</b><span>Handicap Index</span></div>`
-    : `<div class="big"><b>–</b><span>No Handicap Index yet</span></div><p class="note">${prof && prof.startHI != null ? `Post ${r.needed} more round${r.needed === 1 ? '' : 's'} (9 or 18 holes) to get your own Index.` : `Post ${r.needed} more 18-hole round${r.needed === 1 ? '' : 's'} (or two 9-hole rounds for each) to get your first Index.`}${r.waiting9 ? ' One 9-hole round is waiting for another 9 to pair with.' : ''}</p>
-       ${prof && prof.startHI != null && prof.startHI !== '' ? `<p class="note">Until then your starting Index ${W.fmtHI(+prof.startHI)} is used for net double bogey and 9-hole rounds.</p>` : ''}`;
+  const head = r.hi != null ? `<div class="big"><b>${W.fmtHI(r.hi)}</b><span>Handicap</span></div><p class="note" style="margin:2px 0 0">Unofficial estimate, not a USGA Handicap Index®</p>`
+    : `<div class="big"><b>–</b><span>No handicap yet</span></div><p class="note">${prof && prof.startHI != null ? `Post ${r.needed} more round${r.needed === 1 ? '' : 's'} (9 or 18 holes) to get your own handicap.` : `Post ${r.needed} more 18-hole round${r.needed === 1 ? '' : 's'} (or two 9-hole rounds for each) to get your first handicap.`}${r.waiting9 ? ' One 9-hole round is waiting for another 9 to pair with.' : ''}</p>
+       ${prof && prof.startHI != null && prof.startHI !== '' ? `<p class="note">Until then your starting handicap ${W.fmtHI(+prof.startHI)} is used for net double bogey and 9-hole rounds.</p>` : ''}`;
   return `<div class="panel"><h2>${esc(title)}</h2>${head}
-    <div class="chips">${r.low != null ? `<span class="chip">Low Index (last 12 months) ${W.fmtHI(r.low)}</span>` : ''}${r.capped ? `<span class="chip red">${r.capped.kind} cap: would be ${W.fmtHI(r.capped.from)}</span>` : ''}<span class="chip">${scores.length} score${scores.length === 1 ? '' : 's'} posted</span></div>
+    <div class="chips">${r.low != null ? `<span class="chip">Low handicap (last 12 months) ${W.fmtHI(r.low)}</span>` : ''}${r.capped ? `<span class="chip red">${r.capped.kind} cap: would be ${W.fmtHI(r.capped.from)}</span>` : ''}<span class="chip">${scores.length} score${scores.length === 1 ? '' : 's'} posted</span></div>
     ${chart ? trendHtml(r) : ''}</div>`;
 }
 // ---- Index trend: the Index after each of the last 20 revisions, as a small line chart (tap or hover a point for its value and date)
@@ -409,7 +409,7 @@ function trendHtml(r) {
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${(fx(i) * w).toFixed(1)} ${(fy(p.hi) * h).toFixed(1)}`).join(' ');
   const data = pts.map((p, i) => ({ x: +fx(i).toFixed(4), y: +fy(p.hi).toFixed(4), l: `${W.fmtHI(p.hi)} · ${fmtDate(p.date)}` })), end = data[data.length - 1];
   const pc = v => (v * 100).toFixed(2) + '%', gy = v => (fy(v) * h).toFixed(1);
-  return `<div class="trend" data-pts="${esc(JSON.stringify(data))}" role="img" aria-label="Index after each of the last ${pts.length} scores: from ${esc(W.fmtHI(pts[0].hi))} to ${esc(W.fmtHI(pts[pts.length - 1].hi))}">
+  return `<div class="trend" data-pts="${esc(JSON.stringify(data))}" role="img" aria-label="Handicap after each of the last ${pts.length} scores: from ${esc(W.fmtHI(pts[0].hi))} to ${esc(W.fmtHI(pts[pts.length - 1].hi))}">
     <span class="ax mx" style="top:${pc(fy(hi))}">${esc(W.fmtHI(hi))}</span>${hi !== lo ? `<span class="ax mn" style="top:${pc(fy(lo))}">${esc(W.fmtHI(lo))}</span>` : ''}
     <div class="plot"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--tg)" stop-opacity=".22"/><stop offset="1" stop-color="#1f5c44" stop-opacity="0"/></linearGradient></defs>
@@ -459,8 +459,8 @@ function playersHtml() {
     return `<button class="btn ghost" id="pback" type="button" style="margin-bottom:12px">← All players</button>` + indexCard(sc, p, p.name || '?', isAdmin()) +
       (isAdmin() ? `<div class="panel"><h2>Organiser</h2>
         <label for="pname">Name</label><input id="pname" value="${esc(p.name || '')}">
-        <label for="pstart">Starting Index (optional)</label><input id="pstart" inputmode="decimal" placeholder="e.g. 18.4, or +1.2" value="${p.startHI != null && p.startHI !== '' ? esc(W.fmtHI(+p.startHI)) : ''}">
-        <p class="note">For someone with an official handicap from a club: used until their own scores here give them an Index (3 rounds of 18, or 6 of 9).</p>
+        <label for="pstart">Starting handicap (optional)</label><input id="pstart" inputmode="decimal" placeholder="e.g. 18.4, or +1.2" value="${p.startHI != null && p.startHI !== '' ? esc(W.fmtHI(+p.startHI)) : ''}">
+        <p class="note">For someone with an official handicap from a club: used until their own scores here give them a handicap (3 rounds of 18, or 6 of 9).</p>
         <button class="btn wide" id="psave" type="button">Save</button>
         <button class="btn ghost wide" id="ppost" type="button">Post a score for ${esc(p.name || 'them')}</button>
         <button class="btn warn wide" id="pdel" type="button">${armed.pdel ? 'Tap again: delete the player and all their scores' : 'Delete this player'}</button></div>` : '') +
@@ -474,7 +474,7 @@ function playersHtml() {
   const moveHtml = R.map(r => { const n = r.from.reduce((s, k) => s + roundsOf(k), 0), a = armed['move' + r.to];
     return `<div class="relink"><p class="note" style="margin:0"><b>${esc(P[r.to].name)}</b> (${esc(uname(P[r.to].email))}) has a new login.</p>
       <button class="btn wide${a ? ' armed' : ''}" data-move="${esc(r.to)}" type="button">${a ? `Tap again to move ${n === 1 ? 'it' : 'them'}` : `Move ${n} round${n === 1 ? '' : 's'} across`}</button></div>` }).join('');
-  return `<div class="panel"><h2>Players</h2><p class="note" style="margin:0">Everyone's Handicap Index, worked out from the scores they've posted. Tap a name to see their scores.</p>${moveHtml}
+  return `<div class="panel"><h2>Players</h2><p class="note" style="margin:0">Everyone's handicap, worked out from the scores they've posted. Tap a name to see their scores.</p>${moveHtml}
     <ul class="plist" style="margin-top:8px">${list.map(([uid, p]) => `<li data-open="${esc(uid)}"><span>${esc(p.name || p.email || uid)}<small>${esc(nOf(uid, p))} score${nOf(uid, p) === 1 ? '' : 's'}${p.email ? '' : ' · no login'}${oldIds.has(uid) ? ' · old login' : newIds.has(uid) ? ' · new login' : ''}</small></span><b>${others[uid] ? W.fmtHI(hiOf(uid, p)) : '…'}</b></li>`).join('') || '<li>No players yet.</li>'}</ul>
     ${isAdmin() ? `<h3>Add a player without a login</h3><p class="note" style="margin:0">For someone who won't use the app: you post their scores for them.</p><div class="row" style="margin-top:6px"><input id="newp" placeholder="Name" list="rosterl2"><button class="btn" id="addp" type="button" style="flex:0 0 auto">Add</button></div>
       <datalist id="rosterl2">${roster.map(r => `<option value="${esc(r.name)}">`).join('')}</datalist>
@@ -510,7 +510,7 @@ function postHtml() {
       : `<label for="ptotal">Adjusted gross score (${spec.holes} holes)</label><input id="ptotal" inputmode="numeric" value="${esc(post.total)}">
       <p class="note">Total only: you must bring each hole down to its maximum yourself before adding up. Maximums for you today: <span id="maxes"></span></p>`}
     <label for="pmark">Played with (optional)</label><input id="pmark" value="${esc(post.marker)}" placeholder="Who marked your card" autocomplete="off">
-    <div class="sum"><div><b id="sAgs">–</b><small>Adjusted score</small></div><div><b id="sDiff">–</b><small>Differential</small></div><div><b id="sHi">–</b><small>Index after</small></div></div>
+    <div class="sum"><div><b id="sAgs">–</b><small>Adjusted score</small></div><div><b id="sDiff">–</b><small>Differential</small></div><div><b id="sHi">–</b><small>Handicap after</small></div></div>
     <p class="note" id="sNote"></p><div class="err" id="perr"></div>
     <button class="btn wide" id="psubmit" type="button">Post score</button></div>`;
 }
@@ -538,7 +538,7 @@ async function postCalc() {
   if (uid && W.checkScore(s, hiB).length === 0 && s.date <= today()) {
     const after = recOf([...prev, s], prof), row = after.rows.find(x => x.id === 'new');
     $('sAgs').textContent = row.ags; $('sDiff').textContent = row.diff != null ? W.fmtHI(row.diff) : '…'; $('sHi').textContent = W.fmtHI(after.hi);
-    $('sNote').textContent = row.waiting ? 'This 9-hole round will count once you post another 9 (until you have an Index, two 9s make one 18).'
+    $('sNote').textContent = row.waiting ? 'This 9-hole round will count once you post another 9 (until you have a handicap, two 9s make one 18).'
       : row.kind === '9+expected' ? `9 holes: your 9-hole differential ${W.fmtHI(row.diffHoles)} plus the expected ${row.expected} for the other 9.` : row.esr ? `Exceptional score: ${row.esr} applied to your recent differentials.` : '';
   } else { $('sAgs').textContent = $('sDiff').textContent = '–'; $('sHi').textContent = W.fmtHI(before.hi); $('sNote').textContent = '' }
   $('perr').textContent = errs.join(' ');
@@ -661,13 +661,13 @@ document.addEventListener('click', async e => { const t = e.target.closest('butt
     const st = [r.to, ...r.from].map(k => P[k]?.startHI).find(v => v != null);   // keep a starting Index the organiser gave them
     try { await store.moveRecords(r.from, r.to, st != null ? { startHI: st } : {});
       P = await store.profiles(); r.from.forEach(k => delete others[k]); others[r.to] = await store.scores(r.to); if (r.to === user.uid) mine = others[r.to];
-      try { await refreshCache(r.to); toast(`Moved: ${P[r.to].name}'s Index is ${W.fmtHI(P[r.to].hi)}`, 3500) } catch { toast('Moved. Open the player to update their Index.', 3500) } }
+      try { await refreshCache(r.to); toast(`Moved: ${P[r.to].name}'s handicap is ${W.fmtHI(P[r.to].hi)}`, 3500) } catch { toast('Moved. Open the player to update their handicap.', 3500) } }
     catch (err) { toast(/permission/.test(err.code || '') ? 'Not all moved: a course may need approving under Courses. Tap again to finish.' : 'Not moved: ' + (err.code || err.message), 4500); P = await store.profiles() }
     render(); return }
   if (t.dataset.open) { openPlayer = t.dataset.open; others[openPlayer] = await store.scores(openPlayer); armed = {}; render(); scrollTo(0, 0); return }
   if (id === 'pback') { openPlayer = null; render(); return }
   if (id === 'psave' && isAdmin()) { const raw = $('pstart').value.trim(); let st = null;
-    if (raw) { const m = /^(\+)?(\d{1,2}(\.\d)?)$/.exec(raw); if (!m || +m[2] > 54) { toast('Starting Index like 18.4, or +1.2 for a plus handicap'); return } st = m[1] ? -m[2] : +m[2] }
+    if (raw) { const m = /^(\+)?(\d{1,2}(\.\d)?)$/.exec(raw); if (!m || +m[2] > 54) { toast('Starting handicap like 18.4, or +1.2 for a plus handicap'); return } st = m[1] ? -m[2] : +m[2] }
     await store.saveProfile(openPlayer, { name: $('pname').value.trim() || P[openPlayer].name, startHI: st }); P = await store.profiles(); await refreshCache(openPlayer); toast('Saved'); render(); return }
   if (id === 'ppost') { postFor = openPlayer; post.tee = null; post.gross = {}; post.total = ''; post.marker = ''; view = 'post'; openPlayer = null; render(); scrollTo(0, 0); return }
   if (id === 'pdel' && isAdmin()) { if (!armed.pdel) { armed.pdel = Date.now(); render(); setTimeout(() => { if (armed.pdel) { armed = {}; if (view === 'players') render() } }, 4000); return }
