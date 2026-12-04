@@ -2545,7 +2545,7 @@ function renderSetup(){
   setupDirty=false;playersDirty=false;saveThen=false;const oa=$('orgadd'),oaV=oa&&oa.value,oaF=!!oa&&document.activeElement===oa;
   drawFix();
   const scored=R.pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null));
-  el.innerHTML=`<div id="slock" class="slock" role="status" hidden></div>
+  el.innerHTML=`<div id="slock" class="slock" role="status" hidden></div>${addplHtml()}
   <fieldset class="lk" id="lk-round"><div class="panel"><h2 class="sec">Round</h2><div class="row">
     <div><label for="t-title">Title</label><input id="t-title" value="${esc(rTitle())}"></div>
     <div><label for="t-course">Course</label><input id="t-course" value="${esc(R.course)}"></div>
@@ -2559,7 +2559,7 @@ function renderSetup(){
       <div class="row"><button class="btn ghost" id="wlpaste" type="button" style="flex:0 0 auto">Paste</button><button class="btn" id="wlgo" type="button">Tick these players</button></div>
       <div id="wlres">${wlHtml()}</div></details>
     <div class="row" style="margin-top:8px"><input id="dsearch" placeholder="Search players" autocomplete="off" value="${esc(dq)}" style="flex:2 1 160px"><button class="btn ghost" id="dall" type="button" style="flex:0 0 auto">All</button><button class="btn ghost" id="dnone" type="button" style="flex:0 0 auto">None</button></div>
-    <div class="dlist" id="dlist">${dlistHtml()}</div>
+    <div class="dlist" id="dlist" data-v="${pVer}">${dlistHtml()}</div>
     <label class="chk" style="background:none;padding:0"><input type="checkbox" id="dbal" ${dbal?'checked':''}><span>Balance by handicap<small>Spreads the handicaps so the teams come out even</small></span></label>
     <div class="segc" id="dsize" style="margin:8px 0 0"><button type="button" data-dsize="2" class="${dsz()===2?'on':''}">Pairs</button><button type="button" data-dsize="4" class="${dsz()===4?'on':''}">Teams of 4</button></div>
     <button class="btn" id="ddraw" type="button" style="width:100%;margin-top:8px"><span id="dwhat">${dsz()===4?'Draw teams of 4':'Draw pairs'}</span> (<span id="dcount">${drawSel.size}</span> playing)</button>
@@ -2569,8 +2569,9 @@ function renderSetup(){
     <div class="row" style="margin-top:6px"><button class="btn ghost" id="addp" type="button">+ Add pair</button>${R.pairs.length?`<a class="btn warn" id="pclear" href="#" role="button" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Remove all pairs</a>`:''}</div>
     <div class="row" style="margin-top:8px"><a class="btn wa" id="pshare" href="#" target="_blank" rel="noopener">Share teams on WhatsApp</a><a class="btn ghost copy" id="pcopy" href="#" role="button" style="flex:0 0 auto">Copy</a></div></div>
   <div class="panel" id="fmtp"><h2 class="sec">Format</h2><div id="fmtbox">${(fsel.spin=false,fsel.busy=false,fmtHtml())}</div></div></fieldset>
-  <fieldset class="lk" id="lk-players"><details class="panel"><summary class="sec" style="cursor:pointer">Players &amp; handicaps (${P.length})</summary>
-    <div id="players">${[...P].sort((a,b)=>a.n.localeCompare(b.n)).map(playerRow).join('')}</div>
+  <fieldset class="lk" id="lk-players"><details class="panel" id="pld"${plOpen?' open':''}><summary class="sec" style="cursor:pointer">${plHead()}</summary>
+    <p class="note" style="margin:6px 0 8px">Everyone in the group. Today’s players are ticked in Random team draw.</p>
+    <div id="players" data-v="${pVer}">${plRows()}</div>
     <div class="row" style="margin-top:8px"><button class="btn ghost" id="addpl" type="button">+ Add player</button><button class="btn" id="savep" type="button">Save players</button></div>
     <button class="elink" id="plogins" type="button">Copy everyone’s username (for making logins)</button></details></fieldset>
   <fieldset class="lk" id="lk-course"><div class="panel"><h2 class="sec">Course card</h2><div class="scroll"><table class="course"><tr><th></th>${[...Array(9)].map((_,i)=>`<th>${i+1}</th>`).join('')}</tr>
@@ -2713,14 +2714,15 @@ function sugClose(){if(sugEl)sugEl.style.display='none';sugFor=null}
 function sugPick(key){const inp=sugFor,p=P.find(x=>pkey(x)===key);if(!inp||!p||!inp.isConnected)return sugClose();
   inp.value=sugName(p);const h=inp.closest('.pair').querySelector(`[data-f=h${inp.dataset.f[1]}]`);if(h){h.value=fmtH(p.h);h.dataset.auto=1;h.classList.add('filled');setTimeout(()=>h.classList.remove('filled'),900)}
   setupDirty=true;if(sharedIds){sharedIds=null;showDraft()}sugClose();inp.blur()}
-document.addEventListener('toggle',e=>{const t=e.target;if(t.id==='wl')wl.open=t.open;else if(t.id==='fpoold')fsel.poolOpen=t.open;else if(t.id==='fchg'){fsel.open=t.open;if(t.open)fmtLast()}},true);
+document.addEventListener('toggle',e=>{const t=e.target;if(t.id==='pld')plOpen=t.open;else if(t.id==='wl')wl.open=t.open;else if(t.id==='fpoold')fsel.poolOpen=t.open;else if(t.id==='fchg'){fsel.open=t.open;if(t.open)fmtLast()}},true);
 document.addEventListener('paste',e=>{if(e.target.id==='wltext')setTimeout(()=>{wl.text=e.target.value;wlRun()},0)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-wlh]')){e.preventDefault();wlAdd(e.target.dataset.wlh,document.querySelector(`[data-wladd="${e.target.dataset.wlh}"]`))}});
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('#pairs [data-f=p1],#pairs [data-f=p2],#pairs [data-f=p3],#pairs [data-f=p4],#pairs [data-f=p5]'))sugOpen(t);else if(!(sugEl&&sugEl.contains(t)))sugClose()});
 // …but catch up with changes from another phone as soon as they leave the box (unless they have unsaved edits of their own)
-let setupStale=false,saveThen=false;   // saveThen: a format was chosen before Save setup, so Save setup goes on to sharing
+let setupStale=false,saveThen=false,plOpen=false;   // saveThen: a format was chosen before Save setup, so Save setup goes on to sharing
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#pairs'))fmtSoon()});
 document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('#pairs'))fmtSoon()});
+document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('#players'))setTimeout(plRefresh,0)});   // a new list arrived while a box here was in use
 document.addEventListener('focusout',e=>{if(!setupStale||!e.target.matches||!e.target.matches('#v-setup input,#v-setup select'))return;
   setTimeout(()=>{if(setupStale&&view==='setup'&&!setupDirty&&!(document.activeElement&&document.activeElement.matches('#v-setup input,#v-setup select'))){setupStale=false;renderSetup()}},200)});
 document.addEventListener('focusout',e=>{if(e.target===sugFor)setTimeout(()=>{if(document.activeElement!==sugFor)sugClose()},150)});
@@ -2739,7 +2741,7 @@ const hcIdxOf=p=>{const f=fold(pkey(p)),u=lgf(p.n)?loginOf(p,P):'',hs=(hcAll||[]
   const x=hs.find(o=>fold(o.name)===f||u&&uname(String(o.email||'').toLowerCase())===u),sh=x?[]:hs.filter(o=>shortHit(o.name,p));return x?x.hi:sh.length===1?sh[0].hi:null};
 const hcIdxHtml=p=>{const hi=hcIdxOf(p);return hi==null||Math.abs(hi-(+p.h||0))<.05?'':`<div class="hcidx">Handicap page: <b>${esc(fmtH(hi))}</b><button type="button" class="elink" data-puse="${esc(fmtH(hi))}">Use it</button></div>`};
 const akaHtml=a=>(a&&a.length)?`<div class="aka" data-pa="${esc(JSON.stringify(a))}">Also known as ${a.map(x=>`<span>${esc(x)}<button type="button" data-akarm="${esc(x)}" aria-label="Forget the name ${esc(x)}">×</button></span>`).join('')}</div>`:'';
-const dlistHtml=()=>[...P].sort((a,b)=>a.n.localeCompare(b.n)).map(p=>{const k=pkey(p),q=k.toLowerCase();return `<label class="chk" data-q="${esc(q)}" ${dq&&!q.includes(dq)?'hidden':''}><input type="checkbox" data-dp="${esc(k)}" ${drawSel.has(k)?'checked':''}><span>${esc(p.n)}<small>${esc(p.l)} · ${esc(fmtH(p.h))}</small></span></label>`}).join('');
+const dlistHtml=()=>!LOCAL&&!rosterLive?'<p class="note" style="margin:0;grid-column:1/-1">Loading the players list…</p>':[...P].sort((a,b)=>a.n.localeCompare(b.n)).map(p=>{const k=pkey(p),q=k.toLowerCase();return `<label class="chk" data-q="${esc(q)}" ${dq&&!q.includes(dq)?'hidden':''}><input type="checkbox" data-dp="${esc(k)}" ${drawSel.has(k)?'checked':''}><span>${esc(p.n)}<small>${esc(p.l)} · ${esc(fmtH(p.h))}</small></span></label>`}).join('');
 // ---------- paste the WhatsApp "who's playing" list ----------
 // The group posts e.g. "Friday golf 7:30 tee\n1. Bradley\n2. Tim F\n3. Sheldon (18)\n4." Only numbered lines count. When the paste holds
 // several numbered runs (a numbered header, or several copied messages) the LAST run is the current list; inside it numbers may skip or repeat.
@@ -2800,7 +2802,7 @@ function matchName(name){
     return nOK&&(!x.gl||lStarts(x.pl,x.gl)||lev(x.gl,x.pl)<=tol(x.pl)||(!!x.pl&&x.gl.replace(/ /g,'').startsWith(x.pl.replace(/ /g,''))))});if(a.length)return ask(a);
   a=P.filter(p=>{const pl=fold(p.l);return !!pl&&(f===pl||(w.length===2&&w[0].length===1&&w[1]===pl&&fold(p.n)[0]===w[0]))});   // "Kerr", "S Kerr"
   return ask(a)}
-function wlRun(){const list=parseWaList(wl.text);
+function wlRun(){if(!LOCAL&&!rosterLive){toast('The players list is still loading. Try again in a moment.');return}const list=parseWaList(wl.text);
   if(!list.length){wl.res=null;wlDraw();toast('No numbered names found. The list should look like “1. Bradley”, “2. Tim”…',4500);return}
   const ticked=[],maybe=[],amb=[],unk=[];
   const newOne=x=>{const ws=x.guest?['']:x.name.split(' ');unk.push({name:x.name,guest:x.guest||null,n:ws[0],l:ws.slice(1).join(' '),h:x.h})};
@@ -2842,8 +2844,8 @@ async function wlAs(i,k){const r=wl.res,u=r&&r.unk[+i],p=P.find(x=>pkey(x)===k);
   wlTick(k);r.unk.splice(+i,1);wlDraw();wlSyncTicks();
   const kept=!u.guest&&await wlRemember(u.name,p);
   toast(kept?`${k} ticked. “${u.name}” will be recognised as ${p.n} next time.`:`${k} ticked.`,4000)}
-function drawFix(){const keys=new Set(P.map(pkey));let ch=false;for(const k of[...drawSel])if(!keys.has(k)){drawSel.delete(k);ch=true;const m=P.filter(p=>shortHit(k,p));if(m.length===1)drawSel.add(pkey(m[0]))}if(ch)ls.set('gs-draw2',[...drawSel])}   // ticks for players no longer on the list go (one saved under a full surname follows the player)
-function wlSyncTicks(){drawFix();const d=$('dlist');if(d)d.innerHTML=dlistHtml();const c=$('dcount');if(c)c.textContent=drawSel.size}
+function drawFix(){if(!LOCAL&&!rosterLive)return;const keys=new Set(P.map(pkey));let ch=false;for(const k of[...drawSel])if(!keys.has(k)){drawSel.delete(k);ch=true;const m=P.filter(p=>shortHit(k,p));if(m.length===1)drawSel.add(pkey(m[0]))}if(ch)ls.set('gs-draw2',[...drawSel])}   // ticks for players no longer on the list go (one saved under a full surname follows the player)
+function wlSyncTicks(){drawFix();const d=$('dlist');if(d){d.innerHTML=dlistHtml();d.dataset.v=pVer}const c=$('dcount');if(c)c.textContent=drawSel.size}
 function wlTick(k){drawSel.add(k);ls.set('gs-draw2',[...drawSel]);if(!wl.res.ticked.includes(k))wl.res.ticked.push(k)}
 async function wlAdd(i,btn){const r=wl.res,u=r&&r.unk[+i];if(!u)return;
   const ni=document.querySelector(`[data-wln="${i}"]`),hi=document.querySelector(`[data-wlh="${i}"]`),name=(ni?ni.value:u.name).replace(/\s+/g,' ').trim(),hv=(hi?hi.value:'').trim();
@@ -2857,7 +2859,7 @@ async function wlAdd(i,btn){const r=wl.res,u=r&&r.unk[+i];if(!u)return;
     try{btn&&(btn.disabled=true);await savePlayers(list);P=list}catch(err){btn&&(btn.disabled=false);toast('Not saved: '+(err.code||err.message));return}
     // also into the Players panel, so a later "Save players" (even with other unsaved edits there) keeps them
     const pl=$('players');if(pl&&![...pl.querySelectorAll('.prow')].some(x=>fold(x.querySelector('[data-pn]').value+' '+x.querySelector('[data-pl]').value)===fold(pkey(np))))pl.insertAdjacentHTML('beforeend',playerRow(np));
-    const sm=pl&&pl.closest('details')?.querySelector('summary');if(sm)sm.innerHTML=`Players &amp; handicaps (${P.length})`}
+    const sm=pl&&pl.closest('details')?.querySelector('summary');if(sm)sm.innerHTML=plHead()}
   const k=pkey(have||np);wlTick(k);r.unk.splice(+i,1);
   wlDraw();wlSyncTicks();const kept=have&&!u.guest&&await wlRemember(u.name,have);
   toast(have?(kept?`${k} ticked. “${u.name}” will be recognised as ${have.n} next time.`:`${k} is on the players list, now ticked.`):`${k} added to the players list (${fmtH(np.h)}) and ticked.`,4000)}
@@ -3098,7 +3100,8 @@ function eclShortPatch(cards,full,short){const out={},ids=new Set([...Object.key
   return out}
 // An organiser's phone moves the live data over to short surnames once: the Eclectic seasons first (they need the full names to match
 // their cards), then the players list. Anything that fails is tried again the next time.
-let namesBusy=false,namesDone=false,rosterLive=false;   // rosterLive: the players list has arrived (until then P is the built-in demo list)
+let namesBusy=false,namesDone=false,rosterLive=false,rosterSrv=false,pVer=0,ownRoster='';
+const canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0)):v);   // same list whatever the key order   // rosterSrv: the list has come from the server, not only this phone's own (maybe days old) copy; pVer: which list P is   // rosterLive: the players list has arrived (until then P is the built-in demo list)
 // Each step reads the players list from the server in the same transaction, so a stale copy on this phone can't move anything.
 // Seasons are checked once per session even when the list is already short (a card saved under a full surname by an older app moves too).
 async function namesUp(){if(LOCAL||!db||!rosterLive||namesBusy||namesDone||!isAdmin())return;
@@ -3108,10 +3111,25 @@ async function namesUp(){if(LOCAL||!db||!rosterLive||namesBusy||namesDone||!isAd
         if(Object.keys(w).length)tx.set(ref,{cards:Object.fromEntries(Object.entries(w).map(([k,v])=>[k,v||fs.deleteField()]))},{merge:true})})}
     await fs.runTransaction(db,async tx=>{const {full,short}=lists((await tx.get(rref)).data());if(full.length&&JSON.stringify(full)!==JSON.stringify(short))tx.set(rref,{players:short})});
     namesDone=true}catch{}finally{namesBusy=false}}
-async function savePlayers(list){shortNames(list);   // usernames fixed, surnames shortened, in the list the caller keeps
+const plHead=()=>`Players &amp; handicaps${!LOCAL&&!rosterLive?'':` (${P.length})`}`;
+const plRows=()=>!LOCAL&&!rosterLive?'<p class="note" style="margin:0">Loading the players list…</p>':[...P].sort((a,b)=>a.n.localeCompare(b.n)).map(playerRow).join('');
+// a new players list while Setup has unsaved edits elsewhere: the Players panel follows (unless it has edits of its own), the restore card shows
+function plRefresh(){if(view!=='setup'||!isAdmin())return;const pl=$('players');
+  if(pl&&+pl.dataset.v!==pVer&&!playersDirty&&!pl.contains(document.activeElement)){pl.innerHTML=plRows();pl.dataset.v=pVer;const sm=pl.closest('details')?.querySelector('summary');if(sm)sm.innerHTML=plHead()}
+  const dl=$('dlist');if(dl&&+dl.dataset.v!==pVer&&!dl.contains(document.activeElement))wlSyncTicks();
+  if(!$('restpl')&&$('slock')){const x=addplHtml();if(x)$('slock').insertAdjacentHTML('afterend',x)}}
+// a restore link (#addplayers=…) carries players taken off the list by mistake; an organiser adds them back from the top of Setup
+const addplGet=()=>{const a=ls.get('gs-addpl',null);return a&&Array.isArray(a.rows)&&Date.now()-a.at<14*864e5?a.rows:[]};
+const addplDrop=()=>{try{localStorage.removeItem('gs-addpl')}catch{}};
+const addplMissing=()=>addplGet().filter(q=>!P.some(p=>(q.u&&p.u===q.u)||fold(pkey(p))===fold(pkey(q))));   // on the list already (same login or name): left alone
+function addplHtml(){if(!addplGet().length||(!LOCAL&&!rosterSrv))return '';const m=addplMissing();if(!m.length){addplDrop();return ''}
+  return `<div class="panel" id="restpl"><h2 class="sec">Add players back</h2><p class="note" style="margin:0 0 10px">${m.length===1?'1 player':m.length+' players'} from the link: ${esc(m.map(pkey).join(', '))}. Everyone on the list now stays as they are.</p>
+    <div class="row"><button class="btn gold" id="addplgo" type="button">Add ${m.length} back</button><button class="btn ghost" id="addplno" type="button" style="flex:0 0 auto">Not now</button></div></div>`}
+async function savePlayers(list){if(!LOCAL&&(!rosterSrv||!rosterLive))throw new Error(rosterLive?'no signal, so the players list can’t be saved just now. Try again in a moment':'the players list is still loading. Try again in a moment');
+  shortNames(list);   // usernames fixed, surnames shortened, in the list the caller keeps
   {const seen=new Set();for(const p of list){const k=fold(pkey(p));if(seen.has(k))throw new Error(`${pkey(p)} would be on the list twice. Add more of a surname.`);seen.add(k)}}
   if(LOCAL){P=list;ls.set('gs-demo-P',P);return}
-  await fs.setDoc(fs.doc(db,'rounds','roster'),{players:list});
+  ownRoster=canon(list);await fs.setDoc(fs.doc(db,'rounds','roster'),{players:list});
 }
 async function saveRound(data){
   if(LOCAL){R=data;ls.set('gs-demo-R',R);render();return}
@@ -3170,6 +3188,7 @@ const secOf=v=>v==='home'?'home':v==='setup'?'setup':v==='events'||v==='ecl'||v=
 function showView(v,fromBack){sugClose();if(view==='setup'&&setupDirty&&v!=='setup'&&!confirmLeave())return false;
   if(view==='ecl'&&v!=='ecl'&&eclY!==eclLiveY&&eclDirty()&&!confirmLeave(ECL_LEAVE))return false;   // leaving a past season with a typed card: warn first
   if(view==='ecl'&&v!=='ecl')eclGen++;
+  if(v==='setup'&&view!=='setup')plOpen=false;   // Players & handicaps opens closed on each visit (kept open only when Setup is redrawn)
   if(view==='setup'&&v!=='setup')lockRelease();if(v!==view){lockWas=null;wasLive=null;lockOvr=false;takeArm=ovrArm=0;fxClear();if(v==='score')curHole=null;if(v==='b30p'){bhole=null;bstepOpen=false}}   // Enter scores opens on the next hole to play
   if(!fromBack&&v!==view)navTo(v,(v==='ecl'||v==='b30')&&view==='events'||v==='b30p'&&view==='b30'?{up:1}:undefined);   // up: how many steps down the Events list is
   if(v==='events'){eclSeasOpen=false;if(eclY!==eclLiveY){eclPastStop();eclY=eclLiveY;EC=ECcur;eform=null}}   // the list always opens this season
@@ -3299,7 +3318,7 @@ $('v-setup').addEventListener('click',async e=>{const t=e.target.closest('button
   else if(t.matches('[data-rm]')){t.closest('.pair').remove();setupDirty=true;if(sharedIds){sharedIds=null;showDraft()}fmtSoon()}
   else if(t.id==='dnone'&&R.pairs.length){await clearPairs(t,'None',()=>{drawSel.clear();ls.set('gs-draw2',[]);document.querySelectorAll('#dlist .chk input').forEach(i=>i.checked=false);const n=$('dcount');if(n)n.textContent=0})}   // the round has pairs: two taps clear the ticks and the pairs, saved at once
   else if(t.id==='dall'||t.id==='dnone'){document.querySelectorAll('#dlist .chk:not([hidden]) input').forEach(i=>{i.checked=t.id==='dall';i.checked?drawSel.add(i.dataset.dp):drawSel.delete(i.dataset.dp)});ls.set('gs-draw2',[...drawSel]);$('dcount').textContent=drawSel.size}
-  else if(t.id==='ddraw'||t.id==='dagain'){if(drawSel.size<2){toast('Tick at least 2 players');return}if(dsz()===4&&drawSel.size<5){toast('Teams of four need at least 5 players');return}draft=drawPairs($('dbal').checked);draft.size=dsz();dPick=null;sharedIds=null;shareNext=false;useArmed=0;fsel.flow=null;showDraft();fmtDraw();
+  else if(t.id==='ddraw'||t.id==='dagain'){if(!LOCAL&&!rosterLive){toast('The players list is still loading. Try again in a moment.');return}if(drawSel.size<2){toast('Tick at least 2 players');return}if(dsz()===4&&drawSel.size<5){toast('Teams of four need at least 5 players');return}draft=drawPairs($('dbal').checked);draft.size=dsz();dPick=null;sharedIds=null;shareNext=false;useArmed=0;fsel.flow=null;showDraft();fmtDraw();
     {const w=draft.pairs.map(pr=>apartWho(pr.map(x=>x.n))).find(Boolean);if(w)toast(`${w} can’t be in the same team. Tick more players.`,4000)}}
   else if(t.id==='duse'){if(!draft||!setupWriteOk())return;if(playersDirty){toast('Save players first (Players & handicaps), then use the draw.',4500);return}if($('save').disabled){toast('Still saving the last change. Try again in a moment.');return}
     const scored=R.pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null));
@@ -3309,17 +3328,33 @@ $('v-setup').addEventListener('click',async e=>{const t=e.target.closest('button
     tsizeNext=draft0size;$('save').click();if(scored)toast('Pairs replaced. Clear the old scores below when you start the new round.',4500)}
   else if(t.id==='t-time-x'){const i=$('t-time');if(i.value){i.value='';setupDirty=true}}
   else if(t.id==='addpl'){$('players').insertAdjacentHTML('beforeend',playerRow({}));setupDirty=playersDirty=true}
-  else if(t.id==='plogins'){if(!P.length){toast('No players yet');return}copyText(loginList(),'Usernames copied: each login is the username@sifah.golf. Save players first if you just added someone.')}
+  else if(t.id==='plogins'){if(!LOCAL&&!rosterLive){toast('The players list is still loading. Try again in a moment.');return}if(!P.length){toast('No players yet');return}copyText(loginList(),'Usernames copied: each login is the username@sifah.golf. Save players first if you just added someone.')}
   else if(t.matches('[data-prm]')){t.closest('.prow').remove();setupDirty=playersDirty=true}
   else if(t.matches('[data-pw]')){const on=!t.classList.contains('on');t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);setupDirty=playersDirty=true}
   else if(t.matches('[data-puse]')){const r=t.closest('.prow');r.querySelector('[data-ph]').value=t.dataset.puse;t.closest('.hcidx').remove();setupDirty=playersDirty=true;toast('Tap Save players to keep it')}
   else if(t.matches('[data-akarm]')){const box=t.closest('.aka'),a=JSON.parse(box.dataset.pa||'[]').filter(x=>x!==t.dataset.akarm);box.outerHTML=akaHtml(a)||'<div class="aka" data-pa="[]" hidden></div>';setupDirty=playersDirty=true;toast('Tap Save players to forget that name.',3000)}
-  else if(t.id==='savep'){if(!setupWriteOk())return;const list=[...document.querySelectorAll('.prow')].map(r=>{const o={n:r.querySelector('[data-pn]').value.trim(),l:r.querySelector('[data-pl]').value.trim(),h:parseH(r.querySelector('[data-ph]').value),...(r.querySelector('[data-pw].on')?{w:1}:{}),...(r.dataset.pu?{u:r.dataset.pu}:{})},ak=r.querySelector('[data-pa]'),a=ak?JSON.parse(ak.dataset.pa||'[]'):[];if(a.length)o.a=a;return o}).filter(p=>p.n),rowsN=[...document.querySelectorAll('.prow')].filter(r=>r.querySelector('[data-pn]').value.trim());
+  else if(t.id==='savep'){if(!setupWriteOk())return;
+    if(!LOCAL&&(!rosterSrv||+($('players')?.dataset.v)!==pVer)){toast(!rosterSrv?(rosterLive?'No signal, so the players list can’t be saved just now. Try again in a moment.':'The players list is still loading. Try again in a moment.'):'The players list has just been updated. Leave Setup, open it again, then make your change.',5000);return}
+    const list=[...document.querySelectorAll('.prow')].map(r=>{const o={n:r.querySelector('[data-pn]').value.trim(),l:r.querySelector('[data-pl]').value.trim(),h:parseH(r.querySelector('[data-ph]').value),...(r.querySelector('[data-pw].on')?{w:1}:{}),...(r.dataset.pu?{u:r.dataset.pu}:{})},ak=r.querySelector('[data-pa]'),a=ak?JSON.parse(ak.dataset.pa||'[]'):[];if(a.length)o.a=a;return o}).filter(p=>p.n),rowsN=[...document.querySelectorAll('.prow')].filter(r=>r.querySelector('[data-pn]').value.trim());
     const seen=new Set(),dup=list.find(p=>{const k=pkey(p).toLowerCase();if(seen.has(k))return true;seen.add(k)});if(dup){toast(`${pkey(dup)} is on the list twice`);return}
+    const rowU=list.map(p=>p.u);   // logins the rows already had (new rows get one below)
     {const c=list.map(p=>p.u||(lgf(p.n)?loginOf(p,list):''));list.forEach((p,i)=>{if(c[i])p.u=c[i]})}{const us=new Map();const two=list.find(p=>{if(!p.u)return false;if(us.has(p.u))return true;us.set(p.u,p)});   // each player's username is fixed from now on
       if(two){toast(`${pkey(us.get(two.u))} and ${pkey(two)} would both have the username “${two.u}”. Change one of the names.`,6000);list.forEach(p=>{const o=P.find(x=>pkey(x)===pkey(p));if(!o||!o.u)delete p.u});return}}
+    {const gone=P.filter(o=>!list.some((p,i)=>(o.u&&rowU[i]===o.u)||fold(pkey(p))===fold(pkey(o)))),k=gone.map(pkey).join('|');   // taken off the list: never by accident
+      if(gone.length&&!(t.dataset.arm===k&&Date.now()-(+t.dataset.at||0)<15000)){t.dataset.arm=k;t.dataset.at=Date.now();
+        toast(`${gone.length===1?pkey(gone[0])+' comes':gone.length+' players come'} off the list${gone.length>1?' ('+gone.slice(0,4).map(p=>p.n).join(', ')+(gone.length>4?'…':'')+')':''}. Tap Save players again to do that. Today’s players are ticked in Random team draw.`,7000);return}
+      delete t.dataset.arm}
     try{t.disabled=true;await savePlayers(list);P=list;setupDirty=playersDirty=false;toast('Players saved');rowsN.forEach((r,i)=>{const q=list[i];if(!q||!r.isConnected||r.querySelector('[data-pn]').value.trim()!==q.n)return;r.querySelector('[data-pl]').value=q.l||'';if(q.u)r.dataset.pu=q.u})}catch(err){toast('Not saved: '+(err.code||err.message))}finally{t.disabled=false}}
   else if(t.id==='save'){await setupSave(t)}
+  else if(t.id==='addplno'){addplDrop();$('restpl')?.remove();toast('Not added. Open the link again to add them later.',3500)}
+  else if(t.id==='addplgo'){if(!setupWriteOk())return;if(playersDirty){toast('Save players first (Players & handicaps), then try again.',4500);return}
+    const add=addplMissing().map(q=>({...q}));if(!add.length){addplDrop();$('restpl')?.remove();toast('They’re all on the list already.');return}
+    const list=[...P.map(p=>({...p})),...add];
+    try{t.disabled=true;await savePlayers(list);P=list;addplDrop();$('restpl')?.remove();
+      const pl=$('players');if(pl){pl.innerHTML=plRows();pl.dataset.v=pVer}
+      const sm=pl&&pl.closest('details')?.querySelector('summary');if(sm)sm.innerHTML=plHead();wlSyncTicks();
+      toast(`${add.length===1?'1 player':add.length+' players'} added back. Check their handicaps in Players & handicaps.`,5000)}
+    catch(err){t.disabled=false;toast('Not saved: '+(err.code||err.message))}}
   else if(t.id==='arch'){const un=unfinished();
     if(!R.pairs.length){toast('No round to archive yet');return}
     if(un.length){toast(`Archive unlocks when every team has a score on all 9 holes. Missing: ${un.slice(0,4).join(', ')}${un.length>4?` and ${un.length-4} more`:''}. ${ARCH_HELP}`,8000);return}
@@ -3352,7 +3387,8 @@ async function start(){
     // or the GHIN ratings). Checked when either the format or the round arrives, whichever comes second.
     let FAPPV=null;const appvUp=()=>{if(FAPPV!=null&&FAPPV<APPV&&isAdmin()&&hcOn(R)&&(R.hc.v>=3||R.hc.tee==='redm')){const was=FAPPV;FAPPV=APPV;fs.setDoc(fs.doc(db,'rounds','format'),{appv:APPV},{merge:true}).catch(()=>{if(FAPPV===APPV)FAPPV=was})}};   // a failed write (offline) is tried again on the next round update
     fs.onSnapshot(fs.doc(db,'rounds','setup-lock'),d=>{lockSet(d.exists()?d.data():null);lockChanged()},()=>{});
-    fs.onSnapshot(fs.doc(db,'rounds','roster'),s=>{const d=s.exists()&&s.data().players;if(Array.isArray(d)&&d.length){P=d;rosterLive=true;render('roster');namesUp()}},()=>{});
+    fs.onSnapshot(fs.doc(db,'rounds','roster'),{includeMetadataChanges:true},s=>{const d=s.exists()&&s.data().players,first=!s.metadata.fromCache&&!rosterSrv;rosterSrv=!s.metadata.fromCache;   // no signal: not up to date. This phone's own save keeps its Players panel current (ownRoster)
+      if(Array.isArray(d)&&d.length){const cd=canon(d),ch=cd!==canon(P);if(ch){const pl=$('players'),cur=!!pl&&+pl.dataset.v===pVer;P=d;pVer++;if(cd===ownRoster&&cur)pl.dataset.v=pVer}rosterLive=true;if(ch||first){render('roster');plRefresh()}namesUp()}else if(first){if(!rosterLive){rosterLive=true;pVer++}render('roster');plRefresh()}},()=>{});
     fs.onSnapshot(fs.doc(db,'rounds','format'),d=>{const x=d.exists()?d.data():{};FMD=fmtOK(x.fmt)?x.fmt:null;FAPPV=x.appv||0;if(FAPPV>APPV)needUpdate();else appvUp();
     if(FMD&&!fmtOK(R.fmt)){R.fmt=FMD;render('round')}},()=>{});
     eclFollow();
@@ -3463,10 +3499,20 @@ function askExit(){const m=$('modal');m.dataset.kind='exit';
 function exitChoice(){const m=$('modal');m.hidden=true;m.dataset.kind='';nav.skip++;history.forward()}   // back onto the menu step
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 const LINKV=['board','score','events','ecl','b30','hist','setup'];
+// a restore link (#addplayers=…): its players wait on this phone (gs-addpl) for an organiser to add them back in Setup. Also when the
+// app is already open (the link then only changes the #…)
+function addplLink(){const m=/^#addplayers=([\w-]+)[=.]*$/.exec(location.hash);if(!m)return false;try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),a=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+    const ok=Array.isArray(a)?a.slice(0,80).map(x=>Array.isArray(x)?{n:String(x[0]||'').trim().slice(0,40),l:String(x[1]||'').trim().slice(0,20),h:+x[2],u:String(x[3]||'').toLowerCase(),...(x[4]?{w:1}:{}),...(Array.isArray(x[5])&&x[5].length?{a:x[5].map(String).slice(0,8)}:{})}:null)
+      .filter(p=>p&&p.n&&Number.isFinite(p.h)&&p.h>=-10&&p.h<=54&&/^[a-z0-9][a-z0-9.\-]*$/.test(p.u))   // and only the first of two rows sharing a login or a name
+      .reduce((k,p)=>(k.some(q=>q.u===p.u||fold(pkey(q))===fold(pkey(p)))||k.push(p),k),[]):[];if(ok.length)ls.set('gs-addpl',{at:Date.now(),rows:ok});else throw 0}catch{setTimeout(()=>toast('That link didn’t work. Ask for a new one.',4000),900)}
+  return true}
+if(addplLink()){try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}nav.rootV='setup';showView('setup',true)}
 {const h=location.hash.slice(1);if(LINKV.includes(h)){try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}nav.rootV=h;showView(h,true)}}
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!LINKV.includes(h))return;   // the jump to #… made a new step: it becomes this screen's step
-  if(h!==view&&!showView(h,true)){nav.skip++;history.back();return}   // refused (unsaved Setup or card): drop the step the jump made
-  nav.depth++;try{history.replaceState({gs:'v',v:h,n:nav.depth},'',location.pathname+location.search)}catch{}});
+addEventListener('hashchange',()=>{const add=addplLink(),h=add?'setup':location.hash.slice(1);if(!LINKV.includes(h))return;   // the jump to #… made a new step: it becomes this screen's step
+  if(h===view){try{history.replaceState({gs:'ov',n:nav.depth},'',location.pathname+location.search)}catch{}nav.skip++;history.back()}   // already there: drop the step (Forward skips it)
+  else if(!showView(h,true)){nav.skip++;history.back();return}   // refused (unsaved Setup or card): drop the step the jump made
+  else{nav.depth++;try{history.replaceState({gs:'v',v:h,n:nav.depth},'',location.pathname+location.search)}catch{}}
+  if(add&&view==='setup'&&isAdmin()){if(!setupDirty)renderSetup();else{const c=$('restpl'),x=addplHtml();if(c)c.outerHTML=x;else $('slock')?.insertAdjacentHTML('afterend',x)}}});   // Setup was open already: the card shows now
 render();start();
 }
 </script>
