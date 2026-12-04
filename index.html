@@ -368,6 +368,7 @@ a.btn.copy{display:flex;align-items:center;justify-content:center;text-decoratio
 .pair{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
 .pair .full{grid-column:1/-1;display:flex;gap:8px}
 .pair .full input{flex:1}
+.pair .full select{flex:none;width:96px;padding:8px 6px}
 .x{flex:none;width:46px;border:0;border-radius:10px;background:var(--tred);color:var(--tred-ink);font-size:20px;cursor:pointer}
 .course{border-collapse:collapse;width:100%}
 .dlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:380px;overflow:auto;margin:8px 0;padding:2px}
@@ -2503,6 +2504,7 @@ let playersDirty=false;   // unsaved changes in Players & handicaps: saving the 
 // Save setup: the round's title, course, tees, pairs and course card. Resolves true once saved.
 async function setupSave(t){if(playersDirty){shareNext=false;tsizeNext=null;toast('Save players first (Players & handicaps), then try again.',4500);return false}   // saving the round would lose those edits
   if(!setupWriteOk())return false;const pairs=[...document.querySelectorAll('.pair')].map(r=>{const o={id:r.dataset.id};if(r.dataset.tg!=null&&r.dataset.tg!=='')o.tg=+r.dataset.tg;
+      if(r.dataset.th)o.th=1;{const t=r.querySelector('[data-tee]');if(t&&t.value!==t.dataset.tee0){if(+t.value){o.tg=+t.value-1;o.th=1;o.now=1}else{delete o.tg;delete o.th}}}   // a hole picked by hand stays put (Auto: worked out again)
       r.querySelectorAll('[data-f]').forEach(i=>{const f=i.dataset.f,v=i.value.trim();o[f]=f[0]==='h'?parseH(v):v});
       {const ex=[3,4,5].map(k=>[o['p'+k],o['h'+k]]).filter(x=>x[0]);[3,4,5].forEach((k,i)=>{if(ex[i]){o['p'+k]=ex[i][0];o['h'+k]=ex[i][1]}else{delete o['p'+k];delete o['h'+k]}})}   // an emptied box: the players below move up
       return o});
@@ -2510,7 +2512,13 @@ async function setupSave(t){if(playersDirty){shareNext=false;tsizeNext=null;toas
     if(new Set(si).size!==9||si.some(v=>v<1||v>18)){shareNext=false;tsizeNext=null;toast('Each hole needs its own SI (1–18). Check the course card.');return false}
     try{t.disabled=true;const savedTs=(tsizeNext??R.tsize)===4?4:undefined;const tee=MEN_TEES.includes($('t-tee')?.value)?$('t-tee').value:menTee(R),anyS=pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null)),keep=anyS||(!scFresh&&pairs.some(p=>R.pairs.some(q=>q.id===p.id))),hc=keep&&!hcOn(R)?R.hc:{v:keep?R.hc.v:HCV,tee},teeKept=anyS&&!hcOn(R)&&tee!==menTee(R);
       if(hc&&!LOCAL)fs.setDoc(fs.doc(db,'rounds','format'),{appv:APPV},{merge:true}).catch(()=>{});   // older phones see "update now" before they score this round
-      await saveRound({title:$('t-title').value.trim(),course:$('t-course').value.trim(),time:$('t-time').value||'',par,si,pairs:assignTees(pairs),...(hc?{hc}:{}),...(fmtOK(R.fmt)?{fmt:R.fmt}:{}),...(R.three?{three:R.three}:{}),...(savedTs?{tsize:4}:{})});tsizeNext=null;setupDirty=false;{const rr=calcIn({...R,pairs,tsize:savedTs},{}),bad=rr.teams.length>=2&&curFmt().segs.map(x=>E.suits(x.f,rr)).find(r=>!r.ok);toast((bad?`Setup saved. But ${curFmt().name} doesn’t suit these teams (${bad.why.toLowerCase()}): choose another format.`:'Setup saved')+(teeKept?(bad?' ':'. ')+'Scores are already in on the old handicaps, so the tee change was not applied. Pick it again when you set up the next round.':''),bad&&teeKept?9000:bad||teeKept?6000:2400)}fmtDraw();
+      const was=new Map(R.pairs.map(p=>[p.id,p.tg]));assignTees(pairs);
+      const moved=pairs.filter(p=>!p.now&&(p.p1||p.p2)&&Number.isInteger(was.get(p.id))&&p.tg!==was.get(p.id));pairs.forEach(p=>delete p.now);
+      const mv=moved.length?(moved.length===1?`${moved[0].name||(moved[0].p1||'A')+'’s team'} now starts on hole ${moved[0].tg%9+1}.`:`${moved.length} teams have new starting holes.`)+' Share the teams again.':'';
+      await saveRound({title:$('t-title').value.trim(),course:$('t-course').value.trim(),time:$('t-time').value||'',par,si,pairs,...(hc?{hc}:{}),...(fmtOK(R.fmt)?{fmt:R.fmt}:{}),...(R.three?{three:R.three}:{}),...(savedTs?{tsize:4}:{})});tsizeNext=null;setupDirty=false;
+      pairs.forEach(p=>{const r=document.querySelector(`.pair[data-id="${CSS.escape(p.id)}"]`);if(!r)return;if(Number.isInteger(p.tg))r.dataset.tg=p.tg;else delete r.dataset.tg;
+        if(p.th)r.dataset.th=1;else delete r.dataset.th;const t=r.querySelector('[data-tee]');if(t)t.outerHTML=teeSel(p)});   // the rows show the holes just saved (the next save starts from them)
+      {const rr=calcIn({...R,pairs,tsize:savedTs},{}),bad=rr.teams.length>=2&&curFmt().segs.map(x=>E.suits(x.f,rr)).find(r=>!r.ok);const base=(bad?`Setup saved. But ${curFmt().name} doesn’t suit these teams (${bad.why.toLowerCase()}): choose another format.`:'Setup saved')+(teeKept?(bad?' ':'. ')+'Scores are already in on the old handicaps, so the tee change was not applied. Pick it again when you set up the next round.':'');toast(base+(mv?(/\.$/.test(base)?' ':'. ')+mv:''),(bad&&teeKept)||(mv&&(bad||teeKept))?9000:bad||teeKept||mv?6000:2400)}fmtDraw();
       if(shareNext){shareNext=false;sharedIds=pairs.map(p=>p.id).join();Object.assign(fsel,{flow:'pick',open:true,res:null,note:''});showDraft();fmtDraw();const d=$('fmtp');if(d)d.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}return true}
     catch(err){shareNext=false;tsizeNext=null;toast('Not saved: '+(err.code||err.message));return false}finally{t.disabled=false}}
 function renderSetup(){
@@ -2651,11 +2659,13 @@ function applySetupLock(){
   for(const id of['lk-players','lk-finish']){const f=$(id);if(f)f.disabled=held}
   const c=$('clear');if(c)c.disabled=!held&&live&&!lockOvr;
   if(sugFor&&sugFor.closest('fieldset:disabled'))sugClose()}
-const pairRow=p=>`<div class="pair" data-id="${esc(p.id)}"${Number.isInteger(p.tg)?` data-tg="${p.tg}"`:''}>
-  <div class="full"><input data-f="name" placeholder="Team name (optional)" value="${esc(p.name||'')}"><button class="x" type="button" data-rm aria-label="Remove pair">×</button></div>
+const pairRow=p=>`<div class="pair" data-id="${esc(p.id)}"${Number.isInteger(p.tg)?` data-tg="${p.tg}"`:''}${p.th?' data-th="1"':''}>
+  <div class="full"><input data-f="name" placeholder="Team name" value="${esc(p.name||'')}">${teeSel(p)}<button class="x" type="button" data-rm aria-label="Remove pair">×</button></div>
   <input data-f="p1" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Player 1 (tap to pick)" value="${esc(p.p1||'')}"><input data-f="h1" inputmode="decimal" placeholder="H'cap" value="${esc(fmtH(p.h1))}">
   <input data-f="p2" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Player 2 (tap to pick)" value="${esc(p.p2||'')}"><input data-f="h2" inputmode="decimal" placeholder="H'cap" value="${esc(fmtH(p.h2))}">
   ${p.p3?p3Inputs(p)+(p.p4?p4Inputs(p)+(p.p5?p5Inputs(p):add5Btn):add4Btn):`<button class="btn ghost add3" type="button" data-add3 style="grid-column:1/-1;min-height:44px;padding:6px">+ 3rd player (odd numbers)</button>`}</div>`;
+// the team's starting hole: worked out on Save setup, or picked by hand to match the organiser's list
+const teeSel=p=>{const h=Number.isInteger(p.tg)?p.tg%9+1:0;return `<select data-tee data-tee0="${h}" aria-label="Starting hole"><option value="0"${h?'':' selected'}>Auto</option>${[...Array(9)].map((_,i)=>`<option value="${i+1}"${h===i+1?' selected':''}>Hole ${i+1}</option>`).join('')}</select>`};
 const add4Btn=`<button class="btn ghost add3" type="button" data-add4 style="grid-column:1/-1;min-height:44px;padding:6px">+ 4th player (teams of four)</button>`;
 const add5Btn=`<button class="btn ghost add3" type="button" data-add5 style="grid-column:1/-1;min-height:44px;padding:6px">+ 5th player</button>`;
 const p5Inputs=p=>`<input data-f="p5" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Player 5 (tap to pick)" value="${esc(p.p5||'')}"><input data-f="h5" inputmode="decimal" placeholder="H'cap" value="${esc(fmtH(p.h5))}">`;
@@ -2887,9 +2897,17 @@ function teeGroups(items,three,tg=x=>x.tg){
   return g.map((xs,i)=>({hole:i%9+1,second:i>=9,xs,i}))}
 // give every pair its starting hole when Setup is saved: a fresh draw gets the full grouping; pairs that already have one keep it, and
 // pairs added later go out after the groups already used
-function assignTees(pairs){const list=pairs.filter(x=>x.p1||x.p2),have=list.filter(x=>Number.isInteger(x.tg)),fresh=list.filter(x=>!Number.isInteger(x.tg));
-  if(!have.length){teeGroups(list,is3,()=>null).forEach(g=>g.xs.forEach(x=>x.tg=g.i));return pairs}
-  const next=Math.max(...have.map(x=>x.tg))+1;teeGroups(fresh,is3,()=>null).forEach(g=>g.xs.forEach(x=>x.tg=next+g.i));return pairs}
+const nPl=p=>[p.p1,p.p2,p.p3,p.p4,p.p5].filter(x=>x&&String(x).trim()).length||1;
+function assignTees(pairs){const list=pairs.filter(x=>x.p1||x.p2),scored=x=>Object.values(S[x.id]||{}).some(v=>v!=null);
+  // never more than four on a tee: a pair that became a three keeps the hole it had as a pair, so two threes could end up together.
+  // Before anyone has scored, the teams placed by hand and the first team on the hole stay, and the others move to the first free hole
+  if(!list.some(scored)){const by=new Map();list.filter(x=>Number.isInteger(x.tg)).forEach(x=>{if(!by.has(x.tg))by.set(x.tg,[]);by.get(x.tg).push(x)});
+    for(const g of by.values()){if(g.length<2||g.reduce((a,x)=>a+nPl(x),0)<=4)continue;let n=0;
+      [...g.filter(x=>x.th),...g.filter(x=>!x.th)].forEach(x=>{const k=nPl(x);if(x.th||n===0||n+k<=4)n+=k;else delete x.tg})}}
+  // new teams (and moved ones) go out from the first free holes
+  const used=new Set(list.filter(x=>Number.isInteger(x.tg)).map(x=>x.tg));let f=0;
+  teeGroups(list.filter(x=>!Number.isInteger(x.tg)),is3,()=>null).forEach(g=>{while(used.has(f))f++;used.add(f);g.xs.forEach(x=>x.tg=f)});
+  return pairs}
 const teeOf=p=>{const g=teeGroups(R.pairs.filter(x=>x.p1||x.p2),is3).find(x=>x.xs.includes(p));return g?g.hole:1};   // saved hole, or worked out for an older round
 const fmtTime=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');if(!m)return '';const h=+m[1];return `${h%12||12}:${m[2]} ${h<12?'am':'pm'}`};
 function teamsMsg(teams){
