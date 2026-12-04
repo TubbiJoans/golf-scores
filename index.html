@@ -1234,6 +1234,14 @@ const r1=x=>Math.sign(x)*Math.round(Math.abs(x));             // round half away
 const fmtH=h=>{if(h===''||h==null)return '';const n=+h;return n<0?'+'+(-n):String(h)};
 const first=n=>String(n||'').split(' ')[0];
 const is3=p=>!!(p.p3&&String(p.p3).trim());   // a team of three or four
+// players the organiser asked never to have in the same team or on the same tee, by first name
+const APART=[['gerry','frans']];
+const fname=n=>String(n||'').trim().split(/\s+/)[0].toLowerCase();
+const feud=ns=>{const f=new Set(ns.map(fname));return APART.some(a=>a.every(x=>f.has(x)))};
+const teamFeud=ts=>ts.some(t=>feud(t.map(x=>x.n)));   // a drawn team ([{n,h}]) with two of them in it
+const tNames=x=>x.ps?x.ps.map(p=>p.n):[x.p1,x.p2,x.p3,x.p4,x.p5].filter(Boolean);
+const apartWho=ns=>{const f=new Set(ns.map(fname)),a=APART.find(a=>a.every(x=>f.has(x)));return a?a.map(x=>x[0].toUpperCase()+x.slice(1)).join(' and '):''};
+const gFeud=xs=>xs.length>1&&feud(xs.flatMap(tNames))&&!xs.some(x=>feud(tNames(x)));   // two teams on one tee that hold players kept apart
 const is4=p=>is3(p)&&!!(p.p4&&String(p.p4).trim());
 const is5=p=>is4(p)&&!!(p.p5&&String(p.p5).trim());
 const pn=(p,k)=>({a:p.p1,b:p.p2,c:p.p3,d:p.p4,e:p.p5}[k])||({a:'Player 1',b:'Player 2',c:'Player 3',d:'Player 4',e:'Player 5'}[k]);
@@ -1936,7 +1944,11 @@ const fmtLine=f=>f.segs.length>1?f.segs.map(s=>`${s.holes[0]}–${s.holes[s.hole
 const riHTML=id=>{const i=E.info(id);return `<div class="ri"><i>${i.icon}</i><b>${esc(i.short)}</b></div>`};
 let lastP=null;function fmtLast(){if(lastFmtKey!==undefined)return lastP;lastFmtKey=null;                // what was played last time, from Past rounds
   return lastP=loadHist().then(h=>{const a=h[0];lastFmtKey=a?(fmtOK(a.fmt)?a.fmt.key:'house'):null;if(lastFmtKey&&!fsel.spin)fmtDraw()}).catch(()=>{})}
-function fmtHtml(){const f=curFmt(),rr=calcIn(R,{}),n=rr.teams.length,bad=n>=2&&f.segs.map(s=>E.suits(s.f,rr)).find(r=>!r.ok);
+// the teams on screen in Setup (typed or changed, not saved yet), so the format panel suits them before Save setup
+const screenPairs=()=>[...document.querySelectorAll('#pairs .pair')].map(pairOf).filter(p=>p.p1||p.p2);
+const liveR=()=>view==='setup'&&setupDirty&&$('pairs')?{...R,pairs:assignTees(screenPairs()),tsize:(tsizeNext??R.tsize)===4?4:undefined}:R;   // grouped as Save setup would (copies, nothing saved)
+let fmtT=0;const fmtSoon=()=>{clearTimeout(fmtT);fmtT=setTimeout(()=>{const b=$('fmtbox');if(view==='setup'&&!fsel.spin&&!fsel.busy&&b&&!b.contains(document.activeElement))fmtDraw()},400)};   // the pairs changed: the format panel follows
+function fmtHtml(){const f=curFmt(),rr=calcIn(liveR(),{}),n=rr.teams.length,bad=n>=2&&f.segs.map(s=>E.suits(s.f,rr)).find(r=>!r.ok);
   if(fsel.res&&!fsel.spin&&fsel.res.segs.some(x=>!E.suits(x.f,rr).ok))fsel.res=null;const res=fsel.res;   // picked before the teams changed
   const fmtLockedNow=roundLive()&&!lockOvr,step=sharedIds&&sharedIds===pairIds()?(fsel.flow==='pick'&&fmtLockedNow?'share':fsel.flow):null;let h='';   // once scores start, the format is locked: skip to sharing
   if(step==='pick')h+=`<div class="slock open" role="status"><b>✓ Teams saved. Next, today’s format</b>${n<2?'Keep the format for now':`Roll for it or choose one below${bad?'.':`, or keep ${esc(f.name)}.`}`}${bad?'':`<button class="btn ghost" id="fkeep" type="button">Keep ${esc(f.name)}</button>`}</div>`;
@@ -1944,7 +1956,7 @@ function fmtHtml(){const f=curFmt(),rr=calcIn(R,{}),n=rr.teams.length,bad=n>=2&&
   h+=`<div class="fcur"><span class="ic">${fmtIcon(f)}</span><div><b>${esc(f.name)}</b><small>${esc(fmtLine(f))}</small></div><button class="btn ghost" type="button" data-rules>Rules</button></div>`;
   if(bad)h+=`<p class="note warn">This format doesn’t suit today’s teams (${esc(bad.why.toLowerCase())}). Choose another one below.</p>`;
   h+=`<details class="fch" id="fchg"${fsel.open?' open':''}><summary>🎲 Roll or choose today’s format</summary>`;
-  if(n<2)return h+`<p class="note" style="margin-top:0">Add at least two teams and tap Save setup first. The roll only offers formats that suit today’s teams.</p></details>`;
+  if(n<2)return h+`<p class="note" style="margin-top:0">Add at least two teams in Pairs. The roll only offers formats that suit today’s teams.</p></details>`;
   h+=`<div class="segc" id="fmodes">${[['single','One format'],['mix','3-3-3 mix'],['hand','By hand']].map(m=>`<button type="button" data-fmode="${m[0]}" class="${fsel.mode===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>`;
   const ids=fsel.mode==='mix'?E.MIXABLE:E.ALL;
   if(fsel.mode==='hand'){
@@ -1976,22 +1988,23 @@ function fmtClick(t){
   if(t.dataset.fhand){Object.assign(fsel,{res:E.mkFormat(t.dataset.fhand),mix:['','',''],note:''});fmtDraw();$('flock')?.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});return true}
   if(t.id==='froll'){if(fsel.spin||fsel.busy)return true;fsel.busy=true;
     Promise.race([fmtLast()||Promise.resolve(),new Promise(r=>setTimeout(r,1500))]).then(()=>{fsel.busy=false;if(view!=='setup'||!$('froll'))return;
-      const r=E.roll(calcIn(R,{}),fsel.mode,fsel.ex,lastFmtKey||null,()=>rnd(1e6)/1e6);if(r.error){toast(r.error,3600);return}
+      const r=E.roll(calcIn(liveR(),{}),fsel.mode,fsel.ex,lastFmtKey||null,()=>rnd(1e6)/1e6);if(r.error){toast(r.error,3600);return}
       Object.assign(fsel,{res:r.format,pool:r.pool,spin:true,arm:0,note:r.avoided?`Last time was ${keyName(r.avoided)}, so it sat this one out.`:''});buzz();fmtDraw(true);fmtSpin()});return true}
   if(t.id==='frules'&&fsel.res){openRules(fsel.res);return true}
   if(t.id==='fkeep'){Object.assign(fsel,{flow:'share',open:false,res:null,note:''});fmtDraw();buzz();return true}
   if(t.id==='flock'&&fsel.res){fmtLock(t);return true}
   return false}
 async function fmtLock(btn){let f=fsel.res;if(!f||fsel.spin||!setupWriteOk())return;
-  if(setupDirty){toast('Tap Save setup first (below the course card), then choose the format.',3500);return}
   if(f.key==='mix:'+E.HOUSE.parts.join('+'))f=E.mkFormat('house');
-  {const rr=calcIn(R,{}),bad=f.segs.map(x=>E.suits(x.f,rr)).find(r=>!r.ok);if(bad){toast(`${f.name} doesn’t suit today’s teams (${bad.why.toLowerCase()}). Choose another.`,4500);fsel.res=null;fmtDraw();return}}
+  {const rr=calcIn(liveR(),{}),bad=f.segs.map(x=>E.suits(x.f,rr)).find(r=>!r.ok);if(bad){toast(`${f.name} doesn’t suit today’s teams (${bad.why.toLowerCase()}). Choose another.`,4500);fsel.res=null;fmtDraw();return}}
   const scored=R.pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null));
   if(scored&&f.key!==curFmt().key&&Date.now()-fsel.arm>5000){fsel.arm=Date.now();btn.classList.add('armed');btn.textContent='Scores exist! Tap again';toast('This round already has scores. Changing the format scores them again the new way. Tap again to go ahead.',5000);return}
   // the round's title follows the format, unless the organiser gave it a title of their own
   try{btn.disabled=true;const fm={mode:f.mode,key:f.key,name:f.name,segs:f.segs,at:Date.now()},data={...R,title:rTitle(),fmt:fm};   // choosing a format never renames the round
     if(LOCAL)await saveRound(data);else{const b=fs.writeBatch(db);b.set(fs.doc(db,'rounds','current'),data);b.set(fs.doc(db,'rounds','format'),{fmt:fm,appv:APPV});await b.commit()}
-    Object.assign(fsel,{res:null,note:'',open:false,arm:0,flow:fsel.flow==='pick'&&sharedIds===pairIds()?'share':fsel.flow});toast(`${f.name} it is. Every phone now scores this format.`,3500);if(view==='setup'&&!setupDirty)renderSetup();else fmtDraw();
+    if(view==='setup'&&setupDirty){Object.assign(fsel,{res:null,note:'',open:false,arm:0,flow:null});saveThen=true;fmtDraw();   // teams changed on screen: next, Save setup (then sharing)
+      const sv=$('save');if(sv){sv.classList.add('gold');sv.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}toast(`${f.name} it is. Now tap Save setup.`,3500);return}
+    Object.assign(fsel,{res:null,note:'',open:false,arm:0,flow:fsel.flow==='pick'&&sharedIds===pairIds()?'share':fsel.flow});toast(`${f.name} it is. Every phone now scores this format.`,3500);if(view==='setup')renderSetup();else fmtDraw();
     if(fsel.flow==='share')$('fmtp')?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
   catch(err){toast('Not saved: '+(err.code||err.message))}finally{btn.disabled=false}}
 
@@ -2501,30 +2514,35 @@ function orgsSave(list){list=orgsClean(list);
   if(LOCAL){ORGS=list;ls.set('gs-demo-O',list);const o=$('orgs');if(o)o.innerHTML=orgsHtml();return Promise.resolve(true)}
   return fs.setDoc(fs.doc(db,'rounds','organisers'),{emails:list,at:Date.now()}).then(()=>true,e=>{toast('Not saved: '+(e.code||e.message),4000);return false})}
 let playersDirty=false;   // unsaved changes in Players & handicaps: saving the round would drop them, so Save setup asks for Save players first
-// Save setup: the round's title, course, tees, pairs and course card. Resolves true once saved.
-async function setupSave(t){if(playersDirty){shareNext=false;tsizeNext=null;toast('Save players first (Players & handicaps), then try again.',4500);return false}   // saving the round would lose those edits
-  if(!setupWriteOk())return false;const pairs=[...document.querySelectorAll('.pair')].map(r=>{const o={id:r.dataset.id};if(r.dataset.tg!=null&&r.dataset.tg!=='')o.tg=+r.dataset.tg;
+// one team row in Setup, as Save setup reads it (its starting hole and any hole picked by hand too)
+const pairOf=r=>{const o={id:r.dataset.id};if(r.dataset.tg!=null&&r.dataset.tg!=='')o.tg=+r.dataset.tg;
       if(r.dataset.th)o.th=1;{const t=r.querySelector('[data-tee]');if(t&&t.value!==t.dataset.tee0){if(+t.value){o.tg=+t.value-1;o.th=1;o.now=1}else{delete o.tg;delete o.th}}}   // a hole picked by hand stays put (Auto: worked out again)
       r.querySelectorAll('[data-f]').forEach(i=>{const f=i.dataset.f,v=i.value.trim();o[f]=f[0]==='h'?parseH(v):v});
       {const ex=[3,4,5].map(k=>[o['p'+k],o['h'+k]]).filter(x=>x[0]);[3,4,5].forEach((k,i)=>{if(ex[i]){o['p'+k]=ex[i][0];o['h'+k]=ex[i][1]}else{delete o['p'+k];delete o['h'+k]}})}   // an emptied box: the players below move up
-      return o});
+      return o};
+// Save setup: the round's title, course, tees, pairs and course card. Resolves true once saved.
+async function setupSave(t){if(playersDirty){shareNext=false;tsizeNext=null;toast('Save players first (Players & handicaps), then try again.',4500);return false}   // saving the round would lose those edits
+  if(!setupWriteOk())return false;const pairs=[...document.querySelectorAll('.pair')].map(pairOf);
     const par=[...document.querySelectorAll('[data-par]')].map(i=>Math.min(7,Math.max(3,parseInt(i.value)||4))),si=[...document.querySelectorAll('[data-si]')].map(i=>parseInt(i.value)||0);
     if(new Set(si).size!==9||si.some(v=>v<1||v>18)){shareNext=false;tsizeNext=null;toast('Each hole needs its own SI (1–18). Check the course card.');return false}
+    {const w=pairs.filter(p=>!R.pairs.some(q=>q.id===p.id&&tNames(q).join()===tNames(p).join())).map(p=>apartWho(tNames(p))).find(Boolean);if(w){shareNext=false;tsizeNext=null;toast(`${w} can’t be in the same team. Change one of the teams, then save.`,5000);return false}}   // players kept apart
     try{t.disabled=true;const savedTs=(tsizeNext??R.tsize)===4?4:undefined;const tee=MEN_TEES.includes($('t-tee')?.value)?$('t-tee').value:menTee(R),anyS=pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null)),keep=anyS||(!scFresh&&pairs.some(p=>R.pairs.some(q=>q.id===p.id))),hc=keep&&!hcOn(R)?R.hc:{v:keep?R.hc.v:HCV,tee},teeKept=anyS&&!hcOn(R)&&tee!==menTee(R);
       if(hc&&!LOCAL)fs.setDoc(fs.doc(db,'rounds','format'),{appv:APPV},{merge:true}).catch(()=>{});   // older phones see "update now" before they score this round
       const was=new Map(R.pairs.map(p=>[p.id,p.tg]));assignTees(pairs);
-      const moved=pairs.filter(p=>!p.now&&(p.p1||p.p2)&&Number.isInteger(was.get(p.id))&&p.tg!==was.get(p.id));pairs.forEach(p=>delete p.now);
-      const mv=moved.length?(moved.length===1?`${moved[0].name||(moved[0].p1||'A')+'’s team'} now starts on hole ${moved[0].tg%9+1}.`:`${moved.length} teams have new starting holes.`)+' Share the teams again.':'';
-      await saveRound({title:$('t-title').value.trim(),course:$('t-course').value.trim(),time:$('t-time').value||'',par,si,pairs,...(hc?{hc}:{}),...(fmtOK(R.fmt)?{fmt:R.fmt}:{}),...(R.three?{three:R.three}:{}),...(savedTs?{tsize:4}:{})});tsizeNext=null;setupDirty=false;
+      const moved=pairs.filter(p=>(p.p1||p.p2)&&(p.ap||!p.now&&Number.isInteger(was.get(p.id))&&p.tg!==was.get(p.id))),apw=(pairs.find(p=>p.ap)||{}).ap;pairs.forEach(p=>{delete p.now;delete p.ap});
+      const mv=moved.length?(apw?`${apw} can’t start on the same tee. `:'')+(moved.length===1?`${moved[0].name||(moved[0].p1||'A')+'’s team'} now starts on hole ${moved[0].tg%9+1}.`:`${moved.length} teams have new starting holes.`)+' Share the teams again.':'';
+      await saveRound({title:$('t-title').value.trim(),course:$('t-course').value.trim(),time:$('t-time').value||'',par,si,pairs,...(hc?{hc}:{}),...(fmtOK(R.fmt)?{fmt:R.fmt}:{}),...(R.three?{three:R.three}:{}),...(savedTs?{tsize:4}:{}),...(R.arch&&R.arch.k===pairKey(pairs)?{arch:R.arch}:{})});tsizeNext=null;setupDirty=false;
       pairs.forEach(p=>{const r=document.querySelector(`.pair[data-id="${CSS.escape(p.id)}"]`);if(!r)return;if(Number.isInteger(p.tg))r.dataset.tg=p.tg;else delete r.dataset.tg;
         if(p.th)r.dataset.th=1;else delete r.dataset.th;const t=r.querySelector('[data-tee]');if(t)t.outerHTML=teeSel(p)});   // the rows show the holes just saved (the next save starts from them)
       {const rr=calcIn({...R,pairs,tsize:savedTs},{}),bad=rr.teams.length>=2&&curFmt().segs.map(x=>E.suits(x.f,rr)).find(r=>!r.ok);const base=(bad?`Setup saved. But ${curFmt().name} doesn’t suit these teams (${bad.why.toLowerCase()}): choose another format.`:'Setup saved')+(teeKept?(bad?' ':'. ')+'Scores are already in on the old handicaps, so the tee change was not applied. Pick it again when you set up the next round.':'');toast(base+(mv?(/\.$/.test(base)?' ':'. ')+mv:''),(bad&&teeKept)||(mv&&(bad||teeKept))?9000:bad||teeKept||mv?6000:2400)}fmtDraw();
-      if(shareNext){shareNext=false;sharedIds=pairs.map(p=>p.id).join();Object.assign(fsel,{flow:'pick',open:true,res:null,note:''});showDraft();fmtDraw();const d=$('fmtp');if(d)d.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}return true}
+      if(shareNext){shareNext=false;saveThen=false;sharedIds=pairs.map(p=>p.id).join();Object.assign(fsel,{flow:'pick',open:true,res:null,note:''});showDraft();fmtDraw();const d=$('fmtp');if(d)d.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
+      else if(saveThen){saveThen=false;sharedIds=pairs.map(p=>p.id).join();fsel.flow='share';fmtDraw();$('fmtp')?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}   // format first, then Save setup: share next
+      $('save')?.classList.remove('gold');return true}
     catch(err){shareNext=false;tsizeNext=null;toast('Not saved: '+(err.code||err.message));return false}finally{t.disabled=false}}
 function renderSetup(){
   const el=$('v-setup');hcAllLoad();
   if(!isAdmin()){const me=user&&user.email&&user.email!==EMAIL;el.innerHTML=pinForm((me?`You're signed in as <b>${esc(uname(user.email))}</b>, which isn't an organiser. `:'')+'For organisers only.','admin')+(me?`<div class="sfoot"><span>Signed in as <b>${esc(uname(user.email))}</b></span><button class="btn ghost" id="out" type="button">Sign out</button></div>`:'');return}
-  setupDirty=false;playersDirty=false;const oa=$('orgadd'),oaV=oa&&oa.value,oaF=!!oa&&document.activeElement===oa;
+  setupDirty=false;playersDirty=false;saveThen=false;const oa=$('orgadd'),oaV=oa&&oa.value,oaF=!!oa&&document.activeElement===oa;
   drawFix();
   const scored=R.pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null));
   el.innerHTML=`<div id="slock" class="slock" role="status" hidden></div>
@@ -2700,7 +2718,9 @@ document.addEventListener('paste',e=>{if(e.target.id==='wltext')setTimeout(()=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-wlh]')){e.preventDefault();wlAdd(e.target.dataset.wlh,document.querySelector(`[data-wladd="${e.target.dataset.wlh}"]`))}});
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('#pairs [data-f=p1],#pairs [data-f=p2],#pairs [data-f=p3],#pairs [data-f=p4],#pairs [data-f=p5]'))sugOpen(t);else if(!(sugEl&&sugEl.contains(t)))sugClose()});
 // …but catch up with changes from another phone as soon as they leave the box (unless they have unsaved edits of their own)
-let setupStale=false;
+let setupStale=false,saveThen=false;   // saveThen: a format was chosen before Save setup, so Save setup goes on to sharing
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#pairs'))fmtSoon()});
+document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('#pairs'))fmtSoon()});
 document.addEventListener('focusout',e=>{if(!setupStale||!e.target.matches||!e.target.matches('#v-setup input,#v-setup select'))return;
   setTimeout(()=>{if(setupStale&&view==='setup'&&!setupDirty&&!(document.activeElement&&document.activeElement.matches('#v-setup input,#v-setup select'))){setupStale=false;renderSetup()}},200)});
 document.addEventListener('focusout',e=>{if(e.target===sugFor)setTimeout(()=>{if(document.activeElement!==sugFor)sugClose()},150)});
@@ -2858,9 +2878,11 @@ function balancedPairs(players){const s=shuffle(players).sort((a,b)=>hcp(a)-hcp(
   cands.push(score(A.map((a,i)=>[a,B[n-1-i]])));                                           // lowest with highest: about as even as it gets
   const quick=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};   // trial shuffles only
   for(let t=0;t<4000;t++){const b=quick(B);cands.push(score(A.map((a,i)=>[a,b[i]])))}
-  const best=Math.min(...cands.map(c=>c.sp)),pool=cands.filter(c=>c.sp<=best+2);
+  const ok=cands.filter(c=>!teamFeud(c.pr)),base=ok.length?ok:cands;   // never pairs players kept apart
+  const best=Math.min(...base.map(c=>c.sp)),pool=base.filter(c=>c.sp<=best+2);
   const pick=pool[rnd(pool.length)];let pairs=shuffle(pick.pr.map(pr=>shuffle(pr)));
-  if(mid){const k=pairs.reduce((bi,pr,i)=>sum(pr)>sum(pairs[bi])?i:bi,0);pairs[k].push(mid);mid=null}
+  if(mid){let ix=pairs.map((pr,i)=>i).filter(i=>!feud([...pairs[i],mid].map(x=>x.n)));if(!ix.length)ix=pairs.map((pr,i)=>i);
+    const k=ix.reduce((bi,i)=>sum(pairs[i])>sum(pairs[bi])?i:bi,ix[0]);pairs[k].push(mid);mid=null}
   return{pairs,left:mid}}
 // teams of four: fours, with spares making a five (or a three), dealt like cards; with "balance"
 // the average handicap of every team is then evened out
@@ -2872,13 +2894,14 @@ function drawFours(chosen,bal){const N=chosen.length,order=bal?shuffle(chosen).s
   const size=split(N);
   const k=size.length,teams=[...Array(k)].map(()=>[]);let i=0;
   for(let r=0;i<N;r++)for(let j=0;j<k&&i<N;j++){const t=r%2?k-1-j:j;if(teams[t].length<size[t])teams[t].push(order[i++])}   // dealt like cards
-  if(bal&&k>1){const avg=t=>t.reduce((a,x)=>a+hcp(x),0)/t.length,spread=()=>{const v=teams.map(avg);return Math.max(...v)-Math.min(...v)};let best=spread();   // then even out the average handicap per team
+  if(bal&&k>1){const avg=t=>t.reduce((a,x)=>a+hcp(x),0)/t.length,spread=()=>{const v=teams.map(avg);return Math.max(...v)-Math.min(...v)+(teamFeud(teams)?1e3:0)};let best=spread();   // then even out the average handicap per team
     for(let n=0;n<4000;n++){const a=Math.random()*k|0,b=Math.random()*k|0;if(a===b)continue;const i=Math.random()*teams[a].length|0,j=Math.random()*teams[b].length|0;
       [teams[a][i],teams[b][j]]=[teams[b][j],teams[a][i]];const sp=spread();if(sp<=best)best=sp;else[teams[a][i],teams[b][j]]=[teams[b][j],teams[a][i]]}}
   return{pairs:shuffle(teams.map(t=>shuffle(t))),left:null}}
 // the team size the draw makes: what the organiser picked, otherwise what today's format needs
 let dsizeSet=null,tsizeNext=null;const dsz=()=>dsizeSet||(R.tsize===4||curFmt().segs.some(x=>F[x.f].need==='fours')?4:2);   // tsizeNext: the size the draw being used was made with
-function drawPairs(bal){const chosen=P.filter(p=>drawSel.has(pkey(p)));
+function drawPairs(bal){let d;for(let t=0;t<60;t++){d=drawOnce(bal);if(!teamFeud(d.pairs)||d.pairs.length<2)break}return d}   // drawn again if players kept apart are in one team
+function drawOnce(bal){const chosen=P.filter(p=>drawSel.has(pkey(p)));
   if(dsz()===4)return drawFours(chosen,bal);
   if(bal)return balancedPairs(chosen);
   let pl=shuffle(chosen),left=null;if(pl.length%2)left=pl.pop();
@@ -2889,24 +2912,34 @@ function drawPairs(bal){const chosen=P.filter(p=>drawSel.has(pkey(p)));
 // teams: [{name, ps:[{n,h}]}]. Plain text so it reads well in WhatsApp; the app link at the end opens the live scores.
 // Shotgun start: two teams (a 4-ball) on each tee, from hole 1 in team order. A team of three, or a pair left on its own, is a smaller and
 // quicker group, so those go out from the last holes used (the lone pair last of all).
-function teeGroups(items,three,tg=x=>x.tg){
+function teeGroups(items,three,tg=x=>x.tg,apart){
   if(items.length&&items.every(x=>Number.isInteger(tg(x)))){const m=new Map();for(const x of items){const g=tg(x);if(!m.has(g))m.set(g,[]);m.get(g).push(x)}   // saved holes
-    return [...m.keys()].sort((a,b)=>a-b).map(g=>({hole:g%9+1,second:g>=9,xs:m.get(g)}))}const twos=items.filter(x=>!three(x)),threes=items.filter(three),g=[];
+    return [...m.keys()].sort((a,b)=>a-b).map(g=>({hole:g%9+1,second:g>=9,xs:m.get(g)}))}const twos=items.filter(x=>!three(x)),threes=items.filter(three),g=[],lone=twos.length%2?[twos[twos.length-1]]:null;
   for(let i=0;i+1<twos.length;i+=2)g.push([twos[i],twos[i+1]]);
-  threes.forEach(x=>g.push([x]));if(twos.length%2)g.push([twos[twos.length-1]]);
+  if(apart){const gs=lone?[...g,lone]:g;   // players kept apart: one of their pairs swaps with a pair from another tee
+    g.forEach(a=>{if(!gFeud(a))return;for(const b of gs){if(b===a)continue;for(let i=0;i<2;i++)for(let j=0;j<b.length;j++){[a[i],b[j]]=[b[j],a[i]];if(!gFeud(a)&&!gFeud(b))return;[a[i],b[j]]=[b[j],a[i]]}}});
+    g.filter(gFeud).forEach(a=>g.push([a.pop()]))}   // nobody to swap with: they go out on their own
+  threes.forEach(x=>g.push([x]));if(lone)g.push(lone);
   return g.map((xs,i)=>({hole:i%9+1,second:i>=9,xs,i}))}
 // give every pair its starting hole when Setup is saved: a fresh draw gets the full grouping; pairs that already have one keep it, and
 // pairs added later go out after the groups already used
 const nPl=p=>[p.p1,p.p2,p.p3,p.p4,p.p5].filter(x=>x&&String(x).trim()).length||1;
-function assignTees(pairs){const list=pairs.filter(x=>x.p1||x.p2),scored=x=>Object.values(S[x.id]||{}).some(v=>v!=null);
+function assignTees(pairs){const list=pairs.filter(x=>x.p1||x.p2),scored=x=>Object.values(S[x.id]||{}).some(v=>v!=null),fresh=scFresh&&!list.some(scored);   // fresh: nobody has scored (and the scores are from the server, not an old copy)
   // never more than four on a tee: a pair that became a three keeps the hole it had as a pair, so two threes could end up together.
   // Before anyone has scored, the teams placed by hand and the first team on the hole stay, and the others move to the first free hole
-  if(!list.some(scored)){const by=new Map();list.filter(x=>Number.isInteger(x.tg)).forEach(x=>{if(!by.has(x.tg))by.set(x.tg,[]);by.get(x.tg).push(x)});
+  if(fresh){const by=new Map();list.filter(x=>Number.isInteger(x.tg)).forEach(x=>{if(!by.has(x.tg))by.set(x.tg,[]);by.get(x.tg).push(x)});
     for(const g of by.values()){if(g.length<2||g.reduce((a,x)=>a+nPl(x),0)<=4)continue;let n=0;
-      [...g.filter(x=>x.th),...g.filter(x=>!x.th)].forEach(x=>{const k=nPl(x);if(x.th||n===0||n+k<=4)n+=k;else delete x.tg})}}
+      [...g.filter(x=>x.th),...g.filter(x=>!x.th)].forEach(x=>{const k=nPl(x);if(x.th||n===0||n+k<=4)n+=k;else delete x.tg})}
+    // players kept apart on one tee, even by hand: a team moves (one not placed by hand first, then an earlier hand pick, the one just picked
+    // last). It swaps holes with a team the same size that wasn't placed by hand, or goes to the first free hole; ap names them for the message
+    const rank=x=>x.now?2:x.th?1:0;
+    for(const x of [...list].reverse().sort((p,q)=>rank(p)-rank(q))){if(!Number.isInteger(x.tg))continue;const here=list.filter(y=>y.tg===x.tg),rest=here.filter(y=>y!==x);
+      if(!gFeud(here)||gFeud(rest))continue;
+      const y=list.find(y=>Number.isInteger(y.tg)&&y.tg!==x.tg&&!y.th&&nPl(y)===nPl(x)&&rest.reduce((n,z)=>n+nPl(z),0)+nPl(y)<=4&&!gFeud([...list.filter(z=>z.tg===y.tg&&z!==y),x])&&!gFeud([...rest,y]));
+      x.ap=apartWho(here.flatMap(tNames));delete x.th;if(y)[x.tg,y.tg]=[y.tg,x.tg];else delete x.tg}}
   // new teams (and moved ones) go out from the first free holes
   const used=new Set(list.filter(x=>Number.isInteger(x.tg)).map(x=>x.tg));let f=0;
-  teeGroups(list.filter(x=>!Number.isInteger(x.tg)),is3,()=>null).forEach(g=>{while(used.has(f))f++;used.add(f);g.xs.forEach(x=>x.tg=f)});
+  teeGroups(list.filter(x=>!Number.isInteger(x.tg)),is3,()=>null,used.size>0||!list.some(scored)).forEach(g=>{while(used.has(f))f++;used.add(f);g.xs.forEach(x=>x.tg=f)});
   return pairs}
 const teeOf=p=>{const g=teeGroups(R.pairs.filter(x=>x.p1||x.p2),is3).find(x=>x.xs.includes(p));return g?g.hole:1};   // saved hole, or worked out for an older round
 const fmtTime=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');if(!m)return '';const h=+m[1];return `${h%12||12}:${m[2]} ${h<12?'am':'pm'}`};
@@ -3006,13 +3039,17 @@ function updArch(){const n=$('archnote'),b=$('arch');if(!n||!b)return;const un=R
   n.hidden=ok;n.style.display=ok?'none':'';n.innerHTML=ok?'':R.pairs.length?`Archive unlocks when every team has a score on all 9 holes (${R.pairs.length-un.length} of ${R.pairs.length} done). ${esc(ARCH_HELP)}`:'No round to archive yet.';
   b.style.opacity=ok?'':'.5';if(ok)b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled','true')}
 async function archiveRound(){if(!R.pairs.length||unfinished().length)throw new Error('the round is not finished yet');
-  const at=new Date(),id='arch-'+at.toISOString().slice(0,16).replace(/[-:T]/g,'');
+  const key=pairKey(R.pairs),again=!!(R.arch&&R.arch.id&&R.arch.k===key);   // already archived (shared twice, or Archive after sharing): update that entry
+  const at=new Date(),id=again?R.arch.id:'arch-'+at.toISOString().slice(0,16).replace(/[-:T]/g,'');
   const scores={};R.pairs.forEach(p=>{if(S[p.id])scores[p.id]=S[p.id]});
   const pairs=R.pairs.map(p=>{const o={...p};[1,2,3,4,5].forEach(k=>{if(p['p'+k])o['w'+k]=ladyIn(p,k)?1:0});return o});
   const a=JSON.parse(JSON.stringify({kind:'archive',at:at.toISOString(),title:R.title||'',course:R.course||'',par:R.par,si:R.si,pairs,...(R.hc?{hc:R.hc}:{}),...(fmtOK(R.fmt)?{fmt:R.fmt}:{}),...(R.three?{three:R.three}:{}),scores}));
-  if(LOCAL){const h=ls.get('gs-demo-H',[]).filter(x=>x.id!==id);h.unshift({id,...a});ls.set('gs-demo-H',h)}
-  else await fs.setDoc(fs.doc(db,'rounds',id),a);
-  hist=null;lastFmtKey=undefined}
+  if(LOCAL){const h=ls.get('gs-demo-H',[]).filter(x=>x.id!==id);h.unshift({id,...a});ls.set('gs-demo-H',h);R={...R,arch:{id,k:key}};ls.set('gs-demo-R',R)}
+  else{const b=fs.writeBatch(db);b.set(fs.doc(db,'rounds',id),a);b.set(fs.doc(db,'rounds','current'),{arch:{id,k:key}},{merge:true});await b.commit()}
+  hist=null;lastFmtKey=undefined;return again}
+const pairKey=ps=>(ps||[]).map(p=>p.id).sort().join();// sharing today's results seals the round: a finished round goes to Past rounds (it can be deleted there if it was a mistake)
+async function autoArch(){if(!R.pairs.length)return '';const un=unfinished();if(un.length)return `Not archived yet: ${un.length===1?un[0]:un.length+' teams haven’t finished'}.`;
+  try{return await archiveRound()?'Past rounds updated.':'Round archived to Past rounds.'}catch(err){return 'Not archived: '+(err.code||err.message)}}
 async function deleteArchive(id){
   if(!/^arch-/.test(id))throw new Error('not a past round');
   if(LOCAL)ls.set('gs-demo-H',ls.get('gs-demo-H',[]).filter(x=>x.id!==id));
@@ -3103,7 +3140,7 @@ async function clearPairs(btn,label='Remove all pairs',before=null){if(!R.pairs.
     else{const b=fs.writeBatch(db);Object.keys(S).forEach(id=>b.delete(fs.doc(db,'scores',id)));b.set(fs.doc(db,'rounds','current'),data);
       b.commit().catch(err=>toast('Not removed: '+(err.code||err.message),5000))}   // the phone shows it at once; with no signal it goes when the signal is back
     feed=[];saveFeed();
-    draft=null;sharedIds=null;shareNext=false;fsel.flow=null;setupDirty=false;if(view==='setup')renderSetup();
+    draft=null;sharedIds=null;shareNext=false;saveThen=false;fsel.flow=null;setupDirty=false;if(view==='setup')renderSetup();
     toast(none?(scored?'Everyone unticked, all pairs removed and their scores cleared.':'Everyone unticked and all pairs removed.'):scored?'All pairs removed and their scores cleared.':'All pairs removed.',3000)}
   catch(err){toast('Not removed: '+(err.code||err.message),4000)}finally{btn.style.pointerEvents=''}}
 function setGroupVal(tid,key,v){(S[tid]??={})[key]=v;if(LOCAL){ls.set('gs-demo-S',S);render('scores');return}
@@ -3161,7 +3198,9 @@ document.addEventListener('click',async e=>{const go=e.target.closest('[data-go]
   if(e.target.closest('[data-exit]')){exitChoice();return}
   if($('modal').dataset.kind==='exit'&&e.target.id==='modal'){exitChoice();return}
   if(e.target.closest('[data-close]')||e.target.id==='modal'){$('modal').hidden=true;ovDone('modal');return}
-  if(e.target.id==='share'&&isAdmin()){const b=e.target;b.disabled=true;try{await shareImage(resSrc||liveSrc())}catch(err){toast('Could not make the image: '+err.message)}finally{b.disabled=false}}});
+  if(e.target.id==='share'&&isAdmin()){const b=e.target;b.disabled=true;const ap=resSrc?null:autoArch();   // today's round (not a past one) is archived as it is shared
+    let fail='';try{await shareImage(resSrc||liveSrc())}catch(err){fail='Could not make the image: '+err.message;toast(fail)}finally{b.disabled=false}
+    if(ap){const m=await ap;if(m)toast(fail?fail+'. '+m:m,fail?7000:4000)}}});
 document.addEventListener('click',e=>{const id=e.target.id;if(id!=='tyes'&&id!=='tno')return;const m=myPair(),r=m&&teamReq(m);
   $('treqbox').hidden=true;if(!r||teamBy(m)?.dev!==DEV)return;
   if(id==='tyes'){handed=m;teamPut(m,{by:{dev:r.dev,at:Date.now()},req:null});teamCheck(false);render()}
@@ -3239,7 +3278,9 @@ $('v-setup').addEventListener('click',async e=>{const t=e.target.closest('button
     if(dPick[0]===a&&dPick[1]===b){dPick=null;showDraft();return}                       // tapped the same player again: cancel
     const [c,d]=dPick;dPick=null;
     if(c===a){draft.sw=null;showDraft();toast('They’re already in the same pair. Tap someone in another pair.',3000);return}
-    const x=draft.pairs[c][d],y=draft.pairs[a][b];draft.pairs[c][d]=y;draft.pairs[a][b]=x;draft.sw=[c+':'+d,a+':'+b];useArmed=0;showDraft();
+    const x=draft.pairs[c][d],y=draft.pairs[a][b];draft.pairs[c][d]=y;draft.pairs[a][b]=x;
+    {const w=apartWho(draft.pairs[c].map(p=>p.n))||apartWho(draft.pairs[a].map(p=>p.n));if(w){draft.pairs[c][d]=x;draft.pairs[a][b]=y;draft.sw=null;showDraft();toast(`${w} can’t be in the same team.`,3000);return}}   // players kept apart
+    draft.sw=[c+':'+d,a+':'+b];useArmed=0;showDraft();
     toast(`Swapped ${x.n} and ${y.n}`,2000);return}
   if(t.id==='wlgo'){const ta=$('wltext');wl.text=ta?ta.value:wl.text;wlRun();return}
   if(t.id==='wlpaste'){try{const v=await navigator.clipboard.readText();if(!v||!v.trim())throw 0;const ta=$('wltext');ta.value=wl.text=v;wlRun()}
@@ -3255,10 +3296,11 @@ $('v-setup').addEventListener('click',async e=>{const t=e.target.closest('button
   else if(t.matches('[data-add3]')){t.insertAdjacentHTML('afterend',p3Inputs({})+add4Btn);t.remove();setupDirty=true}
   else if(t.matches('[data-add4]')){t.insertAdjacentHTML('afterend',p4Inputs({})+add5Btn);t.remove();setupDirty=true}
   else if(t.matches('[data-add5]')){t.insertAdjacentHTML('afterend',p5Inputs({}));t.remove();setupDirty=true}
-  else if(t.matches('[data-rm]')){t.closest('.pair').remove();setupDirty=true;if(sharedIds){sharedIds=null;showDraft()}}
+  else if(t.matches('[data-rm]')){t.closest('.pair').remove();setupDirty=true;if(sharedIds){sharedIds=null;showDraft()}fmtSoon()}
   else if(t.id==='dnone'&&R.pairs.length){await clearPairs(t,'None',()=>{drawSel.clear();ls.set('gs-draw2',[]);document.querySelectorAll('#dlist .chk input').forEach(i=>i.checked=false);const n=$('dcount');if(n)n.textContent=0})}   // the round has pairs: two taps clear the ticks and the pairs, saved at once
   else if(t.id==='dall'||t.id==='dnone'){document.querySelectorAll('#dlist .chk:not([hidden]) input').forEach(i=>{i.checked=t.id==='dall';i.checked?drawSel.add(i.dataset.dp):drawSel.delete(i.dataset.dp)});ls.set('gs-draw2',[...drawSel]);$('dcount').textContent=drawSel.size}
-  else if(t.id==='ddraw'||t.id==='dagain'){if(drawSel.size<2){toast('Tick at least 2 players');return}if(dsz()===4&&drawSel.size<5){toast('Teams of four need at least 5 players');return}draft=drawPairs($('dbal').checked);draft.size=dsz();dPick=null;sharedIds=null;shareNext=false;useArmed=0;fsel.flow=null;showDraft();fmtDraw()}
+  else if(t.id==='ddraw'||t.id==='dagain'){if(drawSel.size<2){toast('Tick at least 2 players');return}if(dsz()===4&&drawSel.size<5){toast('Teams of four need at least 5 players');return}draft=drawPairs($('dbal').checked);draft.size=dsz();dPick=null;sharedIds=null;shareNext=false;useArmed=0;fsel.flow=null;showDraft();fmtDraw();
+    {const w=draft.pairs.map(pr=>apartWho(pr.map(x=>x.n))).find(Boolean);if(w)toast(`${w} can’t be in the same team. Tick more players.`,4000)}}
   else if(t.id==='duse'){if(!draft||!setupWriteOk())return;if(playersDirty){toast('Save players first (Players & handicaps), then use the draw.',4500);return}if($('save').disabled){toast('Still saving the last change. Try again in a moment.');return}
     const scored=R.pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null));
     if(scored&&Date.now()-useArmed>5000){useArmed=Date.now();t.classList.add('armed');t.textContent='Scores exist! Tap again';toast('This round already has scores. Archive it first (bottom of Setup), or tap again to replace the pairs. Old scores stop counting.',5000);return}
@@ -3283,11 +3325,11 @@ $('v-setup').addEventListener('click',async e=>{const t=e.target.closest('button
     if(un.length){toast(`Archive unlocks when every team has a score on all 9 holes. Missing: ${un.slice(0,4).join(', ')}${un.length>4?` and ${un.length-4} more`:''}. ${ARCH_HELP}`,8000);return}
     if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent='Tap again to archive';setTimeout(()=>{t.classList.remove('armed');t.textContent='🗂 Archive this round'},4000);return}
     t.classList.remove('armed');t.textContent='🗂 Archive this round';if(!setupWriteOk())return;
-    try{t.disabled=true;await archiveRound();toast('Round archived to Past rounds. Clear the scores when you are ready for the next one.',4000)}catch(err){toast('Not archived: '+(err.code||err.message)+(String(err.code).includes('permission')?' (Firestore rules need updating)':''),5000)}finally{t.disabled=false}}
+    try{t.disabled=true;const again=await archiveRound();toast((again?'Past rounds updated.':'Round archived to Past rounds.')+' Clear the scores when you are ready for the next one.',4000)}catch(err){toast('Not archived: '+(err.code||err.message)+(String(err.code).includes('permission')?' (Firestore rules need updating)':''),5000)}finally{t.disabled=false}}
   else if(t.id==='clear'){if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent='Tap again to clear every score';setTimeout(()=>{t.classList.remove('armed');t.textContent='Clear all scores'},4000);return}
     t.classList.remove('armed');t.textContent='Clear all scores';if(!setupWriteOk())return;
-    if(LOCAL){S={};ls.set('gs-demo-S',S);ls.set('gs-demo-C',{});C={};teamCheck(true);feed=[];saveFeed();render();toast('Scores cleared');return}
-    try{await Promise.all(Object.keys(S).map(id=>fs.deleteDoc(fs.doc(db,'scores',id))));feed=[];saveFeed();toast('Scores cleared')}catch(err){toast('Not cleared: '+(err.code||err.message))}}
+    if(LOCAL){S={};ls.set('gs-demo-S',S);ls.set('gs-demo-C',{});C={};if(R.arch){const{arch:_a,...r}=R;R=r;ls.set('gs-demo-R',R)}teamCheck(true);feed=[];saveFeed();render();toast('Scores cleared');return}
+    try{await Promise.all([...Object.keys(S).map(id=>fs.deleteDoc(fs.doc(db,'scores',id))),fs.setDoc(fs.doc(db,'rounds','current'),{arch:null},{merge:true})]);feed=[];saveFeed();toast('Scores cleared')}catch(err){toast('Not cleared: '+(err.code||err.message))}}
   else if(t.id==='out'){if($('treqbox'))$('treqbox').hidden=true;await Promise.race([Promise.all([lockRelease(),teamRelease(myPair())]),new Promise(r=>setTimeout(r,1500))]);lockWas=null;setupDirty=false;setupStale=false;eform=null;bform=null;if(LOCAL){user=null;render()}else{await au.signOut(auth)}}});
 setInterval(()=>{if(view==='board'&&!document.hidden)renderBoard()},30000);
 
