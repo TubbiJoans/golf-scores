@@ -274,6 +274,7 @@ a.btn.copy{display:flex;align-items:center;justify-content:center;text-decoratio
 .slock.live{background:var(--tgold);border:1px solid var(--tgold-line);color:var(--tgold-ink)}
 .slock.open{background:var(--tgrn);border:1px solid var(--tgrn-line);color:var(--tgrn-ink)}
 .slock .btn{width:100%;min-height:44px;margin-top:10px}
+.slock a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .slock small{display:block;margin-top:6px}
 
 .slock label{display:block;margin-top:12px}
@@ -1215,7 +1216,7 @@ const shortHit=(name,p)=>{const f=fold(name),pn=fold(p.n),pl=fold(p.l).replace(/
 let meC={P:null,n:-1,e:null,v:null};
 const meP=()=>{const e=user&&user.email?String(user.email).toLowerCase():'';if(meC.P===P&&meC.n===P.length&&meC.e===e)return meC.v;   // this login's player, from its username (worked out once per players list)
   const u=e&&e!==EMAIL&&e!==ADMIN?uname(e):'';meC={P,n:P.length,e,v:u?P.find(p=>loginOf(p,P)===u)||null:null};return meC.v};
-let dEdit=false,dPick=null,drawSel=new Set(ls.get('gs-draw2',[])),draft=null,shareNext=false,sharedIds=null,dq='',dbal=false,useArmed=0;
+let dEdit=false,dPick=null,drawSel=new Set(ls.get('gs-draw2',[])),draft=null,shareNext=false,sharedIds=null,stepIds=null,dq='',dbal=false,useArmed=0;
 let P=ROSTER.map(([n,l,h])=>({n,l,h})),R=structuredClone(DEF),S={},user=null,view='home',fs=null,au=null,db=null,auth=null,setupDirty=false;
 let ready=false,live=false,resSrc=null,hist=null,lastPop=null;
 let curHole=null;const stepOpen=new Set();   // Enter scores: the hole on show ({pid, h}; null = work it out again), entries with the − / + stepper open ("pid|key")
@@ -1950,11 +1951,12 @@ const liveR=()=>view==='setup'&&setupDirty&&$('pairs')?{...R,pairs:assignTees(sc
 let fmtT=0;const fmtSoon=()=>{clearTimeout(fmtT);fmtT=setTimeout(()=>{const b=$('fmtbox');if(view==='setup'&&!fsel.spin&&!fsel.busy&&b&&!b.contains(document.activeElement))fmtDraw()},400)};   // the pairs changed: the format panel follows
 function fmtHtml(){const f=curFmt(),rr=calcIn(liveR(),{}),n=rr.teams.length,bad=n>=2&&f.segs.map(s=>E.suits(s.f,rr)).find(r=>!r.ok);
   if(fsel.res&&!fsel.spin&&fsel.res.segs.some(x=>!E.suits(x.f,rr).ok))fsel.res=null;const res=fsel.res;   // picked before the teams changed
-  const fmtLockedNow=roundLive()&&!lockOvr,step=sharedIds&&sharedIds===pairIds()?(fsel.flow==='pick'&&fmtLockedNow?'share':fsel.flow):null;let h='';   // once scores start, the format is locked: skip to sharing
-  if(step==='pick')h+=`<div class="slock open" role="status"><b>✓ Teams saved. Next, today’s format</b>${n<2?'Keep the format for now':`Roll for it or choose one below${bad?'.':`, or keep ${esc(f.name)}.`}`}${bad?'':`<button class="btn ghost" id="fkeep" type="button">Keep ${esc(f.name)}</button>`}</div>`;
+  const fmtLockedNow=roundLive()&&!lockOvr,step=sharedIds&&sharedIds===pairIds()&&savedTeams().length?(fsel.flow==='pick'&&fmtLockedNow?'share':fsel.flow):null;let h='';   // once scores start, the format is locked: skip to sharing
+  if(step==='pick')h+=`<div class="slock open" role="status"><b>✓ Teams saved. Next, today’s format</b>${n<2?'Keep the format for now':`Roll for it or choose one below${bad?'.':`, or keep ${esc(f.name)}.`}`}${bad?'':`<a class="btn ghost" id="fkeep" href="#" role="button">Keep ${esc(f.name)}</a>`}</div>`;
   if(step==='share')h+=`<div class="shareok slock" role="status"><p>✓ Teams and format saved. Send them to the group:</p><div class="row"><a class="btn wa" id="dshare" href="#" target="_blank" rel="noopener">Share on WhatsApp</a><a class="btn ghost copy" id="dcopy" href="#" role="button" style="flex:0 0 auto">Copy</a></div></div>`;
   h+=`<div class="fcur"><span class="ic">${fmtIcon(f)}</span><div><b>${esc(f.name)}</b><small>${esc(fmtLine(f))}</small></div><button class="btn ghost" type="button" data-rules>Rules</button></div>`;
   if(bad)h+=`<p class="note warn">This format doesn’t suit today’s teams (${esc(bad.why.toLowerCase())}). Choose another one below.</p>`;
+  else if(!step&&fsel.flow!=='pick'&&savedTeams().length)h+=`<div class="row" style="margin:10px 0 4px"><a class="btn wa" id="dshare" href="#" target="_blank" rel="noopener">Share teams on WhatsApp</a><a class="btn ghost copy" id="dcopy" href="#" role="button" style="flex:0 0 auto">Copy</a></div>`;   // saved earlier: send them again
   h+=`<details class="fch" id="fchg"${fsel.open?' open':''}><summary>🎲 Roll or choose today’s format</summary>`;
   if(n<2)return h+`<p class="note" style="margin-top:0">Add at least two teams in Pairs. The roll only offers formats that suit today’s teams.</p></details>`;
   h+=`<div class="segc" id="fmodes">${[['single','One format'],['mix','3-3-3 mix'],['hand','By hand']].map(m=>`<button type="button" data-fmode="${m[0]}" class="${fsel.mode===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>`;
@@ -2528,21 +2530,25 @@ async function setupSave(t){if(playersDirty){shareNext=false;tsizeNext=null;toas
     {const w=pairs.filter(p=>!R.pairs.some(q=>q.id===p.id&&tNames(q).join()===tNames(p).join())).map(p=>apartWho(tNames(p))).find(Boolean);if(w){shareNext=false;tsizeNext=null;toast(`${w} can’t be in the same team. Change one of the teams, then save.`,5000);return false}}   // players kept apart
     try{t.disabled=true;const savedTs=(tsizeNext??R.tsize)===4?4:undefined;const tee=MEN_TEES.includes($('t-tee')?.value)?$('t-tee').value:menTee(R),anyS=pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null)),keep=anyS||(!scFresh&&pairs.some(p=>R.pairs.some(q=>q.id===p.id))),hc=keep&&!hcOn(R)?R.hc:{v:keep?R.hc.v:HCV,tee},teeKept=anyS&&!hcOn(R)&&tee!==menTee(R);
       if(hc&&!LOCAL)fs.setDoc(fs.doc(db,'rounds','format'),{appv:APPV},{merge:true}).catch(()=>{});   // older phones see "update now" before they score this round
+      const teamsK=ps=>ps.filter(p=>p.p1||p.p2).map(p=>[p.p1,p.p2,p.p3,p.p4,p.p5].map(x=>fold(x)).filter(Boolean).sort().join('/')).sort().join('|'),newTeams=!!teamsK(pairs)&&teamsK(pairs)!==teamsK(R.pairs);
       const was=new Map(R.pairs.map(p=>[p.id,p.tg]));assignTees(pairs);
       const moved=pairs.filter(p=>(p.p1||p.p2)&&(p.ap||!p.now&&Number.isInteger(was.get(p.id))&&p.tg!==was.get(p.id))),apw=(pairs.find(p=>p.ap)||{}).ap;pairs.forEach(p=>{delete p.now;delete p.ap});
       const mv=moved.length?(apw?`${apw} can’t start on the same tee. `:'')+(moved.length===1?`${moved[0].name||(moved[0].p1||'A')+'’s team'} now starts on hole ${moved[0].tg%9+1}.`:`${moved.length} teams have new starting holes.`)+' Share the teams again.':'';
       await saveRound({title:$('t-title').value.trim(),course:$('t-course').value.trim(),time:$('t-time').value||'',par,si,pairs,...(hc?{hc}:{}),...(fmtOK(R.fmt)?{fmt:R.fmt}:{}),...(R.three?{three:R.three}:{}),...(savedTs?{tsize:4}:{}),...(R.arch&&R.arch.k===pairKey(pairs)?{arch:R.arch}:{})});tsizeNext=null;setupDirty=false;
       pairs.forEach(p=>{const r=document.querySelector(`.pair[data-id="${CSS.escape(p.id)}"]`);if(!r)return;if(Number.isInteger(p.tg))r.dataset.tg=p.tg;else delete r.dataset.tg;
         if(p.th)r.dataset.th=1;else delete r.dataset.th;const t=r.querySelector('[data-tee]');if(t)t.outerHTML=teeSel(p)});   // the rows show the holes just saved (the next save starts from them)
-      {const rr=calcIn({...R,pairs,tsize:savedTs},{}),bad=rr.teams.length>=2&&curFmt().segs.map(x=>E.suits(x.f,rr)).find(r=>!r.ok);const base=(bad?`Setup saved. But ${curFmt().name} doesn’t suit these teams (${bad.why.toLowerCase()}): choose another format.`:'Setup saved')+(teeKept?(bad?' ':'. ')+'Scores are already in on the old handicaps, so the tee change was not applied. Pick it again when you set up the next round.':'');toast(base+(mv?(/\.$/.test(base)?' ':'. ')+mv:''),(bad&&teeKept)||(mv&&(bad||teeKept))?9000:bad||teeKept||mv?6000:2400)}fmtDraw();
-      if(shareNext){shareNext=false;saveThen=false;sharedIds=pairs.map(p=>p.id).join();Object.assign(fsel,{flow:'pick',open:true,res:null,note:''});showDraft();fmtDraw();const d=$('fmtp');if(d)d.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
-      else if(saveThen){saveThen=false;sharedIds=pairs.map(p=>p.id).join();fsel.flow='share';fmtDraw();$('fmtp')?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}   // format first, then Save setup: share next
+      let fmtBad=false;{const rr=calcIn({...R,pairs,tsize:savedTs},{}),bad=rr.teams.length>=2&&curFmt().segs.map(x=>E.suits(x.f,rr)).find(r=>!r.ok);fmtBad=!!bad;const base=(bad?`Setup saved. But ${curFmt().name} doesn’t suit these teams (${bad.why.toLowerCase()}): choose another format.`:'Setup saved')+(teeKept?(bad?' ':'. ')+'Scores are already in on the old handicaps, so the tee change was not applied. Pick it again when you set up the next round.':'');toast(base+(mv?(/\.$/.test(base)?' ':'. ')+mv:''),(bad&&teeKept)||(mv&&(bad||teeKept))?9000:bad||teeKept||mv?6000:2400)}fmtDraw();
+      if(!pairs.some(p=>p.p1||p.p2)){shareNext=false;saveThen=false;sharedIds=stepIds=null;fsel.flow=null;fmtDraw()}   // no teams left: nothing to share yet
+      else if(shareNext){shareNext=false;saveThen=false;sharedIds=stepIds=pairs.map(p=>p.id).join();Object.assign(fsel,{flow:'pick',open:true,res:null,note:''});showDraft();fmtDraw();const d=$('fmtp');if(d)d.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
+      else if(saveThen&&!fmtBad){saveThen=false;sharedIds=stepIds=pairs.map(p=>p.id).join();fsel.flow='share';fmtDraw();$('fmtp')?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}   // format first, then Save setup: share next
+      else if(saveThen||newTeams||fsel.flow==='pick'){saveThen=false;sharedIds=stepIds=pairs.map(p=>p.id).join();Object.assign(fsel,{flow:'pick',open:true,res:null,note:''});fmtDraw();$('fmtp')?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}   // new teams: today's format next, then sharing
       $('save')?.classList.remove('gold');return true}
     catch(err){shareNext=false;tsizeNext=null;toast('Not saved: '+(err.code||err.message));return false}finally{t.disabled=false}}
 function renderSetup(){
   const el=$('v-setup');hcAllLoad();
   if(!isAdmin()){const me=user&&user.email&&user.email!==EMAIL;el.innerHTML=pinForm((me?`You're signed in as <b>${esc(uname(user.email))}</b>, which isn't an organiser. `:'')+'For organisers only.','admin')+(me?`<div class="sfoot"><span>Signed in as <b>${esc(uname(user.email))}</b></span><button class="btn ghost" id="out" type="button">Sign out</button></div>`:'');return}
-  setupDirty=false;playersDirty=false;saveThen=false;const oa=$('orgadd'),oaV=oa&&oa.value,oaF=!!oa&&document.activeElement===oa;
+  setupDirty=false;playersDirty=false;saveThen=false;if(fsel.flow&&!shareNext){if(stepIds&&stepIds===pairIds()&&savedTeams().length)sharedIds=stepIds;else{fsel.flow=null;sharedIds=stepIds=null}}   // unsaved edits are dropped here: the step (or share box) comes back for its own teams; teams saved on another phone since: the plain share row instead
+  const oa=$('orgadd'),oaV=oa&&oa.value,oaF=!!oa&&document.activeElement===oa;
   drawFix();
   const scored=R.pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null));
   el.innerHTML=`<div id="slock" class="slock" role="status" hidden></div>${addplHtml()}
@@ -2567,7 +2573,7 @@ function renderSetup(){
   <div class="panel"><h2 class="sec">Pairs</h2>
     <div id="pairs">${R.pairs.map(pairRow).join('')}</div>
     <div class="row" style="margin-top:6px"><button class="btn ghost" id="addp" type="button">+ Add pair</button>${R.pairs.length?`<a class="btn warn" id="pclear" href="#" role="button" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Remove all pairs</a>`:''}</div>
-    <div class="row" style="margin-top:8px"><a class="btn wa" id="pshare" href="#" target="_blank" rel="noopener">Share teams on WhatsApp</a><a class="btn ghost copy" id="pcopy" href="#" role="button" style="flex:0 0 auto">Copy</a></div></div>
+    </div>
   <div class="panel" id="fmtp"><h2 class="sec">Format</h2><div id="fmtbox">${(fsel.spin=false,fsel.busy=false,fmtHtml())}</div></div></fieldset>
   <fieldset class="lk" id="lk-players"><details class="panel" id="pld"${plOpen?' open':''}><summary class="sec" style="cursor:pointer">${plHead()}</summary>
     <p class="note" style="margin:6px 0 8px">Everyone in the group. Today’s players are ticked in Random team draw.</p>
@@ -3282,16 +3288,16 @@ $('v-setup').addEventListener('click',async e=>{const t=e.target.closest('button
     if(await orgsSave(ORGS.filter(x=>x!==v)))toast(`${uname(v)} is no longer an organiser`,3000);return}
   if(t.id==='pclear'){e.preventDefault();await clearPairs(t);return}
   if(t.dataset&&t.dataset.dsize){dsizeSet=+t.dataset.dsize;document.querySelectorAll('#dsize [data-dsize]').forEach(b=>b.classList.toggle('on',+b.dataset.dsize===dsz()));const w=$('dwhat');if(w)w.textContent=dsz()===4?'Draw teams of 4':'Draw pairs';buzz();return}
-  if(t.closest&&t.closest('#fmtbox')&&fmtClick(t))return;
+  if(t.closest&&t.closest('#fmtbox')&&fmtClick(t)){if(t.id==='fkeep')e.preventDefault();return}
   if(t.id==='ltake'){if(Date.now()-takeArm>=4000){takeArm=Date.now();applySetupLock();setTimeout(applySetupLock,4100);return}
     takeArm=0;lockQuiet=true;let ok=false;try{ok=await lockClaim(true)}finally{lockQuiet=false}
     if(ok){toast('You have Setup now. The other organiser can only look.',3500);renderSetup()}else{toast('Could not take over. Check your signal and try again.',3500);applySetupLock()}return}
   if(t.id==='lovr'){if(Date.now()-ovrArm>=4000){ovrArm=Date.now();applySetupLock();setTimeout(applySetupLock,4100);return}
     ovrArm=0;lockOvr=true;applySetupLock();toast('Setup unlocked until you leave it.',3000);return}
-  if(['dshare','dcopy','pshare','pcopy'].includes(t.id)){
+  if(['dshare','dcopy'].includes(t.id)){
     if(!savedTeams().length){e.preventDefault();toast('No pairs yet. Draw or add them first.');return}
     if(setupDirty){e.preventDefault();toast('Tap Save setup (below the course card) first, then share.',3500);return}
-    const txt=teamsMsg(savedTeams());if(t.id==='pshare'||t.id==='dshare')t.href=waUrl(txt);else{e.preventDefault();copyTeams(txt)}return}   // the link opens after this handler, with the new href
+    const txt=teamsMsg(savedTeams());if(t.id==='dshare')t.href=waUrl(txt);else{e.preventDefault();copyTeams(txt)}return}   // the link opens after this handler, with the new href
   if(t.matches('[data-sw]')&&draft){const [a,b]=t.dataset.sw.split(':').map(Number);
     if(!dPick){dPick=[a,b];draft.sw=null;showDraft();return}
     if(dPick[0]===a&&dPick[1]===b){dPick=null;showDraft();return}                       // tapped the same player again: cancel
