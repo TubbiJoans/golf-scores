@@ -1217,7 +1217,7 @@ let meC={P:null,n:-1,e:null,v:null};
 const meP=()=>{const e=user&&user.email?String(user.email).toLowerCase():'';if(meC.P===P&&meC.n===P.length&&meC.e===e)return meC.v;   // this login's player, from its username (worked out once per players list)
   const u=e&&e!==EMAIL&&e!==ADMIN?uname(e):'';meC={P,n:P.length,e,v:u?P.find(p=>loginOf(p,P)===u)||null:null};return meC.v};
 let dEdit=false,dPick=null,drawSel=new Set(ls.get('gs-draw2',[])),draft=null,shareNext=false,sharedIds=null,stepIds=null,dq='',dbal=false,useArmed=0;
-let P=ROSTER.map(([n,l,h])=>({n,l,h})),R=structuredClone(DEF),S={},user=null,view='home',fs=null,au=null,db=null,auth=null,setupDirty=false;
+let P=ROSTER.map(([n,l,h])=>({n,l,h})),R=structuredClone(DEF),S={},user=null,view='home',fs=null,au=null,db=null,auth=null,setupDirty=false,roundDirty=false,rN=0,pN=0;   // roundDirty: unsaved Setup edits outside Players & handicaps (Save players must not clear them). rN/pN count edits, so a save clears its flag only if nothing was typed while it waited
 let ready=false,live=false,resSrc=null,hist=null,lastPop=null;
 let curHole=null;const stepOpen=new Set();   // Enter scores: the hole on show ({pid, h}; null = work it out again), entries with the − / + stepper open ("pid|key")
 const LOCAL=!firebaseConfig,APPV=7;let FMD=null;   // FMD: the format as last chosen (rounds/format); APPV: bumped when older app versions must update
@@ -2004,9 +2004,9 @@ async function fmtLock(btn){let f=fsel.res;if(!f||fsel.spin||!setupWriteOk())ret
   // the round's title follows the format, unless the organiser gave it a title of their own
   try{btn.disabled=true;const fm={mode:f.mode,key:f.key,name:f.name,segs:f.segs,at:Date.now()},data={...R,title:rTitle(),fmt:fm};   // choosing a format never renames the round
     if(LOCAL)await saveRound(data);else{const b=fs.writeBatch(db);b.set(fs.doc(db,'rounds','current'),data);b.set(fs.doc(db,'rounds','format'),{fmt:fm,appv:APPV});await b.commit()}
-    if(view==='setup'&&setupDirty){Object.assign(fsel,{res:null,note:'',open:false,arm:0,flow:null});saveThen=true;fmtDraw();   // teams changed on screen: next, Save setup (then sharing)
+    if(view==='setup'&&roundDirty){Object.assign(fsel,{res:null,note:'',open:false,arm:0,flow:null});saveThen=true;fmtDraw();   // teams changed on screen: next, Save setup (then sharing)
       const sv=$('save');if(sv){sv.classList.add('gold');sv.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}toast(`${f.name} it is. Now tap Save setup.`,3500);return}
-    Object.assign(fsel,{res:null,note:'',open:false,arm:0,flow:fsel.flow==='pick'&&sharedIds===pairIds()?'share':fsel.flow});toast(`${f.name} it is. Every phone now scores this format.`,3500);if(view==='setup')renderSetup();else fmtDraw();
+    Object.assign(fsel,{res:null,note:'',open:false,arm:0,flow:fsel.flow==='pick'&&sharedIds===pairIds()?'share':fsel.flow});toast(`${f.name} it is. Every phone now scores this format.`,3500);if(view==='setup'&&!setupDirty)renderSetup();else fmtDraw();
     if(fsel.flow==='share')$('fmtp')?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
   catch(err){toast('Not saved: '+(err.code||err.message))}finally{btn.disabled=false}}
 
@@ -2528,15 +2528,15 @@ async function setupSave(t){if(playersDirty){shareNext=false;tsizeNext=null;toas
     const par=[...document.querySelectorAll('[data-par]')].map(i=>Math.min(7,Math.max(3,parseInt(i.value)||4))),si=[...document.querySelectorAll('[data-si]')].map(i=>parseInt(i.value)||0);
     if(new Set(si).size!==9||si.some(v=>v<1||v>18)){shareNext=false;tsizeNext=null;toast('Each hole needs its own SI (1–18). Check the course card.');return false}
     {const w=pairs.filter(p=>!R.pairs.some(q=>q.id===p.id&&tNames(q).join()===tNames(p).join())).map(p=>apartWho(tNames(p))).find(Boolean);if(w){shareNext=false;tsizeNext=null;toast(`${w} can’t be in the same team. Change one of the teams, then save.`,5000);return false}}   // players kept apart
-    try{t.disabled=true;const savedTs=(tsizeNext??R.tsize)===4?4:undefined;const tee=MEN_TEES.includes($('t-tee')?.value)?$('t-tee').value:menTee(R),anyS=pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null)),keep=anyS||(!scFresh&&pairs.some(p=>R.pairs.some(q=>q.id===p.id))),hc=keep&&!hcOn(R)?R.hc:{v:keep?R.hc.v:HCV,tee},teeKept=anyS&&!hcOn(R)&&tee!==menTee(R);
+    try{t.disabled=true;const r0=rN,tv0=new Map([...document.querySelectorAll('.pair')].map(r=>[r.dataset.id,r.querySelector('[data-tee]')?.value])),savedTs=(tsizeNext??R.tsize)===4?4:undefined;const tee=MEN_TEES.includes($('t-tee')?.value)?$('t-tee').value:menTee(R),anyS=pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null)),keep=anyS||(!scFresh&&pairs.some(p=>R.pairs.some(q=>q.id===p.id))),hc=keep&&!hcOn(R)?R.hc:{v:keep?R.hc.v:HCV,tee},teeKept=anyS&&!hcOn(R)&&tee!==menTee(R);
       if(hc&&!LOCAL)fs.setDoc(fs.doc(db,'rounds','format'),{appv:APPV},{merge:true}).catch(()=>{});   // older phones see "update now" before they score this round
       const teamsK=ps=>ps.filter(p=>p.p1||p.p2).map(p=>[p.p1,p.p2,p.p3,p.p4,p.p5].map(x=>fold(x)).filter(Boolean).sort().join('/')).sort().join('|'),newTeams=!!teamsK(pairs)&&teamsK(pairs)!==teamsK(R.pairs);
       const was=new Map(R.pairs.map(p=>[p.id,p.tg]));assignTees(pairs);
       const moved=pairs.filter(p=>(p.p1||p.p2)&&(p.ap||!p.now&&Number.isInteger(was.get(p.id))&&p.tg!==was.get(p.id))),apw=(pairs.find(p=>p.ap)||{}).ap;pairs.forEach(p=>{delete p.now;delete p.ap});
       const mv=moved.length?(apw?`${apw} can’t start on the same tee. `:'')+(moved.length===1?`${moved[0].name||(moved[0].p1||'A')+'’s team'} now starts on hole ${moved[0].tg%9+1}.`:`${moved.length} teams have new starting holes.`)+' Share the teams again.':'';
-      await saveRound({title:$('t-title').value.trim(),course:$('t-course').value.trim(),time:$('t-time').value||'',par,si,pairs,...(hc?{hc}:{}),...(fmtOK(R.fmt)?{fmt:R.fmt}:{}),...(R.three?{three:R.three}:{}),...(savedTs?{tsize:4}:{}),...(R.arch&&R.arch.k===pairKey(pairs)?{arch:R.arch}:{})});tsizeNext=null;setupDirty=false;
+      await saveRound({title:$('t-title').value.trim(),course:$('t-course').value.trim(),time:$('t-time').value||'',par,si,pairs,...(hc?{hc}:{}),...(fmtOK(R.fmt)?{fmt:R.fmt}:{}),...(R.three?{three:R.three}:{}),...(savedTs?{tsize:4}:{}),...(R.arch&&R.arch.k===pairKey(pairs)?{arch:R.arch}:{})});tsizeNext=null;if(rN===r0)roundDirty=false;setupDirty=roundDirty||playersDirty;
       pairs.forEach(p=>{const r=document.querySelector(`.pair[data-id="${CSS.escape(p.id)}"]`);if(!r)return;if(Number.isInteger(p.tg))r.dataset.tg=p.tg;else delete r.dataset.tg;
-        if(p.th)r.dataset.th=1;else delete r.dataset.th;const t=r.querySelector('[data-tee]');if(t)t.outerHTML=teeSel(p)});   // the rows show the holes just saved (the next save starts from them)
+        if(p.th)r.dataset.th=1;else delete r.dataset.th;const t=r.querySelector('[data-tee]');if(t){if(t.value===tv0.get(p.id))t.outerHTML=teeSel(p);else t.dataset.tee0=Number.isInteger(p.tg)?p.tg%9+1:0}});   // the rows show the holes just saved (the next save starts from them)
       let fmtBad=false;{const rr=calcIn({...R,pairs,tsize:savedTs},{}),bad=rr.teams.length>=2&&curFmt().segs.map(x=>E.suits(x.f,rr)).find(r=>!r.ok);fmtBad=!!bad;const base=(bad?`Setup saved. But ${curFmt().name} doesn’t suit these teams (${bad.why.toLowerCase()}): choose another format.`:'Setup saved')+(teeKept?(bad?' ':'. ')+'Scores are already in on the old handicaps, so the tee change was not applied. Pick it again when you set up the next round.':'');toast(base+(mv?(/\.$/.test(base)?' ':'. ')+mv:''),(bad&&teeKept)||(mv&&(bad||teeKept))?9000:bad||teeKept||mv?6000:2400)}fmtDraw();
       if(!pairs.some(p=>p.p1||p.p2)){shareNext=false;saveThen=false;sharedIds=stepIds=null;fsel.flow=null;fmtDraw()}   // no teams left: nothing to share yet
       else if(shareNext){shareNext=false;saveThen=false;sharedIds=stepIds=pairs.map(p=>p.id).join();Object.assign(fsel,{flow:'pick',open:true,res:null,note:''});showDraft();fmtDraw();const d=$('fmtp');if(d)d.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
@@ -2547,7 +2547,7 @@ async function setupSave(t){if(playersDirty){shareNext=false;tsizeNext=null;toas
 function renderSetup(){
   const el=$('v-setup');hcAllLoad();
   if(!isAdmin()){const me=user&&user.email&&user.email!==EMAIL;el.innerHTML=pinForm((me?`You're signed in as <b>${esc(uname(user.email))}</b>, which isn't an organiser. `:'')+'For organisers only.','admin')+(me?`<div class="sfoot"><span>Signed in as <b>${esc(uname(user.email))}</b></span><button class="btn ghost" id="out" type="button">Sign out</button></div>`:'');return}
-  setupDirty=false;playersDirty=false;saveThen=false;if(fsel.flow&&!shareNext){if(stepIds&&stepIds===pairIds()&&savedTeams().length)sharedIds=stepIds;else{fsel.flow=null;sharedIds=stepIds=null}}   // unsaved edits are dropped here: the step (or share box) comes back for its own teams; teams saved on another phone since: the plain share row instead
+  setupDirty=roundDirty=false;playersDirty=false;saveThen=false;if(fsel.flow&&!shareNext){if(stepIds&&stepIds===pairIds()&&savedTeams().length)sharedIds=stepIds;else{fsel.flow=null;sharedIds=stepIds=null}}   // unsaved edits are dropped here: the step (or share box) comes back for its own teams; teams saved on another phone since: the plain share row instead
   const oa=$('orgadd'),oaV=oa&&oa.value,oaF=!!oa&&document.activeElement===oa;
   drawFix();
   const scored=R.pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null));
@@ -2719,7 +2719,7 @@ function sugDraw(){if(!sugEl||!sugFor)return;if(!sugFor.isConnected)return sugCl
 function sugClose(){if(sugEl)sugEl.style.display='none';sugFor=null}
 function sugPick(key){const inp=sugFor,p=P.find(x=>pkey(x)===key);if(!inp||!p||!inp.isConnected)return sugClose();
   inp.value=sugName(p);const h=inp.closest('.pair').querySelector(`[data-f=h${inp.dataset.f[1]}]`);if(h){h.value=fmtH(p.h);h.dataset.auto=1;h.classList.add('filled');setTimeout(()=>h.classList.remove('filled'),900)}
-  setupDirty=true;if(sharedIds){sharedIds=null;showDraft()}sugClose();inp.blur()}
+  setupDirty=roundDirty=true;rN++;if(sharedIds){sharedIds=null;showDraft()}sugClose();inp.blur()}
 document.addEventListener('toggle',e=>{const t=e.target;if(t.id==='pld')plOpen=t.open;else if(t.id==='wl')wl.open=t.open;else if(t.id==='fpoold')fsel.poolOpen=t.open;else if(t.id==='fchg'){fsel.open=t.open;if(t.open)fmtLast()}},true);
 document.addEventListener('paste',e=>{if(e.target.id==='wltext')setTimeout(()=>{wl.text=e.target.value;wlRun()},0)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-wlh]')){e.preventDefault();wlAdd(e.target.dataset.wlh,document.querySelector(`[data-wladd="${e.target.dataset.wlh}"]`))}});
@@ -3164,7 +3164,7 @@ async function clearPairs(btn,label='Remove all pairs',before=null){if(!R.pairs.
     else{const b=fs.writeBatch(db);Object.keys(S).forEach(id=>b.delete(fs.doc(db,'scores',id)));b.set(fs.doc(db,'rounds','current'),data);
       b.commit().catch(err=>toast('Not removed: '+(err.code||err.message),5000))}   // the phone shows it at once; with no signal it goes when the signal is back
     feed=[];saveFeed();
-    draft=null;sharedIds=null;shareNext=false;saveThen=false;fsel.flow=null;setupDirty=false;if(view==='setup')renderSetup();
+    draft=null;sharedIds=null;shareNext=false;saveThen=false;fsel.flow=null;setupDirty=roundDirty=false;if(view==='setup')renderSetup();
     toast(none?(scored?'Everyone unticked, all pairs removed and their scores cleared.':'Everyone unticked and all pairs removed.'):scored?'All pairs removed and their scores cleared.':'All pairs removed.',3000)}
   catch(err){toast('Not removed: '+(err.code||err.message),4000)}finally{btn.style.pointerEvents=''}}
 function setGroupVal(tid,key,v){(S[tid]??={})[key]=v;if(LOCAL){ls.set('gs-demo-S',S);render('scores');return}
@@ -3201,7 +3201,7 @@ function showView(v,fromBack){sugClose();if(view==='setup'&&setupDirty&&v!=='set
   view=v;const tab=v==='results'?(resSrc?'hist':'board'):v;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===tab));
   document.body.dataset.sec=secOf(v);if(v==='board')pingsClear();
   for(const s of['home','board','score','setup','results','hist','events','ecl','b30','b30p']){const e=$('v-'+s);e.hidden=s!==view;e.classList.remove('show');if(s===view){void e.offsetWidth;e.classList.add('show')}}
-  setupDirty=false;if(v==='hist')hist=null;renderInstall();render();scrollTo(0,0);return true}
+  setupDirty=roundDirty=false;if(v==='hist')hist=null;renderInstall();render();scrollTo(0,0);return true}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;buzz();const v=b.dataset.v,same=v!=='home'&&v!==view&&nav.depth>0&&secOf(v)===secOf(view);
   if(view==='results'&&nav.depth>0&&v===(resSrc?'hist':'board')){history.back();return}   // the screen Results came from is the step below: act like ‹ Back, no duplicate step
   if(v==='board'||v==='hist')resSrc=null;
@@ -3233,7 +3233,7 @@ document.addEventListener('click',e=>{const id=e.target.id;if(id!=='tyes'&&id!==
 document.addEventListener('submit',async e=>{const fm=e.target;if(!fm.classList.contains('pinf'))return;e.preventDefault();
   const pw=fm.querySelector('input[type=password]'),un=fm.querySelector('[id^=user-]'),pin=pw.value,admin=fm.dataset.role==='admin',who=acct(un&&un.value);pw.blur();if(un)un.blur();
   const email=who||(admin?ADMIN:EMAIL);
-  setupDirty=false;
+  setupDirty=roundDirty=false;
   const after=()=>{if(admin&&!isAdmin())toast(`${uname(email)} isn't an organiser. An organiser can add you in Setup.`,4500);else toast(admin?'Organiser unlocked':'Unlocked')};
   if(LOCAL){user={demo:1,email};teamCheck(true);render();if(who)after();return}
   try{await au.signInWithEmailAndPassword(auth,email,who?pin:pin.trim());after()}catch(err){const c=err&&err.code||'';
@@ -3269,7 +3269,7 @@ $('v-setup').addEventListener('input',e=>{const t=e.target;if(t.closest('.pinf')
   if(t.dataset.dp!==undefined){t.checked?drawSel.add(t.dataset.dp):drawSel.delete(t.dataset.dp);ls.set('gs-draw2',[...drawSel]);$('dcount').textContent=drawSel.size;return}
   if(t.id==='dbal'){dbal=t.checked;return}
   if(t.id==='dedit'){dEdit=t.checked;dPick=null;if(draft)draft.sw=null;showDraft();return}
-  setupDirty=true;if(t.closest('#lk-players'))playersDirty=true;
+  setupDirty=true;if(t.closest('#lk-players')){playersDirty=true;pN++}else{roundDirty=true;rN++}
   const f=t.dataset.f;if(/^p[1-5]$/.test(f||'')){const m=findP(t.value),h=t.closest('.pair').querySelector(`[data-f=h${f[1]}]`);
     if(m){if(h){h.value=fmtH(m.h);h.dataset.auto=1;h.classList.add('filled');setTimeout(()=>h.classList.remove('filled'),900)}}
     else if(h&&h.dataset.auto){h.value='';delete h.dataset.auto}}   // was filled from the roster, now a guest: clear it
@@ -3296,7 +3296,7 @@ $('v-setup').addEventListener('click',async e=>{const t=e.target.closest('button
     ovrArm=0;lockOvr=true;applySetupLock();toast('Setup unlocked until you leave it.',3000);return}
   if(['dshare','dcopy'].includes(t.id)){
     if(!savedTeams().length){e.preventDefault();toast('No pairs yet. Draw or add them first.');return}
-    if(setupDirty){e.preventDefault();toast('Tap Save setup (below the course card) first, then share.',3500);return}
+    if(roundDirty){e.preventDefault();toast('Tap Save setup (below the course card) first, then share.',3500);return}
     const txt=teamsMsg(savedTeams());if(t.id==='dshare')t.href=waUrl(txt);else{e.preventDefault();copyTeams(txt)}return}   // the link opens after this handler, with the new href
   if(t.matches('[data-sw]')&&draft){const [a,b]=t.dataset.sw.split(':').map(Number);
     if(!dPick){dPick=[a,b];draft.sw=null;showDraft();return}
@@ -3317,11 +3317,11 @@ $('v-setup').addEventListener('click',async e=>{const t=e.target.closest('button
   if(t.matches('[data-wlno],[data-wlnone]')){const r=wl.res,no=t.matches('[data-wlno]'),arr=no?r.maybe:r.amb,ix=+(no?t.dataset.wlno:t.dataset.wlnone),m=arr&&arr[ix];if(!m)return;
     arr.splice(ix,1);const ws=m.name.split(' ');r.unk.push({name:m.name,n:ws[0],l:ws.slice(1).join(' '),h:m.h});wlDraw();toast(`${m.name} isn’t on the players list, so add their handicap.`,3500);return}
   if(t.matches('[data-wladd]')){await wlAdd(t.dataset.wladd,t);return}
-  if(t.id==='addp'){$('pairs').insertAdjacentHTML('beforeend',pairRow({id:newId()}));setupDirty=true;if(sharedIds){sharedIds=null;showDraft()}}
-  else if(t.matches('[data-add3]')){t.insertAdjacentHTML('afterend',p3Inputs({})+add4Btn);t.remove();setupDirty=true}
-  else if(t.matches('[data-add4]')){t.insertAdjacentHTML('afterend',p4Inputs({})+add5Btn);t.remove();setupDirty=true}
-  else if(t.matches('[data-add5]')){t.insertAdjacentHTML('afterend',p5Inputs({}));t.remove();setupDirty=true}
-  else if(t.matches('[data-rm]')){t.closest('.pair').remove();setupDirty=true;if(sharedIds){sharedIds=null;showDraft()}fmtSoon()}
+  if(t.id==='addp'){$('pairs').insertAdjacentHTML('beforeend',pairRow({id:newId()}));setupDirty=roundDirty=true;rN++;if(sharedIds){sharedIds=null;showDraft()}}
+  else if(t.matches('[data-add3]')){t.insertAdjacentHTML('afterend',p3Inputs({})+add4Btn);t.remove();setupDirty=roundDirty=true;rN++}
+  else if(t.matches('[data-add4]')){t.insertAdjacentHTML('afterend',p4Inputs({})+add5Btn);t.remove();setupDirty=roundDirty=true;rN++}
+  else if(t.matches('[data-add5]')){t.insertAdjacentHTML('afterend',p5Inputs({}));t.remove();setupDirty=roundDirty=true;rN++}
+  else if(t.matches('[data-rm]')){t.closest('.pair').remove();setupDirty=roundDirty=true;rN++;if(sharedIds){sharedIds=null;showDraft()}fmtSoon()}
   else if(t.id==='dnone'&&R.pairs.length){await clearPairs(t,'None',()=>{drawSel.clear();ls.set('gs-draw2',[]);document.querySelectorAll('#dlist .chk input').forEach(i=>i.checked=false);const n=$('dcount');if(n)n.textContent=0})}   // the round has pairs: two taps clear the ticks and the pairs, saved at once
   else if(t.id==='dall'||t.id==='dnone'){document.querySelectorAll('#dlist .chk:not([hidden]) input').forEach(i=>{i.checked=t.id==='dall';i.checked?drawSel.add(i.dataset.dp):drawSel.delete(i.dataset.dp)});ls.set('gs-draw2',[...drawSel]);$('dcount').textContent=drawSel.size}
   else if(t.id==='ddraw'||t.id==='dagain'){if(!LOCAL&&!rosterLive){toast('The players list is still loading. Try again in a moment.');return}if(drawSel.size<2){toast('Tick at least 2 players');return}if(dsz()===4&&drawSel.size<5){toast('Teams of four need at least 5 players');return}draft=drawPairs($('dbal').checked);draft.size=dsz();dPick=null;sharedIds=null;shareNext=false;useArmed=0;fsel.flow=null;showDraft();fmtDraw();
@@ -3330,15 +3330,15 @@ $('v-setup').addEventListener('click',async e=>{const t=e.target.closest('button
     const scored=R.pairs.some(p=>Object.values(S[p.id]||{}).some(v=>v!=null));
     if(scored&&Date.now()-useArmed>5000){useArmed=Date.now();t.classList.add('armed');t.textContent='Scores exist! Tap again';toast('This round already has scores. Archive it first (bottom of Setup), or tap again to replace the pairs. Old scores stop counting.',5000);return}
     const all=draft.pairs.flat(),draft0size=draft.size||2;shareNext=true;sharedIds=null;
-    $('pairs').innerHTML=draft.pairs.map(([a,b,c,d,e])=>pairRow({id:newId(),p1:drawName(a,all),h1:a.h,p2:drawName(b,all),h2:b.h,...(c?{p3:drawName(c,all),h3:c.h}:{}),...(c&&d?{p4:drawName(d,all),h4:d.h}:{}),...(c&&d&&e?{p5:drawName(e,all),h5:e.h}:{})})).join('');draft=null;useArmed=0;showDraft();setupDirty=true;
+    $('pairs').innerHTML=draft.pairs.map(([a,b,c,d,e])=>pairRow({id:newId(),p1:drawName(a,all),h1:a.h,p2:drawName(b,all),h2:b.h,...(c?{p3:drawName(c,all),h3:c.h}:{}),...(c&&d?{p4:drawName(d,all),h4:d.h}:{}),...(c&&d&&e?{p5:drawName(e,all),h5:e.h}:{})})).join('');draft=null;useArmed=0;showDraft();setupDirty=roundDirty=true;rN++;
     tsizeNext=draft0size;$('save').click();if(scored)toast('Pairs replaced. Clear the old scores below when you start the new round.',4500)}
-  else if(t.id==='t-time-x'){const i=$('t-time');if(i.value){i.value='';setupDirty=true}}
-  else if(t.id==='addpl'){$('players').insertAdjacentHTML('beforeend',playerRow({}));setupDirty=playersDirty=true}
+  else if(t.id==='t-time-x'){const i=$('t-time');if(i.value){i.value='';setupDirty=roundDirty=true;rN++}}
+  else if(t.id==='addpl'){$('players').insertAdjacentHTML('beforeend',playerRow({}));setupDirty=playersDirty=true;pN++}
   else if(t.id==='plogins'){if(!LOCAL&&!rosterLive){toast('The players list is still loading. Try again in a moment.');return}if(!P.length){toast('No players yet');return}copyText(loginList(),'Usernames copied: each login is the username@sifah.golf. Save players first if you just added someone.')}
-  else if(t.matches('[data-prm]')){t.closest('.prow').remove();setupDirty=playersDirty=true}
-  else if(t.matches('[data-pw]')){const on=!t.classList.contains('on');t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);setupDirty=playersDirty=true}
-  else if(t.matches('[data-puse]')){const r=t.closest('.prow');r.querySelector('[data-ph]').value=t.dataset.puse;t.closest('.hcidx').remove();setupDirty=playersDirty=true;toast('Tap Save players to keep it')}
-  else if(t.matches('[data-akarm]')){const box=t.closest('.aka'),a=JSON.parse(box.dataset.pa||'[]').filter(x=>x!==t.dataset.akarm);box.outerHTML=akaHtml(a)||'<div class="aka" data-pa="[]" hidden></div>';setupDirty=playersDirty=true;toast('Tap Save players to forget that name.',3000)}
+  else if(t.matches('[data-prm]')){t.closest('.prow').remove();setupDirty=playersDirty=true;pN++}
+  else if(t.matches('[data-pw]')){const on=!t.classList.contains('on');t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);setupDirty=playersDirty=true;pN++}
+  else if(t.matches('[data-puse]')){const r=t.closest('.prow');r.querySelector('[data-ph]').value=t.dataset.puse;t.closest('.hcidx').remove();setupDirty=playersDirty=true;pN++;toast('Tap Save players to keep it')}
+  else if(t.matches('[data-akarm]')){const box=t.closest('.aka'),a=JSON.parse(box.dataset.pa||'[]').filter(x=>x!==t.dataset.akarm);box.outerHTML=akaHtml(a)||'<div class="aka" data-pa="[]" hidden></div>';setupDirty=playersDirty=true;pN++;toast('Tap Save players to forget that name.',3000)}
   else if(t.id==='savep'){if(!setupWriteOk())return;
     if(!LOCAL&&(!rosterSrv||+($('players')?.dataset.v)!==pVer)){toast(!rosterSrv?(rosterLive?'No signal, so the players list can’t be saved just now. Try again in a moment.':'The players list is still loading. Try again in a moment.'):'The players list has just been updated. Leave Setup, open it again, then make your change.',5000);return}
     const list=[...document.querySelectorAll('.prow')].map(r=>{const o={n:r.querySelector('[data-pn]').value.trim(),l:r.querySelector('[data-pl]').value.trim(),h:parseH(r.querySelector('[data-ph]').value),...(r.querySelector('[data-pw].on')?{w:1}:{}),...(r.dataset.pu?{u:r.dataset.pu}:{})},ak=r.querySelector('[data-pa]'),a=ak?JSON.parse(ak.dataset.pa||'[]'):[];if(a.length)o.a=a;return o}).filter(p=>p.n),rowsN=[...document.querySelectorAll('.prow')].filter(r=>r.querySelector('[data-pn]').value.trim());
@@ -3350,7 +3350,7 @@ $('v-setup').addEventListener('click',async e=>{const t=e.target.closest('button
       if(gone.length&&!(t.dataset.arm===k&&Date.now()-(+t.dataset.at||0)<15000)){t.dataset.arm=k;t.dataset.at=Date.now();
         toast(`${gone.length===1?pkey(gone[0])+' comes':gone.length+' players come'} off the list${gone.length>1?' ('+gone.slice(0,4).map(p=>p.n).join(', ')+(gone.length>4?'…':'')+')':''}. Tap Save players again to do that. Today’s players are ticked in Random team draw.`,7000);return}
       delete t.dataset.arm}
-    try{t.disabled=true;await savePlayers(list);P=list;setupDirty=playersDirty=false;toast('Players saved');rowsN.forEach((r,i)=>{const q=list[i];if(!q||!r.isConnected||r.querySelector('[data-pn]').value.trim()!==q.n)return;r.querySelector('[data-pl]').value=q.l||'';if(q.u)r.dataset.pu=q.u})}catch(err){toast('Not saved: '+(err.code||err.message))}finally{t.disabled=false}}
+    try{t.disabled=true;const p0=pN,l0=rowsN.map(r=>r.querySelector('[data-pl]').value);await savePlayers(list);P=list;if(pN===p0)playersDirty=false;setupDirty=roundDirty||playersDirty;toast(roundDirty?'Players saved. Your other changes still need Save setup.':'Players saved',roundDirty?4000:2400);rowsN.forEach((r,i)=>{const q=list[i],pl=r.querySelector('[data-pl]');if(!q||!r.isConnected)return;if(pl.value===l0[i])pl.value=q.l||'';if(q.u)r.dataset.pu=q.u})}catch(err){toast('Not saved: '+(err.code||err.message))}finally{t.disabled=false}}
   else if(t.id==='save'){await setupSave(t)}
   else if(t.id==='addplno'){addplDrop();$('restpl')?.remove();toast('Not added. Open the link again to add them later.',3500)}
   else if(t.id==='addplgo'){if(!setupWriteOk())return;if(playersDirty){toast('Save players first (Players & handicaps), then try again.',4500);return}
@@ -3371,7 +3371,7 @@ $('v-setup').addEventListener('click',async e=>{const t=e.target.closest('button
     t.classList.remove('armed');t.textContent='Clear all scores';if(!setupWriteOk())return;
     if(LOCAL){S={};ls.set('gs-demo-S',S);ls.set('gs-demo-C',{});C={};if(R.arch){const{arch:_a,...r}=R;R=r;ls.set('gs-demo-R',R)}teamCheck(true);feed=[];saveFeed();render();toast('Scores cleared');return}
     try{await Promise.all([...Object.keys(S).map(id=>fs.deleteDoc(fs.doc(db,'scores',id))),fs.setDoc(fs.doc(db,'rounds','current'),{arch:null},{merge:true})]);feed=[];saveFeed();toast('Scores cleared')}catch(err){toast('Not cleared: '+(err.code||err.message))}}
-  else if(t.id==='out'){if($('treqbox'))$('treqbox').hidden=true;await Promise.race([Promise.all([lockRelease(),teamRelease(myPair())]),new Promise(r=>setTimeout(r,1500))]);lockWas=null;setupDirty=false;setupStale=false;eform=null;bform=null;if(LOCAL){user=null;render()}else{await au.signOut(auth)}}});
+  else if(t.id==='out'){if($('treqbox'))$('treqbox').hidden=true;await Promise.race([Promise.all([lockRelease(),teamRelease(myPair())]),new Promise(r=>setTimeout(r,1500))]);lockWas=null;setupDirty=roundDirty=false;setupStale=false;eform=null;bform=null;if(LOCAL){user=null;render()}else{await au.signOut(auth)}}});
 setInterval(()=>{if(view==='board'&&!document.hidden)renderBoard()},30000);
 
 // ---------- start ----------
