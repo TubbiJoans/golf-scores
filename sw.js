@@ -1,7 +1,7 @@
 // Golf Scores service worker: lets the app open on the course with no signal.
 // The page itself is network-first (so updates show up straight away), everything else cache-first.
 // Live scores are NOT handled here: Firestore keeps its own offline copy and syncs when back online.
-const V = 'gs-v6';   // v6: the redesign (6 Dec 2026)
+const V = 'gs-v7';   // v7: smoother screens, the new icon, security fixes (6 Dec 2026); v6: the redesign
 const ROOT = new URL('./', self.location).pathname;   // e.g. /golf-scores/
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './handicap/'];   // handicap/: the forward to the app, for an old shortcut opened with no signal
 

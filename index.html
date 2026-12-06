@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e3b2c">
+<meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -66,17 +66,21 @@ h1,h2,h3,p{margin:0}
 :focus-visible{outline:2.5px solid var(--green);outline-offset:2px;border-radius:8px}
 .num{font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#app{max-width:480px;margin:0 auto;min-height:100dvh;position:relative;background:var(--paper)}
+#app{max-width:480px;margin:0 auto;min-height:100svh;position:relative;background:var(--paper)}
 
 /* icons */
 .ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ic.sm{width:18px;height:18px}.ic.lg{width:30px;height:30px}
 
 /* ---- the scene header ---- */
-.scene{position:relative;height:var(--scene-h,132px);overflow:hidden;color:var(--on-scene);isolation:isolate;view-transition-name:scene}
+.scene{position:relative;height:var(--scene-h,132px);overflow:hidden;color:var(--on-scene);isolation:isolate}
+.vt-on .scene{view-transition-name:scene}   /* only during a screen change: a named header can't blur #sky behind its glass buttons */
+/* the picture: drawn once behind every screen, never redrawn; it slides to each header height (--sky-y, set by App.sky) */
+#sky{position:absolute;left:0;right:0;top:0;height:300px;overflow:hidden;pointer-events:none}
+#view{position:relative}
+.sky-art{position:absolute;left:50%;bottom:0;width:max(100%,390px);aspect-ratio:390/300;transform:translate(-50%,var(--sky-y,-14px));transition:transform .42s var(--ease);will-change:transform}
+.sky-art>svg:first-child{display:block;width:100%;height:100%}
 .screen--tall{--scene-h:286px}.screen--mid{--scene-h:204px}.screen--low{--scene-h:158px}
-.scene-art{position:absolute;left:0;bottom:0;width:100%;height:300px;z-index:-2}
-.scene--low .scene-art{bottom:-46px}.scene--mid .scene-art{bottom:-22px}
 .scene::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,var(--scene-shade),transparent 62%)}
 .s-sky1{stop-color:color-mix(in oklab,var(--sky1a),var(--sky1b) calc(var(--p,0)*100%))}
 .s-sky2{stop-color:color-mix(in oklab,var(--sky2a),var(--sky2b) calc(var(--p,0)*100%))}
@@ -92,7 +96,7 @@ h1,h2,h3,p{margin:0}
 .s-gr{fill:color-mix(in oklab,var(--gra),var(--grb) calc(var(--p,0)*100%))}
 .s-glint{stroke:var(--glint);opacity:calc(.15 + var(--p,0)*.4)}
 .s-stars{opacity:0}:root[data-theme=dark] .s-stars{opacity:.8}
-.s-flag{fill:var(--flag);transform-box:fill-box;transform-origin:left center;animation:flagwave 2.8s ease-in-out infinite}
+.sky-flag{position:absolute;left:62.564%;top:62.333%;width:5.641%;height:4.333%;overflow:visible;fill:var(--flag);transform-origin:0 50%;animation:flagwave 2.8s ease-in-out infinite;will-change:transform}
 @keyframes flagwave{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-6deg) scaleX(.92)}}
 .scene-top{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 0}
 .gbtn{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--glass-line);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:transform .15s var(--ease)}
@@ -107,7 +111,7 @@ h1,h2,h3,p{margin:0}
 .scene-grow{flex:1;min-width:0}
 
 /* ---- the sheet ---- */
-.sheet{position:relative;margin-top:-26px;background:var(--paper);border-radius:28px 28px 0 0;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px));min-height:calc(100dvh - var(--scene-h,132px) + 26px);display:flex;flex-direction:column;gap:14px;view-transition-name:sheet}
+.sheet{position:relative;margin-top:-26px;background:var(--paper);border-radius:28px 28px 0 0;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px));min-height:calc(100svh - var(--scene-h,132px) + 26px);display:flex;flex-direction:column;gap:14px;view-transition-name:sheet}
 .sheet::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:var(--line2);opacity:.7}
 .card{background:var(--card);border-radius:var(--r-card);box-shadow:var(--sh1);padding:16px}
 .list{background:var(--card);border-radius:var(--r-card);box-shadow:var(--sh1);overflow:hidden}
@@ -143,8 +147,10 @@ button.chip{position:relative;height:40px}button.chip::after{content:"";position
 .chip.on{background:var(--green);color:var(--on-green);box-shadow:none}
 .pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:99px;font:700 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;background:var(--mint);color:var(--mint-ink)}
 .pill--gold{background:var(--gold-soft);color:var(--gold)}.pill--red{background:var(--red-soft);color:var(--red)}
-.dot-live{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 60%,transparent);animation:livepulse 2s infinite}
-@keyframes livepulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 55%,transparent)}70%,100%{box-shadow:0 0 0 9px transparent}}
+.dot-live{position:relative;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.dot-live::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--red);opacity:0;animation:livepulse 2s infinite;will-change:transform,opacity}
+.vt-on .sky-flag,.vt-on .dot-live::after,.vt-on .netpill[data-st] i{animation-play-state:paused}
+@keyframes livepulse{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(3.2);opacity:0}}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:15px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);position:relative}
 .seg button{height:44px;border-radius:11px;font:700 14px var(--sans);color:var(--ink2);position:relative;z-index:1;transition:color .2s}
 .seg button.on{color:var(--ink);background:var(--card);box-shadow:var(--sh1)}
@@ -193,19 +199,21 @@ textarea.input{height:auto;padding:12px 14px;line-height:1.45;resize:none}
 @keyframes vt-in-left{from{transform:translateX(-22%);opacity:0}}
 @keyframes vt-fade-out{to{opacity:0}}@keyframes vt-fade-in{from{opacity:0}}
 @keyframes vt-up{from{transform:translateY(46px);opacity:0}}
+@keyframes vt-rise{from{transform:translateY(18px);opacity:0}45%{opacity:1}}
 ::view-transition{pointer-events:none}
 ::view-transition-group(*){animation-duration:.42s;animation-timing-function:var(--ease)}
 ::view-transition-old(root),::view-transition-new(root){animation:none}
 ::view-transition-old(dock){animation:vt-fade-out .15s both}::view-transition-new(dock){animation:vt-up .4s var(--ease-out) both}
-:root[data-nav=in]::view-transition-old(sheet){animation:vt-fade-out .2s both}
-:root[data-nav=in]::view-transition-new(sheet){animation:vt-up .46s var(--ease-out) both}
-:root[data-nav=out]::view-transition-old(sheet){animation:vt-fade-out .2s both}
-:root[data-nav=out]::view-transition-new(sheet){animation:vt-fade-in .34s both}
+::view-transition-old(scene){animation:vt-fade-out .16s both}::view-transition-new(scene){animation:vt-fade-in .3s .06s both}
+:root[data-nav=in]::view-transition-old(sheet){animation:vt-fade-out .14s both}
+:root[data-nav=in]::view-transition-new(sheet){animation:vt-rise .42s var(--ease-out) both}
+:root[data-nav=out]::view-transition-old(sheet){animation:vt-fade-out .14s both}
+:root[data-nav=out]::view-transition-new(sheet){animation:vt-fade-in .3s both}
 :root[data-nav=next]::view-transition-old(sheet){animation:vt-out-left .34s var(--ease) both}
 :root[data-nav=next]::view-transition-new(sheet){animation:vt-in-right .42s var(--ease-out) both}
 :root[data-nav=prev]::view-transition-old(sheet){animation:vt-out-right .34s var(--ease) both}
 :root[data-nav=prev]::view-transition-new(sheet){animation:vt-in-left .42s var(--ease-out) both}
-::view-transition-old(scene),::view-transition-new(scene){height:100%;object-fit:cover;object-position:bottom}
+:root[data-far]::view-transition-group(sheet),:root[data-far]::view-transition-group(scene){animation:none}
 /* without view transitions (older phones): a plain rise */
 .no-vt .sheet{animation:vt-up .4s var(--ease-out) both}
 @media (prefers-reduced-motion:reduce){
@@ -490,6 +498,10 @@ button.gpill{position:relative;height:36px}button.gpill::after{content:"";positi
 label.check{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px}label.check input{width:22px;height:22px;flex:none}
 details.acct summary{cursor:pointer;display:flex;gap:8px;align-items:center;min-height:44px}details.acct[open]{display:flex;flex-direction:column;gap:10px}
 .sheet-go{position:sticky;bottom:calc(-1 * var(--sheet-pad,16px));margin:4px calc(-1 * var(--sheet-pad,16px)) calc(-1 * var(--sheet-pad,16px));padding:10px var(--sheet-pad,16px) calc(12px + env(safe-area-inset-bottom,0px));background:var(--paper);box-shadow:0 -10px 18px -14px rgba(13,31,25,.35);z-index:2}
+/* the header glass is frosted at rest. During a screen change the header is its own snapshot and can't see #sky behind it,
+   so the frost is off then and eases back in afterwards (no pop) */
+.gbtn,.gpill,.hstrip button{transition:transform .15s var(--ease),-webkit-backdrop-filter .3s var(--ease),backdrop-filter .3s var(--ease)}
+.vt-on .gbtn,.vt-on .gpill,.vt-on .hstrip button{-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:none}
 
 </style>
 <script>window.FG_CFG = {
@@ -502,7 +514,7 @@ details.acct summary{cursor:pointer;display:flex;gap:8px;align-items:center;min-
 };</script>
 </head>
 <body>
-<div id="app"><div id="view"></div></div>
+<div id="app"><div id="sky" aria-hidden="true"></div><div id="view"></div></div>
 <div id="dock"></div>
 <div id="fx" aria-hidden="true"></div>
 <div id="toasts" role="status" aria-live="polite"></div>
@@ -2860,7 +2872,7 @@ const FireDB = (cfg, opt = {}) => {
       let oldB = [], newB = [], bSrv = false; oldIds = new Set();
       const b30 = () => { const inCol = new Set(newB.map(([id]) => id)); h.b30([...oldB.filter(([id]) => !inCol.has(id)), ...newB], { server: bSrv }); };   // one per attempt, the collection first
       fs.onSnapshot(d('rounds', Live.B30.doc), x => { oldB = Object.entries((x.exists() && x.data().a) || {}); oldIds = new Set(oldB.map(([id]) => id)); b30(); }, () => { });
-      fs.onSnapshot(fs.collection(db, Live.B30.col), meta, q => { newB = []; bSrv = !q.metadata.fromCache; q.forEach(x => newB.push([x.id, x.data()])); b30(); }, () => { });
+      fs.onSnapshot(fs.collection(db, Live.B30.col), meta, q => { newB = []; bSrv = !q.metadata.fromCache; q.forEach(x => { if (/^[\w-]{1,60}$/.test(x.id)) newB.push([x.id, x.data()]); }); b30(); }, () => { });
       loadArchives();
       addEventListener('offline', () => h.net('off'));
     },
@@ -3016,7 +3028,7 @@ const Store = (() => {
   function savePhone() { try { localStorage.setItem(PHONE, JSON.stringify({ setup: s.setup, prefs: s.prefs, feed: s.feed.slice(0, 12), sharedAt: s.sharedAt })); } catch { } }
   // redraw after a record changed, unless someone is typing or a sheet is open (then a little later)
   function later() { if (LIVE) s.today = iso(new Date()); clearTimeout(L.refreshT); L.refreshT = setTimeout(() => {
-    const a = document.activeElement; if ((a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || ($('#modal') && !$('#modal').hidden)) return later();
+    const a = document.activeElement; if ((a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || ($('#modal') && !$('#modal').hidden) || (typeof App !== 'undefined' && App.busy())) return later();
     if (typeof liveRefresh === 'function' && App.cur) liveRefresh(); }, 60); }
 
   const roundFrom = () => Live.roundFrom(L.roundDoc, L.raw, { fallbackFmt: L.fmtDoc && L.fmtDoc.fmt, date: s.today });
@@ -3361,7 +3373,7 @@ const Art = (() => {
   // The scene. p = how far the round has gone (0 dawn .. 1 full morning); in dark mode it is a night scene and p lifts the moon.
   function scene(p = 0, cls = '') {
     const u = 's' + (++uid);
-    return `<svg class="scene-art ${cls}" viewBox="0 0 390 300" preserveAspectRatio="xMidYMax slice" style="--p:${p}" aria-hidden="true">
+    return `<div class="sky-art ${cls}" style="--p:${p}"><svg viewBox="0 0 390 300" aria-hidden="true">
 <defs><linearGradient id="${u}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s-sky1"/><stop offset=".62" class="s-sky2"/><stop offset="1" class="s-sky3"/></linearGradient>
 <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s-sea1"/><stop offset="1" class="s-sea2"/></linearGradient>
 <radialGradient id="${u}c"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
@@ -3380,10 +3392,9 @@ const Art = (() => {
 <path d="M300 244c10-8 34-8 44 0-6 7-38 7-44 0z" fill="var(--sand)"/>
 <ellipse cx="244" cy="229" rx="3.2" ry="1.2" fill="#0b2a1e"/>
 <path d="M244 229V186" stroke="var(--pole)" stroke-width="1.6" stroke-linecap="round"/>
-<path class="s-flag" d="M244 187l22 6-22 7z"/>
 <g fill="none" stroke="var(--palm)" stroke-width="2.2" stroke-linecap="round"><path d="M44 240c1-12-1-24 2-36"/><path d="M46 204c-6-6-14-6-19-1M46 204c-4-10-12-13-17-12M46 204c1-10 7-14 13-14M46 204c6-6 14-6 19-1M46 204c4-4 10-1 14 5M46 204c-5-3-11 1-13 7"/>
 <g transform="translate(34 60) scale(.8)"><path d="M44 240c1-12-1-24 2-36"/><path d="M46 204c-6-6-14-6-19-1M46 204c-4-10-12-13-17-12M46 204c1-10 7-14 13-14M46 204c6-6 14-6 19-1M46 204c4-4 10-1 14 5M46 204c-5-3-11 1-13 7"/></g></g>
-</svg>`;
+</svg><svg class="sky-flag" viewBox="0 0 22 13" aria-hidden="true"><path d="M0 0l22 6-22 7z"/></svg></div>`;   // the flag on its own, so its wave never repaints the picture
   }
 
   // Line icons on a 24 grid, 1.7 stroke, round ends. One family for the whole app.
@@ -3450,76 +3461,110 @@ const Art = (() => {
 // ---- 50-core.js ----
 // ---------- the app shell: screens, movement between them, the dock, toasts, bottom sheets ----------
 const App = {
-  screens: {}, acts: {}, stack: [], cur: null, settled: Promise.resolve(),
+  screens: {}, acts: {}, stack: [], cur: null, settled: Promise.resolve(), drawn: null, touching: false, touchAt: 0, touchEnd: 0, moved: 0,
+  // a finger on the screen, a scroll that is still running, or a screen change: live updates wait for it (a redraw then stops it)
+  busy() { return (this.touching && Date.now() - this.touchAt < 8000) || Date.now() - this.moved < 350 || document.documentElement.classList.contains('vt-on'); },
   // a screen is a function(params) -> { scene:{size,kicker,title,sub,p,left,right,extra}, body, dock, after(el) }
   screen(name, fn) { this.screens[name] = fn; },
   act(name, fn) { this.acts[name] = fn; },
 
-  draw() {
-    const { name, params } = this.cur, s = this.screens[name](params || {}), sc = s.scene || {};
+  // o.live: a live update of the screen already showing; only the parts that changed are put in again
+  draw(o = {}) {
+    const { name, params } = this.cur, s = this.screens[name](params || {}), sc = s.scene || {}, size = sc.size || 'low';
     const left = sc.left === undefined ? (name === 'home' ? '' : `<button class="gbtn" data-act="back" aria-label="Back">${Art.icon('back')}</button>`) : sc.left;
     // the live pill on every screen (local and cloud), as the live app's header
     const pill = Store.live && !/netpill/.test(sc.right || '') ? `<span class="gpill netpill" data-st="${Store.net}" role="status"><i></i>${Store.netText()}</span>` : '';
-    $('#view').innerHTML = `<section class="screen screen--${sc.size || 'low'}" data-screen="${name}">
-      <header class="scene scene--${sc.size || 'low'}">${Art.scene(sc.p ?? Store.progress())}
-        <div class="scene-top">${left}<div class="scene-grow">${sc.top || ''}</div>${pill}${sc.right || ''}</div>
+    const head = `<div class="scene-top">${left}<div class="scene-grow">${sc.top || ''}</div>${pill}${sc.right || ''}</div>
         ${sc.title ? `<div class="scene-h">${sc.kicker ? `<div class="scene-kicker">${sc.kicker}</div>` : ''}<h1 class="scene-title">${sc.title}</h1>${sc.sub ? `<div class="scene-sub">${sc.sub}</div>` : ''}</div>` : ''}
-        ${sc.extra || ''}
-      </header>
-      <main class="sheet">${s.body || ''}</main></section>`;
-    const d = $('#dock'), had = d.innerHTML.trim() !== '';
-    d.innerHTML = s.dock ? `<div class="dock-in ${had ? '' : 'dock-rise'}">${s.dock}</div>` : '';
-    $('#app').classList.toggle('has-dock', !!s.dock);
+        ${sc.extra || ''}`;
+    const body = s.body || '', dock = s.dock || '', v = $('#view'), was = this.drawn, el = v.firstElementChild;
+    let changed = true;
+    if (o.live && was && el && was.el === el && was.name === name) {
+      changed = false;
+      if (was.size !== size) { el.className = `screen screen--${size}`; el.firstElementChild.className = `scene scene--${size}`; changed = true; }
+      if (was.head !== head) { el.firstElementChild.innerHTML = head; changed = true; }
+      if (was.body !== body) { el.lastElementChild.innerHTML = body; changed = true; }
+    } else v.innerHTML = `<section class="screen screen--${size}" data-screen="${name}"><header class="scene scene--${size}">${head}</header><main class="sheet">${body}</main></section>`;
+    this.drawn = { name, size, head, body, dock, el: v.firstElementChild };
+    this.sky(sc.p ?? Store.progress(), v.firstElementChild, size);
+    if (!(o.live && was && was.dock === dock)) { const d = $('#dock'), had = d.innerHTML.trim() !== '';
+      d.innerHTML = dock ? `<div class="dock-in ${had ? '' : 'dock-rise'}">${dock}</div>` : ''; }
+    $('#app').classList.toggle('has-dock', !!dock);
     document.title = (sc.plain || 'Golf Scores');
-    if (s.after) s.after($('#view'));
+    if (changed && s.after) s.after(v);
     if (typeof Shell !== 'undefined') Shell.place();
-    rearm(document);
+    if (changed) rearm(document);
+    return changed;
+  },
+
+  // the picture behind the headers: drawn once, then only moved to this screen's header height (and the sun to p)
+  sky(p, scr, size) {
+    const sky = $('#sky'); if (!sky || !scr) return;
+    const h = parseFloat(getComputedStyle(scr).getPropertyValue('--scene-h')) || 158, y = (h + ({ tall: 0, mid: 22 }[size] ?? 46) - 300) + 'px';
+    if (!sky.firstElementChild) sky.innerHTML = Art.scene(p);   // set before it is first styled, so it starts in place
+    const art = sky.firstElementChild; sky.dataset.size = size;
+    if (art.style.getPropertyValue('--sky-y') !== y) art.style.setProperty('--sky-y', y);
+    if (art.style.getPropertyValue('--p') !== String(p)) art.style.setProperty('--p', p);
   },
 
   // nav: 'in' deeper, 'out' back, 'next' / 'prev' sideways (hole to hole), 'none' redraw in place
-  swap(nav, fn) {
-    const root = document.documentElement; root.dataset.nav = nav;
+  swap(nav, fn, far) {
+    const root = document.documentElement;
+    if (nav !== 'none') { root.dataset.nav = nav; root.toggleAttribute('data-far', far ?? window.scrollY > 80); }   // a redraw in place leaves a running screen change alone
     if (nav !== 'none' && document.startViewTransition && !reduced()) {
       root.classList.remove('no-vt');
-      const t = document.startViewTransition(() => { fn(); });
-      this.settled = t.finished.catch(() => {});
+      const k = this.vtn = (this.vtn || 0) + 1; root.classList.add('vt-on');   // the endless little animations hold still while screens change
+      const t = document.startViewTransition(() => { fn(); }); t.ready.catch(() => {});   // cut off by the next change: no error
+      this.settled = t.finished.catch(() => {}).then(() => { if (this.vtn === k) root.classList.remove('vt-on'); });
     } else { root.classList.toggle('no-vt', nav !== 'none'); fn(); this.settled = Promise.resolve(); }
     return this.settled;
   },
 
   go(name, params = {}, nav = 'in', opts = {}) {
     if (!this.screens[name]) name = 'home';
-    closeSheet(true);
+    closeSheet(true, 'nav');
     // the leaderboard and scoring are one step: flipping between them never stacks up Back presses
     const pair = ['board', 'score'];
     if (this.cur && this.cur.name !== name && pair.includes(this.cur.name) && pair.includes(name) && this.stack.length > 1) opts = { ...opts, replace: true };
     if (this.cur && this.cur.name !== name && this.leave) this.leave(this.cur.name);
+    const top = this.stack[this.stack.length - 1]; if (top && !opts.replace) top.y = window.scrollY;   // where you were, for Back
     if (opts.replace && this.stack.length) this.stack[this.stack.length - 1] = { name, params };
-    else if (opts.jumped) { this.stack.push({ name, params }); try { history.replaceState({ n: this.stack.length, name, params }, '', '#' + name); } catch { } }   // a followed link already made the step
-    else { this.stack.push({ name, params }); try { history.pushState({ n: this.stack.length, name, params }, '', '#' + name); } catch { } }
-    if (opts.replace) { try { history.replaceState({ n: this.stack.length, name, params }, '', '#' + name); } catch { } }
+    else this.stack.push({ name, params });
+    this.hist(!opts.replace && !opts.jumped, { n: this.stack.length, name, params });   // a followed link already made the step
     this.cur = { name, params };
     return this.swap(nav, () => { this.draw(); if (nav === 'in' || nav === 'out') window.scrollTo(0, 0); });
   },
 
   // redraw the screen on show, keeping the scroll position (state changed, same place)
-  refresh(nav = 'none') {
+  refresh(nav = 'none', o = {}) {
     const y = window.scrollY;
-    return this.swap(nav, () => { this.draw(); window.scrollTo(0, y); });
+    return this.swap(nav, () => { if (this.draw(o) && window.scrollY !== y) window.scrollTo(0, y); });
   },
 
   back() { if (this.stack.length > 1) history.back(); else this.go('home', {}, 'out', { replace: true }); },
 
+  // a step in the phone's history (push) or this step changed (replace). An open panel's own step is taken over by the next screen.
+  hist(push, st) {
+    if (SH.back) { SH.after = { push, st }; return; }   // a closed panel's step is still being taken back: after that
+    try { const onPanel = !!(history.state && history.state.sheet); history[push && !onPanel ? 'pushState' : 'replaceState'](st, '', '#' + st.name); } catch { }
+  },
+
   // Back and Forward: the step the browser landed on says which screen it is
   onPop(e) {
-    if ($('#modal') && !$('#modal').hidden) { if (sheetLeaveOk()) closeSheet(true); try { history.pushState({ n: this.stack.length, name: this.cur.name, params: this.cur.params }, '', '#' + this.cur.name); } catch { } return; }
-    const st = (e && e.state) || {}, n = Math.max(1, st.n || 1), was = this.stack.length;
+    if (SH.back) { SH.back = false; const a = SH.after; SH.after = null; if (a) this.hist(a.push, a.st); if (sheetOpen()) sheetPush(); return; }   // a closed panel's step, taken back
+    const st = (e && e.state) || {};
+    if (sheetOpen()) {   // Back on a panel: only the panel closes (unless the browser went back further than its step)
+      if (!sheetLeaveOk()) { sheetPush(); return; }
+      closeSheet(true, 'pop'); if (!st.n || (st.n === this.stack.length && st.name === this.cur.name)) return;   // no state: a followed #link, its hashchange goes on
+    } else if (st.sheet && !(st.n === this.stack.length && st.name === this.cur.name)) { SH.back = true; try { history.back(); } catch { SH.back = false; } }   // a panel's step with no panel (a link was followed from it): step over it
+    const n = Math.max(1, st.n || 1), was = this.stack.length;
     let name = st.name || (n === 1 ? 'home' : (location.hash || '').replace('#', '')); if (!this.screens[name]) name = 'home';
     if (n === was && name === this.cur.name) return;
     if (this.leave) this.leave(this.cur.name);
+    const keep = this.stack[n - 1], y = n < was && keep && keep.name === name ? keep.y || 0 : 0;   // back where you were on that page
     while (this.stack.length < n) this.stack.push({ name: 'home', params: {} });
-    this.stack.length = n; this.stack[n - 1] = { name, params: st.params || {} }; this.cur = this.stack[n - 1];
-    this.swap(n > was ? 'in' : 'out', () => { this.draw(); window.scrollTo(0, 0); });
+    this.stack.length = n; this.stack[n - 1] = { name, params: st.params || {}, y }; this.cur = this.stack[n - 1];
+    this.swap(n > was ? 'in' : 'out', () => { this.draw(); window.scrollTo(0, y); }, window.scrollY > 80 || y > 80);
   },
 
   start() {
@@ -3532,6 +3577,13 @@ const App = {
     document.addEventListener('input', e => { const a = e.target.closest('[data-in]'); if (a) { const f = this.acts[a.dataset.in]; if (f) f(a, e); } });
     document.addEventListener('change', e => { const a = e.target.closest('[data-ch]'); if (a) { const f = this.acts[a.dataset.ch]; if (f) f(a, e); } });
     window.addEventListener('popstate', e => this.onPop(e));
+    const up = () => { this.touching = false; this.moved = this.touchEnd = Date.now(); };
+    addEventListener('touchstart', e => { this.touching = true; this.touchAt = Date.now();
+      const t = e.target, f = () => { up(); t.removeEventListener('touchend', f); t.removeEventListener('touchcancel', f); };   // a redraw can take the touched element away: its touchend never reaches the window
+      if (t && t.addEventListener) { t.addEventListener('touchend', f, { passive: true }); t.addEventListener('touchcancel', f, { passive: true }); } }, { passive: true });
+    addEventListener('touchend', up, { passive: true }); addEventListener('touchcancel', up, { passive: true });
+    addEventListener('wheel', () => { this.moved = Date.now(); }, { passive: true });
+    addEventListener('scroll', () => { if (this.touching || Date.now() - this.touchEnd < 2500) this.moved = Date.now(); }, { passive: true });   // a flick keeps going after the finger lifts
     // a link from outside, also while the app is open: the live app's names (#hist is Past rounds), and the restore link (#addplayers=…)
     const linkTo = h => { h = String(h || '').replace(/^#/, ''); if (/^addplayers=/.test(h)) { restoreTake(h); return 'setup'; } h = h === 'hist' ? 'past' : h; return this.screens[h] && h !== 'home' ? h : null; };
     window.addEventListener('hashchange', () => { const st = history.state; if (st && st.n) return;   // our own steps carry a state; a followed link does not
@@ -3539,7 +3591,9 @@ const App = {
       if (this.cur && h === this.cur.name) { try { history.replaceState({ n: this.stack.length, name: h, params: this.cur.params }, '', '#' + h); } catch { } this.refresh(); return; }
       this.go(h, {}, 'in', { jumped: true }); });
     const first = linkTo(location.hash) || (location.hash || '').replace('#', '');
+    try { history.scrollRestoration = 'manual'; } catch { }   // the app puts the page where it belongs; the browser's own guess jumped to the top
     const st = history.state || {}, home = { name: 'home', params: {} };
+    if (st.sheet) { SH.back = true; try { history.back(); } catch { SH.back = false; } }   // reloaded with a panel open: its step goes
     this.stack = [home]; this.cur = home;
     if (first && first !== 'home' && this.screens[first] && st.n >= 2) {   // reloaded on a deeper step: keep that step, add nothing
       this.stack = Array.from({ length: st.n - 1 }, () => home).concat({ name: first, params: st.params || {} }); this.cur = this.stack[st.n - 1];
@@ -3575,22 +3629,49 @@ function sheetLeaveOk() {
   if (!d || Date.now() - sheetLeaveAt < 3000) { sheetLeaveAt = 0; return true; }
   sheetLeaveAt = Date.now(); toast('Not saved yet. Do that again to leave without saving.', { icon: 'info', ms: 3000 }); return false;
 }
+// A panel is its own step in the phone's history, so Back closes just the panel and the page stays where it was.
+const SH = { back: false, after: null };
+const sheetOpen = () => { const m = $('#modal'); return !!m && !m.hidden && !m.classList.contains('out'); };
+function sheetPush() { try { const st = history.state || {}; if (!st.sheet) history.pushState({ ...st, sheet: 1 }, ''); } catch { } }
 function openSheet(html, o = {}) {
   const m = $('#modal'); m.classList.remove('out');
   m.innerHTML = `<div class="scrim" data-act="sheet-close"></div><div class="bsheet ${o.cls || ''}" role="dialog" aria-modal="true">${html}</div>`;
   m.hidden = false; sheetClose = o.onClose || null; sheetDirty = o.dirty || null; sheetLeaveAt = 0; document.body.style.overflow = 'hidden';
+  if (!SH.back) sheetPush(); sheetDrag(m);
   if (o.after) o.after(m);
   return m;
 }
-function closeSheet(now) {
+// how: 'pop' (Back already took its step) or 'nav' (the next screen takes its step); otherwise the step is taken back here
+function closeSheet(now, how) {
   const m = $('#modal'); if (!m || m.hidden) return;
+  if (!how && !SH.back) { try { if (history.state && history.state.sheet) { SH.back = true; history.back(); } } catch { SH.back = false; } }
   document.body.style.overflow = '';
   sheetDirty = null;
+  m.querySelectorAll('.bsheet, .scrim').forEach(x => { x.style.animation = ''; });   // a drag that sprang back left these off
   const done = () => { m.hidden = true; m.innerHTML = ''; m.classList.remove('out'); const f = sheetClose; sheetClose = null; f && f(); };
   if (now || reduced()) return done();
   m.classList.add('out'); setTimeout(done, 280);
 }
 App.act('sheet-close', () => { if (sheetLeaveOk()) closeSheet(); });
+// drag a panel down to close it: by the grab bar, or anywhere once its content is scrolled to the top
+function sheetDrag(m) {
+  const b = m.querySelector('.bsheet'), sc = m.querySelector('.scrim'); if (!b || !sc) return;
+  let y0 = 0, x0 = 0, dy = 0, on = false, may = false, pts = [];
+  const scrolled = el => { for (let x = el; x && x !== m; x = x.parentElement) if (x.scrollTop > 0) return true; return false; };   // the panel or a box in it scrolled down
+  b.addEventListener('touchstart', e => { const t = e.touches[0]; on = false; dy = 0; may = false; if (e.touches.length !== 1) return;
+    const bar = t.clientY - b.getBoundingClientRect().top < 44;
+    may = !scrolled(e.target) && (bar || !e.target.closest('input,textarea,select,[contenteditable]'));
+    y0 = t.clientY; x0 = t.clientX; pts = [[t.clientY, e.timeStamp]]; }, { passive: true });
+  b.addEventListener('touchmove', e => { if (!may) return; const t = e.touches[0], d = t.clientY - y0, dx = Math.abs(t.clientX - x0);
+    if (!on) { if (d < -4 || dx > 10) { may = false; return; } if (d <= 8 || d < dx) return; on = true; b.style.animation = 'none'; b.style.transition = 'none'; sc.style.animation = 'none'; sc.style.transition = 'none'; }
+    e.preventDefault(); dy = Math.max(0, d); b.style.transform = `translateY(${dy}px)`; sc.style.opacity = String(Math.max(0, 1 - dy / (b.offsetHeight || 1)));
+    pts.push([t.clientY, e.timeStamp]); if (pts.length > 5) pts.shift(); }, { passive: false });
+  const end = () => { if (!on) { may = false; return; } on = may = false;
+    const a = pts[0], z = pts[pts.length - 1], v = (z[0] - a[0]) / Math.max(1, z[1] - a[1]);   // px a millisecond
+    if ((dy > Math.min(140, b.offsetHeight * .3) || (v > .5 && dy > 30)) && sheetLeaveOk()) { b.style.animation = ''; sc.style.animation = ''; closeSheet(); return; }   // the slide down carries on from here
+    b.style.transition = 'transform .25s var(--ease-out)'; b.style.transform = ''; sc.style.transition = 'opacity .25s'; sc.style.opacity = ''; };
+  b.addEventListener('touchend', end); b.addEventListener('touchcancel', end);
+}
 
 // a second tap within 5 seconds, for anything that cannot be undone
 // The first tap is remembered by the button's key, not on the button, so a live redraw in between keeps it (as the live app's takeArm, delArm…)
@@ -3657,7 +3738,7 @@ App.screen('home', () => {
     scene: { size: 'tall', kicker: longDate(d), title: 'Friday <i>Golf</i>', sub: esc(s.round.course), plain: 'Golf Scores',
       right: Store.live ? `<span class="gpill netpill" data-st="${Store.net}" role="status"><i></i>${Store.netText()}</span>` : `<button class="gpill" data-act="demo">${Art.icon('bolt', 'sm')} Demo</button>` },
     body: `
-      ${myLive ? `<button class="resume" data-go="b30play" data-p='${JSON.stringify({ id: myLive.id })}'><span class="label">Break 30 · in play</span><b>${esc(myLive.a.name)} &amp; ${esc(myLive.b.name)}</b>${Art.icon('next', 'sm')}</button>` : ''}
+      ${myLive ? `<button class="resume" data-go="b30play" data-p='${esc(JSON.stringify({ id: myLive.id }))}'><span class="label">Break 30 · in play</span><b>${esc(myLive.a.name)} &amp; ${esc(myLive.b.name)}</b>${Art.icon('next', 'sm')}</button>` : ''}
       ${roundCard}
       <div class="list">
         ${tile('hc', 'handicap', 'Handicaps', hcap && hcap.index != null ? 'Your handicap' : 'Your handicap and rounds', hcap && hcap.index != null ? `<b class="tile-num serif num">${showHcp(hcap.index)}</b>` : '')}
@@ -3767,14 +3848,14 @@ App.screen('board', () => {
     if (view === 'players' && r.players) {
       Board.track(r.players.map(p => ({ key: 'p' + p.team + p.slot, place: p.place, started: p.started })));
       body += `<div class="lb">${r.players.map(p => { const k = p.team + ':' + p.slot, t = Store.team(p.team);
-        return `<div class="lbr ${p.place === 1 && p.started ? 'lead' : ''}" data-flip="p${k}"><span class="lb-pl serif num">${crown === k ? `<i class="crown" data-crown>${Art.icon('crown')}</i>` : ''}${esc(p.placeText)}${Board.arrow('p' + p.team + p.slot)}</span>
+        return `<div class="lbr ${p.place === 1 && p.started ? 'lead' : ''}" data-flip="${esc('p' + k)}"><span class="lb-pl serif num">${crown === k ? `<i class="crown" data-crown>${Art.icon('crown')}</i>` : ''}${esc(p.placeText)}${Board.arrow('p' + p.team + p.slot)}</span>
           <span class="row-main"><span class="row-t">${esc(p.name)}</span><span class="row-s">${esc(t ? t.name : '')}${p.gross != null && r.kind === 'stroke' ? ' · gross ' + p.gross : ''}</span></span>
           <span class="lb-st">${p.finished ? 'F' : p.started ? p.thru : ''}</span><span class="lb-tot serif num">${esc(p.display)}<small>${r.unit}</small></span></div>`; }).join('')}</div>`;
     } else {
       Board.track(r.teams.map(t => ({ key: t.id, place: t.place, started: t.started })));
       body += `<div class="lb">${r.teams.map(t => { const st = Board.streak(t), ev = (r.events || []).filter(e => e.team === t.id).pop(), open = Board.open.has(t.id);
         const sub = st >= 3 ? `<span class="hot">${st} birdies in a row</span>` : t.finished ? (t.birdies ? plural(t.birdies, 'birdie') : 'Finished') : ev ? `<span class="hot">${['', 'Birdie', 'Eagle', 'Hole in one', 'Albatross'][ev.level]} on ${ev.hole}</span>` : t.players.map(p => `${esc(p.name)} ${showHcp(p.hcp)}`).join(' · ');
-        return `<div class="lbx ${open ? 'open' : ''}" data-flip="${t.id}" data-team="${t.id}"><button class="lbr ${t.place === 1 && t.started ? 'lead' : ''} ${t.id === mine ? 'mine' : ''}" data-act="lb-open" data-id="${t.id}" aria-expanded="${open}">
+        return `<div class="lbx ${open ? 'open' : ''}" data-flip="${esc(t.id)}" data-team="${esc(t.id)}"><button class="lbr ${t.place === 1 && t.started ? 'lead' : ''} ${t.id === mine ? 'mine' : ''}" data-act="lb-open" data-id="${esc(t.id)}" aria-expanded="${open}">
           <span class="lb-pl serif num">${crown === t.id ? `<i class="crown" data-crown>${Art.icon('crown')}</i>` : ''}${esc(t.placeText)}${Board.arrow(t.id)}</span>
           <span class="row-main"><span class="row-t">${esc(t.name)}</span><span class="row-s">${t.id === mine ? '<b class="you">You</b>' : ''}${sub}</span></span>
           <span class="lb-st">${holeNums(t)}<small>${t.finished ? 'Finished' : !t.started ? 'Hole ' + t.start : r.kind === 'match' && t.holes.some(h => h.entered && !h.done) ? 'On ' + t.on : 'Thru ' + t.thru}</small></span>
@@ -3822,10 +3903,10 @@ const Score = { hole: null, more: new Set(), team: null,
 
 function padButtons(e, par) {
   const vals = [par - 2, par - 1, par, par + 1, par + 2].filter(v => v >= 1), on = e.gross, off = on != null && !vals.includes(on);
-  return `<div class="pad">${vals.map(v => `<button class="pb r${clamp(v - par, -2, 2)} ${v === 1 ? 'ace' : ''} ${on === v ? 'on' : ''}" data-act="sc" data-k="${e.key}" data-v="${v}" aria-label="${v}, ${Engine.word(v, par)}" aria-pressed="${on === v}">${Art.mark(v === 1 ? -2 : v - par)}<b>${v}</b></button>`).join('')}
-    <button class="pb more ${off ? 'on' : ''}" data-act="sc-more" data-k="${e.key}" aria-label="Other score">${off ? `<b>${on === 0 ? 'P' : on}</b>` : Art.icon('more')}</button></div>
-    ${Score.more.has(e.key) || off ? `<div class="pad2"><button class="ibtn" data-act="sc-step" data-k="${e.key}" data-d="-1" aria-label="One less">${Art.icon('minus')}</button><output class="serif num">${on == null ? '–' : on === 0 ? 'P/U' : on}</output><button class="ibtn" data-act="sc-step" data-k="${e.key}" data-d="1" aria-label="One more">${Art.icon('plus')}</button>
-      <button class="chip" data-act="sc" data-k="${e.key}" data-v="0">Pick up</button>${on != null ? `<button class="chip" data-act="sc-clear" data-k="${e.key}">Clear</button>` : ''}</div>` : ''}`;
+  return `<div class="pad">${vals.map(v => `<button class="pb r${clamp(v - par, -2, 2)} ${v === 1 ? 'ace' : ''} ${on === v ? 'on' : ''}" data-act="sc" data-k="${esc(e.key)}" data-v="${v}" aria-label="${v}, ${Engine.word(v, par)}" aria-pressed="${on === v}">${Art.mark(v === 1 ? -2 : v - par)}<b>${v}</b></button>`).join('')}
+    <button class="pb more ${off ? 'on' : ''}" data-act="sc-more" data-k="${esc(e.key)}" aria-label="Other score">${off ? `<b>${on === 0 ? 'P' : on}</b>` : Art.icon('more')}</button></div>
+    ${Score.more.has(e.key) || off ? `<div class="pad2"><button class="ibtn" data-act="sc-step" data-k="${esc(e.key)}" data-d="-1" aria-label="One less">${Art.icon('minus')}</button><output class="serif num">${on == null ? '–' : on === 0 ? 'P/U' : on}</output><button class="ibtn" data-act="sc-step" data-k="${esc(e.key)}" data-d="1" aria-label="One more">${Art.icon('plus')}</button>
+      <button class="chip" data-act="sc" data-k="${esc(e.key)}" data-v="0">Pick up</button>${on != null ? `<button class="chip" data-act="sc-clear" data-k="${esc(e.key)}">Clear</button>` : ''}</div>` : ''}`;
 }
 const shotsLine = e => { const st = e.strokes || 0, dots = st > 0 ? '<i></i>'.repeat(Math.min(st, 3)) : st < 0 ? '<i class="back"></i>'.repeat(Math.min(-st, 3)) : '';
   return `<span class="shots">${dots}${st > 0 ? plural(st, 'shot') : st < 0 ? `gives ${-st} back` : 'no shot'} · plays off ${showHcp(e.ph)}</span>`; };
@@ -3841,7 +3922,7 @@ App.screen('score', () => {
   const askCard = !asked ? '' : asked.state === 'no' ? `<div class="card warn"><b>They said no to your request</b><p>${esc(at ? at.name : '')} stays on the other phone.</p><div class="btnrow"><button class="btn btn--ghost btn--sm" data-act="ask-cancel">Cancel</button><button class="btn btn--sm" data-act="ask-again">Ask again</button></div></div>`
     : `<div class="card"><span class="label">Waiting for the other phone</span><p>You asked to take over ${esc(at ? at.name : 'a team')}. They need to tap <b>Accept</b>.</p><button class="btn btn--ghost btn--sm" data-act="ask-cancel">Cancel request</button></div>`;
   if (!mine) return { scene: head('Your team', 'One phone scores each team'), body: askCard + `<div class="list">${r.teams.slice().sort((a, b) => a.id.localeCompare(b.id)).map(t => { const by = s.claims[t.id] === 'free' ? null : s.claims[t.id];
-    return `<button class="row" data-act="claim" data-id="${t.id}"><span class="tile-ic">${Art.icon(by ? 'lock' : 'people')}</span><span class="row-main"><span class="row-t">${esc(t.name)}</span><span class="row-s">${by ? 'On another phone' : 'Hole ' + t.start + ' start'}</span></span>${Art.icon('next', 'sm faint')}</button>`; }).join('')}</div>` };
+    return `<button class="row" data-act="claim" data-id="${esc(t.id)}"><span class="tile-ic">${Art.icon(by ? 'lock' : 'people')}</span><span class="row-main"><span class="row-t">${esc(t.name)}</span><span class="row-s">${by ? 'On another phone' : 'Hole ' + t.start + ' start'}</span></span>${Art.icon('next', 'sm faint')}</button>`; }).join('')}</div>` };
   const t = Store.team(mine);
   if (s.claims[mine] !== Store.holder()) Store.claim(mine);
   if (Score.team !== mine || Score.hole == null) { Score.team = mine; Score.hole = t.next || t.start; Score.more.clear(); }
@@ -3858,7 +3939,7 @@ App.screen('score', () => {
   const body = `
     <div class="sc-top"><button class="chip team-chip" data-act="team-sheet">${Art.icon('people', 'sm')}${esc(t.name)}${Art.icon('down', 'sm')}</button>
       <button class="sc-pos" data-go="board" data-nav="out" aria-label="Leaderboard"><b class="serif num">${esc(t.display)}</b><small>${r.unit}${pos ? ' · ' + pos : ''}</small></button></div>
-    <div class="ents">${h.entries.map(e => `<div class="ent ${e.counts === false ? 'nc' : ''}" data-e="${e.key}">
+    <div class="ents">${h.entries.map(e => `<div class="ent ${e.counts === false ? 'nc' : ''}" data-e="${esc(e.key)}">
       <div class="ent-h"><div><b class="ent-n">${esc(e.label)}</b>${f.kind === 'bbb' ? '<span class="shots">no handicap strokes</span>' : shotsLine(e)}</div>
         <div class="ent-pts">${e.counts === false ? '<small>not counted</small>' : `<b class="serif num" data-v="${e.shown === '' ? '' : e.shown}">${e.shown === '' ? '–' : e.shown}</b><small>${e.unit}</small>`}</div></div>
       ${padButtons(e, h.par)}</div>`).join('')}</div>
@@ -3881,7 +3962,7 @@ App.act('claim', el => { const id = el.dataset.id, s = Store.s, by = s.claims[id
   if (by && by !== Store.holder()) { const nm = myName() || (me.player ? me.player.first + ' ' + me.player.last : '');
     return openSheet(`<h3>${esc(t.name)}</h3><p class="muted">Another phone is scoring this team. One phone per team, so nobody changes someone else’s card.</p>
     ${Store.live ? `<label class="field"><span>Your name</span><input class="input" id="ask-name" maxlength="30" autocomplete="name" value="${esc(nm)}"></label>
-    <button class="btn btn--block" data-act="ask-take" data-id="${id}">Ask to take over</button><p class="hint">Their phone gets a message to accept or decline. If their phone has died, ask an organiser to free the team.</p>` : `<button class="btn btn--block" data-act="ask-take" data-id="${id}">Ask to take over</button>`}${me.org ? `<button class="btn btn--danger btn--block" data-act="free" data-id="${id}">Free this team</button>` : ''}`); }
+    <button class="btn btn--block" data-act="ask-take" data-id="${esc(id)}">Ask to take over</button><p class="hint">Their phone gets a message to accept or decline. If their phone has died, ask an organiser to free the team.</p>` : `<button class="btn btn--block" data-act="ask-take" data-id="${esc(id)}">Ask to take over</button>`}${me.org ? `<button class="btn btn--danger btn--block" data-act="free" data-id="${esc(id)}">Free this team</button>` : ''}`); }
   Store.askCancel(); Store.claim(id); Score.hole = null; closeSheet(true); App.refresh('in'); });
 App.act('ask-take', el => { if (!Store.live) { closeSheet(); return toast('Asked. Their phone decides.', { icon: 'check' }); }   // the demo is one phone: nobody to answer
   const n = ($('#ask-name') ? $('#ask-name').value : myName()).trim().slice(0, 30);
@@ -3910,7 +3991,7 @@ App.act('req-no', () => { const q = Store.answer(false); $('#treq').hidden = tru
 App.act('free', el => { if (!armed(el, 'Tap again to free the team')) return; const t = Store.team(el.dataset.id); Store.free(el.dataset.id); closeSheet(); toast(`${esc(t ? t.name : 'The team')} is free. The new scorer can pick it now.`); App.refresh(); });
 App.act('team-sheet', () => { const r = Store.result(), mine = Store.myTeam();
   openSheet(`<h3>Scoring for</h3><div class="list">${r.teams.slice().sort((a, b) => a.id.localeCompare(b.id)).map(t => { const by = Store.s.claims[t.id] === 'free' ? null : Store.s.claims[t.id];
-    return `<button class="row" data-act="claim" data-id="${t.id}"><span class="row-main"><span class="row-t">${esc(t.name)}</span><span class="row-s">${t.id === mine ? 'This phone' : by ? 'On another phone' : 'Free'}</span></span>${t.id === mine ? Art.icon('check') : ''}</button>`; }).join('')}</div>`); });
+    return `<button class="row" data-act="claim" data-id="${esc(t.id)}"><span class="row-main"><span class="row-t">${esc(t.name)}</span><span class="row-s">${t.id === mine ? 'This phone' : by ? 'On another phone' : 'Free'}</span></span>${t.id === mine ? Art.icon('check') : ''}</button>`; }).join('')}</div>`); });
 App.act('hole', el => { const t = Store.team(Score.team), to = +el.dataset.n; if (!t || to === Score.hole) return; const d = Score.dir(t, Score.hole, to); Score.hole = to; Score.more.clear(); Celebrate.sweep(); App.refresh(d).then(() => window.scrollTo({ top: 0 })); });
 function tapScore(key, v) {
   const t = Store.team(Score.team); if (!t) return;
@@ -3918,7 +3999,7 @@ function tapScore(key, v) {
   const ch = Store.setScore(Score.team, key, v); if (navigator.vibrate) try { navigator.vibrate(12); } catch { }
   const hadDock = $('#dock').innerHTML.trim() !== '';
   App.refresh().then(() => {
-    const ent = $(`.ent[data-e="${key}"]`); if (!ent) return;
+    const ent = $(`.ent[data-e="${CSS.escape(String(key))}"]`); if (!ent) return;
     const b = ent.querySelector('.ent-pts b'); if (b && old !== '' && b.dataset.v !== '' && +old !== +b.dataset.v) { const to = +b.dataset.v; b.dataset.v = old; b.textContent = old; countTo(b, to, 420); }
     const on = ent.querySelector('.pb.on'); if (on && !reduced()) on.classList.add('just');
     if (!hadDock && $('#dock .btn') && !reduced()) $('#dock .dock-in').classList.add('dock-rise');
@@ -4153,7 +4234,7 @@ const partBody = {
   who() { const s = Store.s, su = s.setup, q = SU.search.toLowerCase(), list = s.club.players.slice().sort((a, b) => a.first.localeCompare(b.first));
     return `<div class="chips"><button class="chip" data-act="su-paste">${Art.icon('paste', 'sm')} Paste the WhatsApp list</button>${su.last.length ? `<button class="chip" data-act="su-last">${Art.icon('undo', 'sm')} Same as last week · ${su.last.length}</button>` : ''}</div>
       <div class="srow"><label class="sbox">${Art.icon('search', 'sm')}<input id="su-q" placeholder="Search" value="${esc(SU.search)}" data-in="su-search" autocomplete="off"></label><button class="chip" data-act="su-all">All</button><button class="chip" data-act="su-none">None</button></div>
-      <div class="pgrid" id="pgrid">${list.filter(p => !q || (p.first + ' ' + p.last).toLowerCase().includes(q)).map(p => `<button class="pchip ${su.ticks.includes(p.id) ? 'on' : ''}" data-act="su-tick" data-id="${p.id}" aria-pressed="${su.ticks.includes(p.id)}"><i>${Art.icon('check', 'sm')}</i><span>${esc(p.first)} ${esc(p.last)}</span><small class="num">${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</small></button>`).join('')}</div>
+      <div class="pgrid" id="pgrid">${list.filter(p => !q || (p.first + ' ' + p.last).toLowerCase().includes(q)).map(p => `<button class="pchip ${su.ticks.includes(p.id) ? 'on' : ''}" data-act="su-tick" data-id="${esc(p.id)}" aria-pressed="${su.ticks.includes(p.id)}"><i>${Art.icon('check', 'sm')}</i><span>${esc(p.first)} ${esc(p.last)}</span><small class="num">${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</small></button>`).join('')}</div>
       <div class="optrow"><div class="seg"><button class="${su.size === 2 ? 'on' : ''}" data-act="su-size" data-n="2">Pairs</button><button class="${su.size === 4 ? 'on' : ''}" data-act="su-size" data-n="4">Fours</button></div>
         <button class="chip ${su.balance ? 'on' : ''}" data-act="su-bal" aria-pressed="${su.balance}">${Art.icon('swap', 'sm')} Balance</button></div>
       <button class="btn btn--block" data-act="su-draw" ${su.ticks.length < 2 ? 'disabled' : ''}>${Art.icon('shuffle')} Draw teams · ${su.ticks.length} playing</button>`; },
@@ -4168,7 +4249,7 @@ const partBody = {
   tee() { const s = Store.s, rd = s.round, per = h => rd.teams.filter(t => t.start === h);
     return `<div class="tees">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(h => { const ts = per(h), n = sum(ts.map(t => t.players.length));
         return `<button class="teebox ${ts.length ? 'has' : ''} ${SU.moving ? 'target' : ''}" data-act="su-tee" data-h="${h}"><span class="serif num">${h}</span><small>par ${rd.par[h - 1]}</small>
-          ${ts.map(t => `<span class="tb ${SU.moving === t.id ? 'sel' : ''}" data-team="${t.id}">${esc(t.players.map(p => p.name).join(' · '))}</span>`).join('')}${n ? `<em class="num">${n}</em>` : ''}</button>`; }).join('')}</div>
+          ${ts.map(t => `<span class="tb ${SU.moving === t.id ? 'sel' : ''}" data-team="${esc(t.id)}">${esc(t.players.map(p => p.name).join(' · '))}</span>`).join('')}${n ? `<em class="num">${n}</em>` : ''}</button>`; }).join('')}</div>
       <p class="hint">${SU.moving ? 'Now tap the hole they start on.' : 'Tap a team, then a hole, to move it. Never more than four on a tee.'}</p>
       <div class="fcol"><label class="field"><span>Tee-off</span><input class="input" type="time" id="su-time" value="${esc(rd.teeTime)}" data-ch="su-time"></label>
         <div class="field"><span>Men’s tee</span><div class="chips">${Engine.MENS_TEES.map(k => `<button class="chip tee-${k} ${rd.tee === k ? 'on' : ''}" data-act="su-mtee" data-k="${k}">${esc(Engine.TEES[k].name)}</button>`).join('')}</div></div></div>
@@ -4177,11 +4258,11 @@ const partBody = {
     const last = Store.lastFormat();
     let pick = '';
     if (su.mode === 'hand') { const mix = Engine.FORMATS.filter(f => f.mixable && !Engine.suits(f.id, rd));
-      pick = `<div class="list flist">${Engine.FORMATS.map(f => { const why = Engine.suits(f.id, rd); return `<button class="row" data-act="su-pick" data-f="${f.id}" ${why ? 'disabled' : ''}><span class="row-main"><span class="row-t">${esc(f.name)}</span><span class="row-s">${esc(why || f.how)}</span></span>${R && R.key === f.id ? Art.icon('check') : ''}</button>`; }).join('')}</div>
-        <div class="card own"><span class="label">Or build your own 3-3-3</span><div class="frow3">${[0, 1, 2].map(i => `<label class="field"><span>Holes ${i * 3 + 1}–${i * 3 + 3}</span><select class="input" data-ch="su-own" data-i="${i}"><option value="">Choose</option>${mix.map(f => `<option value="${f.id}" ${SU.hand[i] === f.id ? 'selected' : ''}>${esc(f.short)}</option>`).join('')}</select></label>`).join('')}</div></div>`; }
+      pick = `<div class="list flist">${Engine.FORMATS.map(f => { const why = Engine.suits(f.id, rd); return `<button class="row" data-act="su-pick" data-f="${esc(f.id)}" ${why ? 'disabled' : ''}><span class="row-main"><span class="row-t">${esc(f.name)}</span><span class="row-s">${esc(why || f.how)}</span></span>${R && R.key === f.id ? Art.icon('check') : ''}</button>`; }).join('')}</div>
+        <div class="card own"><span class="label">Or build your own 3-3-3</span><div class="frow3">${[0, 1, 2].map(i => `<label class="field"><span>Holes ${i * 3 + 1}–${i * 3 + 3}</span><select class="input" data-ch="su-own" data-i="${i}"><option value="">Choose</option>${mix.map(f => `<option value="${esc(f.id)}" ${SU.hand[i] === f.id ? 'selected' : ''}>${esc(f.short)}</option>`).join('')}</select></label>`).join('')}</div></div>`; }
     else pick = `<button class="roll" data-act="su-roll" ${inHat.length < (su.mode === 'mix' ? 3 : 1) ? 'disabled' : ''}>${Art.icon('dice', 'lg')}<b id="reel">${R ? 'Roll again' : su.mode === 'mix' ? 'Roll a 3-3-3 mix' : 'Roll for today’s format'}</b></button>
       <button class="hatline" data-act="su-hat" aria-expanded="${SU.hatOpen}">In the hat: ${plural(inHat.length, 'format')} ${Art.icon('down', 'sm')}</button>
-      ${SU.hatOpen ? `<div class="chips hat">${hat.map(h => `<button class="chip ${h.ok && !h.out ? 'on' : ''}" data-act="su-hat-t" data-f="${h.id}" ${h.ok ? '' : 'disabled'} title="${esc(h.why || '')}">${esc((Engine.format(h.id) || {}).short || h.name)}</button>`).join('')}</div>${last ? `<p class="hint">Last time was ${esc(last.name)}, so it sits this one out when there is a choice.</p>` : ''}` : ''}`;
+      ${SU.hatOpen ? `<div class="chips hat">${hat.map(h => `<button class="chip ${h.ok && !h.out ? 'on' : ''}" data-act="su-hat-t" data-f="${esc(h.id)}" ${h.ok ? '' : 'disabled'} title="${esc(h.why || '')}">${esc((Engine.format(h.id) || {}).short || h.name)}</button>`).join('')}</div>${last ? `<p class="hint">Last time was ${esc(last.name)}, so it sits this one out when there is a choice.</p>` : ''}` : ''}`;
     return `${cur && !R ? `<div class="fmt-now ${suits ? 'bad' : ''}"><div><span class="label">${suits ? 'Doesn’t suit today’s teams' : 'Now'}</span><b class="serif">${esc(cur.name)}</b><small>${esc(suits || fmtLine(cur))}</small></div><button class="chip" data-act="su-rules">Rules</button></div>` : ''}
       ${R ? `<div class="fmt-now rolled ${SU.rolledSeen !== R.key ? 'in' : ''}"><div><span class="label">Rolled</span><b class="serif">${esc(R.name)}</b><small>${esc(fmtLine(R))}</small></div><button class="chip" data-act="su-rules" data-r="1">Rules</button></div>
         <button class="btn btn--block" data-act="su-fmt-use">${Art.icon('lock', 'sm')} Use this format</button>` : cur && !suits ? `<button class="btn btn--quiet btn--block" data-act="su-keep">Keep ${esc(cur.name)}</button>` : ''}
@@ -4326,15 +4407,15 @@ function matchName(name, P = Store.s.club.players) {
   a = P.filter(p => (p.aka || []).some(x => fold(x) === f)); if (a.length) return sure(a);              // a nickname remembered from an earlier list ("Fee")
   a = P.filter(p => fold(sugOf(p, P)) === f); if (a.length) return sure(a);
   a = P.filter(p => fold(p.first) === f); if (a.length) return sure(a);                                // "Bradley"
-  a = P.filter(p => { const x = split(p); return x.gn === x.pn && x.gl && lStarts(x.pl, x.gl); }); if (a.length) return sure(a);   // "Tim F", "Chris Mac"
-  a = P.filter(p => (p.aka || []).some(x => aliasHit(name, x))); if (a.length) return ask(a);            // "Steve Mills", remembered as "Steve M": ask
+  a = P.filter(p => { const x = split(p); return x.gn === x.pn && x.gl && lStarts(x.pl, x.gl); }); if (a.length) return sure(a);   // "Tim F", "Hugo Van"
+  a = P.filter(p => (p.aka || []).some(x => aliasHit(name, x))); if (a.length) return ask(a);            // "Hugo Vance", remembered as "Hugo V": ask
   const tol = x => x.length >= 7 ? 2 : x.length >= 4 ? 1 : 0;   // not sure from here on: ask
   a = P.filter(p => { const x = split(p); return x.gn === x.pn && x.gl; }); if (a.length) {            // right first name, other surname
     const c = a.filter(p => { const x = split(p); return lev(x.gl, x.pl) <= tol(x.pl); }); return ask(c.length ? c : a); }
   a = P.filter(p => { const x = split(p), g = NICK[x.gn] || x.gn;
     const nOK = g === x.pn || (g.length >= 4 && g[0] === x.pn[0] && lev(g, x.pn) <= tol(x.pn)) || (w.length === 1 && f.length >= 3 && x.pn.startsWith(f));   // "Jan-Willem", "Jamie", "Steve", "Jen"
     return nOK && (!x.gl || lStarts(x.pl, x.gl) || lev(x.gl, x.pl) <= tol(x.pl) || (!!x.pl && x.gl.replace(/ /g, '').startsWith(x.pl.replace(/ /g, '')))); }); if (a.length) return ask(a);
-  a = P.filter(p => { const pl = fold(p.last); return !!pl && (f === pl || (w.length === 2 && w[0].length === 1 && w[1] === pl && fold(p.first)[0] === w[0])); });   // "Kerr", "S Kerr"
+  a = P.filter(p => { const pl = fold(p.last); return !!pl && (f === pl || (w.length === 2 && w[0].length === 1 && w[1] === pl && fold(p.first)[0] === w[0])); });   // "Vance", "H Vance"
   return ask(a);
 }
 function parseWaList(txt) {
@@ -4394,7 +4475,7 @@ function addAsk(el, nm, playing) { const m = matchName(nm), c = [...new Set([...
   toast(free.length ? `Is that ${names(free, ' or ')}? If not, tap Add again.` : `${names(c, ' and ')} ${c.length > 1 ? 'are' : 'is'} already playing. If this is someone else, tap Add again.`, { icon: 'info', ms: 5000 }); return true; }
 const WA = { r: null };
 const waOk = txt => `<div class="card ok"><b>${Art.icon('check', 'sm')} ${txt}</b></div>`;
-const waChip = (p, i, k) => `<button class="chip" data-act="wa-pick" data-id="${p.id}" data-i="${i}" data-k="${k}">${esc(pkeyOf(p))} · ${showHcp(p.hcp)}</button>`;
+const waChip = (p, i, k) => `<button class="chip" data-act="wa-pick" data-id="${esc(p.id)}" data-i="${i}" data-k="${k}">${esc(pkeyOf(p))} · ${showHcp(p.hcp)}</button>`;
 const waAsk = (q, i) => `<div class="card unk" data-a="${i}"><b>${q.maybe ? `Is “${esc(q.name)}” ${esc(pkeyOf(q.c[0]))}?` : `Which “${esc(q.name)}”?`}</b><div class="chips">${q.maybe
     ? `<button class="chip" data-act="wa-pick" data-id="${q.c[0].id}" data-i="${i}" data-k="yes">Yes</button>` : q.c.map(p => waChip(p, i, 'which')).join('')}<button class="chip" data-act="wa-new" data-i="${i}">${q.maybe ? 'No, someone new' : 'Someone else'}</button></div></div>`;
 const waUnk = (u, i) => `<div class="card unk" data-u="${i}"><b>“${esc(u.name)}” isn’t on the players list</b><div class="frow"><input class="input" placeholder="Name" value="${u.guest ? '' : esc(u.name)}" data-nm data-in="wa-type" autocomplete="off"><input class="input num" placeholder="Hcp" inputmode="decimal" value="${u.hcp == null ? '' : u.hcp}" data-hc><button class="btn btn--sm" data-act="wa-add" data-sure="${u.no ? esc(Live.fold(u.name)) : ''}">Add</button></div>
@@ -4433,7 +4514,7 @@ function lateSheet() { const s = Store.s, rd = s.round, inR = lateIn(), q = LATE
   const list = s.club.players.filter(p => !inR.has(p.id)).sort((a, b) => a.first.localeCompare(b.first));
   openSheet(`<h3>Late arrival</h3>
     <label class="sbox">${Art.icon('search', 'sm')}<input placeholder="Search" value="${esc(LATE.q)}" data-in="la-q" autocomplete="off"></label>
-    <div class="pgrid" id="la-grid">${list.map(p => `<button class="pchip ${LATE.ticks.includes(p.id) ? 'on' : ''}" data-act="la-tick" data-id="${p.id}" aria-pressed="${LATE.ticks.includes(p.id)}" ${q && !(p.first + ' ' + p.last).toLowerCase().includes(q) ? 'hidden' : ''}><i>${Art.icon('check', 'sm')}</i><span>${esc(p.first)} ${esc(p.last)}</span><small class="num">${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</small></button>`).join('')}</div>
+    <div class="pgrid" id="la-grid">${list.map(p => `<button class="pchip ${LATE.ticks.includes(p.id) ? 'on' : ''}" data-act="la-tick" data-id="${esc(p.id)}" aria-pressed="${LATE.ticks.includes(p.id)}" ${q && !(p.first + ' ' + p.last).toLowerCase().includes(q) ? 'hidden' : ''}><i>${Art.icon('check', 'sm')}</i><span>${esc(p.first)} ${esc(p.last)}</span><small class="num">${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</small></button>`).join('')}</div>
     <div class="frow"><input class="input" placeholder="New player" data-nm autocomplete="off"><input class="input num" placeholder="Hcp" inputmode="decimal" data-hc><button class="btn btn--sm" data-act="la-add">Add</button></div>
     <span class="label">Join a team</span><div class="chips" id="la-teams">${rd.teams.map((t, i) => `<button class="chip" data-act="la-join" data-team="${esc(t.id)}">${i + 1} · ${esc(t.players.map(p => p.name).join(' & '))}</button>`).join('')}</div>
     <button class="btn btn--block" data-act="la-team">New team</button>`, { dirty: () => LATE.ticks.length > 0 || $$('#modal .frow input').some(i => i.value.trim()), onClose: () => { LATE.ticks = []; LATE.q = ''; }, after: lateButtons }); }
@@ -4552,7 +4633,7 @@ App.act('cp-go', el => { Pad.st.i = +el.dataset.i; Pad.st.more = false; Pad.draw
 App.act('cp-more', () => { Pad.st.more = !Pad.st.more; Pad.draw(); });
 App.act('cp-clr', () => { const p = Pad.st; p.s[p.i] = null; p.more = false; Pad.draw(); });
 App.act('cp-v', el => { const p = Pad.st; p.s[p.i] = +el.dataset.v; p.more = false; const nx = p.s.findIndex((v, i) => v == null && i > p.i); p.i = nx >= 0 ? nx : (p.s.findIndex(v => v == null) >= 0 ? p.s.findIndex(v => v == null) : Math.min(p.s.length - 1, p.i + 1)); Pad.draw(); });
-const playerOptions = (sel, skip) => Store.s.club.players.slice().sort((a, b) => a.first.localeCompare(b.first)).filter(p => p.id !== skip).map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.first)} ${esc(p.last)} · ${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</option>`).join('');
+const playerOptions = (sel, skip) => Store.s.club.players.slice().sort((a, b) => a.first.localeCompare(b.first)).filter(p => p.id !== skip).map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.first)} ${esc(p.last)} · ${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</option>`).join('');
 function shareSheet(title, msg) { openSheet(`<h3>${title}</h3><div class="wa"><pre>${esc(msg).replace(/\*([^*\n]+)\*/g, '<b>$1</b>')}</pre></div>
   <div class="btnrow"><a class="btn btn--wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${Art.icon('chat')} Share update on WhatsApp</a><button class="btn btn--quiet fit" data-act="msg-copy" aria-label="Copy">${Art.icon('copy')}</button></div>`); shareSheet.msg = msg; }
 App.act('msg-copy', async () => { try { await navigator.clipboard.writeText(shareSheet.msg); toast('Update copied. Paste it into the WhatsApp group.', { icon: 'check' }); } catch { toast('Could not copy. Use Share on WhatsApp instead.'); } });
@@ -4576,11 +4657,11 @@ App.screen('ecl', params => {
   const lead = k => `<div class="card ldr"><span class="label">${k === 'net' ? 'Net' : 'Gross'} ${fin ? 'winner' : 'leader'}</span><b class="serif">${esc(d.leaders[k].names.join(' & ') || '–')}</b><small>${esc(d.leaders[k].text || 'No full card yet')}${d.leaders[k].note ? ' · ' + esc(d.leaders[k].note) : ''}</small></div>`;
   const best = r => `<div class="lb-card"><p class="hint">${esc(r.sentence || '')}</p><div class="sc-wrap"><table class="sc num"><tr><th></th>${Seed.PAR.map((_, i) => `<th>${i + 1}</th>`).join('')}<th></th></tr><tr class="sc-par"><th>Par</th>${Seed.PAR.map(p => `<td>${p}</td>`).join('')}<td>36</td></tr>
       <tr><th>Best</th>${r.best.map((v, i) => `<td class="r${v ? clamp(v - Seed.PAR[i], -2, 2) : 0}"><span>${v ? Art.mark(v - Seed.PAR[i]) + v : '–'}</span></td>`).join('')}<td>${r.gross ?? r.grossSoFar}</td></tr></table></div>
-      ${me.org ? `<div class="chips">${e.cards.filter(c => c.pid === r.pid).map(c => `<button class="chip" data-act="ecl-edit" data-id="${c.id}" data-y="${e.season.year}">${niceDate(c.date)} ${Art.icon('pencil', 'sm')}</button>`).join('')}</div>` : ''}</div>`;
+      ${me.org ? `<div class="chips">${e.cards.filter(c => c.pid === r.pid).map(c => `<button class="chip" data-act="ecl-edit" data-id="${esc(c.id)}" data-y="${e.season.year}">${niceDate(c.date)} ${Art.icon('pencil', 'sm')}</button>`).join('')}</div>` : ''}</div>`;
   return { scene: { size: 'low', kicker: `1 Nov – 28 Feb · ${fin ? 'Final' : 'Open'}`, title: 'Eclectic ' + e.season.label, right: `<button class="gbtn" data-act="ecl-seasons" aria-label="Past seasons">${Art.icon('past')}</button>` },
     body: d.players ? `<div class="two">${lead('net')}${lead('gross')}</div>
         <div class="seg"><button class="${tab === 'net' ? 'on' : ''}" data-act="ecl-tab" data-t="net">Net</button><button class="${tab === 'gross' ? 'on' : ''}" data-act="ecl-tab" data-t="gross">Gross</button></div>
-        <div class="lb">${rows.map(r => { const open = Ecl.open === r.pid; return `<div class="lbx ${open ? 'open' : ''}"><button class="lbr ${r.place === 1 && r.placed ? 'lead' : ''}" data-act="ecl-open" data-id="${r.pid}" aria-expanded="${open}"><span class="lb-pl serif num">${esc(r.placeText)}</span>
+        <div class="lb">${rows.map(r => { const open = Ecl.open === r.pid; return `<div class="lbx ${open ? 'open' : ''}"><button class="lbr ${r.place === 1 && r.placed ? 'lead' : ''}" data-act="ecl-open" data-id="${esc(r.pid)}" aria-expanded="${open}"><span class="lb-pl serif num">${esc(r.placeText)}</span>
           <span class="row-main"><span class="row-t">${esc(r.name)}</span><span class="row-s">${esc(r.note || '')}${r.countback ? ' · on countback' : ''}</span></span>
           <span class="lb-st"><small>${tab === 'net' ? 'gross' : 'net'}</small><b class="num">${(tab === 'net' ? r.gross : r.net) ?? '–'}</b></span><span class="lb-tot serif num">${(tab === 'net' ? r.net : r.gross) ?? '–'}<small>${tab}</small></span></button>${open ? best(r) : ''}</div>`; }).join('')}</div>
         <p class="hint">Your best score on each hole, added up. Net is gross minus 25% of handicap. Lowest wins both; ties go to countback.</p>`
@@ -4589,7 +4670,7 @@ App.screen('ecl', params => {
 });
 App.act('ecl-tab', el => { Store.s.prefs.ecl = el.dataset.t; Store.save(); App.refresh(); });
 App.act('ecl-open', el => { Ecl.open = Ecl.open === el.dataset.id ? null : el.dataset.id; App.refresh(); });
-App.act('ecl-seasons', () => { const s = Store.s, cur = Store.season(); openSheet(`<h3>Seasons</h3><div class="list">${Object.keys(s.ecl).sort().reverse().map(y => `<button class="row" data-go="ecl" data-nav="none" data-p='${JSON.stringify(+y === cur.year ? {} : { year: +y })}'><span class="row-main"><span class="row-t">${y}/${String(+y + 1).slice(2)}</span><span class="row-s">${+y === cur.year ? 'This season' : 'Final'} · ${plural(s.ecl[y].length, 'card')}</span></span>${Art.icon('next', 'sm faint')}</button>`).join('')}</div>`); });
+App.act('ecl-seasons', () => { const s = Store.s, cur = Store.season(); openSheet(`<h3>Seasons</h3><div class="list">${Object.keys(s.ecl).sort().reverse().map(y => `<button class="row" data-go="ecl" data-nav="none" data-p='${esc(JSON.stringify(+y === cur.year ? {} : { year: +y }))}'><span class="row-main"><span class="row-t">${y}/${String(+y + 1).slice(2)}</span><span class="row-s">${+y === cur.year ? 'This season' : 'Final'} · ${plural(s.ecl[y].length, 'card')}</span></span>${Art.icon('next', 'sm faint')}</button>`).join('')}</div>`); });
 App.act('ecl-share', el => { const y = +el.dataset.y, e = Store.eclectic(y === Store.season().year ? null : y); shareSheet('Eclectic update', Events.eclecticMessage(e.cards, Store.s.club.players, e.season, Store.today(), appLink('ecl'))); });
 function eclForm(year, card) { const se = Store.eclectic(year === Store.season().year ? null : year).season, last = Store.today() < se.to ? Store.today() : se.to; Ecl.form = { year, id: card ? card.id : null, from: se.from, to: last };
   openSheet(`<h3>${card ? 'Change a card' : 'Add a card'}</h3><div class="frow"><label class="field"><span>Player</span><select class="input" id="ec-p" ${card ? 'disabled' : ''}><option value="">Choose</option>${playerOptions(card && card.pid)}</select></label><label class="field"><span>Date played</span><input class="input" type="date" id="ec-d" value="${card ? card.date : last}" min="${se.from}" max="${last}"></label></div>
@@ -4624,7 +4705,7 @@ App.screen('b30', () => {
   return { scene: { size: 'low', kicker: `1 Dec – 31 Jan · ${{ before: 'Starts 1 Dec', open: 'Open', final: 'Final' }[d.status]}`, title: 'Break 30', sub: '2-ball scramble · 9 holes' },
     body: `<div class="chips"><span class="chip tee-redm on">Men · Reds</span><span class="chip">Ladies · Yellow markers on the fairway</span></div>
       ${d.live.length ? `<div class="list">${d.live.map(l => { const a = s.b30.find(x => x.id === l.id), by = Store.player(a.by), isMe = me.player && a.by === me.player.id;
-        return `<button class="row wrap" data-go="b30play" data-p='${JSON.stringify({ id: l.id })}'><i class="dot-live"></i><span class="row-main"><span class="row-t">${esc(l.pair)}</span><span class="row-s">${esc(l.standing)}${l.need ? ' · ' + esc(l.need) : ''}</span></span><small class="muted">${isMe ? 'Continue' : esc(by ? by.first : '') + ' is scoring'}</small>${Art.icon('next', 'sm faint')}</button>${me.org && !isMe ? `<button class="linkbtn tap44" data-act="b30-clear" data-id="${esc(l.id)}">Clear this attempt</button>` : ''}`; }).join('')}</div>` : ''}
+        return `<button class="row wrap" data-go="b30play" data-p='${esc(JSON.stringify({ id: l.id }))}'><i class="dot-live"></i><span class="row-main"><span class="row-t">${esc(l.pair)}</span><span class="row-s">${esc(l.standing)}${l.need ? ' · ' + esc(l.need) : ''}</span></span><small class="muted">${isMe ? 'Continue' : esc(by ? by.first : '') + ' is scoring'}</small>${Art.icon('next', 'sm faint')}</button>${me.org && !isMe ? `<button class="linkbtn tap44" data-act="b30-clear" data-id="${esc(l.id)}">Clear this attempt</button>` : ''}`; }).join('')}</div>` : ''}
       <div class="card num30"><span class="label">What’s our number?</span><div class="frow"><label class="field"><span>Player</span><select class="input" data-ch="b30-a"><option value="">Choose</option>${playerOptions(B30.a, B30.b)}</select></label><label class="field"><span>Partner</span><select class="input" data-ch="b30-b"><option value="">Choose</option>${playerOptions(B30.b, B30.a)}</select></label></div>
         ${nb ? `<div class="brk"><b class="serif">Break ${nb.number}</b><small>${esc(nb.text)}</small></div>
           ${d.status !== 'open' ? '' : !me.player ? `<button class="btn btn--quiet btn--block" data-act="signin">Sign in with your own username to start</button>` : myLive ? '' : !mine ? `<p class="hint">Pick yourself to start an attempt.</p>` : why ? `<p class="hint">${esc(why)}</p>` : `<button class="btn btn--block" data-act="b30-start">Start our attempt</button>`}` : `<p class="hint">Choose a pair to see their number.</p>`}</div>
@@ -4686,15 +4767,15 @@ App.screen('b30play', params => {
       <div class="ents"><div class="ent" data-e="h${n}"><div class="ent-h"><div><b class="ent-n">Team score</b><span class="shots">one score for the pair</span></div><div class="ent-pts"><b class="serif num">${total || '–'}</b><small>total</small></div></div>
         ${mine ? padButtons(e, par).replace(/data-act="sc"/g, 'data-act="b30-sc"').replace(/data-act="sc-more"/g, 'data-act="b30-more"').replace(/<div class="pad2">[\s\S]*$/, '') + (B30.more ? `<div class="pad">${[par + 3, par + 4, par + 5, par + 6].map(x => `<button class="pb r2 ${v === x ? 'on' : ''}" data-act="b30-sc" data-v="${x}"><b>${x}</b></button>`).join('')}</div>` : '') : `<p class="hint">${a.state === 'live' ? esc(by ? by.first : 'Their partner') + ' is scoring.' : 'Posted.'} ${v ? 'Hole ' + n + ': ' + v : ''}</p>`}</div></div>
       ${a.state === 'posted' ? `<div class="fin ${total < a.number ? 'gold' : ''}"><span class="label">${total < a.number ? 'Broken!' : 'Posted'}</span><b class="serif num">${total}</b><p>against Break ${a.number} · ${total < a.number ? (a.number - total) + ' under' : total === a.number ? 'level, not broken' : (total - a.number) + ' over'}</p></div>` : ''}
-      ${mine ? `<button class="linkbtn" data-act="b30-stop" data-id="${a.id}">Stop this attempt</button>` : ''}`,
-    dock: a.state !== 'live' ? `<button class="btn" data-go="b30" data-nav="out">See the Break 30 table</button>` : !mine ? '' : !left ? `<button class="btn btn--gold" data-act="b30-post" data-id="${a.id}">Finish and post the card</button>` : v && n < 9 ? `<button class="btn" data-act="b30-hole" data-n="${n + 1}">Next hole · ${n + 1} ${Art.icon('next')}</button>` : '' };
+      ${mine ? `<button class="linkbtn" data-act="b30-stop" data-id="${esc(a.id)}">Stop this attempt</button>` : ''}`,
+    dock: a.state !== 'live' ? `<button class="btn" data-go="b30" data-nav="out">See the Break 30 table</button>` : !mine ? '' : !left ? `<button class="btn btn--gold" data-act="b30-post" data-id="${esc(a.id)}">Finish and post the card</button>` : v && n < 9 ? `<button class="btn" data-act="b30-hole" data-n="${n + 1}">Next hole · ${n + 1} ${Art.icon('next')}</button>` : '' };
 });
 App.act('b30-hole', el => { const to = +el.dataset.n, d = to > B30.hole ? 'next' : 'prev'; B30.hole = to; B30.more = false; Celebrate.sweep(); App.refresh(d); });
 App.act('b30-more', () => { B30.more = !B30.more; App.refresh(); });
 App.act('b30-sc', el => { const a = Store.s.b30.find(x => x.id === App.cur.params.id), v = +el.dataset.v, n = B30.hole, par = Seed.PAR[n - 1]; a.s[n - 1] = v; B30.more = false; Store.save();
   App.refresh().then(() => { const on = $('.pb.on'); on && on.classList.add('just'); clearTimeout(B30.t); B30.t = setTimeout(() => Celebrate.simple(Engine.level(v, par), v - par, $('.ent-pts')), 900); }); });
 App.act('b30-post', el => { const a = Store.s.b30.find(x => x.id === el.dataset.id), t = sum(a.s);
-  openSheet(`<h3>Post your card?</h3><div class="card brk"><b class="serif">${t} against Break ${a.number}</b><small>${t < a.number ? 'Broken by ' + (a.number - t) : t === a.number ? 'Level, not broken' : (t - a.number) + ' over'}</small></div><p class="muted">It goes on the table straight away. You can’t change it after posting.</p><button class="btn btn--gold btn--block" data-act="b30-post-go" data-id="${a.id}">Post it</button>`); });
+  openSheet(`<h3>Post your card?</h3><div class="card brk"><b class="serif">${t} against Break ${a.number}</b><small>${t < a.number ? 'Broken by ' + (a.number - t) : t === a.number ? 'Level, not broken' : (t - a.number) + ' over'}</small></div><p class="muted">It goes on the table straight away. You can’t change it after posting.</p><button class="btn btn--gold btn--block" data-act="b30-post-go" data-id="${esc(a.id)}">Post it</button>`); });
 App.act('b30-post-go', el => { const a = Store.s.b30.find(x => x.id === el.dataset.id); a.state = 'posted'; Store.save(); closeSheet(true); App.refresh().then(() => { if (sum(a.s) < a.number) Celebrate.confetti(); }); });
 App.act('b30-stop', el => { if (!armed(el, 'Tap again: it still counts for this week')) return; const a = Store.s.b30.find(x => x.id === el.dataset.id); a.state = 'stopped'; Store.save(); toast('Attempt stopped'); App.back(); });
 
@@ -4926,8 +5007,11 @@ function postSheet() {
       : `${Pad.open({ s: g, pars: spec.par, labels: spec.idx, max: caps, onChange: postCalc })}<p class="hint">P = picked up.${spec.holes === 9 ? ' All 9 holes must be played.' : ' Leave a hole empty if you didn’t play it.'} Any hole above your maximum (net double bogey) is brought down for you.</p>`}
     <label class="field"><span>Played with (optional)</span><input class="input" id="hc-mark" value="${esc(o.marker)}" placeholder="Who marked your card" autocomplete="off" maxlength="40" data-in="hc-pmark"></label>
     <div class="sum3" id="hc-sum"></div><p class="hint" id="hc-note"></p><p class="err" id="hc-err"></p>
-    <div class="sheet-go"><button class="btn btn--block" data-act="hc-post-go">Post score</button></div>`, { after: () => postCalc() });   // stays on screen at the foot of the sheet
+    <div class="sheet-go"><button class="btn btn--block" data-act="hc-post-go">Post score</button></div>`, { after: () => postCalc(), dirty: postDirty });   // stays on screen at the foot of the sheet
 }
+// scores typed and not posted: a tap outside, Back or a drag asks once before they go
+function postDirty() { const o = HC.post; if (!o) return false; const typed = a => (a || []).some(x => x != null);
+  return String(o.total || '').trim() !== '' || Object.values(o.gross || {}).some(typed) || (o.mode !== 'total' && !!Pad.st && typed(Pad.st.s)); }
 function postCalc() {
   const o = HC.post; if (!o || !$('#hc-sum')) return;
   if (o.mode !== 'total' && Pad.st) o.gross[gkey()] = Pad.st.s.slice();
@@ -5142,7 +5226,7 @@ const Celebrate = (() => {
     const t0 = performance.now(); (function tick(t) { const k = (t - t0) / ms; g.clearRect(0, 0, W, H); if (k >= 1 || !c.isConnected) return c.remove();
       P.forEach(p => { p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.globalAlpha = Math.min(1, (1 - k) * 2.5); g.fillStyle = p.c; g.fillRect(-p.r, -p.r * .45, p.r * 2, p.r * .9); g.restore(); }); requestAnimationFrame(tick); })(t0); }
   // where a score lives on the screen now: its points box when scoring, its team's row on the leaderboard, else the middle
-  function anchor(teamId, key) { const e = App.cur.name === 'score' && teamId === Score.team && $(`.ent[data-e="${key}"] .ent-pts`), row = App.cur.name === 'board' && $(`.lbx[data-team="${teamId}"] .lbr`), el = e || row;
+  function anchor(teamId, key) { const e = App.cur.name === 'score' && teamId === Score.team && $(`.ent[data-e="${CSS.escape(String(key))}"] .ent-pts`), row = App.cur.name === 'board' && $(`.lbx[data-team="${CSS.escape(String(teamId))}"] .lbr`), el = e || row;
     if (!el) return { x: innerWidth / 2, y: innerHeight * .42, kind: 'mid' }; const b = el.getBoundingClientRect(); return { x: e ? b.left + b.width / 2 : b.left + b.width * .5, y: clamp(b.top + b.height / 2, 120, innerHeight - 140), kind: e ? 'score' : 'row', l: b.left, r: b.right }; }
 
   const acts = {
@@ -5177,7 +5261,7 @@ const Celebrate = (() => {
         setTimeout(() => { if (!g.isConnected) return; g.classList.add('drop'); vib([200, 80, 200, 80, 200, 80, 500, 120, 500]); confetti(4200);
           const rain = ['#E9C465', '#D4432E', '#49C79D', '#2A6DA4', '#A98BFF', '#FF9F43']; for (let i = 0; i < 8; i++) setTimeout(() => words.isConnected && sparks(40 + Math.random() * (innerWidth - 80), 110 + Math.random() * innerHeight * .4, 26, rain, key, 110), i * 420);
           [0, 1, 2].forEach(i => { const el = piece([Cast.bird('var(--red)', 30), Cast.eagle(60), Cast.alba(96)][i], 0, 0, key, 'flap'); fly(el, [{ transform: `translate(-120px,${90 + i * 16}px)` }, { transform: `translate(${innerWidth * .5}px,${40 + i * 16}px) rotate(-18deg)`, offset: .5 }, { transform: `translate(${innerWidth + 60}px,${100 + i * 16}px) rotate(14deg)` }], { duration: 3400, delay: i * 240, easing: 'linear' }); }); }, 1940); }
-      if (o.ask && o.players) setTimeout(() => { if (!words.isConnected) return; const c = piece(`<div class="fxask"><span class="label">Whose tee shot?</span><div>${o.players.map((p, i) => `<button class="btn btn--sm" data-act="ace-who" data-t="${o.teamId}" data-h="${o.hole}" data-w="${i + 1}" data-n="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`, innerWidth / 2, Math.min(innerHeight - 150, innerHeight * .62), key, 'ctr live');
+      if (o.ask && o.players) setTimeout(() => { if (!words.isConnected) return; const c = piece(`<div class="fxask"><span class="label">Whose tee shot?</span><div>${o.players.map((p, i) => `<button class="btn btn--sm" data-act="ace-who" data-t="${esc(o.teamId)}" data-h="${o.hole}" data-w="${i + 1}" data-n="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`, innerWidth / 2, Math.min(innerHeight - 150, innerHeight * .62), key, 'ctr live');
         c.style.transform = 'translate(-50%,-50%)'; setTimeout(() => c.remove(), 9000); }, reduced() ? 600 : 2640); },
     booger(a, key, over) { if (reduced()) return; const big = over >= 3, n = over === 1 ? 1 : over === 2 ? 2 : over === 3 ? 4 : 5, name = ['', 'Bogey', 'Double bogey', 'Triple bogey', 'Quadruple bogey'][over] || '+' + over;
       const nose = piece(Cast.nose(), a.x - 37, a.y - 50, key); fly(nose, [{ transform: 'translateY(40px) scale(.3)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1, offset: .08 }, { transform: 'translateY(-4px) scale(1.04,.94)', offset: .14 }, { transform: 'translateY(6px) scale(.9,1.14)', offset: .17 }, { transform: 'translateY(0) scale(1)', offset: .22 }, { transform: 'translateY(0) scale(1)', opacity: 1, offset: .8 }, { transform: 'translateY(30px) scale(.6)', opacity: 0 }], { duration: 3000 });
@@ -5213,7 +5297,7 @@ const Celebrate = (() => {
     if ((mine || App.cur.name === 'score') && mt && mt.finished && !doneCards.has(my)) { doneCards.add(my); confetti(); vib([40, 60, 40]); const f = $('.fin'); f && f.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }); }
   }
   Store.onScore(ch => {
-    $$(`#fx [data-for="${ch.teamId + ch.key}"]`).forEach(el => el.remove());   // a change takes back whatever was flying for that score
+    $$(`#fx [data-for="${CSS.escape(String(ch.teamId) + ch.key)}"]`).forEach(el => el.remove());   // a change takes back whatever was flying for that score
     if (ch.by === 'me') { lastTap = Date.now(); if (!pend.size) batchBefore = ch.before; pend.set(ch.teamId + '|' + ch.key, 1); clearTimeout(timer);
       timer = setTimeout(() => { const keys = [...pend.keys()], b = batchBefore; pend.clear(); batchBefore = null; keys.forEach(k => { const [t, key] = k.split('|'); play(t, key, true); }); setTimeout(() => finishChecks(true, b), 800); Crown.poke(); }, 1100); }
     else setTimeout(() => { play(ch.teamId, ch.key, false); finishChecks(false, ch.before); }, Math.max(2500, 1100 - (Date.now() - lastTap)));
@@ -5249,7 +5333,7 @@ const Crown = (() => {
   function poke() { clearTimeout(timer); timer = setTimeout(hop, 2500); }
   function hop() { if (App.cur.name !== 'board' || flying) return; const r = Store.result(), view = Board.view(r), s = st[view === 'players' ? 'players' : 'teams'], L = leaders(r, view);
     if (!L.ok || s.id == null || L.ids.length !== 1 || L.ids[0] === s.id) return;
-    const to = L.ids[0], from = $('[data-crown]'), sel = view === 'players' ? `[data-flip="p${to}"] .lb-pl` : `.lbx[data-team="${to}"] .lb-pl`, dest = $(sel);
+    const to = L.ids[0], from = $('[data-crown]'), sel = view === 'players' ? `[data-flip="${CSS.escape('p' + to)}"] .lb-pl` : `.lbx[data-team="${CSS.escape(String(to))}"] .lb-pl`, dest = $(sel);
     const land = () => { s.id = to; flying = false; App.refresh().then(() => { const d = $(sel); if (!d) return; const b = d.getBoundingClientRect(); Celebrate.tag('New leader!', b.left + 90, b.top + 16, 'gold'); Celebrate.sparks(b.left + 10, b.top + 4, 14, ['var(--gold-fill)', '#fff'], null, 40); try { navigator.vibrate && navigator.vibrate([30, 40, 60]); } catch { } }); };
     if (!from || !dest || reduced()) return land();
     const a = from.getBoundingClientRect(), b = dest.getBoundingClientRect(); flying = true; from.style.visibility = 'hidden';
@@ -5270,18 +5354,18 @@ const Sim = { t: null, on: false, r: Seed.rng(77),
     const t = open[Math.floor(Sim.r() * open.length)], h = t.holes[t.next - 1], rd = s.round.teams.find(x => x.id === t.id);
     h.entries.filter(e => e.gross == null).forEach(e => { const p = e.slot ? rd.players['abcde'.indexOf(e.slot)] : null, hc = p ? p.hcp || 0 : Math.min(...rd.players.map(x => x.hcp || 0)) * .4;
       const v = clamp(h.par + Math.round(hc / 18 * .9 - .55 + (Sim.r() + Sim.r() - 1) * 1.5), Math.max(2, h.par - 2), h.par + 3); Store.setScore(t.id, e.key, v, { by: 'sim' }); });
-    liveRefresh(); },
+    clearTimeout(Sim.rt); const go = () => { if (App.busy()) Sim.rt = setTimeout(go, 300); else liveRefresh(); }; go(); },
   start() { if (Sim.on) return; Sim.on = true; Sim.t = setInterval(Sim.step, 2600); },
   stop() { Sim.on = false; clearInterval(Sim.t); },
 };
 // a score came in from another phone: redraw, and let the leaderboard rows slide to their new places
 function liveRefresh() { const n = App.cur.name; if ($('#modal') && !$('#modal').hidden) return;
-  if (n === 'board') { const snap = flipSnapshot('[data-flip]'); App.refresh().then(() => flipPlay(snap, '[data-flip]')); }
-  else if (Store.live || n === 'home' || n === 'score' || n === 'results') App.refresh(); }   // live records: every screen follows them (the store waits while someone types)
+  if (n === 'board') { const snap = flipSnapshot('[data-flip]'); App.refresh('none', { live: true }).then(() => flipPlay(snap, '[data-flip]')); }
+  else if (Store.live || n === 'home' || n === 'score' || n === 'results') App.refresh('none', { live: true }); }   // live records: every screen follows them (the store waits while someone types)
 
 function demoSheet() { const s = Store.s, who = s.who;
   openSheet(`<h3>The demo</h3><p class="muted">Made-up players, nothing leaves this phone.</p>
-    <div class="field"><span>Hold the phone as</span><div class="chips">${[['dana.k', 'Dana · organiser'], ['tomas.l', 'Tomas · player'], ['', 'A visitor']].map(([u, n]) => `<button class="chip ${who === u ? 'on' : ''}" data-act="demo-who" data-u="${u}">${n}</button>`).join('')}</div></div>
+    <div class="field"><span>Hold the phone as</span><div class="chips">${[['dana.k', 'Dana · organiser'], ['tomas.l', 'Tomas · player'], ['', 'A visitor']].map(([u, n]) => `<button class="chip ${who === u ? 'on' : ''}" data-act="demo-who" data-u="${esc(u)}">${n}</button>`).join('')}</div></div>
     <div class="field"><span>The round</span><div class="chips">${[['mid', 'Mid-round'], ['fresh', 'A fresh Friday'], ['done', 'Finished']].map(([k, n]) => `<button class="chip ${s.scn === k ? 'on' : ''}" data-act="demo-scn" data-k="${k}">${n}</button>`).join('')}</div></div>
     <button class="btn btn--block ${Sim.on ? 'btn--quiet' : ''}" data-act="demo-sim">${Art.icon('live')} ${Sim.on ? 'Stop the other teams' : 'Let the other teams play'}</button>
     <div class="field"><span>Show a celebration</span><div class="chips">${[['birdie', 'Birdie'], ['eagle', 'Eagle'], ['albatross', 'Albatross'], ['ace', 'Hole in one'], ['trio', '3 in a row'], ['booger', 'Bogey'], ['confetti', 'Confetti']].map(([k, n]) => `<button class="chip" data-act="demo-fx" data-k="${k}">${n}</button>`).join('')}</div></div>
