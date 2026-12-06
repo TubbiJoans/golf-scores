@@ -273,6 +273,7 @@ button.rc{padding:20px}
 .lbx{background:var(--card);border-radius:20px;box-shadow:var(--sh1)}
 .lbr{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:11px 14px;width:100%;text-align:left;min-height:66px;border-radius:20px}
 .lb>.lbr{background:var(--card);box-shadow:var(--sh1)}
+.lbr.b30cd{grid-template-columns:minmax(0,1fr) auto}   /* Break 30 cards: no place number, the words get the room */
 .lbr.lead{background:linear-gradient(120deg,var(--gold-soft),transparent 70%)}
 .you{font:800 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mint-ink);background:var(--mint);padding:2px 6px;border-radius:6px;margin-right:6px}
 .lb-pl{font-size:30px;line-height:1;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center}
@@ -436,13 +437,24 @@ table.sc{border-collapse:collapse;width:100%;font:600 13px var(--sans)}
 .fxp.fxdim{width:100%;height:100%;background:rgba(6,18,30,.4)}
 .fxbub{display:inline-block;background:#fff;color:#111;font:800 13px var(--sans);padding:4px 9px;border-radius:10px;box-shadow:0 6px 16px -6px rgba(0,0,0,.4);white-space:nowrap}
 .fxace{width:min(92vw,420px);text-align:center;color:#fff}.fxace strong{display:block;font-size:66px;line-height:1;color:#F3CF74;text-shadow:0 3px 22px rgba(0,0,0,.6)}
-.fxace span{font:600 15px var(--sans);background:rgba(8,30,24,.78);padding:6px 13px;border-radius:99px;display:inline-block;margin-top:10px}
+.fxace>span{font:600 15px var(--sans);background:rgba(8,30,24,.78);padding:6px 13px;border-radius:99px;display:inline-block;margin-top:10px}
 .fxgreen .pin{transform-box:fill-box;transform-origin:50% 100%}.fxgreen.drop .pin{animation:pinjump 1.1s var(--ease)}
+.fxgreen{transform-origin:50% 72%}.fxgreen .flag{transform-box:fill-box;transform-origin:0 50%;animation:flag .45s ease-in-out infinite alternate}@keyframes flag{from{transform:skewY(-7deg)}to{transform:skewY(6deg) scaleX(.86)}}
+.fxace strong{font-size:clamp(40px,17vw,66px);white-space:nowrap}.fxace strong .w{display:inline-block;white-space:nowrap}.fxace strong i{display:inline-block;font-style:normal}
+.fxp.fxvig{width:100%;height:100%;background:radial-gradient(120% 90% at 50% 40%,rgba(6,18,30,0) 36%,rgba(6,18,30,.5) 100%)}
+.fxring{display:block;width:44px;height:44px;border-radius:50%;border:3px solid #F6D77E;box-shadow:0 0 14px 2px rgba(246,215,126,.55)}.fxshadow{display:block;width:14px;height:6px;border-radius:50%;background:rgba(0,40,15,.42)}
 @keyframes pinjump{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-34px) rotate(200deg)}70%{transform:translateY(-10px) rotate(360deg)}100%{transform:translateY(0) rotate(360deg)}}
 .fxball{display:block;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 0 14px 4px rgba(255,255,255,.6)}
 .fxask{background:var(--card);color:var(--ink);border-radius:18px;padding:12px 14px;box-shadow:var(--sh2);text-align:center}.fxask div{display:flex;gap:8px;margin-top:8px;justify-content:center}
-.flap .wing{transform-box:fill-box;transform-origin:50% 100%;animation:flap .2s ease-in-out infinite alternate}.flap.slow .wing{animation-duration:.32s}
-@keyframes flap{to{transform:scaleY(.3)}}
+.fxp>svg{transform-origin:50% 100%}.fxp .legs{display:none}.perch .legs{display:inline}
+.fxp .eye{transform-box:fill-box;transform-origin:center;animation:blink 3.1s infinite}@keyframes blink{0%,91%,100%{transform:none}95%{transform:scaleY(.1)}}
+/* wings beat from the shoulder: the little bird fast, the eagle slower, the albatross slow and wide */
+.flap .bw{transform-box:fill-box;transform-origin:92% 75%;animation:bw .15s ease-in-out infinite alternate}@keyframes bw{from{transform:rotate(-24deg)}to{transform:rotate(40deg) scaleY(.9)}}
+.perch .bw{animation:none;transform:rotate(-6deg)}
+.flap .ewl,.flap .ewr,.flap .awl,.flap .awr{transform-box:fill-box;animation:wl .36s ease-in-out infinite alternate}.flap .ewl,.flap .awl{transform-origin:100% 90%}.flap .ewr,.flap .awr{transform-origin:0 90%;animation-name:wr}
+.flap .awl,.flap .awr{animation-duration:.68s}.flare .ewl,.flare .ewr{animation-duration:.1s}
+@keyframes wl{from{transform:rotate(-18deg) scaleY(.78)}to{transform:rotate(20deg)}}@keyframes wr{from{transform:rotate(18deg) scaleY(.78)}to{transform:rotate(-20deg)}}
+.rider{position:absolute}.rider svg{display:block}
 .fxsplat .drip{transform-box:fill-box;transform-origin:top;animation:drip 2.8s ease-in forwards}.fxsplat .d2{animation-duration:3.3s}
 @keyframes drip{from{transform:scaleY(.2)}to{transform:scaleY(1.2)}}
 
@@ -458,8 +470,8 @@ button.gpill{position:relative;height:36px}button.gpill::after{content:"";positi
 .pic{width:auto;max-width:100%;max-height:50dvh;align-self:center}
 .res .row-s,.lbr .row-t,.lbr .row-s,.row.wrap .row-s{white-space:normal;overflow:visible;text-wrap:balance}
 .lbr .row-t{line-height:1.2}
-.fxace{background:rgba(8,30,24,.86);border-radius:26px;padding:18px 16px 16px;box-shadow:0 18px 44px -18px rgba(0,0,0,.6)}
-.fxace strong{text-shadow:none}.fxace span{background:rgba(255,255,255,.14)}
+.fxace{background:linear-gradient(180deg,#123F30,#082419);border-radius:24px;padding:16px 16px 14px;box-shadow:inset 0 0 0 2px #C9A447,0 0 0 4px rgba(8,36,26,.92),0 20px 44px -16px rgba(0,0,0,.6)}   /* a plaque: the gold words need a dark ground on the light page */
+.fxace strong{color:#F6D77E;text-shadow:0 2px 0 #9A7414,0 3px 0 #5E450A}.fxace>span{background:rgba(255,255,255,.14)}
 .screen--mid .scene::after{background:linear-gradient(180deg,var(--scene-shade),rgba(8,30,24,.2) 72%,transparent)}
 .scene-sub{text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.35)}
 
@@ -4701,7 +4713,7 @@ App.screen('b30', () => {
     weeks: () => d.weeks.map(w => `<span class="label wk">${esc(w.label)}</span>${w.rows.map(brow).join('')}`).join(''),
     // organisers: every card, newest first, to change, fill in or delete (brief D 3.28)
     cards: () => s.b30.filter(a => Events.b30View(a, s.today).kind !== 'live').slice().sort((x, y) => String(y.date).localeCompare(String(x.date))).map(a => { const done = a.s.every(v => v > 0), t = sum(a.s);
-      return `<div class="lbr"><span class="row-main"><span class="row-t">${esc(a.a.name)} &amp; ${esc(a.b.name)}</span><span class="row-s">${niceDate(a.date, true)} · ${done ? t + ' v ' + a.number : 'unfinished · Break ' + a.number}</span></span><button class="btn btn--quiet btn--sm" data-act="b30-change" data-id="${esc(a.id)}">${done ? 'Change this card' : 'Fill in or delete this card'} ✎</button></div>`; }).join('') };
+      return `<div class="lbr b30cd"><span class="row-main"><span class="row-t">${esc(a.a.name)} &amp; ${esc(a.b.name)}</span><span class="row-s">${niceDate(a.date, true)} · ${done ? t + ' v ' + a.number : 'unfinished · Break ' + a.number}</span></span><button class="btn btn--quiet btn--sm" data-act="b30-change" data-id="${esc(a.id)}">${done ? 'Change' : 'Fill in'} ✎</button></div>`; }).join('') };
   return { scene: { size: 'low', kicker: `1 Dec – 31 Jan · ${{ before: 'Starts 1 Dec', open: 'Open', final: 'Final' }[d.status]}`, title: 'Break 30', sub: '2-ball scramble · 9 holes' },
     body: `<div class="chips"><span class="chip tee-redm on">Men · Reds</span><span class="chip">Ladies · Yellow markers on the fairway</span></div>
       ${d.live.length ? `<div class="list">${d.live.map(l => { const a = s.b30.find(x => x.id === l.id), by = Store.player(a.by), isMe = me.player && a.by === me.player.id;
@@ -4772,8 +4784,8 @@ App.screen('b30play', params => {
 });
 App.act('b30-hole', el => { const to = +el.dataset.n, d = to > B30.hole ? 'next' : 'prev'; B30.hole = to; B30.more = false; Celebrate.sweep(); App.refresh(d); });
 App.act('b30-more', () => { B30.more = !B30.more; App.refresh(); });
-App.act('b30-sc', el => { const a = Store.s.b30.find(x => x.id === App.cur.params.id), v = +el.dataset.v, n = B30.hole, par = Seed.PAR[n - 1]; a.s[n - 1] = v; B30.more = false; Store.save();
-  App.refresh().then(() => { const on = $('.pb.on'); on && on.classList.add('just'); clearTimeout(B30.t); B30.t = setTimeout(() => Celebrate.simple(Engine.level(v, par), v - par, $('.ent-pts')), 900); }); });
+App.act('b30-sc', el => { const a = Store.s.b30.find(x => x.id === App.cur.params.id), v = +el.dataset.v, n = B30.hole, par = Seed.PAR[n - 1]; if (a.s[n - 1] === v) return; a.s[n - 1] = v; B30.more = false; Store.save(); Celebrate.drop('b30');
+  App.refresh().then(() => { const on = $('.pb.on'); on && on.classList.add('just'); clearTimeout(B30.t); B30.t = setTimeout(() => Celebrate.simple(Engine.level(v, par), v - par, $('.ent-pts'), { team: 'Break 30', hole: n, par }), 900); }); });
 App.act('b30-post', el => { const a = Store.s.b30.find(x => x.id === el.dataset.id), t = sum(a.s);
   openSheet(`<h3>Post your card?</h3><div class="card brk"><b class="serif">${t} against Break ${a.number}</b><small>${t < a.number ? 'Broken by ' + (a.number - t) : t === a.number ? 'Level, not broken' : (t - a.number) + ' over'}</small></div><p class="muted">It goes on the table straight away. You can’t change it after posting.</p><button class="btn btn--gold btn--block" data-act="b30-post-go" data-id="${esc(a.id)}">Post it</button>`); });
 App.act('b30-post-go', el => { const a = Store.s.b30.find(x => x.id === el.dataset.id); a.state = 'posted'; Store.save(); closeSheet(true); App.refresh().then(() => { if (sum(a.s) < a.number) Celebrate.confetti(); }); });
@@ -5204,13 +5216,14 @@ const Shell = (() => {
 // Judged on the gross score. They wait for the tapping to stop (1.1 s on the scorer's phone, 2.5 s for watchers),
 // play once per score, and are taken down at once if the score is corrected. No sound.
 const Cast = {
-  bird: (c = 'var(--red)', s = 40) => `<svg width="${s}" height="${s}" viewBox="0 0 40 40"><path d="M6 24l-5 5 8-1z" fill="${c}"/><ellipse cx="19" cy="22" rx="12" ry="9.5" fill="${c}"/><circle cx="29" cy="15" r="7" fill="${c}"/><path d="M35 14l5 2-5 2z" fill="#F2B233"/><circle cx="31" cy="13.5" r="1.4" fill="#fff"/><circle cx="31.3" cy="13.5" r=".7" fill="#111"/><path class="wing" d="M10 20c4-9 13-9 16-2-5 4-11 5-16 2z" fill="#fff" fill-opacity=".35"/></svg>`,
-  eagle: (s = 84) => `<svg width="${s}" height="${s * .7}" viewBox="0 0 84 58"><path class="wing" d="M40 26C30 8 14 2 2 6c8 4 10 10 12 18 8-2 18 0 26 2z" fill="#6B4A2E"/><path class="wing w2" d="M44 26c8-18 24-24 38-20-8 4-12 10-14 18-8-2-16 0-24 2z" fill="#7A5636"/><ellipse cx="42" cy="32" rx="16" ry="10" fill="#5A3D25"/><circle cx="58" cy="26" r="8" fill="#F7F4EC"/><path d="M64 25l10 3-9 3z" fill="#F2B233"/><circle cx="60" cy="24.5" r="1.3" fill="#111"/><path d="M36 41l-3 9M44 42l1 9" stroke="#F2B233" stroke-width="3" stroke-linecap="round"/><path d="M26 34l-12 6 13 1z" fill="#F7F4EC"/></svg>`,
-  alba: (s = 150) => `<svg width="${s}" height="${s * .5}" viewBox="0 0 150 75"><path d="M70 34C48 6 20 0 0 8c16 4 26 14 34 26 12-3 24-2 36 0z" fill="#fff"/><path d="M0 8c8 0 16 3 22 8L8 12z" fill="#22303A"/><path d="M80 34c22-28 50-34 70-26-16 4-26 14-34 26-12-3-24-2-36 0z" fill="#fff"/><path d="M150 8c-8 0-16 3-22 8l14-4z" fill="#22303A"/><ellipse cx="75" cy="42" rx="26" ry="13" fill="#fff"/><circle cx="100" cy="36" r="10" fill="#fff"/><path d="M108 34l18 5-17 4z" fill="#F4A7A0"/><circle cx="103" cy="34" r="1.6" fill="#111"/></svg>`,
+  bird: (c = 'var(--red)', s = 40) => `<svg width="${s}" height="${s}" viewBox="0 0 40 40"><path class="legs" d="M17 30.5l-1.5 6M22.5 30.5l1 6" stroke="#E0A21F" stroke-width="2.2" stroke-linecap="round"/><path d="M6 24l-5 5 8-1z" fill="${c}"/><ellipse cx="19" cy="22" rx="12" ry="9.5" fill="${c}"/><circle cx="29" cy="15" r="7" fill="${c}"/><path d="M35 14l5 2-5 2z" fill="#F2B233"/><g class="eye"><circle cx="31" cy="13.5" r="1.4" fill="#fff"/><circle cx="31.3" cy="13.5" r=".7" fill="#111"/></g><path class="bw" d="M10 20c4-9 13-9 16-2-5 4-11 5-16 2z" fill="#fff" fill-opacity=".35"/></svg>`,
+  eagle: (s = 84) => `<svg width="${s}" height="${s * .7}" viewBox="0 0 84 58"><path class="ewl" d="M40 26C30 8 14 2 2 6c8 4 10 10 12 18 8-2 18 0 26 2z" fill="#6B4A2E"/><path class="ewr" d="M44 26c8-18 24-24 38-20-8 4-12 10-14 18-8-2-16 0-24 2z" fill="#7A5636"/><ellipse cx="42" cy="32" rx="16" ry="10" fill="#5A3D25"/><circle cx="58" cy="26" r="8" fill="#F7F4EC"/><path d="M64 25l10 3-9 3z" fill="#F2B233"/><circle cx="60" cy="24.5" r="1.3" fill="#111"/><path d="M36 41l-3 9M44 42l1 9" stroke="#F2B233" stroke-width="3" stroke-linecap="round"/><path d="M26 34l-12 6 13 1z" fill="#F7F4EC"/></svg>`,
+  alba: (s = 150) => `<svg width="${s}" height="${s * .5}" viewBox="0 0 150 75"><g class="awl"><path d="M70 34C48 6 20 0 0 8c16 4 26 14 34 26 12-3 24-2 36 0z" fill="#fff"/><path d="M0 8c8 0 16 3 22 8L8 12z" fill="#22303A"/></g><g class="awr"><path d="M80 34c22-28 50-34 70-26-16 4-26 14-34 26-12-3-24-2-36 0z" fill="#fff"/><path d="M150 8c-8 0-16 3-22 8l14-4z" fill="#22303A"/></g><ellipse cx="75" cy="42" rx="26" ry="13" fill="#fff"/><circle cx="100" cy="36" r="10" fill="#fff"/><path d="M108 34l18 5-17 4z" fill="#F4A7A0"/><circle class="eye" cx="103" cy="34" r="1.6" fill="#111"/></svg>`,
   nose: () => `<svg width="74" height="74" viewBox="0 0 74 74"><path d="M37 6c9 0 13 12 15 24 9 4 14 12 12 21-2 9-11 14-27 14S12 60 10 51c-2-9 3-17 12-21C24 18 28 6 37 6z" fill="#E9B79A"/><ellipse cx="26" cy="52" rx="6" ry="4.5" fill="#8E5747"/><ellipse cx="48" cy="52" rx="6" ry="4.5" fill="#8E5747"/><path d="M30 20c2-6 12-6 14 0" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
   splat: (s = 70) => `<svg width="${s}" height="${s * 1.5}" viewBox="0 0 70 105"><path d="M35 6c8-6 14 2 16 8 8-4 16 4 12 12 8 4 6 16-2 18 2 8-8 14-14 8-2 8-14 8-16 0-8 6-18-2-14-10-8-2-10-14-2-18-4-8 4-16 12-12 0-6 4-10 8-6z" fill="var(--lime)"/><ellipse cx="27" cy="22" rx="6" ry="4" fill="#fff" fill-opacity=".45"/><path class="drip" d="M24 50h7v26a3.5 3.5 0 0 1-7 0z" fill="var(--lime)"/><path class="drip d2" d="M40 50h6v40a3 3 0 0 1-6 0z" fill="var(--lime)"/></svg>`,
-  green: () => `<svg width="150" height="110" viewBox="0 0 150 110"><ellipse cx="75" cy="84" rx="70" ry="20" fill="#3F9B64"/><ellipse cx="75" cy="82" rx="56" ry="14" fill="#62B67D"/><ellipse class="cup" cx="75" cy="82" rx="11" ry="4.5" fill="#0b2a1e"/><g class="pin"><path d="M75 82V20" stroke="#F4F1E6" stroke-width="2.5" stroke-linecap="round"/><path d="M75 21l30 9-30 10z" fill="var(--red)"/></g></svg>`,
+  green: (id = 'gc' + Math.random().toString(36).slice(2, 8)) => `<svg width="230" height="150" viewBox="0 0 230 150"><defs><clipPath id="${esc(id)}"><ellipse cx="115" cy="112" rx="96" ry="30"/></clipPath></defs><ellipse cx="118" cy="122" rx="110" ry="27" fill="rgba(0,30,10,.16)"/><ellipse cx="115" cy="114" rx="108" ry="36" fill="#2F8A57"/><ellipse cx="115" cy="112" rx="96" ry="30" fill="#5DB27A"/><path clip-path="url(#${esc(id)})" d="M30 70h26L36 160H10zM86 70h26L92 160H66zM142 70h26l-20 90h-26zM198 70h26l-20 90h-26z" fill="#6CC08A"/><ellipse cx="34" cy="140" rx="27" ry="8" fill="#E9D7A6"/><ellipse cx="34" cy="138.5" rx="22" ry="5.5" fill="#F3E4BA"/><ellipse class="cup" cx="128" cy="110" rx="10" ry="4.2" fill="#0b2a1e"/><path d="M118 110a10 4.2 0 0 0 20 0" stroke="#fff" stroke-opacity=".75" stroke-width="1.4" fill="none"/><g class="pin"><path d="M128 110V24" stroke="#F4F1E6" stroke-width="2.6" stroke-linecap="round"/><path class="flag" d="M128 25l34 10-34 11z" fill="var(--red)"/></g></svg>`,
   crown: (s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M4 17.5l-1-9 5 4 4-7 4 7 5-4-1 9z" fill="var(--gold-fill)" stroke="#8C6612" stroke-width="1.2" stroke-linejoin="round"/><path d="M5 20.5h14" stroke="#8C6612" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  feather: (c = '#fff', s = 16) => `<svg width="${s}" height="${s * 1.6}" viewBox="0 0 16 26"><path d="M8 1c5 4 7 11 5 17-1 3-3 5-5 6-2-1-4-3-5-6C1 12 3 5 8 1z" fill="${c}"/><path d="M8 5v20" stroke="rgba(0,0,0,.16)" stroke-width="1"/></svg>`,
 };
 
 const Celebrate = (() => {
@@ -5221,48 +5234,180 @@ const Celebrate = (() => {
   function tag(text, x, y, cls, key, ms = 1600) { x = clamp(x, 96, innerWidth - 96); y = Math.max(y, 150); const el = piece(`<span class="fxtag ${cls}">${text}</span>`, x, y, key, 'ctr'); fly(el, [{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-130%) scale(1.08)', opacity: 1, offset: .18 }, { transform: 'translate(-50%,-150%) scale(1)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-190%) scale(.96)', opacity: 0 }], { duration: ms }); }
   function sparks(x, y, n, colors, key, spread = 90) { if (reduced()) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, d = spread * (.4 + Math.random() * .8), c = colors[i % colors.length];
     const el = piece(`<i class="spark" style="background:${c}"></i>`, x, y, key); fly(el, [{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 30}px) scale(.3)`, opacity: 0 }], { duration: 700 + Math.random() * 500 }); } }
-  function confetti(ms = 4000) { if (reduced()) return; const c = document.createElement('canvas'), W = c.width = innerWidth, H = c.height = innerHeight; c.className = 'fxconf'; fx().append(c); const g = c.getContext('2d');
+  function confetti(ms = 4000, key) { if (reduced()) return; const c = document.createElement('canvas'), W = c.width = innerWidth, H = c.height = innerHeight; c.className = 'fxconf'; if (key) c.dataset.for = key; fx().append(c); const g = c.getContext('2d');
     const cols = ['#E9C465', '#D4432E', '#49C79D', '#2A6DA4', '#FFFFFF', '#0C5A43'], P = Array.from({ length: 150 }, () => ({ x: W / 2, y: H * .45, vx: (Math.random() - .5) * 14, vy: -6 - Math.random() * 12, r: 4 + Math.random() * 5, a: Math.random() * 6, va: (Math.random() - .5) * .4, c: cols[Math.random() * cols.length | 0] }));
     const t0 = performance.now(); (function tick(t) { const k = (t - t0) / ms; g.clearRect(0, 0, W, H); if (k >= 1 || !c.isConnected) return c.remove();
       P.forEach(p => { p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.globalAlpha = Math.min(1, (1 - k) * 2.5); g.fillStyle = p.c; g.fillRect(-p.r, -p.r * .45, p.r * 2, p.r * .9); g.restore(); }); requestAnimationFrame(tick); })(t0); }
+  // ---- flight: a smooth curve through points, the body leaning the way it flies and bobbing with each wing beat
+  function curve(P, t) { const n = P.length - 1, f = clamp(t * n, 0, n - 1e-6), i = Math.floor(f), u = f - i, a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n, i + 2)];
+    const cr = (p0, p1, p2, p3) => .5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u * u * u);
+    return { x: cr(a.x, b.x, c.x, d.x), y: cr(a.y, b.y, c.y, d.y) }; }
+  const easeIn = t => t * t, easeOut = t => 1 - (1 - t) * (1 - t), easeIO = t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+  // o: ms, delay, ease (along the path), bob (px) and beat (ms a bob), tilt, land (level off at the end), s(k) scale and op(k) opacity over time,
+  //    face (+1 or -1 held, else the way it flies), free (any angle, for loops)
+  function route(el, P, o = {}) { const w = el.offsetWidth, h = el.offsetHeight, ms = o.ms || 1000, N = Math.max(12, Math.round(ms / 30)), E = o.ease || (t => t), F = [];
+    let sx = o.face || (P[P.length - 1].x >= P[0].x ? 1 : -1);
+    const L = [0]; let prev = curve(P, 0); for (let j = 1; j <= 120; j++) { const c = curve(P, j / 120); L.push(L[j - 1] + Math.hypot(c.x - prev.x, c.y - prev.y)); prev = c; }
+    const at = f => { const want = f * L[120]; let j = 1; while (j < 120 && L[j] < want) j++; const seg = L[j] - L[j - 1] || 1; return (j - 1 + (want - L[j - 1]) / seg) / 120; };   // even speed along the curve
+    for (let i = 0; i <= N; i++) { const k = i / N, t = at(clamp(E(k), 0, 1)), p = curve(P, t), q = curve(P, Math.min(1, t + .015)), r = curve(P, Math.max(0, t - .015)), dx = q.x - r.x, dy = q.y - r.y;
+      if (!o.face && Math.abs(dx) > .4) sx = Math.sign(dx);
+      let ang = o.free ? Math.atan2(dy * sx, dx * sx) * 57.3 : clamp(Math.atan2(dy * sx, Math.abs(dx) + .01) * 57.3, -30, 30) * (o.tilt ?? 1);
+      if (o.land && k > .75) ang *= (1 - k) / .25;
+      const y = p.y + (o.bob ?? 3.5) * Math.sin(k * ms / (o.beat || 150) * Math.PI), sc = o.s ? o.s(k) : 1;
+      F.push({ transform: `translate(${(p.x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px) rotate(${ang.toFixed(1)}deg) scale(${(sx * sc).toFixed(3)},${sc.toFixed(3)})`, opacity: o.op ? o.op(k) : 1 }); }
+    return el.animate(F, { duration: ms, delay: o.delay || 0, fill: 'both', easing: 'linear' }); }   // both: out of sight at its start while it waits
+  const mid = el => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; };
+  // hold a piece where it is right now (its flight stops; its wings keep beating)
+  function stop(el) { const t = getComputedStyle(el).transform; el.getAnimations({ subtree: true }).forEach(a => { if (typeof CSSAnimation !== 'undefined' && a instanceof CSSAnimation) return; a.onfinish = null; a.cancel(); }); el.style.transform = t === 'none' ? '' : t; }
+  // pieces a finger can poke. A tap on a bird is the bird's, and the button under it doesn't fire; but the score pad, typing and panels always come first.
+  const pets = new Set(), FIRST = '.pad,.pad2,input,select,textarea,[contenteditable],.bsheet,.live,.treq'; let ate = 0, ax = 0, ay = 0;
+  function pet(el, fn) { el._poke = fn; pets.add(el); return el; }
+  addEventListener('pointerdown', e => { if (!pets.size || (e.target.closest && e.target.closest(FIRST))) return;
+    const ctl = e.target.closest && e.target.closest('button,a,[data-act],[data-go]');
+    for (const el of pets) { if (!el.isConnected) { pets.delete(el); continue; } if (el._soft && ctl) continue; const b = el.getBoundingClientRect(), m = 12;
+      if (e.clientX > b.left - m && e.clientX < b.right + m && e.clientY > b.top - m && e.clientY < b.bottom + m) { pets.delete(el); ate = Date.now(); ax = e.clientX; ay = e.clientY; el._poke(el); return; } } }, { capture: true, passive: true });
+  // only the poke's own click is eaten: near where the finger went down, soon after, from a finger (not a key), and never on the pad or a form
+  addEventListener('click', e => { if (!ate) return; const own = Date.now() - ate < 800 && e.detail > 0 && Math.hypot(e.clientX - ax, e.clientY - ay) < 30 && !(e.target.closest && e.target.closest(FIRST)); ate = 0; if (own) { e.stopPropagation(); e.preventDefault(); } }, true);
+  addEventListener('pointercancel', () => { ate = 0; }, true);
+  function note(x, y, key, text = '♪') { const q = piece(`<span class="fxbub">${text}</span>`, x, y, key); fly(q, [{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-120%) scale(1.1)', opacity: 1, offset: .18 }, { transform: 'translate(-50%,-150%) scale(1)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-210%) scale(1)', opacity: 0 }], { duration: text.length > 2 ? 1400 : 1000 }); }
+  // feathers that pop out and see-saw down
+  function feathers(x, y, n, colors, key) { if (reduced()) return; for (let i = 0; i < n; i++) { const el = piece(Cast.feather(colors[i % colors.length], 11 + Math.random() * 8), 0, 0, key), dx = (Math.random() - .5) * 150, fall = 170 + Math.random() * 190, ph = Math.random() * 6, F = [];
+    for (let j = 0; j <= 20; j++) { const k = j / 20, out = Math.sin(Math.min(1, k * 3.5) * Math.PI / 2), sw = Math.sin(k * 10 + ph);
+      F.push({ transform: `translate(${(x + dx * out + sw * 16 * k).toFixed(1)}px,${(y - 34 * out + fall * k * k).toFixed(1)}px) rotate(${(sw * 38).toFixed(1)}deg)`, opacity: k > .78 ? (1 - k) / .22 : 1 }); }
+    fly(el, F, { duration: 2000 + Math.random() * 900, delay: i * 25, easing: 'linear' }); } }
+  // a little bird pops out of the score, hops up to sit there, looks about (its head turns), and crouches to go
+  function perch(el, from, at, { delay = 0, ms = 1000 } = {}) {
+    const a1 = route(el, [from, { x: (from.x + at.x) / 2, y: Math.min(from.y, at.y) - 46 }, at], { ms: 460, delay, bob: 0, tilt: .6, land: true, ease: easeOut, s: k => Math.min(1, .35 + k * 2.2), op: k => Math.min(1, k * 5) });
+    a1.onfinish = () => { if (!el.isConnected || !pets.has(el)) return; el.classList.add('perch');
+      el.firstElementChild.animate([{ transform: 'none' }, { transform: 'scale(1.14,.84)', offset: .1 }, { transform: 'translateY(-1px) scale(.94,1.06)', offset: .2 }, { transform: 'none', offset: .3 }, { transform: 'scaleX(-1)', offset: .46 }, { transform: 'scaleX(-1)', offset: .62 }, { transform: 'none', offset: .74 }, { transform: 'translateY(-6px) scale(.95,1.07)', offset: .84 }, { transform: 'none', offset: .92 }, { transform: 'scale(1.12,.86)' }], { duration: ms }); };
+    return a1; }
+  // off it goes: a dip, then a climbing curve out of sight (d: +1 right, -1 left)
+  function away(el, d, ms = 1200) { if (!el.isConnected || !pets.has(el)) return; pets.delete(el); const c = mid(el); stop(el); el.classList.remove('perch');
+    route(el, [c, { x: c.x - 12 * d, y: c.y + 8 }, { x: c.x + 40 * d, y: c.y - 40 }, { x: c.x + 76 * d, y: c.y - 130 }, { x: c.x + 210 * d, y: c.y - 260 }, { x: c.x + 440 * d, y: c.y - 400 }], { ms, ease: easeIn, bob: 3 }).onfinish = () => el.remove(); }
+  const side = x => x > innerWidth * .6 ? -1 : 1;
+  // a tapped little bird: a happy loop-the-loop, a note, and off it goes
+  function joy(el) { const key = el.dataset.for, c = mid(el), d = side(c.x); stop(el); el.classList.remove('perch'); vib(15);
+    route(el, [c, { x: c.x + 26 * d, y: c.y - 14 }, { x: c.x + 32 * d, y: c.y - 50 }, { x: c.x + 2 * d, y: c.y - 68 }, { x: c.x - 24 * d, y: c.y - 42 }, { x: c.x + 2 * d, y: c.y - 16 }, { x: c.x + 110 * d, y: c.y - 120 }, { x: c.x + 320 * d, y: c.y - 340 }], { ms: 1500, face: d, free: true, bob: 0 }).onfinish = () => el.remove();
+    note(c.x, c.y - 30, key); sparks(c.x, c.y, 14, ['var(--red)', '#F2B233', '#fff'], key, 55); }
+  // a tapped eagle: wings flared, feathers and gold, it lets go of the bird, and it's off
+  function flare(e) { const key = e.dataset.for, c = mid(e), d = side(c.x); stop(e); vib([30, 30, 60]); e.classList.add('flare');
+    const r = e.querySelector('.rider'); if (r) { const rb = r.getBoundingClientRect(), nb = piece(Cast.bird('var(--red)', rb.width), 0, 0, key, 'flap'); r.remove(); nb.style.transform = `translate(${rb.left}px,${rb.top}px)`; joy(nb); }
+    if (e._b && e._b.isConnected && pets.has(e._b)) away(e._b, side(mid(e._b).x));
+    feathers(c.x, c.y, 7, ['#6B4A2E', '#7A5636', '#F7F4EC'], key); sparks(c.x, c.y, 22, ['var(--gold-fill)', '#fff', '#F2B233'], key, 70);
+    route(e, [c, { x: c.x - d * 10, y: c.y - 24 }, { x: c.x + d * 110, y: c.y - 170 }, { x: c.x + d * 400, y: c.y - 380 }], { ms: 1100, ease: easeIn, bob: 2, s: k => 1 + .28 * Math.sin(Math.min(1, k * 2.5) * Math.PI) }).onfinish = () => e.remove(); }
+  // a tapped albatross: a barrel roll in a shower of feathers, then away
+  function roll(al) { const key = al.dataset.for, c = mid(al), d = side(c.x), w = al.offsetWidth, h = al.offsetHeight, F = []; stop(al); vib([40, 30, 40]);
+    feathers(c.x, c.y, 12, ['#fff', '#8ED1E8', '#fff'], key); sparks(c.x, c.y, 26, ['var(--blue)', '#fff', '#8ED1E8'], key, 90);
+    for (let i = 0; i <= 36; i++) { const k = i / 36, x = c.x + d * 430 * k * k, y = c.y - 40 * Math.sin(k * Math.PI) - 300 * k * k;
+      F.push({ transform: `translate(${(x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px) rotate(${(-d * 18 * k).toFixed(1)}deg) scale(${d},${Math.cos(Math.min(1, k * 1.5) * Math.PI * 2).toFixed(3)})` }); }
+    al.animate(F, { duration: 1400, fill: 'forwards' }).onfinish = () => al.remove(); }
+  // ---- the hole in one
+  function safeTop() { const p = document.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)'; document.body.append(p); const v = parseFloat(getComputedStyle(p).paddingTop) || 0; p.remove(); return v; }
+  // the tee shot, seen from behind the tee: up from the bottom and away (smaller as it goes), onto the green, one hop, round the lip, and in. Returns when it drops.
+  function teeShot(key, cup, delay) { const ball = piece('<i class="fxball"></i>', 0, 0, key), sh = piece('<i class="fxshadow"></i>', 0, 0, key);
+    const x0 = innerWidth * .68, y0 = innerHeight + 30, L = { x: cup.x - 48, y: cup.y + 3 }, B = { x: cup.x - 22, y: cup.y + 2 }, top = Math.max(40, cup.y - 240);
+    const T = [1150, 280, 190, 400, 170], tot = T.reduce((p, q) => p + q), F = [], S = []; let t = 0;
+    const at = (x, y, s, o, so, gy = y) => { F.push({ offset: t / tot, transform: `translate(${(x - 7).toFixed(1)}px,${(y - 7).toFixed(1)}px) scale(${s.toFixed(3)})`, opacity: o }); S.push({ offset: t / tot, transform: `translate(${(x - 7).toFixed(1)}px,${(gy - 3).toFixed(1)}px) scale(${s.toFixed(3)})`, opacity: so }); };
+    const hgt = (y0 + L.y) / 2 - top;
+    for (let i = 0; i <= 26; i++) { const k = i / 26, gx = x0 + (L.x - x0) * k, gy = y0 + (L.y - y0) * k; t = k * T[0]; at(gx, gy - hgt * 4 * k * (1 - k), 1.8 - 1.16 * k, 1, k < .55 ? 0 : (k - .55) / .45 * .9, gy); }
+    for (let i = 1; i <= 8; i++) { const k = i / 8, x = L.x + (B.x - L.x) * k, gy = L.y + (B.y - L.y) * k; t = T[0] + k * T[1]; at(x, gy - 15 * 4 * k * (1 - k), .64 - .03 * k, 1, .9, gy); }
+    for (let i = 1; i <= 4; i++) { const k = i / 4; t = T[0] + T[1] + k * T[2]; at(B.x + (cup.x - 10 - B.x) * k, B.y + (cup.y + 1 - B.y) * k, .61, 1, .9 * (1 - k)); }
+    for (let i = 1; i <= 12; i++) { const k = i / 12, th = Math.PI - k * 1.25 * Math.PI; t = T[0] + T[1] + T[2] + k * T[3]; at(cup.x + 10 * Math.cos(th), cup.y + 1 + 4 * Math.sin(th), .6, 1, 0); }
+    t = tot; at(cup.x, cup.y + 1, .25, 0, 0);
+    fly(ball, F, { duration: tot, delay, easing: 'linear', fill: 'both' }); fly(sh, S, { duration: tot, delay, easing: 'linear', fill: 'both' });
+    return delay + tot; }
+  function ring(c, key, delay) { const r = piece('<i class="fxring"></i>', c.x, c.y, key); fly(r, [{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(4.4)', opacity: 0 }], { duration: 780, delay, fill: 'both', easing: 'cubic-bezier(.2,.7,.3,1)' }); }
+  // the bird, the eagle and the albatross fly past in a line to salute it; each can be tapped like on its own day
+  function flyPast(key, y) { const W = innerWidth;
+    [[Cast.bird('var(--red)', 32), joy, 'flap'], [Cast.eagle(62), flare, 'flap slow'], [Cast.alba(104), roll, 'flap glide']].forEach(([html, fn, cls], i) => { const el = pet(piece(html, 0, 0, key, cls), fn), dy = [0, 24, 6][i], lag = [0, 60, 140][i];
+      route(el, [{ x: -90 - lag, y: y + 40 + dy }, { x: W * .3 - lag * .3, y: y - 8 + dy }, { x: W * .64 - lag * .3, y: y + 16 + dy }, { x: W + 130, y: y - 50 + dy }], { ms: 3000, delay: 300 + i * 240, bob: 4, beat: i === 2 ? 340 : 170, tilt: .7 }).onfinish = () => el.remove(); }); }
+  // a tapped plaque: the letters do a Mexican wave and it sparkles (again and again)
+  function cheer(w) { pets.add(w); const now = Date.now(); if (now - (w._t || 0) < 500) return; w._t = now; vib(12);
+    [...w.querySelectorAll('strong i')].forEach((l, j) => l.animate([{ transform: 'none' }, { transform: 'translateY(-16px) rotate(-6deg)', offset: .4 }, { transform: 'translateY(2px)', offset: .75 }, { transform: 'none' }], { duration: 480, delay: j * 34 }));
+    const b = w.getBoundingClientRect(); sparks(b.left + b.width / 2, b.top + b.height * .35, 18, ['var(--gold-fill)', '#fff'], w.dataset.for, 130); }
+  // a tapped green: the flag spins out of the hole and a ball hops out of the cup and drops back in (again and again)
+  function putt(g) { pets.add(g); const now = Date.now(); if (now - (g._t || 0) < 700) return; g._t = now; vib(15);
+    const key = g.dataset.for, b = g.getBoundingClientRect(), c = { x: b.left + 128 * b.width / 230, y: b.top + 110 * b.height / 150 }, pin = g.querySelector('.pin');
+    pin && pin.animate([{ transform: 'none' }, { transform: 'translateY(-30px) rotate(200deg)', offset: .4 }, { transform: 'translateY(-8px) rotate(360deg)', offset: .7 }, { transform: 'rotate(360deg)' }], { duration: 900, easing: 'cubic-bezier(.3,.7,.4,1)' });
+    const ball = piece('<i class="fxball"></i>', 0, 0, key);
+    fly(ball, [{ transform: `translate(${c.x - 7}px,${c.y - 7}px) scale(.3)`, opacity: 0, easing: 'cubic-bezier(.2,.7,.4,1)' }, { transform: `translate(${c.x - 25}px,${c.y - 70}px) scale(.85)`, opacity: 1, offset: .45, easing: 'cubic-bezier(.6,0,.8,.4)' }, { transform: `translate(${c.x - 7}px,${c.y - 7}px) scale(.6)`, opacity: 1, offset: .9 }, { transform: `translate(${c.x - 7}px,${c.y - 6}px) scale(.25)`, opacity: 0 }], { duration: 820, easing: 'linear' });
+    setTimeout(() => { if (g.isConnected) { sparks(c.x, c.y, 20, ['var(--gold-fill)', '#fff', '#F2B233'], key, 70); ring(c, key, 0); } }, 740); }
+  // the watchers' leaderboard: the bird flies the team's row in waves, sits on its total, then goes
+  function rowBirds(a, key, trio) { const n = trio ? 3 : 1, W = a.r - a.l;
+    for (let i = 0; i < n; i++) { const el = pet(piece(Cast.bird('var(--red)', i ? 28 : 36), 0, 0, key, 'flap'), joy), y = a.y - 20 - i * 10, x1 = a.r - 30 - i * 32;
+      route(el, [{ x: a.l - 40 - i * 34, y: y + 8 }, { x: a.l + W * .3, y: y - 14 }, { x: a.l + W * .62, y: y + 6 }, { x: x1, y }], { ms: 1500, delay: i * 120, ease: easeOut, bob: 3, land: true }).onfinish = () => { if (!el.isConnected || !pets.has(el)) return; el.classList.add('perch');
+        el.firstElementChild.animate([{ transform: 'none' }, { transform: 'scale(1.12,.86)', offset: .15 }, { transform: 'translateY(-7px) scale(.95,1.06)', offset: .35 }, { transform: 'none', offset: .5 }, { transform: 'scaleX(-1)', offset: .65 }, { transform: 'none', offset: .85 }, { transform: 'scale(1.1,.88)' }], { duration: 800 });
+        setTimeout(() => away(el, -1, 1150), 800); }; }
+    if (trio) tag('3 in a row!', a.x, a.y, 'red', key); }
   // where a score lives on the screen now: its points box when scoring, its team's row on the leaderboard, else the middle
   function anchor(teamId, key) { const e = App.cur.name === 'score' && teamId === Score.team && $(`.ent[data-e="${CSS.escape(String(key))}"] .ent-pts`), row = App.cur.name === 'board' && $(`.lbx[data-team="${CSS.escape(String(teamId))}"] .lbr`), el = e || row;
     if (!el) return { x: innerWidth / 2, y: innerHeight * .42, kind: 'mid' }; const b = el.getBoundingClientRect(); return { x: e ? b.left + b.width / 2 : b.left + b.width * .5, y: clamp(b.top + b.height / 2, 120, innerHeight - 140), kind: e ? 'score' : 'row', l: b.left, r: b.right }; }
 
   const acts = {
     birdie(a, key, trio) { if (reduced()) { if (trio) tag('3 in a row!', a.x, a.y, 'red', key); return; }
-      const n = trio ? 3 : 1;
-      for (let i = 0; i < n; i++) { const s = i ? 28 : 40, el = piece(Cast.bird('var(--red)', s), 0, 0, key, 'flap');
-        if (a.kind === 'row') fly(el, [{ transform: `translate(${a.l - 50 - i * 34}px,${a.y - 20 + i * 8}px)` }, { transform: `translate(${a.r + 30}px,${a.y - 34 - i * 6}px)` }], { duration: 1900, delay: i * 90, easing: 'linear' });
-        else fly(el, [{ transform: `translate(${a.x - 20}px,${a.y - 20}px) scale(.6)`, opacity: 0 }, { transform: `translate(${a.x - 6 - i * 26}px,${a.y - 60 + i * 12}px) scale(1)`, opacity: 1, offset: .25 }, { transform: `translate(${a.x + 110 - i * 30}px,${a.y - 240}px) scale(.9)`, opacity: 0 }], { duration: 1500, delay: i * 80 }); }
-      if (a.kind !== 'row' || trio) tag(trio ? '3 in a row!' : 'Birdie!', a.x, a.y, 'red', key);
-      if (a.kind !== 'row') { sparks(a.x, a.y, trio ? 24 : 18, ['var(--red)', '#F2B233'], key, 60); vib(trio ? [35, 40, 35] : 35); } },
+      if (a.kind === 'row') return rowBirds(a, key, trio);
+      // the bird pops out of the score and sits on it; for three in a row two friends drop in beside it. Then off they go.
+      const n = trio ? 3 : 1, d = side(a.x), base = { x: a.x, y: a.y - 26 };
+      for (let i = 0; i < n; i++) { const el = pet(piece(Cast.bird('var(--red)', i ? 30 : 40), 0, 0, key, 'flap'), joy), at = { x: base.x - d * i * 36, y: base.y + (i ? 5 : 0) };
+        perch(el, i ? { x: at.x - d * 90, y: at.y - 80 } : { x: a.x, y: a.y + 6 }, at, { delay: i * 160, ms: 1050 - i * 100 });
+        setTimeout(() => { if (pets.has(el)) away(el, d, 1250 + i * 70); }, 1510 + i * 60); }
+      tag(trio ? '3 in a row!' : 'Birdie!', a.x - d * (trio ? 40 : 84), a.y + 6, 'red', key);
+      sparks(a.x, a.y, trio ? 24 : 16, ['var(--red)', '#F2B233'], key, 55); vib(trio ? [35, 40, 35] : 35); },
     eagle(a, key) { if (reduced()) return tag('Eagle!', a.x, a.y, 'gold', key);
-      const k = a.kind === 'row' ? .8 : 1, cx = a.x + 40, cy = a.y - 90, T = a.kind === 'row' ? 950 : 760;
-      const b = piece(Cast.bird('var(--red)', 34 * k), 0, 0, key, 'flap'); fly(b, [{ transform: `translate(${a.x - 16}px,${a.y - 16}px)` }, { transform: `translate(${cx - 16}px,${cy - 10}px)`, offset: T / 3000 }, { transform: `translate(${cx + 260}px,${cy - 300}px)` }], { duration: 3000, easing: 'ease-in' });
-      const e = piece(Cast.eagle(84 * k), 0, 0, key, 'flap slow'); fly(e, [{ transform: `translate(${cx - 240}px,${cy - 260}px) rotate(20deg)` }, { transform: `translate(${cx - 44}px,${cy - 46}px) rotate(8deg)`, offset: T / 3000 }, { transform: `translate(${cx + 232}px,${cy - 336}px) rotate(-14deg)` }], { duration: 3000, easing: 'ease-in' });
-      vib(20); setTimeout(() => { if (!e.isConnected) return; tag('Eagle!', a.x, a.y, 'gold', key); sparks(cx, cy, 36, ['var(--gold-fill)', '#fff', '#F2B233'], key); sparks(cx, cy, 8, ['var(--red)'], key, 40); vib([60, 40, 140]); }, T); },
+      // the bird sits on the score; the eagle swoops in, takes it in its talons and climbs away with it. Tap the eagle and it lets go.
+      const k = a.kind === 'row' ? .8 : 1, d = side(a.x), at = { x: a.x, y: a.y - 24 }, meet = { x: at.x, y: at.y - 31 * k };
+      const b = pet(piece(Cast.bird('var(--red)', 34 * k), 0, 0, key, 'flap'), joy); perch(b, { x: a.x, y: a.y + 6 }, at, { ms: 1000 });
+      const e = pet(piece(Cast.eagle(84 * k), 0, 0, key, 'flap slow'), flare); e._b = b;
+      route(e, [{ x: d > 0 ? -120 : innerWidth + 120, y: at.y - 250 }, { x: at.x - d * 160, y: at.y - 60 }, { x: at.x - d * 60, y: at.y - 10 }, meet], { ms: 950, delay: 420, ease: easeIO, bob: 2, beat: 180, land: true }).onfinish = () => {
+        if (!e.isConnected || !pets.has(e)) return;
+        if (b.isConnected && pets.has(b)) { const bb = b.getBoundingClientRect(), eb = e.getBoundingClientRect(), fl = new DOMMatrix(getComputedStyle(e).transform).a < 0; pets.delete(b); b.remove();
+          const r = document.createElement('div'); r.className = 'rider perch'; r.innerHTML = Cast.bird('var(--red)', bb.width); r.style.left = (fl ? eb.right - bb.right : bb.left - eb.left) + 'px'; r.style.top = (bb.top - eb.top) + 'px'; e.prepend(r); }
+        tag('Eagle!', a.x, a.y, 'gold', key); sparks(meet.x, meet.y, 34, ['var(--gold-fill)', '#fff', '#F2B233'], key); sparks(meet.x, meet.y, 8, ['var(--red)'], key, 40); vib([60, 40, 140]);
+        route(e, [meet, { x: meet.x - d * 16, y: meet.y + 10 }, { x: meet.x + d * 50, y: meet.y - 50 }, { x: meet.x + d * 30, y: meet.y - 150 }, { x: meet.x + d * 170, y: meet.y - 240 }, { x: meet.x + d * 480, y: meet.y - 360 }], { ms: 1900, ease: easeIn, bob: 3, beat: 180 }).onfinish = () => e.remove(); };
+      vib(20); },
     albatross(a, key) { if (reduced()) return tag('Albatross!', a.x, a.y, 'blue', key);
-      const cx = a.x - 30, cy = a.y - 110;
-      const dim = piece('', 0, 0, key, 'fxdim'); fly(dim, [{ opacity: 0 }, { opacity: 0, offset: .18 }, { opacity: 1, offset: .24 }, { opacity: 1, offset: .38 }, { opacity: 0, offset: .46 }, { opacity: 0 }], { duration: 4100 });
-      const b = piece(Cast.bird('var(--red)', 34), 0, 0, key, 'flap'); fly(b, [{ transform: `translate(${a.x - 16}px,${a.y - 16}px)` }, { transform: `translate(${cx - 16}px,${cy}px)`, offset: .14 }, { transform: `translate(${cx - 22}px,${cy + 26}px)`, offset: .2 }, { transform: `translate(${cx - 30}px,${cy + 10}px)`, offset: .66 }, { transform: `translate(${cx - 320}px,${cy - 160}px) scaleX(-1)` }], { duration: 4100 });
-      const e = piece(Cast.eagle(80), 0, 0, key, 'flap slow'); fly(e, [{ transform: `translate(${cx + 220}px,${cy - 260}px) scaleX(-1)` }, { transform: `translate(${cx + 6}px,${cy - 44}px) scaleX(-1)`, offset: .16 }, { transform: `translate(${cx - 60}px,${cy - 80}px) scaleX(-1)`, offset: .25 }, { transform: `translate(${cx + 300}px,${cy - 300}px) scaleX(-1) scale(.8)`, offset: .5 }, { transform: `translate(${cx + 300}px,${cy - 300}px)` }], { duration: 4100 });
-      const al = piece(Cast.alba(150), 0, 0, key); fly(al, [{ transform: `translate(${cx - 420}px,${cy + 40}px)` }, { transform: `translate(${cx - 420}px,${cy + 40}px)`, offset: .12 }, { transform: `translate(${cx - 130}px,${cy - 96}px)`, offset: .25 }, { transform: `translate(${cx + 360}px,${cy - 360}px)`, offset: .52 }, { transform: `translate(${cx + 360}px,${cy - 360}px)` }], { duration: 4100, easing: 'linear' });
-      vib(30); setTimeout(() => { if (!b.isConnected) return; const q = piece('<span class="fxbub">!</span>', cx + 6, cy - 6, key); fly(q, [{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 500 }); }, 600);
-      setTimeout(() => { if (!al.isConnected) return; tag('Albatross!', a.x, a.y, 'blue', key, 2200); sparks(cx - 50, cy - 70, 40, ['var(--blue)', '#fff', '#8ED1E8'], key); vib([90, 50, 90, 50, 280]); }, 1020);
-      setTimeout(() => { if (!b.isConnected) return; const q = piece('<span class="fxbub">HA HA!</span>', cx - 4, cy - 8, key); fly(q, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)', offset: .12 }, { opacity: 1, offset: .86 }, { opacity: 0 }], { duration: 1400 }); }, 1280); },
-    ace(a, key, o) { const line = `<b>${esc(o.who || o.team)}</b> · ${o.who ? esc(o.team) + ' · ' : ''}Hole ${o.hole}${o.who ? '' : ' · par ' + o.par}`;
-      const words = piece(`<div class="fxace"><strong class="serif">Hole in one!</strong><span data-aceline>${line}</span></div>`, innerWidth / 2, Math.max(150, innerHeight * .3), key, 'ctr');
+      // the bird sits on the score and the eagle comes for it; the albatross glides in, big and slow, the eagle tumbles away, and the bird laughs
+      const d = side(a.x), at = { x: a.x, y: a.y - 24 }, near = { x: at.x + d * 74, y: at.y - 74 };
+      const dim = piece('', 0, 0, key, 'fxdim'); fly(dim, [{ opacity: 0 }, { opacity: 0, offset: .2 }, { opacity: 1, offset: .28 }, { opacity: 1, offset: .44 }, { opacity: 0, offset: .55 }, { opacity: 0 }], { duration: 4200 });
+      const b = pet(piece(Cast.bird('var(--red)', 34), 0, 0, key, 'flap'), joy); perch(b, { x: a.x, y: a.y + 6 }, at, { ms: 2400 });
+      const e = pet(piece(Cast.eagle(80), 0, 0, key, 'flap slow'), flare); e._b = b;
+      route(e, [{ x: d > 0 ? innerWidth + 120 : -120, y: at.y - 260 }, { x: at.x + d * 190, y: at.y - 130 }, near], { ms: 800, delay: 200, ease: easeOut, bob: 2, beat: 180, land: true });
+      setTimeout(() => { if (b.isConnected && pets.has(b)) note(at.x, at.y - 22, key, '!'); }, 760);
+      const al = pet(piece(Cast.alba(150), 0, 0, key, 'flap glide'), roll);
+      route(al, [{ x: d > 0 ? -170 : innerWidth + 170, y: at.y + 30 }, { x: at.x, y: at.y - 56 }, { x: near.x, y: near.y - 40 }, { x: near.x + d * 190, y: near.y - 170 }, { x: near.x + d * 520, y: near.y - 420 }], { ms: 2800, delay: 750, bob: 5, beat: 340, tilt: .7 }).onfinish = () => al.remove();
+      setTimeout(() => { if (!e.isConnected || !pets.has(e)) return; pets.delete(e); const c = mid(e); note(c.x, c.y - 30, key, '!'); stop(e);
+        route(e, [c, { x: c.x - d * 14, y: c.y + 12 }, { x: c.x + d * 90, y: c.y - 60 }, { x: c.x + d * 200, y: c.y - 200 }, { x: c.x + d * 460, y: c.y - 380 }], { ms: 1000, ease: easeIn, face: d, free: true, bob: 0 }).onfinish = () => e.remove(); }, 1550);
+      setTimeout(() => { if (!al.isConnected) return; tag('Albatross!', a.x, a.y, 'blue', key, 2200); sparks(near.x, near.y - 20, 40, ['var(--blue)', '#fff', '#8ED1E8'], key); feathers(near.x, near.y - 30, 9, ['#6B4A2E', '#fff', '#8ED1E8'], key); vib([90, 50, 90, 50, 280]); }, 1700);
+      setTimeout(() => { if (b.isConnected && pets.has(b)) note(at.x, at.y - 26, key, 'HA HA!'); }, 2300);
+      setTimeout(() => { if (pets.has(b)) away(b, d, 1300); }, 3400);
+      vib(30); },
+    ace(a, key, o) { const line = o.team ? `<b>${esc(o.who || o.team)}</b> · ${o.who ? esc(o.team) + ' · ' : ''}Hole ${o.hole}${o.who ? '' : ' · par ' + o.par}` : `Hole ${o.hole}`;
+      const W = innerWidth, H = innerHeight, title = 'Hole in one!'.split(' ').map(w => `<span class="w">${[...w].map(c => `<i>${c}</i>`).join('')}</span>`).join(' ');
+      // the plaque with the green tucked under it, as one piece near the top: placed clear of the score pads, because a finger
+      // reaching for the green must never land on a score button (those always take the tap)
+      const U = 264, pads = [...document.querySelectorAll('.pad,.pad2')].map(e => e.getBoundingClientRect()).filter(b => b.bottom > 0 && b.top < H);
+      const y0 = safeTop() + 34; let top = y0, best = Infinity; for (let y = y0; y <= Math.max(y0, H - U - 40); y += 10) { const hit = pads.reduce((n, b) => n + Math.max(0, Math.min(b.bottom, y + U) - Math.max(b.top, y)), 0); if (hit < best - 1) { best = hit; top = y; } }
+      const gx = Math.round(W / 2 - 115), gy = top + 92, cup = { x: gx + 128, y: gy + 110 }, D = 7400;
+      const vg = reduced() ? null : piece('', 0, 0, key, 'fxvig'); if (vg) vg.style.background = `radial-gradient(120% 70% at 50% ${top + 140}px,rgba(6,18,30,0) 34%,rgba(6,18,30,.5) 100%)`;
+      const words = piece(`<div class="fxace"><strong class="serif">${title}</strong><span data-aceline>${line}</span></div>`, W / 2, top + 58, key, 'ctr');
       if (reduced()) { fly(words, [{ opacity: 1, transform: 'translate(-50%,-50%)' }, { opacity: 1, transform: 'translate(-50%,-50%)', offset: .95 }, { opacity: 0, transform: 'translate(-50%,-50%)' }], { duration: 5000 }); }
-      else { fly(words, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.5)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(.5)', offset: .29 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.06)', offset: .34 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .9 }, { opacity: 0, transform: 'translate(-50%,-60%) scale(1)' }], { duration: 6500 });
-        const gx = clamp(a.x - 75, 10, innerWidth - 160), gy = clamp(a.y - 30, 200, innerHeight - 200);
-        const g = piece(Cast.green(), gx, gy, key, 'fxgreen'); fly(g, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.05)', opacity: 1, offset: .06 }, { transform: 'scale(1)', opacity: 1, offset: .9 }, { transform: 'scale(.9)', opacity: 0 }], { duration: 6500 });
-        const ball = piece('<i class="fxball"></i>', 0, 0, key), bx = gx + 68, by = gy + 74; fly(ball, [{ transform: `translate(${bx - 260}px,${by - 420}px)` }, { transform: `translate(${bx - 40}px,${by - 6}px)`, offset: .62 }, { transform: `translate(${bx - 14}px,${by - 34}px)`, offset: .76 }, { transform: `translate(${bx + 10}px,${by - 2}px)`, offset: .9 }, { transform: `translate(${bx}px,${by + 2}px) scale(.3)`, opacity: 0 }], { duration: 1940, easing: 'cubic-bezier(.4,0,.7,1)' });
-        setTimeout(() => { if (!g.isConnected) return; g.classList.add('drop'); vib([200, 80, 200, 80, 200, 80, 500, 120, 500]); confetti(4200);
-          const rain = ['#E9C465', '#D4432E', '#49C79D', '#2A6DA4', '#A98BFF', '#FF9F43']; for (let i = 0; i < 8; i++) setTimeout(() => words.isConnected && sparks(40 + Math.random() * (innerWidth - 80), 110 + Math.random() * innerHeight * .4, 26, rain, key, 110), i * 420);
-          [0, 1, 2].forEach(i => { const el = piece([Cast.bird('var(--red)', 30), Cast.eagle(60), Cast.alba(96)][i], 0, 0, key, 'flap'); fly(el, [{ transform: `translate(-120px,${90 + i * 16}px)` }, { transform: `translate(${innerWidth * .5}px,${40 + i * 16}px) rotate(-18deg)`, offset: .5 }, { transform: `translate(${innerWidth + 60}px,${100 + i * 16}px) rotate(14deg)` }], { duration: 3400, delay: i * 240, easing: 'linear' }); }); }, 1940); }
-      if (o.ask && o.players) setTimeout(() => { if (!words.isConnected) return; const c = piece(`<div class="fxask"><span class="label">Whose tee shot?</span><div>${o.players.map((p, i) => `<button class="btn btn--sm" data-act="ace-who" data-t="${esc(o.teamId)}" data-h="${o.hole}" data-w="${i + 1}" data-n="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`, innerWidth / 2, Math.min(innerHeight - 150, innerHeight * .62), key, 'ctr live');
-        c.style.transform = 'translate(-50%,-50%)'; setTimeout(() => c.remove(), 9000); }, reduced() ? 600 : 2640); },
+      else {
+        fly(vg, [{ opacity: 0 }, { opacity: 1, offset: .06 }, { opacity: 1, offset: .86 }, { opacity: 0 }], { duration: D, easing: 'linear' });
+        const g = pet(piece(Cast.green(), gx, gy, key, 'fxgreen'), putt); g._soft = 1;   // big and still: a tap on Back or a hole number under it still works
+        fly(g, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .05 }, { transform: 'scale(1)', opacity: 1, offset: .075 }, { transform: 'scale(1)', opacity: 1, offset: .93 }, { transform: 'scale(.92)', opacity: 0 }], { duration: D, easing: 'linear' });
+        fly(words, [{ opacity: 1, transform: 'translate(-50%,-50%)' }, { opacity: 1, transform: 'translate(-50%,-50%)', offset: .93 }, { opacity: 0, transform: 'translate(-50%,-62%)' }], { duration: D, easing: 'linear' });
+        const drop = teeShot(key, cup, 320), plaque = words.firstElementChild;
+        // the plaque pops up as the ball drops, the letters fall into it one by one, then the line
+        plaque.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, delay: drop, fill: 'both', easing: 'cubic-bezier(.3,.7,.4,1)' });
+        [...plaque.querySelectorAll('strong i')].forEach((l, j) => l.animate([{ transform: 'translateY(-60px) rotate(-14deg) scale(.6)', opacity: 0 }, { transform: 'translateY(6px) rotate(3deg) scale(1.08,.92)', opacity: 1, offset: .62 }, { transform: 'translateY(-3px) scale(.98,1.03)', opacity: 1, offset: .82 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: drop + 120 + j * 42, fill: 'both', easing: 'cubic-bezier(.3,.7,.4,1)' }));
+        plaque.querySelector('[data-aceline]').animate([{ transform: 'translateY(10px) scale(.85)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360, delay: drop + 640, fill: 'both', easing: 'cubic-bezier(.3,.7,.4,1)' });
+        setTimeout(() => { if (!g.isConnected) return; g.classList.add('drop'); words._soft = 1; pet(words, cheer); vib([200, 80, 200, 80, 200, 80, 500, 120, 500]); confetti(4200, key);
+          g.firstElementChild.animate([{ transform: 'none' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(3px,-1px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'none' }], { duration: 280 });
+          ring(cup, key, 0); ring(cup, key, 150); sparks(cup.x, cup.y, 34, ['var(--gold-fill)', '#fff', '#F2B233'], key, 100);
+          const rain = ['#E9C465', '#D4432E', '#49C79D', '#2A6DA4', '#A98BFF', '#FF9F43']; for (let i = 0; i < 5; i++) setTimeout(() => words.isConnected && sparks(40 + Math.random() * (W - 80), 110 + Math.random() * H * .4, 22, rain, key, 110), 400 + i * 450);
+          flyPast(key, top + 8); }, drop); }
+      if (o.ask && o.players) setTimeout(() => { if (!words.isConnected) return; const c = piece(`<div class="fxask"><span class="label">Whose tee shot?</span><div>${o.players.map((p, i) => `<button class="btn btn--sm" data-act="ace-who" data-t="${esc(o.teamId)}" data-h="${o.hole}" data-w="${i + 1}" data-n="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`, W / 2, top + 212, key, 'ctr live');   // in the block the scan kept clear of the score pads
+        c.style.transform = 'translate(-50%,-50%)'; c.animate([{ transform: 'translate(-50%,-30%)', opacity: 0 }, { transform: 'translate(-50%,-50%)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.3,.7,.4,1)' }); setTimeout(() => c.remove(), 9000); }, reduced() ? 600 : 3300); },
     booger(a, key, over) { if (reduced()) return; const big = over >= 3, n = over === 1 ? 1 : over === 2 ? 2 : over === 3 ? 4 : 5, name = ['', 'Bogey', 'Double bogey', 'Triple bogey', 'Quadruple bogey'][over] || '+' + over;
       const nose = piece(Cast.nose(), a.x - 37, a.y - 50, key); fly(nose, [{ transform: 'translateY(40px) scale(.3)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1, offset: .08 }, { transform: 'translateY(-4px) scale(1.04,.94)', offset: .14 }, { transform: 'translateY(6px) scale(.9,1.14)', offset: .17 }, { transform: 'translateY(0) scale(1)', offset: .22 }, { transform: 'translateY(0) scale(1)', opacity: 1, offset: .8 }, { transform: 'translateY(30px) scale(.6)', opacity: 0 }], { duration: 3000 });
       vib(over === 1 ? 20 : over === 2 ? [20, 40, 20] : [30, 40, 30, 40, 90]);
@@ -5304,15 +5449,16 @@ const Celebrate = (() => {
     Crown.poke();
   });
   // Break 30's simpler set: the scorer's phone only
-  function simple(level, over, el) { if (!el) return; const b = el.getBoundingClientRect(), a = { x: b.left + b.width / 2, y: clamp(b.top + b.height / 2, 120, innerHeight - 140), kind: 'score' };
-    if (level === 1) acts.birdie(a, 'b30'); else if (level === 2) acts.eagle(a, 'b30'); else if (level >= 3) { confetti(); tag(level === 3 ? 'Hole in one!' : 'Albatross!', a.x, a.y, level === 3 ? 'gold' : 'blue', 'b30', 2400); } else if (over > 0) acts.booger(a, 'b30', over); }
+  function simple(level, over, el, info) { if (!el) return; const b = el.getBoundingClientRect(), a = { x: b.left + b.width / 2, y: clamp(b.top + b.height / 2, 120, innerHeight - 140), kind: 'score' };
+    if (level === 1) acts.birdie(a, 'b30'); else if (level === 2) acts.eagle(a, 'b30'); else if (level === 3) acts.ace(a, 'b30', info || { hole: '' }); else if (level >= 4) acts.albatross(a, 'b30'); else if (over > 0) acts.booger(a, 'b30', over); }
   // the demo sheet's "show a celebration"
   function demo(kind) { const row = $('.lbx .lbr') || $('.ent-pts'), b = row ? row.getBoundingClientRect() : null, a = b ? { x: b.left + b.width / 2, y: clamp(b.top + b.height / 2, 140, innerHeight - 160), kind: $('.ent-pts') ? 'score' : 'row', l: b.left, r: b.right } : { x: innerWidth / 2, y: innerHeight * .45, kind: 'score' };
     if (kind === 'confetti') return confetti(); if (kind === 'trio') return acts.birdie(a, 'demo', true); if (kind === 'booger') return acts.booger({ ...a, kind: 'score' }, 'demo', 2);
     if (kind === 'ace') return acts.ace(a, 'demo', { team: 'Dana & Marco', who: 'Marco', hole: 6, par: 3 }); acts[kind](a, 'demo'); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) sweep(); });
-  function sweep() { const f = fx(); if (f) f.innerHTML = ''; }
-  return { sweep, confetti, tag, sparks, anchor, play, simple, demo, reset() { seen.clear(); runs.clear(); doneCards.clear(); const r = Store.result(); roundDone = r.complete; r.teams.forEach(t => { if (t.finished) doneCards.add(t.id); }); }, mark(r) { roundDone = r.complete; } };
+  function sweep() { const f = fx(); if (f) f.innerHTML = ''; pets.clear(); }
+  const drop = key => $$(`#fx [data-for="${CSS.escape(String(key))}"]`).forEach(el => el.remove());
+  return { sweep, drop, confetti, tag, sparks, anchor, play, simple, demo, reset() { seen.clear(); runs.clear(); doneCards.clear(); const r = Store.result(); roundDone = r.complete; r.teams.forEach(t => { if (t.finished) doneCards.add(t.id); }); }, mark(r) { roundDone = r.complete; } };
 })();
 App.act('ace-who', el => { const sc = Store.s.scores[el.dataset.t]; if (sc) { sc[el.dataset.h + 'w'] = +el.dataset.w; Store.save(); } const l = $('[data-aceline]'); if (l) l.innerHTML = `<b>${esc(el.dataset.n)}</b> · ${esc((Store.team(el.dataset.t) || {}).name || '')} · Hole ${el.dataset.h}`; el.closest('.fxp').remove(); });
 
