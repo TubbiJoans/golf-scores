@@ -194,6 +194,13 @@ textarea.input{height:auto;padding:12px 14px;line-height:1.45;resize:none}
 /* ---- moving between screens ---- */
 /* a screen change (App.swap): each screen is its own layer, so fading it out needs no drawing and starts at once */
 .screen{will-change:transform}
+/* the Live pill over the screens (App.pillAt): it stays while they change, gliding with the picture where its slot moves. Its header
+   keeps an unseen copy (.netslot) for its place. Frosted even mid-change: unlike the screens' glass it is never inside a fading screen */
+#netbar{position:absolute;left:0;right:0;top:0;height:0;z-index:2;pointer-events:none}
+#netbar .netpill{position:absolute;right:0;top:0;white-space:nowrap;transform:translate(calc(0px - var(--px,0px)),var(--py,0px));transition:transform .46s cubic-bezier(.33,1,.68,1)}
+#netbar.now .netpill{transition:none}
+.netslot{visibility:hidden}
+.vt-on #netbar .gpill{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -307,11 +314,14 @@ table.sc{border-collapse:collapse;width:100%;font:600 13px var(--sans)}
 .shots i{width:7px;height:7px;border-radius:50%;background:var(--green)}.shots i.back{background:transparent;box-shadow:inset 0 0 0 1.5px var(--red)}.shots i:last-of-type{margin-right:3px}
 .ent-pts{text-align:right;display:flex;align-items:baseline;gap:4px;white-space:nowrap}.ent-pts b{font-size:40px;line-height:.9}.ent-pts small{font:600 12px var(--sans);color:var(--ink3)}
 .ent.nc .ent-n{color:var(--ink2)}
-.pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.pb{position:relative;height:58px;border-radius:16px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;font:700 21px var(--sans);color:var(--ink);transition:transform .12s var(--ease),background .2s}
+.pad{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.pb{position:relative;min-width:0;height:62px;border-radius:15px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 21px var(--sans);color:var(--ink);transition:transform .12s var(--ease),background .2s}
 .pb:active{transform:scale(.93)}
 .pb b{position:relative;font-variant-numeric:tabular-nums}
-.pb .mk-ring{position:absolute;inset:0;margin:auto;width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.6;opacity:.5}
+.pb .pn{position:relative;display:grid;place-items:center;width:36px;max-width:100%;height:36px}.pb b.n2{font-size:15px;letter-spacing:-.03em}
+.pb small{font:600 9px/1 var(--sans);letter-spacing:-.01em;white-space:nowrap}.pb:not(.on) small{color:var(--ink2)}
+.pb small.long{font-size:7px;font-size:min(9px,22cqw)}.pad .pb{container-type:inline-size}
+.pb .mk-ring{position:absolute;inset:0;margin:auto;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;opacity:.5}
 .pb.r-2{color:var(--gold)}.pb.r-1{color:var(--red)}.pb.r1,.pb.r2{color:var(--ink2)}.pb.more{color:var(--ink3)}
 .pb.on{background:var(--ink);color:var(--paper);box-shadow:none}.pb.on .mk-ring{opacity:1}
 .pb.r-1.on{background:var(--red);color:#fff}.pb.r-2.on{background:var(--gold-fill);color:var(--on-gold)}
@@ -460,7 +470,7 @@ button.gpill{position:relative;height:36px}button.gpill::after{content:"";positi
 .scene-sub{text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.35)}
 
 /* ---- the live pill (local and cloud mode): Connecting, Live, Saving, Offline ---- */
-.netpill i{width:8px;height:8px;border-radius:50%;background:#cfd8d3;flex:none}
+.netpill i,.netslot i{width:8px;height:8px;border-radius:50%;background:#cfd8d3;flex:none}
 .netpill[data-st=live] i{background:#4ade80;animation:netblink 1.6s ease-in-out infinite}@keyframes netblink{50%{opacity:.35}}
 .netpill[data-st=sync] i{background:#60a5fa}
 .netpill[data-st=off] i{background:#f5b942}
@@ -510,7 +520,7 @@ details.acct summary{cursor:pointer;display:flex;gap:8px;align-items:center;min-
 };</script>
 </head>
 <body>
-<div id="app"><div id="sky" aria-hidden="true"></div><div id="view"></div></div>
+<div id="app"><div id="sky" aria-hidden="true"></div><div id="netbar"></div><div id="view"></div></div>
 <div id="dock"></div>
 <div id="fx" aria-hidden="true"></div>
 <div id="toasts" role="status" aria-live="polite"></div>
@@ -3034,7 +3044,7 @@ const Store = (() => {
     s.archivedAs = s.round.arch && s.round.arch.k === Live.pairKey(enc.pairs) ? s.round.arch.id : null; cache = null;
   }
   const handlers = {
-    net(st, msg) { L.net = st; L.netMsg = msg || ''; const el = $('.netpill'); if (el) { el.dataset.st = st; el.lastChild.textContent = netText(); }
+    net(st, msg) { L.net = st; L.netMsg = msg || ''; document.querySelectorAll('.netpill, .netslot').forEach(el => { el.dataset.st = st; el.lastChild.textContent = netText(); });
       if (msg && msg !== L.netShown) { L.netShown = msg; toast(esc(msg), { icon: 'info', ms: 5000 }); } },   // "Could not connect…", "Cannot load the round: …" (live)
     roster(doc, o) { L.raw = Live.rosterList(doc); L.rosterSrv = !!(o && o.server); L.rosterVer++;
       s.club.players = Live.playersFrom(L.raw); L.sh.players = canon(Live.playersTo(s.club.players)); setRound(); later(); },
@@ -3468,9 +3478,10 @@ const App = {
   draw(o = {}) {
     const { name, params } = this.cur, s = this.screens[name](params || {}), sc = s.scene || {}, size = sc.size || 'low';
     const left = sc.left === undefined ? (name === 'home' ? '' : `<button class="gbtn" data-act="back" aria-label="Back">${Art.icon('back')}</button>`) : sc.left;
-    // the live pill on every screen (local and cloud), as the live app's header
-    const pill = Store.live && !/netpill/.test(sc.right || '') ? `<span class="gpill netpill" data-st="${Store.net}" role="status"><i></i>${Store.netText()}</span>` : '';
-    const head = `<div class="scene-top">${left}<div class="scene-grow">${sc.top || ''}</div>${pill}${sc.right || ''}</div>
+    // the live pill on every screen (local and cloud), as the live app's header: the header keeps its place (an unseen copy, .netslot)
+    // and the pill itself sits over the screens in #netbar, so it stays put while they change (App.pillAt)
+    const slot = Store.live ? `<span class="gpill netslot" aria-hidden="true"><i></i>${Store.netText()}</span>` : '';
+    const head = `<div class="scene-top">${left}<div class="scene-grow">${sc.top || ''}</div>${slot}${sc.right || ''}</div>
         ${sc.title ? `<div class="scene-h">${sc.kicker ? `<div class="scene-kicker">${sc.kicker}</div>` : ''}<h1 class="scene-title">${sc.title}</h1>${sc.sub ? `<div class="scene-sub">${sc.sub}</div>` : ''}</div>` : ''}
         ${sc.extra || ''}`;
     const body = s.body || '', dock = s.dock || '', v = $('#view'), was = this.drawn, el = v.firstElementChild;
@@ -3483,6 +3494,7 @@ const App = {
     } else v.innerHTML = `<section class="screen screen--${size}" data-screen="${name}"><header class="scene scene--${size}">${head}</header><main class="sheet">${body}</main></section>`;
     this.drawn = { name, size, head, body, dock, el: v.firstElementChild };
     this.sky(sc.p ?? Store.progress(), v.firstElementChild, size);
+    this.pillAt();
     if (!(o.live && was && was.dock === dock)) { const d = $('#dock'), had = d.innerHTML.trim() !== '';
       d.innerHTML = dock ? `<div class="dock-in ${had ? '' : 'dock-rise'}">${dock}</div>` : ''; }
     $('#app').classList.toggle('has-dock', !!dock);
@@ -3503,6 +3515,26 @@ const App = {
     if (art.style.getPropertyValue('--p') !== String(p)) art.style.setProperty('--p', p);
   },
   skyTo(y) { const art = $('#sky .sky-art'); if (art && art.style.getPropertyValue('--sky-y') !== y) art.style.setProperty('--sky-y', y); },
+
+  // the Live pill (the creator, 7 Dec: "fixed in place"): one pill over the screens, at this screen's slot in its header. Where the
+  // slot moves (the menu's header has no Back button; the board's Rules button), the pill glides there with the screen's rise.
+  pillAt() {
+    const bar = $('#netbar'), slot = $('#view .netslot'); if (!bar) return;
+    if (!slot) { if (bar.firstChild) bar.innerHTML = ''; this.pillXY = null; return; }
+    if (!bar.firstChild) bar.innerHTML = `<span class="gpill netpill" data-st="${Store.net}" role="status"><i></i>${Store.netText()}</span>`;
+    if (this.sw && !this.sw.shown && this.pillXY) { this.sw.pill = true; return; }   // in a change, measured as it rises (App.swap): measuring here laid the new screen out twice
+    const a = $('#app').getBoundingClientRect(), r = slot.getBoundingClientRect();
+    let dx = 0, dy = 0; try { const m = getComputedStyle(slot.closest('.screen')).transform; if (m && m !== 'none') { const M = new DOMMatrixReadOnly(m); dx = M.e; dy = M.f; } } catch { }   // a screen still rising: where it will rest
+    const xy = [Math.round(a.right - (r.right - dx)), Math.round(r.top - dy - a.top)];   // from the right edge: a turned phone never leaves it past the edge (Chrome zoomed out to fit it)
+    this.pillTo(xy, !this.pillXY);
+  },
+  pillTo(xy, now) {
+    const bar = $('#netbar'), p = bar && bar.firstElementChild; if (!p || !xy) return;
+    if (this.pillXY && this.pillXY[0] === xy[0] && this.pillXY[1] === xy[1] && !now) return;
+    this.pillXY = xy; if (now) bar.classList.add('now');
+    p.style.setProperty('--px', xy[0] + 'px'); p.style.setProperty('--py', xy[1] + 'px');
+    if (now) { void p.offsetWidth; bar.classList.remove('now'); }   // in place at once: its first showing, a turned phone
+  },
 
   // nav: 'in' deeper, 'out' back, 'next' / 'prev' sideways (hole to hole), 'none' redraw in place.
   // A screen change, made for slow phones (the creator, 7 Dec: "smooth like butter"). The old screen fades out at once: it is always
@@ -3540,6 +3572,7 @@ const App = {
       for (const el of [v.firstElementChild, $('#dock .dock-in')]) if (el) el.style.opacity = '';
       tap(true);
       if (s.skyY != null) this.skyTo(s.skyY);
+      if (s.pill) { s.pill = null; this.pillAt(); }
       if (this.vtn === k) root.classList.remove('vt-on');
       done();
     };
@@ -3548,6 +3581,7 @@ const App = {
       const nw = v.firstElementChild, nd = $('#dock .dock-in'), E = 'cubic-bezier(.16,1,.3,1)';
       const FROM = { in: 'translateY(18px)', out: 'translateY(-8px)', next: 'translateX(36px)', prev: 'translateX(-36px)' };
       if (s.skyY != null) { this.skyTo(s.skyY); s.skyY = null; }
+      if (s.pill) { s.pill = null; this.pillAt(); }   // laid out by now, and not moved yet: where the slot will rest
       // the fade and the move each get their own curve: under one fast-out curve the fade was over in two frames (a pop)
       const rise = (el, from, ms) => { el.style.opacity = ''; s.anims.push(el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.3,0,.3,1)' }), el.animate([{ transform: from }, { transform: 'none' }], { duration: ms, easing: E })); };
       if (nw) rise(nw, FROM[s.nav] || FROM.in, 380);
@@ -3631,6 +3665,7 @@ const App = {
     document.addEventListener('change', e => { const a = e.target.closest('[data-ch]'); if (a) { const f = this.acts[a.dataset.ch]; if (f) f(a, e); } });
     window.addEventListener('popstate', e => this.onPop(e));
     addEventListener('pointerup', () => Gate.tap(), { capture: true, passive: true });   // before the tap's click
+    addEventListener('resize', () => { if (this.pillXY) { this.pillXY = null; if (this.sw) this.sw.pill = null; this.pillAt(); } });   // a turned phone: the pill straight to its slot
     const up =() => { this.touching = false; this.moved = this.touchEnd = Date.now(); };
     addEventListener('touchstart', e => { this.touching = true; this.touchAt = Date.now();
       const t = e.target, f = () => { up(); t.removeEventListener('touchend', f); t.removeEventListener('touchcancel', f); };   // a redraw can take the touched element away: its touchend never reaches the window
@@ -3822,7 +3857,7 @@ App.screen('home', () => {
   const tile = (go, icon, title, sub, right = '') => `<button class="row tile tile--${go}" data-go="${go}"><span class="tile-ic">${Art.icon(icon)}</span><span class="row-main"><span class="row-t">${title}</span><span class="row-s">${sub}</span></span>${right}${Art.icon('next', 'sm faint')}</button>`;
   return {
     scene: { size: 'tall', kicker: longDate(d), title: 'Friday <i>Golf</i>', sub: esc(s.round.course), plain: 'Golf Scores',
-      right: Store.live ? `<span class="gpill netpill" data-st="${Store.net}" role="status"><i></i>${Store.netText()}</span>` : `<button class="gpill" data-act="demo">${Art.icon('bolt', 'sm')} Demo</button>` },
+      right: Store.live ? '' : `<button class="gpill" data-act="demo">${Art.icon('bolt', 'sm')} Demo</button>` },   // live: the pill (App.draw)
     body: `
       ${myLive ? `<button class="resume" data-go="b30play" data-p='${esc(JSON.stringify({ id: myLive.id }))}'><span class="label">Break 30 · in play</span><b>${esc(myLive.a.name)} &amp; ${esc(myLive.b.name)}</b>${Art.icon('next', 'sm')}</button>` : ''}
       ${roundCard}
@@ -3987,10 +4022,21 @@ const Score = { hole: null, more: new Set(), team: null,
   dir(t, from, to) { return t.order.indexOf(to) >= t.order.indexOf(from) ? 'next' : 'prev'; },
 };
 
+// The pad's six numbers: 1 to 6 on a par 3 or 4, 2 to 7 on a par 5. The rest sit behind "…" (padMore: a 1 on a par 5, and the four above).
+const padLo = par => par >= 5 ? par - 3 : 1;
+const padVals = par => [0, 1, 2, 3, 4, 5].map(i => padLo(par) + i);
+const padMore = par => { const lo = padLo(par); return [...Array(lo - 1).keys()].map(i => i + 1).concat([6, 7, 8, 9].map(i => lo + i)); };
+// the name under each number
+const padWord = (v, par) => { const d = v - par; return v === 1 ? 'Ace' : d <= -3 ? 'Albatross' : d === -2 ? 'Eagle' : d === -1 ? 'Birdie' : d === 0 ? 'Par' : d === 1 ? 'Bogey' : d === 2 ? 'Double' : d === 3 ? 'Triple' : '+' + d; };
+// the name, made smaller when it is long (Albatross) so it fits the narrowest button
+const padName = w => `<small aria-hidden="true"${w.length > 6 ? ' class="long"' : ''}>${w}</small>`;
+// one number: its mark (rings under par, boxes over, as on a paper card), the number and its name
+const padKey = (v, par, on, attrs) => `<button class="pb r${clamp(v - par, -2, 2)}${v === 1 ? ' ace' : ''}${on ? ' on' : ''}" ${attrs} data-v="${v}" aria-label="${v}, ${Engine.word(v, par)}" aria-pressed="${!!on}"><span class="pn">${Art.mark(v === 1 ? -2 : v - par)}<b${v > 9 ? ' class="n2"' : ''}>${v}</b></span>${padName(padWord(v, par))}</button>`;
+
 function padButtons(e, par) {
-  const vals = [par - 2, par - 1, par, par + 1, par + 2].filter(v => v >= 1), on = e.gross, off = on != null && !vals.includes(on);
-  return `<div class="pad">${vals.map(v => `<button class="pb r${clamp(v - par, -2, 2)} ${v === 1 ? 'ace' : ''} ${on === v ? 'on' : ''}" data-act="sc" data-k="${esc(e.key)}" data-v="${v}" aria-label="${v}, ${Engine.word(v, par)}" aria-pressed="${on === v}">${Art.mark(v === 1 ? -2 : v - par)}<b>${v}</b></button>`).join('')}
-    <button class="pb more ${off ? 'on' : ''}" data-act="sc-more" data-k="${esc(e.key)}" aria-label="Other score">${off ? `<b>${on === 0 ? 'P' : on}</b>` : Art.icon('more')}</button></div>
+  const vals = padVals(par), on = e.gross, off = on != null && !vals.includes(on);
+  return `<div class="pad">${vals.map(v => padKey(v, par, on === v, `data-act="sc" data-k="${esc(e.key)}"`)).join('')}
+    <button class="pb more ${off ? 'on' : ''}" data-act="sc-more" data-k="${esc(e.key)}" aria-label="${off ? (on === 0 ? 'Picked up' : on + ', ' + Engine.word(on, par)) + '. Other score' : 'Other score'}">${off ? `<span class="pn"><b>${on === 0 ? 'P' : on}</b></span>${on > 0 ? padName(padWord(on, par)) : ''}` : Art.icon('more')}</button></div>
     ${Score.more.has(e.key) || off ? `<div class="pad2"><button class="ibtn" data-act="sc-step" data-k="${esc(e.key)}" data-d="-1" aria-label="One less">${Art.icon('minus')}</button><output class="serif num">${on == null ? '–' : on === 0 ? 'P/U' : on}</output><button class="ibtn" data-act="sc-step" data-k="${esc(e.key)}" data-d="1" aria-label="One more">${Art.icon('plus')}</button>
       <button class="chip" data-act="sc" data-k="${esc(e.key)}" data-v="0">Pick up</button>${on != null ? `<button class="chip" data-act="sc-clear" data-k="${esc(e.key)}">Clear</button>` : ''}</div>` : ''}`;
 }
@@ -4707,16 +4753,19 @@ App.act('fin-clear', el => { if (!suWriteOk()) return; if (!armed(el, 'Tap again
 const Pad = { st: null,
   // o.labels: the real hole numbers (a back nine is 10-18; twice round is 1-9 twice); any number of holes
   open(o) { this.st = { s: (o.s || Array((o.pars || Seed.PAR).length).fill(null)).slice(), i: 0, pars: o.pars || Seed.PAR, labels: o.labels || null, max: o.max || null, more: false, on: o.onChange || (() => { }) }; const e = this.st.s.findIndex(v => v == null); this.st.i = e < 0 ? 0 : e; return this.html(); },
-  html() { const p = this.st, par = p.pars[p.i], vals = [par - 2, par - 1, par, par + 1, par + 2].filter(v => v >= 1), cur = p.s[p.i];
+  html() { const p = this.st, par = p.pars[p.i], vals = padVals(par), cur = p.s[p.i];
     return `<div class="cpad" id="cpad"><div class="cp-strip">${p.s.map((v, i) => `<button class="${i === p.i ? 'on' : ''} ${v != null ? 'd r' + (v === 0 ? 'p' : clamp(v - p.pars[i], -2, 2)) : ''}" data-act="cp-go" data-i="${i}" aria-label="Hole ${p.labels ? p.labels[i] : i + 1}"><small>${p.labels ? p.labels[i] : i + 1}</small><b class="num">${v == null ? '' : v === 0 ? 'P' : v}</b></button>`).join('')}</div>
       <div class="cp-now"><b class="serif">Hole ${p.labels ? p.labels[p.i] : p.i + 1}</b><span>Par ${par}${p.max ? ' · max ' + p.max[p.i] : ''}</span><em class="num">${sum(p.s.map(v => v || 0)) || ''}</em></div>
-      <div class="pad">${vals.map(v => `<button class="pb r${clamp(v - par, -2, 2)} ${cur === v ? 'on' : ''}" data-act="cp-v" data-v="${v}">${Art.mark(v - par)}<b>${v}</b></button>`).join('')}<button class="pb more ${p.more ? 'on' : ''}" data-act="cp-more" aria-label="Other score">${Art.icon('more')}</button></div>
-      ${p.more ? `<div class="pad">${Array.from({ length: Math.max(0, par - 3) }, (_, k) => k + 1).map(v => `<button class="pb r-2 ${cur === v ? 'on' : ''}" data-act="cp-v" data-v="${v}"><b>${v}</b></button>`).join('')}${[par + 3, par + 4, par + 5, par + 6].map(v => `<button class="pb r2 ${cur === v ? 'on' : ''}" data-act="cp-v" data-v="${v}"><b>${v}</b></button>`).join('')}<button class="pb ${cur === 0 ? 'on' : ''}" data-act="cp-v" data-v="0"><b>P</b></button>${cur != null ? `<button class="pb" data-act="cp-clr" aria-label="Clear this hole"><b>–</b></button>` : ''}</div>` : ''}</div>`; },   // more: a hole in one on a par 4 or 5, high scores, picked up, clear
+      <div class="pad">${vals.map(v => padKey(v, par, cur === v, 'data-act="cp-v"')).join('')}<button class="pb more ${p.more ? 'on' : ''}" data-act="cp-more" aria-label="Other score">${Art.icon('more')}</button></div>
+      ${p.more ? `<div class="pad">${padMore(par).map(v => padKey(v, par, cur === v, 'data-act="cp-v"')).join('')}<button class="pb ${cur === 0 ? 'on' : ''}" data-act="cp-v" data-v="0"><b>P</b></button>${cur != null ? `<button class="pb" data-act="cp-clr" aria-label="Clear this hole"><b>–</b></button>` : ''}</div>
+        <div class="pad2"><button class="ibtn" data-act="cp-step" data-d="-1" aria-label="One less">${Art.icon('minus')}</button><output class="serif num">${cur == null ? '–' : cur === 0 ? 'P' : cur}</output><button class="ibtn" data-act="cp-step" data-d="1" aria-label="One more">${Art.icon('plus')}</button></div>` : ''}</div>`; },   // more: a hole in one on a par 5, high scores (the stepper goes on to 15, as in live scoring), picked up, clear
   draw() { const el = $('#cpad'); if (el) el.outerHTML = this.html(); this.st.on(this.st.s); },
   full() { return this.st && this.st.s.every(v => v != null); },
 };
 App.act('cp-go', el => { Pad.st.i = +el.dataset.i; Pad.st.more = false; Pad.draw(); });
 App.act('cp-more', () => { Pad.st.more = !Pad.st.more; Pad.draw(); });
+// the stepper stays on the hole (a number tap moves on): one more or one less, as on the live pad
+App.act('cp-step', el => { const p = Pad.st; p.s[p.i] = Engine.step(p.s[p.i], p.pars[p.i], +el.dataset.d); Pad.draw(); });
 App.act('cp-clr', () => { const p = Pad.st; p.s[p.i] = null; p.more = false; Pad.draw(); });
 App.act('cp-v', el => { const p = Pad.st; p.s[p.i] = +el.dataset.v; p.more = false; const nx = p.s.findIndex((v, i) => v == null && i > p.i); p.i = nx >= 0 ? nx : (p.s.findIndex(v => v == null) >= 0 ? p.s.findIndex(v => v == null) : Math.min(p.s.length - 1, p.i + 1)); Pad.draw(); });
 const playerOptions = (sel, skip) => Store.s.club.players.slice().sort((a, b) => a.first.localeCompare(b.first)).filter(p => p.id !== skip).map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.first)} ${esc(p.last)} · ${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</option>`).join('');
@@ -4851,7 +4900,7 @@ App.screen('b30play', params => {
       <div class="hstrip">${a.s.map((x, i) => `<button class="${i + 1 === n ? 'on' : ''} ${x ? 'd' : ''}" data-act="b30-hole" data-n="${i + 1}">${i + 1}</button>`).join('')}</div>` },
     body: `<div class="sc-top"><span class="chip team-chip">${Art.icon('target', 'sm')} ${esc(stand)}</span></div>
       <div class="ents"><div class="ent" data-e="h${n}"><div class="ent-h"><div><b class="ent-n">Team score</b><span class="shots">one score for the pair</span></div><div class="ent-pts"><b class="serif num">${total || '–'}</b><small>total</small></div></div>
-        ${mine ? padButtons(e, par).replace(/data-act="sc"/g, 'data-act="b30-sc"').replace(/data-act="sc-more"/g, 'data-act="b30-more"').replace(/<div class="pad2">[\s\S]*$/, '') + (B30.more ? `<div class="pad">${[par + 3, par + 4, par + 5, par + 6].map(x => `<button class="pb r2 ${v === x ? 'on' : ''}" data-act="b30-sc" data-k="h${n}" data-v="${x}"><b>${x}</b></button>`).join('')}</div>` : '') : `<p class="hint">${a.state === 'live' ? esc(by ? by.first : 'Their partner') + ' is scoring.' : 'Posted.'} ${v ? 'Hole ' + n + ': ' + v : ''}</p>`}</div></div>
+        ${mine ? padButtons(e, par).replace(/data-act="sc"/g, 'data-act="b30-sc"').replace(/data-act="sc-more"/g, 'data-act="b30-more"').replace(/<div class="pad2">[\s\S]*$/, '') + (B30.more ? `<div class="pad">${padMore(par).map(x => padKey(x, par, v === x, `data-act="b30-sc" data-k="h${n}"`)).join('')}</div>` : '') : `<p class="hint">${a.state === 'live' ? esc(by ? by.first : 'Their partner') + ' is scoring.' : 'Posted.'} ${v ? 'Hole ' + n + ': ' + v : ''}</p>`}</div></div>
       ${a.state === 'posted' ? `<div class="fin ${total < a.number ? 'gold' : ''}"><span class="label">${total < a.number ? 'Broken!' : 'Posted'}</span><b class="serif num">${total}</b><p>against Break ${a.number} · ${total < a.number ? (a.number - total) + ' under' : total === a.number ? 'level, not broken' : (total - a.number) + ' over'}</p></div>` : ''}
       ${mine ? `<button class="linkbtn" data-act="b30-stop" data-id="${esc(a.id)}">Stop this attempt</button>` : ''}`,
     dock: a.state !== 'live' ? `<button class="btn" data-go="b30" data-nav="out">See the Break 30 table</button>` : !mine ? '' : !left ? `<button class="btn btn--gold" data-act="b30-post" data-id="${esc(a.id)}">Finish and post the card</button>` : v && n < 9 ? `<button class="btn" data-act="b30-hole" data-n="${n + 1}">Next hole · ${n + 1} ${Art.icon('next')}</button>` : '' };
