@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-i2t3rdcFzkffkFQmm/56cdpIPDsac3UBHc10A5evaGI=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-3Ku8v39txxvRGYQZ9ZEWxcKi1qqwC8bUPVZO8R0MkiE=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -714,6 +714,11 @@ const Engine = (() => {
       rules: ['Net albatross +8, eagle +5, birdie +2, par 0.', 'Net bogey −1. A double bogey or worse, or a pick-up, −3.', 'The team total is the players’ points added up.'],
       sizes: [2, 3], entry: 'each', count: 'all', kind: 'mstab', mixable: false, board: 'players-first', each: { 2: 95, 3: 95 },
       allow: { 2: al('95% each', R), 3: al('95% each', R) } },
+    // (7 Dec 2026, the creator: "the points you get are times together with your partner") a hole counts once every score is in
+    { id: 'mult', name: 'Multiplier Stableford', short: 'Multiplier', how: 'Partners’ Stableford points are multiplied on each hole.',
+      rules: ['Stableford points for every player.', 'On each hole the partners’ points are multiplied: 2 × 2 = 4, but 3 × 0 = 0.', 'A team of three multiplies its best two.'],
+      sizes: [2, 3], entry: 'each', count: 'mult', kind: 'pts', mixable: false, board: 'teams-first', each: { 2: 95, 3: 95 },
+      allow: { 2: al('95% each', O), 3: al('95% each', O) } },
     { id: 'parbogey', name: 'Par / Bogey', short: 'Par / Bogey', how: 'Match play against the course.',
       rules: ['The team’s best net score plays the par on each hole.', 'Beat par to win the hole, match it to halve, miss it to lose.', 'The result is holes up or down on the course.'],
       sizes: [2, 3], entry: 'each', count: 'best1', kind: 'parbogey', mixable: false, board: 'teams', each: { 2: 90, 3: 80 },
@@ -1104,14 +1109,16 @@ const Engine = (() => {
             }
           } else if (fd.count === 'best1') {
             if (inn.length) { let b = inn[0]; inn.forEach(e => { if (e.pts > b.pts) b = e; }); inn.forEach(e => { e.counts = e === b; }); }
-          } else if (fd.count === 'best2') {
+          } else if (fd.count === 'best2' || fd.count === 'mult') {   // Multiplier: a team of three multiplies its best two
             if (inn.length > 2) {
               const pu = e => e.gross === 0 ? 99 : e.gross;
               const srt = inn.slice().sort((a, b) => b.pts - a.pts || pu(a) - pu(b));
               inn.forEach(e => { e.counts = e === srt[0] || e === srt[1]; });
             }
           }
-          if (inn.length) h.total = sum(inn.filter(e => e.counts).map(e => e.pts));
+          if (fd.count === 'mult') {   // the counted points multiplied, once every score on the hole is in
+            if (all) { const c = inn.filter(e => e.counts).map(e => e.pts); h.total = c.reduce((x, y) => x * y, 1); h.note = c.join(' × ') + ' = ' + h.total + (h.total === 1 ? ' pt' : ' pts'); }
+          } else if (inn.length) h.total = sum(inn.filter(e => e.counts).map(e => e.pts));
         } else if (fd.kind === 'parbogey' && all) {
           const b = bestNet(entries);
           h.total = b == null ? -1 : b < p ? 1 : b === p ? 0 : -1;
@@ -1317,7 +1324,7 @@ const Engine = (() => {
         H.forEach((h, i) => {
           if (h.done) { p += h.total || 0; return; }
           const j = Math.floor(i / 3), dn = H.slice(j * 3, j * 3 + 3).filter(x => x.done), cnt = fds[h.seg].count;
-          p += dn.length ? sum(dn.map(x => x.total)) / dn.length : ((cnt === 'all' || cnt === 'best2') ? 4 : 2);
+          p += dn.length ? sum(dn.map(x => x.total)) / dn.length : ((cnt === 'all' || cnt === 'best2' || cnt === 'mult') ? 4 : 2);
         });
         t.proj = rnd(p);
       }
@@ -1388,7 +1395,7 @@ const Engine = (() => {
       if (fd0.id === 'stab' || fd0.id === 'mstab') {
         const w = top(sorted);
         if (w.length) second = { label: w.some(t => t.ps.length >= 3) ? 'Top team' : 'Top pair', names: w.map(t => t.name), display: w[0].display + ' pts', tied: w.length > 1 };
-      } else if (['bb', 'shamble', 'sh4', 'b1of4', 'b2of4'].indexOf(fd0.id) >= 0 && players) {
+      } else if (['bb', 'shamble', 'sh4', 'b1of4', 'b2of4', 'mult'].indexOf(fd0.id) >= 0 && players) {
         const w = top(players);
         if (w.length) second = { label: 'Top individual', names: w.map(p => p.name), display: w[0].display + ' pts', tied: w.length > 1 };
       }
@@ -2545,7 +2552,7 @@ const Seed = (() => {
 const Live = (() => {
   const DEF = { title: 'Friday Golf', course: 'Jebel Sifah · Front 9', par: [4, 4, 5, 4, 5, 3, 4, 3, 4], si: [13, 1, 5, 15, 9, 11, 3, 17, 7] };
   const APART = [['gerry', 'frans']];          // as the live app (index.html:1239): never in one team or on one tee
-  const APPV = 9;                               // 9 = team holds name the login (7 Dec 2026), 8 = the redesign, 7 = the old app: an organiser's phone writing it tells older phones to update
+  const APPV = 10;                              // 10 = Multiplier Stableford (an older build reads it as Pairs 3-3-3), 9 = team holds name the login (7 Dec 2026), 8 = the redesign, 7 = the old app: an organiser's phone writing it tells older phones to update
   const SCORER = 'scorer', ADMIN = 'admin';     // the two shared logins, by username
   const SLOTS = 'abcde';
 
@@ -3052,7 +3059,7 @@ const Store = (() => {
       s.club.players = Live.playersFrom(L.raw); L.sh.players = canon(Live.playersTo(s.club.players)); setRound(); later(); },
     organisers(doc) { s.club.organisers = Live.organisersFrom(doc); L.sh.orgs = canon(Live.organisersTo(s.club.organisers).emails); later(); },
     // rounds/format.appv: a newer app in use shows "The app has been updated" here; an older number is raised by an organiser's phone
-    // (the live app's needUpdate / appvUp). Live.APPV: 9 since team holds name the login (7 Dec; the rules then refuse an older app's holds), 8 the redesign, 7 the old app.
+    // (the live app's needUpdate / appvUp). Live.APPV: 10 since Multiplier Stableford (7 Dec; an older build reads it as Pairs 3-3-3), 9 team holds name the login (7 Dec; the rules then refuse an older app's holds), 8 the redesign, 7 the old app.
     format(doc) { L.fmtDoc = doc; const v = (doc && +doc.appv) || 0;
       if (typeof Shell !== 'undefined') Shell.needUpdate(v > Live.APPV);
       if (doc && v < Live.APPV && MODE === 'cloud' && api.me().org) run(db.mergeFormat({ appv: Live.APPV })); if (!Live.fmtOK(L.roundDoc && L.roundDoc.fmt)) { setRound(); later(); } },
@@ -4080,7 +4087,7 @@ App.screen('score', () => {
   const t = Store.team(mine);
   if (s.claims[mine] !== Store.holder()) Store.claim(mine);
   if (Score.team !== mine || Score.hole == null) { Score.team = mine; Score.hole = t.next || t.start; Score.more.clear(); }
-  const n = Score.hole, h = t.holes[n - 1], f = Engine.format(h.f) || {}, seg = t.thirds[h.seg] || {};
+  const n = Score.hole, h = t.holes[n - 1], f = Engine.format(h.f) || {}, seg = t.thirds[Math.floor((n - 1) / 3)] || {};   // the hole's own third (h.seg is the format's part: 0 on every hole of a one-format round)
   const nx = Score.fin(r, h) ? Score.nextOpen(r, t, n) : null, pos = t.started ? ordinal(t.place) : '';
   const group = r.wolf && r.wolf.byGroup.find(g => g.players.some(p => p.team === mine)), wh = group && group.holes.find(x => x.n === n);
   const gFirst = Engine.groups(s.round).find(g => g.teams.includes(mine)), gKey = gFirst ? gFirst.teams[0] : mine;
@@ -4103,7 +4110,7 @@ App.screen('score', () => {
     : nx ? `<button class="btn" data-act="hole" data-n="${nx}">Next hole · ${nx} ${Art.icon('next')}</button>` : '';
   if (t.finished) setTimeout(() => { Score.finSeen = mine; }, 0); else if (Score.finSeen === mine) Score.finSeen = null;
   return {
-    scene: { size: 'mid', plain: 'Hole ' + n, top: '', extra: `<div class="hole-head"><div><div class="scene-kicker">${esc(seg.label || f.short || '')}${t.players.length === 3 && f.count === 'all' && s.round.three !== 'all' && ['pts', 'mstab', 'stroke'].includes(f.kind) ? ' · best 2 of 3' : ''}</div>
+    scene: { size: 'mid', plain: 'Hole ' + n, top: '', extra: `<div class="hole-head"><div><div class="scene-kicker">${esc(seg.label || f.short || '')}${t.players.length === 3 && ((f.count === 'all' && s.round.three !== 'all' && ['pts', 'mstab', 'stroke'].includes(f.kind)) || f.count === 'mult') ? ' · best 2 of 3' : ''}</div>
         <div class="hole-n serif"><small>Hole</small><b>${n}</b></div><div class="scene-sub">Par ${h.par} · Index ${h.si}</div></div></div>
       <div class="hstrip" role="tablist" aria-label="Holes">${t.order.map(k => `<button class="${k === n ? 'on' : ''} ${Score.fin(r, t.holes[k - 1]) ? 'd' : ''}" data-act="hole" data-n="${k}" role="tab" aria-selected="${k === n}">${k}</button>`).join('')}</div>` },
     body, dock,
@@ -4190,7 +4197,8 @@ App.screen('results', params => {
   const rows = (list, isP) => list.map(x => `<div class="row res" data-act="res-card" data-team="${esc(isP ? x.team : x.id)}" ${past ? `data-past="${esc(past.id)}"` : ''} role="button" tabindex="0"><span>${x.started ? medal(x.place, x.tied) : '<span class="medal m0">–</span>'}</span><span class="row-main"><span class="row-t">${esc(x.name)}</span>
     <span class="row-s">${isP ? esc((r.teams.find(t => t.id === x.team) || {}).name || '') + (x.gross != null && r.kind === 'stroke' ? ' · gross ' + x.gross : '') : x.thirds.map(t => `${esc(t.label)} ${t.total == null ? '–' : t.total}`).join(' · ')}${x.finished ? '' : ' · thru ' + x.thru}</span></span>
     <b class="lb-tot serif num">${esc(x.display)}<small>${r.unit}</small></b></div>`).join('');
-  const hi = [...(r.second ? [{ label: r.second.label, name: r.second.names.join(', ') + (r.second.tied ? ' (tied)' : ''), text: r.second.display }] : []), ...(r.highlights || [])];
+  // the second line (Top pair / Top individual) in Results' own words; the engine's highlights start with it too, so that copy is skipped
+  const hi = [...(r.second ? [{ label: r.second.label, name: r.second.names.join(', ') + (r.second.tied ? ' (tied)' : ''), text: r.second.display }] : []), ...(r.highlights || []).slice(r.second ? 1 : 0)];
   return {
     scene: { size: 'mid', kicker: `${niceDate(rd.date, true)} · ${esc(roundName(rd, r))}`, title: r.complete ? (r.winner && r.winner.kind !== 'none' ? esc(r.winner.text) : 'Final results') : 'Results so far', sub: r.complete && r.winner && r.winner.countback ? 'On countback: last 3 holes, then last 6, then the 9th' : esc(rd.course), plain: 'Results', p: r.complete ? 1 : undefined },
     body: `
@@ -4234,7 +4242,7 @@ function drawPicture(r, rd) {
     g.fillStyle = '#fff'; g.font = `700 36px ${sans}`; g.fillText(x.name, 170, y + 54);
     g.font = `400 58px ${serif}`; g.textAlign = 'right'; g.fillText(x.display + (r.unit ? ' ' : ''), W - 76 - (r.unit ? 60 : 0), y + 60); g.font = `600 24px ${sans}`; g.fillStyle = '#CFE3DA'; if (r.unit) g.fillText(r.unit, W - 76, y + 58); g.textAlign = 'left'; y += 96; });
   g.fillStyle = '#CFE3DA'; g.font = `600 26px ${sans}`;
-  const foot = [r.second ? `${r.second.label}: ${r.second.names.join(', ')}` : '', ...(r.highlights || []).slice(0, 2).map(h => `${h.label}: ${h.name}${h.text ? ' · ' + h.text : ''}`)].filter(Boolean).join('     ');
+  const foot = [...(r.highlights || []).slice(0, 2).map(h => `${h.label}: ${h.name}${h.text ? ' · ' + h.text : ''}`)].filter(Boolean).join('     ');
   g.fillText(foot, 64, y + 44, W - 128); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText(rd.course, 64, H - 44, W / 2 - 80);
   g.textAlign = 'right'; g.fillText('tubbijoans.github.io/golf-scores', W - 64, H - 44); g.textAlign = 'left';   // the address, as the live picture (brief B 6.12)
   return c;
