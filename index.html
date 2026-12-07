@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-Rz8mo+MD8HIKdflTON3gJ9aIbK2MVUL2WwxY/pFZnls=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-KlkTnhAwe3PFtrFAOzWUW2VT/dKDpoVAjKCHMBkZmr8=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2545,7 +2545,7 @@ const Seed = (() => {
 const Live = (() => {
   const DEF = { title: 'Friday Golf', course: 'Jebel Sifah · Front 9', par: [4, 4, 5, 4, 5, 3, 4, 3, 4], si: [13, 1, 5, 15, 9, 11, 3, 17, 7] };
   const APART = [['gerry', 'frans']];          // as the live app (index.html:1239): never in one team or on one tee
-  const APPV = 8;                               // 8 = the redesign (the old app was 7): an organiser's phone writing it tells old phones to update
+  const APPV = 9;                               // 9 = team holds name the login (7 Dec 2026), 8 = the redesign, 7 = the old app: an organiser's phone writing it tells older phones to update
   const SCORER = 'scorer', ADMIN = 'admin';     // the two shared logins, by username
   const SLOTS = 'abcde';
 
@@ -2965,7 +2965,7 @@ const Store = (() => {
 
   // ---- local and cloud: the records as last received, and what this phone keeps for itself ----
   const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, y) => (o[y] = x[y], o), {}) : x);
-  const L = { got: { round: false, scores: false }, raw: [], rosterSrv: false, rosterVer: 0, scoresSrv: false, b30Srv: false, srvClaims: {}, want: null, ask: null, pick: null, lostNow: null, roundDoc: null, fmtDoc: null, net: 'connecting', netMsg: '', lock: null, eclNames: {}, eclPar: {},
+  const L = { got: { round: false, scores: false }, raw: [], rosterSrv: false, rosterVer: 0, scoresSrv: false, b30Srv: false, srvClaims: {}, retook: new Map(), want: null, ask: null, pick: null, lostNow: null, roundDoc: null, fmtDoc: null, net: 'connecting', netMsg: '', lock: null, eclNames: {}, eclPar: {},
     sh: { players: null, orgs: null, round: null, fmt: null, scores: {}, claims: {}, past: null, ecl: {}, b30: null }, pend: {}, timers: {}, refreshT: null };
   // the Setup lock (rounds/setup-lock {dev, name, at}), as the live app: one organiser in Setup at a time. A lock's age is never read
   // from the time written in it (phones' clocks differ): each phone notes when IT saw the lock change, and a lock lapses 2 minutes after that.
@@ -3023,7 +3023,8 @@ const Store = (() => {
       setup: { ...blankSetup(), ...(ph.setup || {}) }, past: [], ecl: {}, b30: [], hc: {}, hcp: { profiles: {}, courses: [], scores: {}, loaded: false },
       prefs: { board: {}, ecl: 'net', b30: 'board', seenB30: false, me9: null, ...(ph.prefs || {}) } };
     if (MODE === 'local') { s.who = phoneStore().getItem('fg-next-who') || ''; setTimeout(() => api.hcMine(), 0); }
-    if (MODE === 'cloud') db.onAuth(u => { const e = u && u.email ? String(u.email).toLowerCase() : ''; s.who = !e ? '' : e === Live.acct(Live.SCORER) ? 'scorer' : Live.uname(e); cache = null; later(); if (s.who) api.hcMine(); });
+    if (MODE === 'cloud') db.onAuth(u => { const e = u && u.email ? String(u.email).toLowerCase() : ''; s.who = !e ? '' : e === Live.acct(Live.SCORER) ? 'scorer' : Live.uname(e);
+      ownHolds(L.docs, s.claims, false); ownHolds(L.docs, L.sh.claims, false); cache = null; later(); if (s.who) api.hcMine(); });
     setTimeout(() => { L.calm = true; }, 8000);
     db.start(handlers);
     // keep the Setup lock while Setup is on screen; let it go when the page is left
@@ -3051,7 +3052,7 @@ const Store = (() => {
       s.club.players = Live.playersFrom(L.raw); L.sh.players = canon(Live.playersTo(s.club.players)); setRound(); later(); },
     organisers(doc) { s.club.organisers = Live.organisersFrom(doc); L.sh.orgs = canon(Live.organisersTo(s.club.organisers).emails); later(); },
     // rounds/format.appv: a newer app in use shows "The app has been updated" here; an older number is raised by an organiser's phone
-    // (the live app's needUpdate / appvUp). Live.APPV stays 7 until the switch (then 8), so the old and new app agree meanwhile.
+    // (the live app's needUpdate / appvUp). Live.APPV: 9 since team holds name the login (7 Dec; the rules then refuse an older app's holds), 8 the redesign, 7 the old app.
     format(doc) { L.fmtDoc = doc; const v = (doc && +doc.appv) || 0;
       if (typeof Shell !== 'undefined') Shell.needUpdate(v > Live.APPV);
       if (doc && v < Live.APPV && MODE === 'cloud' && api.me().org) run(db.mergeFormat({ appv: Live.APPV })); if (!Live.fmtOK(L.roundDoc && L.roundDoc.fmt)) { setRound(); later(); } },
@@ -3061,6 +3062,11 @@ const Store = (() => {
       // other phones' scores are told (feed, celebrations) only once a fresh copy from the server has been seen, or after 8 s:
       // an old copy from the phone's cache, then the server's, must not celebrate what was scored while the app was closed (live)
       const { scores, claims, asks } = Live.scoresFrom(docs), before = L.got.scores && L.calm ? result() : null, old = s.scores, oldC = s.claims || {}; L.got.scores = true;   // the first copy is what was already in: no feed, no celebrations
+      // a hold names the login (by.uid), and the rules let only that login score the team (7 Dec 2026). So a hold from this phone under
+      // another login (signed out with no signal) is another phone's here too. This phone's hold without a login (from an older app) is
+      // taken again with it, once, when the server's copy shows it (not the phone's own old copy); if the rules refuse that, the hold is
+      // another phone's from then on, so it is never let go of in a loop (the rules refuse that as well)
+      L.docs = docs; ownHolds(docs, claims, !!(o && o.server));
       L.scoresSrv = !!(o && o.server); if (L.scoresSrv) L.srvClaims = { ...claims };
       // a team picked while this phone only had an old copy: now the server says whether it was still free (as the live app's unconf/flushHeld)
       let mineNow = null;
@@ -3088,15 +3094,24 @@ const Store = (() => {
   };
   // after the claims change (as the live app's teamCheck): our request was accepted; our team moved to another phone or was freed
   const claimFns = [];
+  // this phone's holds, as the rules see them (they go by the login): applied to every copy of scores/, and again when the login changes
+  function ownHolds(docs, claims, srv) {
+    const u = myUid(); if (!u || !docs) return;
+    for (const id in docs) { const b = docs[id] && docs[id].by; if (!b || b.free || b.dev !== db.phoneId()) continue;
+      if (b.uid === u) { claims[id] = holder(); continue; }
+      const k = id + ':' + b.at, r = L.retook.get(k);
+      if (b.uid || r === 'done') claims[id] = 'dev:' + b.dev + '|' + (b.uid || '');
+      else if (!r && srv) { L.retook.set(k, 'sent'); Promise.resolve(db.putClaim(id, { by: hold(b.dev, u), req: null })).catch(() => { }).then(() => L.retook.set(k, 'done')); } }
+  }
   // let go of a team this phone holds but no longer scores (a spare), on the record at once
-  function letGo(id) { delete s.claims[id]; delete L.sh.claims[id]; delete L.pend[id]; clearTimeout(L.timers[id]); run(db.putClaim(id, { by: null, req: null })); }
+  function letGo(id) { delete s.claims[id]; delete L.sh.claims[id]; delete L.pend[id]; clearTimeout(L.timers[id]); runHold(db.putClaim(id, { by: null, req: null })); }
   function claimNews(oldC, fresh) {
     if (!LIVE || !L.got.scores) return;
     const me = holder(), name = id => { const t = s.round.teams.find(x => x.id === id); return t ? Engine.teamName(t) : 'that team'; };
     if (L.ask && s.claims[L.ask] === me) { const id = L.ask; L.ask = null; L.pick = id;
       for (const x in s.claims) if (x !== id && s.claims[x] === me) letGo(x);   // the team it scored before is let go
       toast(`Accepted. You’re scoring ${esc(name(id))} now.`, { icon: 'check', ms: 3800 }); }
-    else if (fresh) { const keep = api.myTeam(); for (const x in s.claims) if (x !== keep && x !== L.want && s.claims[x] === me) letGo(x); }   // holding a second team: the spare goes (live idx:1839-1841)
+    else if (fresh && s.who) { const keep = api.myTeam(); for (const x in s.claims) if (x !== keep && x !== L.want && s.claims[x] === me) letGo(x); }   // holding a second team: the spare goes (live idx:1839-1841); signed out, nothing can be written
     for (const id in oldC) if (oldC[id] === me && s.claims[id] && s.claims[id] !== me && s.round.teams.some(t => t.id === id)) {
       if (L.lostNow === id) { L.lostNow = null; continue; }   // already told ("Someone else was already scoring …")
       const msg = s.claims[id] === 'free' ? `An organiser freed ${esc(name(id))} for a new scorer.` : `Another phone is now scoring ${esc(name(id))}.`;
@@ -3117,6 +3132,8 @@ const Store = (() => {
   // ---- writing: only what changed, in the live shapes ----
   const fail = e => { if (e && e.code === 'read-only') return; toast('Not saved: ' + esc((e && (e.code || e.message)) || 'no signal'), { icon: 'info' }); };
   const run = p => { try { Promise.resolve(p).catch(fail); } catch (e) { fail(e); } };
+  // taking or letting go of a team: refused when another login got there first, and the record then says so ("Another phone is now scoring …")
+  const runHold = p => run(Promise.resolve(p).catch(e => { if (!(e && e.code === 'permission-denied')) throw e; }));
   // players added on this phone get the id the live list gives them (first name and short surname)
   function fixIds() {
     s.club.players.forEach(p => { const want = Live.eclId({ n: String(p.first || ''), l: String(p.last || '') }); if (!want || p.id === want) return;
@@ -3146,10 +3163,10 @@ const Store = (() => {
     // claims: this phone takes or lets go of a team
     const me = holder();
     if (L.got.scores && !L.scoresSrv) { for (const id in s.claims) if (s.claims[id] === me && L.sh.claims[id] !== me) L.want = id;   // no fresh copy: ask the server first
-      for (const id in L.sh.claims) if (L.sh.claims[id] === me && s.claims[id] !== me) { delete L.sh.claims[id]; run(db.putClaim(id, { by: null, req: null })); } }   // …and let go of the team it left, at once
+      for (const id in L.sh.claims) if (L.sh.claims[id] === me && s.claims[id] !== me) { delete L.sh.claims[id]; runHold(db.putClaim(id, { by: null, req: null })); } }   // …and let go of the team it left, at once
     else if (L.got.scores) { for (const id of new Set([...Object.keys(s.claims), ...Object.keys(L.sh.claims)])) { const was = L.sh.claims[id], now = s.claims[id];
-        if (now === me && was !== me) run(db.putClaim(id, { by: { dev: db.phoneId(), at: Date.now() }, req: null }));
-        else if (was === me && now !== me) run(db.putClaim(id, { by: null, req: null })); }
+        if (now === me && was !== me) runHold(db.putClaim(id, { by: hold(db.phoneId(), myUid()), req: null }));
+        else if (was === me && now !== me) runHold(db.putClaim(id, { by: null, req: null })); }
       L.sh.claims = { ...s.claims }; }
     // Past rounds deleted here
     if (L.sh.past) { const ids = new Set(s.past.map(p => p.id)); L.sh.past.filter(id => !ids.has(id)).forEach(id => run(db.deleteArchive(id))); L.sh.past = [...ids]; }
@@ -3187,6 +3204,10 @@ const Store = (() => {
   const num0 = v => typeof v === 'number' && isFinite(v) ? v : (+v || 0);
   // who holds a team: a login in the demo, this phone's id in the live records
   const holder = () => LIVE ? 'dev:' + db.phoneId() : s.who;
+  // the login holding this phone, as the rules see it (scores/<teamId> by.uid and req.uid): its uid, or in local records its address
+  const myUid = () => (db && db.uid && db.uid()) || (MODE === 'local' && s.who ? Live.acct(s.who) : null);
+  // a team's hold, written by the phone taking it or by the phone handing it over: {dev, uid, at} (no uid: an older app's asker)
+  const hold = (dev, uid) => uid ? { dev, uid, at: Date.now() } : { dev, at: Date.now() };
 
   function load() { if (LIVE) loadLive(); else loadDemo(); }
   function save() { if (!LIVE) return saveDemo(); cache = null; savePhone(); sync(); }
@@ -3228,7 +3249,7 @@ const Store = (() => {
     free(id) { delete s.claims[id]; if (LIVE) { s.claims[id] = L.sh.claims[id] = 'free'; run(db.putClaim(id, { by: { free: 1, at: Date.now() }, req: null })); return; } save(); },
     // ask the phone scoring a team to hand it over (the live app's request: that phone accepts or declines)
     // asking to take over a team another phone scores (the live app's request): that phone accepts or declines
-    ask(id, name) { if (!LIVE) return; const r = { dev: db.phoneId(), name: String(name || '').trim().slice(0, 30), at: Date.now() };
+    ask(id, name) { if (!LIVE) return; const u = myUid(), r = { dev: db.phoneId(), ...(u ? { uid: u } : {}), name: String(name || '').trim().slice(0, 30), at: Date.now() };
       if (L.ask && L.ask !== id) api.askCancel(); L.ask = id; s.asks[id] = r; run(db.putClaim(id, { req: r })); },
     askCancel() { const id = L.ask; L.ask = null; if (!LIVE || !id) return; const r = s.asks[id]; if (r && r.dev === db.phoneId()) { delete s.asks[id]; run(db.putClaim(id, { req: null })); } },
     // this phone's request: 'wait', 'no' (declined), or null
@@ -3236,7 +3257,7 @@ const Store = (() => {
     // someone asking for the team this phone scores
     request() { const m = api.myTeam(), r = LIVE && m && s.claims[m] === holder() ? s.asks[m] : null; return r && r.dev && r.dev !== db.phoneId() && !r.no ? { id: m, name: r.name || 'Someone', key: r.dev + ':' + r.at } : null; },
     answer(yes) { const q = api.request(); if (!q) return null; const r = s.asks[q.id];
-      if (yes) { s.claims[q.id] = L.sh.claims[q.id] = 'dev:' + r.dev; delete s.asks[q.id]; cache = null; run(db.putClaim(q.id, { by: { dev: r.dev, at: Date.now() }, req: null })); }
+      if (yes) { s.claims[q.id] = L.sh.claims[q.id] = 'dev:' + r.dev; delete s.asks[q.id]; cache = null; runHold(db.putClaim(q.id, { by: hold(r.dev, r.uid), req: null })); }
       else { s.asks[q.id] = { ...r, no: 1 }; run(db.putClaim(q.id, { req: { ...r, no: 1 } })); }
       return q; },
     onClaims(f) { claimFns.push(f); },
