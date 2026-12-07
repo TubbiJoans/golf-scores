@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-KlkTnhAwe3PFtrFAOzWUW2VT/dKDpoVAjKCHMBkZmr8=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-i2t3rdcFzkffkFQmm/56cdpIPDsac3UBHc10A5evaGI=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4531,10 +4531,17 @@ App.act('su-copy', async () => { try { await navigator.clipboard.writeText(teams
 App.act('su-new', el => { if (!suWriteOk()) return; if (!armed(el, 'Tap again to start a new round')) return; if (!suWriteOk()) return; closeSheet(true); Store.newRound(); Celebrate.reset(); Crown.reset(); toast('New round. Who’s in?', { icon: 'check' }); suGo('who'); });
 
 // ---- paste the WhatsApp "who's playing" list ----
-App.act('su-paste', () => openSheet(`<h3>Paste the list</h3><p class="muted">Long-press the “who’s playing” message in WhatsApp, copy it, and paste it here.</p>
+App.act('su-paste', () => openSheet(`<h3>Paste the list</h3><p class="muted" id="wa-hint">Copy the “who’s playing” message in WhatsApp, then tap Paste.</p>
   <textarea class="input" id="wa-in" rows="7" placeholder="Friday golf, who’s in?&#10;1. Dana&#10;2. Marco&#10;3. …"></textarea><div id="wa-out"></div>
-  <div class="btnrow"><button class="btn btn--quiet" data-act="wa-demo">Try an example</button><button class="btn" data-act="wa-go">Tick these players</button></div>`));
-App.act('wa-demo', () => { $('#wa-in').value = 'Friday golf, who’s in? ⛳\n1. Dana\n2. Marco R\n3. Priya & Tomas\n4. Felix\n5. Noor +1\n6. omar\n7. Keiko T\n8. Sven\n9. Bruno 18'; });
+  <div class="btnrow"><button class="btn btn--quiet" data-act="wa-paste">${Art.icon('paste', 'sm')} Paste</button><button class="btn" data-act="wa-go">Tick these players</button></div>`));
+// Paste, as the live app's wlpaste (7 Dec, the creator: "push the button to paste and then you accept"): it fills the box from the
+// clipboard; "Tick these players" then accepts it. No clipboard (refused, empty, an older browser): long-press the box instead.
+App.act('wa-paste', async () => { const ta = $('#wa-in'); let v = '';
+  try { v = await navigator.clipboard.readText(); } catch { }
+  if (!ta || !ta.isConnected || ta.hidden || !sheetOpen()) return;   // the sheet closed, sliding away or the list ticked meanwhile
+  const M = 'Long-press the box and tap Paste.';
+  if (!v || !v.trim()) { if (!$$('#toasts .toast:not(.out)').some(t => t.textContent === M)) toast(M); ta.focus(); return; }   // one toast for quick taps
+  ta.value = v; });
 // The live app's parseWaList and matchName, line for line: a sure name is ticked; a near one is asked ("Is “Jamie” Jaime K?",
 // "Which “Jen”?"); a name not on the list is added, or tapped as the player it is, and then remembered with them (aka), so it is
 // ticked straight away next time. Players listed by a nickname are never added twice.
@@ -4640,7 +4647,7 @@ App.act('wa-go', () => { const r = parseList($('#wa-in').value), su = Store.s.se
   $('#wa-out').innerHTML = `<div class="card ok"><b>${Art.icon('check', 'sm')} ${su.ticks.length} ticked</b><small>${r.total} names in the list · ${r.unknown.length + r.ask.length} to check</small></div>
     ${r.ask.map(waAsk).join('')}${r.unknown.map(waUnk).join('')}
     <button class="btn btn--block" data-act="wa-done">Done</button>`;
-  $('#wa-in').hidden = true; $$('#modal .btnrow').forEach(b => b.hidden = true); });
+  $('#wa-in').hidden = $('#wa-hint').hidden = true; $$('#modal .btnrow').forEach(b => b.hidden = true); });
 const waTick = p => { const su = Store.s.setup; if (!su.ticks.includes(p.id)) su.ticks.push(p.id); Store.save(); };
 App.act('wa-pick', el => { const p = Store.player(el.dataset.id), r = WA.r; if (!p || !r) return; const i = +el.dataset.i, k = el.dataset.k, src = k === 'unk' ? r.unknown[i] : r.ask[i];
   waTick(p); const kept = (k === 'yes' || k === 'unk') && src && !src.guest && waRemember(src.name, p);   // "Which?" picks aren't remembered (the name fits more than one)
