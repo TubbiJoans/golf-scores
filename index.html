@@ -74,11 +74,10 @@ h1,h2,h3,p{margin:0}
 
 /* ---- the scene header ---- */
 .scene{position:relative;height:var(--scene-h,132px);overflow:hidden;color:var(--on-scene);isolation:isolate}
-.vt-on .scene{view-transition-name:scene}   /* only during a screen change: a named header can't blur #sky behind its glass buttons */
 /* the picture: drawn once behind every screen, never redrawn; it slides to each header height (--sky-y, set by App.sky) */
 #sky{position:absolute;left:0;right:0;top:0;height:300px;overflow:hidden;pointer-events:none}
 #view{position:relative}
-.sky-art{position:absolute;left:50%;bottom:0;width:max(100%,390px);aspect-ratio:390/300;transform:translate(-50%,var(--sky-y,-14px));transition:transform .42s var(--ease);will-change:transform}
+.sky-art{position:absolute;left:50%;bottom:0;width:max(100%,390px);aspect-ratio:390/300;transform:translate(-50%,var(--sky-y,-14px));transition:transform .46s cubic-bezier(.33,1,.68,1);will-change:transform}
 .sky-art>svg:first-child{display:block;width:100%;height:100%}
 .screen--tall{--scene-h:286px}.screen--mid{--scene-h:204px}.screen--low{--scene-h:158px}
 .scene::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,var(--scene-shade),transparent 62%)}
@@ -111,7 +110,7 @@ h1,h2,h3,p{margin:0}
 .scene-grow{flex:1;min-width:0}
 
 /* ---- the sheet ---- */
-.sheet{position:relative;margin-top:-26px;background:var(--paper);border-radius:28px 28px 0 0;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px));min-height:calc(100svh - var(--scene-h,132px) + 26px);display:flex;flex-direction:column;gap:14px;view-transition-name:sheet}
+.sheet{position:relative;margin-top:-26px;background:var(--paper);border-radius:28px 28px 0 0;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px));min-height:calc(100svh - var(--scene-h,132px) + 26px);display:flex;flex-direction:column;gap:14px}
 .sheet::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:var(--line2);opacity:.7}
 .card{background:var(--card);border-radius:var(--r-card);box-shadow:var(--sh1);padding:16px}
 .list{background:var(--card);border-radius:var(--r-card);box-shadow:var(--sh1);overflow:hidden}
@@ -165,7 +164,7 @@ textarea.input{height:auto;padding:12px 14px;line-height:1.45;resize:none}
 
 .has-dock .sheet{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 /* ---- the dock: one main action, in thumb reach ---- */
-#dock{position:fixed;left:0;right:0;bottom:0;z-index:30;pointer-events:none;view-transition-name:dock}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:30;pointer-events:none}
 .dock-in{max-width:480px;margin:0 auto;padding:22px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;background:linear-gradient(180deg,transparent,var(--paper) 42%);pointer-events:none}
 .dock-in>*{pointer-events:auto;flex:1}
 .dock-in>.fit{flex:none}
@@ -193,32 +192,10 @@ textarea.input{height:auto;padding:12px 14px;line-height:1.45;resize:none}
 @keyframes fadein{from{opacity:0}}@keyframes fadeout{to{opacity:0}}
 
 /* ---- moving between screens ---- */
-@keyframes vt-out-left{to{transform:translateX(-22%);opacity:0}}
-@keyframes vt-in-right{from{transform:translateX(100%)}}
-@keyframes vt-out-right{to{transform:translateX(100%)}}
-@keyframes vt-in-left{from{transform:translateX(-22%);opacity:0}}
-@keyframes vt-fade-out{to{opacity:0}}@keyframes vt-fade-in{from{opacity:0}}
-@keyframes vt-up{from{transform:translateY(46px);opacity:0}}
-@keyframes vt-rise{from{transform:translateY(18px);opacity:0}45%{opacity:1}}
-::view-transition{pointer-events:none}
-::view-transition-group(*){animation-duration:.42s;animation-timing-function:var(--ease)}
-::view-transition-old(root),::view-transition-new(root){animation:none}
-::view-transition-old(dock){animation:vt-fade-out .15s both}::view-transition-new(dock){animation:vt-up .4s var(--ease-out) both}
-::view-transition-old(scene){animation:vt-fade-out .16s both}::view-transition-new(scene){animation:vt-fade-in .3s .06s both}
-:root[data-nav=in]::view-transition-old(sheet){animation:vt-fade-out .14s both}
-:root[data-nav=in]::view-transition-new(sheet){animation:vt-rise .42s var(--ease-out) both}
-:root[data-nav=out]::view-transition-old(sheet){animation:vt-fade-out .14s both}
-:root[data-nav=out]::view-transition-new(sheet){animation:vt-fade-in .3s both}
-:root[data-nav=next]::view-transition-old(sheet){animation:vt-out-left .34s var(--ease) both}
-:root[data-nav=next]::view-transition-new(sheet){animation:vt-in-right .42s var(--ease-out) both}
-:root[data-nav=prev]::view-transition-old(sheet){animation:vt-out-right .34s var(--ease) both}
-:root[data-nav=prev]::view-transition-new(sheet){animation:vt-in-left .42s var(--ease-out) both}
-:root[data-far]::view-transition-group(sheet),:root[data-far]::view-transition-group(scene){animation:none}
-/* without view transitions (older phones): a plain rise */
-.no-vt .sheet{animation:vt-up .4s var(--ease-out) both}
+/* a screen change (App.swap): each screen is its own layer, so fading it out needs no drawing and starts at once */
+.screen{will-change:transform}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }
 
 /* ---- shared bits ---- */
@@ -243,7 +220,14 @@ textarea.input{height:auto;padding:12px 14px;line-height:1.45;resize:none}
 .tile--past .tile-ic{background:linear-gradient(145deg,#6d8fb5,#2d4b70);color:#fff}
 .tile-num{font-size:30px;line-height:1}
 .gold{color:var(--gold)}
-.tee-black.on{background:#1b1f1d;color:#fff}.tee-blue.on{background:#2A6DA4;color:#fff}.tee-white.on{background:#fff;color:#0D1F19;box-shadow:inset 0 0 0 1.5px var(--line2)}.tee-yellow.on{background:#E9C465;color:#2B2006}.tee-red.on,.tee-redm.on{background:#D4432E;color:#fff}
+/* tee chips wear their tee's colour, like the blocks on the tee; the chosen one gets a ring (outline, so it never fights the white chip's edge) */
+.chip.tee-black{background:#1b1f1d;color:#fff;box-shadow:none}.chip.tee-blue{background:#2A6DA4;color:#fff;box-shadow:none}.chip.tee-white{background:#fff;color:#0D1F19;box-shadow:inset 0 0 0 1.5px var(--line2)}.chip.tee-yellow{background:#E9C465;color:#2B2006;box-shadow:none}.chip.tee-red,.chip.tee-redm{background:#D4432E;color:#fff;box-shadow:none}
+.chip.tee-gold{background:#C9A447;color:#2B2006;box-shadow:none}.chip.tee-green{background:#2B7A4B;color:#fff;box-shadow:none}.chip.tee-silver{background:#C3CBD0;color:#0D1F19;box-shadow:none}.chip.tee-orange{background:#E8833A;color:#2B1406;box-shadow:none}
+[data-theme=dark] .chip.tee-black{box-shadow:inset 0 0 0 1.5px #44544D}
+.chip[class*=" tee-"].on{outline:2.5px solid var(--green);outline-offset:2.5px;font-weight:800}.chip[class*=" tee-"].on::before{content:"✓";font-weight:800}
+/* Break 30's ladies' tee: the yellow markers, moved onto the fairway (mowing stripes) */
+.chip.tee-fairway{background:repeating-linear-gradient(90deg,#2A7348 0 16px,#2F7D4F 16px 32px);color:#fff;box-shadow:none;text-shadow:0 1px 0 rgba(0,0,0,.18)}
+.chip.tee-fairway::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#F2CB55;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),14px 0 0 #F2CB55;margin-right:14px}
 
 /* ---- menu ---- */
 .rc{background:var(--card);border-radius:26px;box-shadow:var(--sh2);padding:6px;display:flex;flex-direction:column;gap:6px;margin-top:-58px;position:relative;width:100%;text-align:left}
@@ -502,7 +486,7 @@ button.gpill{position:relative;height:36px}button.gpill::after{content:"";positi
 /* Handicaps on the live records: a score's holes (red = brought down to net double bogey, yellow = not played: net par),
    faded rows older than the last 20, the course form, the account */
 .cp-strip.ro .d.cap{background:var(--red-soft)}.cp-strip.ro .d.cap b{color:var(--red)}.cp-strip.ro .d.np{background:var(--gold-soft)}
-.hrow.old{opacity:.55}.cdot.key{display:inline-block;vertical-align:middle;margin-right:4px}
+.hrow.old{opacity:.55}.cdot.key{display:inline-block;vertical-align:middle;margin-right:4px;background:var(--gold-fill)}
 .err{color:var(--red);font-size:14px;margin:6px 0 0;min-height:0}.err:empty{display:none}.hint.warn{color:var(--red)}
 .hcform{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}.hcform .tee{display:flex;flex-direction:column;gap:8px}
 .parsi{display:grid;grid-template-columns:34px repeat(9,1fr);gap:3px;align-items:center;font-size:12px;color:var(--ink2)}.parsi>span{text-align:center}.parsi>span:nth-child(11n+1){text-align:left}
@@ -510,8 +494,8 @@ button.gpill{position:relative;height:36px}button.gpill::after{content:"";positi
 label.check{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px}label.check input{width:22px;height:22px;flex:none}
 details.acct summary{cursor:pointer;display:flex;gap:8px;align-items:center;min-height:44px}details.acct[open]{display:flex;flex-direction:column;gap:10px}
 .sheet-go{position:sticky;bottom:calc(-1 * var(--sheet-pad,16px));margin:4px calc(-1 * var(--sheet-pad,16px)) calc(-1 * var(--sheet-pad,16px));padding:10px var(--sheet-pad,16px) calc(12px + env(safe-area-inset-bottom,0px));background:var(--paper);box-shadow:0 -10px 18px -14px rgba(13,31,25,.35);z-index:2}
-/* the header glass is frosted at rest. During a screen change the header is its own snapshot and can't see #sky behind it,
-   so the frost is off then and eases back in afterwards (no pop) */
+/* the header glass is frosted at rest. During a screen change the fading screen is its own backdrop (opacity), so its glass can't
+   see #sky behind it: the frost is off then and eases back in afterwards (no pop) */
 .gbtn,.gpill,.hstrip button{transition:transform .15s var(--ease),-webkit-backdrop-filter .3s var(--ease),backdrop-filter .3s var(--ease)}
 .vt-on .gbtn,.vt-on .gpill,.vt-on .hstrip button{-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:none}
 
@@ -3515,20 +3499,71 @@ const App = {
     const h = parseFloat(getComputedStyle(scr).getPropertyValue('--scene-h')) || 158, y = (h + ({ tall: 0, mid: 22 }[size] ?? 46) - 300) + 'px';
     if (!sky.firstElementChild) sky.innerHTML = Art.scene(p);   // set before it is first styled, so it starts in place
     const art = sky.firstElementChild; sky.dataset.size = size;
-    if (art.style.getPropertyValue('--sky-y') !== y) art.style.setProperty('--sky-y', y);
+    if (this.sw && !this.sw.shown) this.sw.skyY = y; else this.skyTo(y);   // in a screen change it glides with the new screen's rise (App.swap)
     if (art.style.getPropertyValue('--p') !== String(p)) art.style.setProperty('--p', p);
   },
+  skyTo(y) { const art = $('#sky .sky-art'); if (art && art.style.getPropertyValue('--sky-y') !== y) art.style.setProperty('--sky-y', y); },
 
-  // nav: 'in' deeper, 'out' back, 'next' / 'prev' sideways (hole to hole), 'none' redraw in place
-  swap(nav, fn, far) {
-    const root = document.documentElement;
-    if (nav !== 'none') { root.dataset.nav = nav; root.toggleAttribute('data-far', far ?? window.scrollY > 80); }   // a redraw in place leaves a running screen change alone
-    if (nav !== 'none' && document.startViewTransition && !reduced()) {
-      root.classList.remove('no-vt');
-      const k = this.vtn = (this.vtn || 0) + 1; root.classList.add('vt-on');   // the endless little animations hold still while screens change
-      const t = document.startViewTransition(() => { fn(); }); t.ready.catch(() => {});   // cut off by the next change: no error
-      this.settled = t.finished.catch(() => {}).then(() => { if (this.vtn === k) root.classList.remove('vt-on'); });
-    } else { root.classList.toggle('no-vt', nav !== 'none'); fn(); this.settled = Promise.resolve(); }
+  // nav: 'in' deeper, 'out' back, 'next' / 'prev' sideways (hole to hole), 'none' redraw in place.
+  // A screen change, made for slow phones (the creator, 7 Dec: "smooth like butter"). The old screen fades out at once: it is always
+  // its own layer (.screen will-change), so the fade needs no drawing and starts on the next frame. Then the next screen is built, and
+  // on the frame after its first (slow) one it rises in while the picture glides to its header height, so both play from their start.
+  // Only transform and opacity move. This was a view transition, which froze the screen while it copied the old and new screens
+  // (100-380 ms on a phone 4x slower than a desktop) and let the picture jump part of its way.
+  swap(nav, fn) {
+    const root = document.documentElement, S = this.sw;
+    if (nav === 'none') {   // a redraw in place leaves a running change alone
+      if (S && !S.built) return this.settled;   // the next screen isn't built yet: it is drawn with the latest anyway
+      fn(); if (S && !S.shown) S.hide();   // built but not risen yet (Handicaps' data came in): stays hidden till it rises
+      if (!S) this.settled = Promise.resolve(); return this.settled;
+    }
+    root.dataset.nav = nav;
+    if (S && !S.built) { S.fn = fn; S.nav = nav; return this.settled; }   // the old screen is still fading: build this one instead
+    if (S) S.end();
+    if (reduced() || !Element.prototype.animate) { fn(); this.settled = Promise.resolve(); return this.settled; }
+    const v = $('#view'), old = v.firstElementChild, od = $('#dock .dock-in'), k = this.vtn = (this.vtn || 0) + 1, s = this.sw = { fn, nav, built: false, shown: false, anims: [] };
+    // Taps: the going screen takes none (a quick second tap changed a score on the hole just left), nor the next one till it is nearly
+    // in place (100 ms into its rise: under 6 px from home). Both take taps again at the end.
+    const tap = on => { for (const el of [v.firstElementChild, $('#dock .dock-in')]) if (el) el.inert = !on; };
+    if (old) old.inert = true; if (od) od.inert = true;
+    // hidden till it rises; 0.001, not 0, so its first (slow) frame still draws it and the rise starts on a light frame
+    s.hide = () => { const nw = v.firstElementChild, nd = $('#dock .dock-in'); if (nw) { nw.style.opacity = '.001'; nw.inert = true; } if (nd && nd !== od) { nd.style.opacity = '.001'; nd.inert = true; } };
+    root.classList.add('vt-on');   // the endless little animations hold still while screens change; busy() is true
+    let done; this.settled = new Promise(r => { done = r; });
+    const MOVE = { in: 'translateY(-8px)', out: 'translateY(8px)', next: 'translateX(-36px)', prev: 'translateX(36px)' }, outs = [];
+    if (old) outs.push(old.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: MOVE[nav] || MOVE.in }], { duration: 110, easing: 'cubic-bezier(.2,0,0,1)', fill: 'forwards' }));   // fast at the start: the tap shows at once
+    if (od) outs.push(od.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, fill: 'forwards' }));
+    s.anims.push(...outs);
+    s.end = () => {   // finished, or cut short by the next change: everything at its end state
+      if (this.sw !== s) return; this.sw = null;
+      s.anims.forEach(a => { try { a.finish(); } catch { } try { a.cancel(); } catch { } });
+      for (const el of [v.firstElementChild, $('#dock .dock-in')]) if (el) el.style.opacity = '';
+      tap(true);
+      if (s.skyY != null) this.skyTo(s.skyY);
+      if (this.vtn === k) root.classList.remove('vt-on');
+      done();
+    };
+    const show = () => {   // the new screen's first frame is behind us: rise in from the start, the picture with it
+      if (this.sw !== s || s.shown) return; s.shown = true;
+      const nw = v.firstElementChild, nd = $('#dock .dock-in'), E = 'cubic-bezier(.16,1,.3,1)';
+      const FROM = { in: 'translateY(18px)', out: 'translateY(-8px)', next: 'translateX(36px)', prev: 'translateX(-36px)' };
+      if (s.skyY != null) { this.skyTo(s.skyY); s.skyY = null; }
+      // the fade and the move each get their own curve: under one fast-out curve the fade was over in two frames (a pop)
+      const rise = (el, from, ms) => { el.style.opacity = ''; s.anims.push(el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.3,0,.3,1)' }), el.animate([{ transform: from }, { transform: 'none' }], { duration: ms, easing: E })); };
+      if (nw) rise(nw, FROM[s.nav] || FROM.in, 380);
+      if (nd && nd !== od) rise(nd, 'translateY(30px)', 400);
+      setTimeout(() => { if (this.sw === s) tap(true); }, 100);
+      Promise.all(s.anims.map(a => a.finished.catch(() => { }))).then(() => s.end());
+    };
+    const build = () => {
+      if (this.sw !== s || s.built) return; s.built = true;
+      const t0 = performance.now(); s.fn(); s.hide();   // the next screen in place of the faded one, scrolled where it belongs
+      this.buildMs = ((this.buildMs ?? 60) + performance.now() - t0) / 2;
+      requestAnimationFrame(() => requestAnimationFrame(show)); setTimeout(show, 120);   // the timer if frames are held back (a hidden page)
+    };
+    // build so it ends as the fade does: at once on a slow phone (the fade plays on by itself meanwhile), a little later on a fast one
+    requestAnimationFrame(() => setTimeout(build, Math.max(0, 100 - (this.buildMs ?? 60)))); setTimeout(build, 160);
+    setTimeout(() => s.end(), 2500);   // never left half-way
     return this.settled;
   },
 
@@ -3558,13 +3593,19 @@ const App = {
   // a step in the phone's history (push) or this step changed (replace). An open panel's own step is taken over by the next screen.
   hist(push, st) {
     if (SH.back) { SH.after = { push, st }; return; }   // a closed panel's step is still being taken back: after that
-    try { const onPanel = !!(history.state && history.state.sheet); history[push && !onPanel ? 'pushState' : 'replaceState'](st, '', '#' + st.name); } catch { }
+    try { const cur = history.state || {}, onPanel = !!cur.sheet; history[(push && !onPanel) || cur.gate ? 'pushState' : 'replaceState'](st, '', '#' + st.name); } catch { } Gate.at = false;   // the gate under the menu (Gate) is never written over
   },
 
   // Back and Forward: the step the browser landed on says which screen it is
   onPop(e) {
     if (SH.back) { SH.back = false; const a = SH.after; SH.after = null; if (a) this.hist(a.push, a.st); if (sheetOpen()) sheetPush(); return; }   // a closed panel's step, taken back
     const st = (e && e.state) || {};
+    if (st.gate) Gate.at = true; else if (st.n) Gate.at = false;
+    if (st.gate) {   // Back from the menu, in the app installed on an Android phone: ask before closing (Gate)
+      if (sheetOpen()) closeSheet(true, 'pop');
+      if (this.stack.length > 1 || this.cur.name !== 'home') { if (this.leave) this.leave(this.cur.name); this.stack = [{ name: 'home', params: {} }]; this.cur = this.stack[0]; this.swap('out', () => { this.draw(); window.scrollTo(0, 0); }); }
+      if (Gate.on()) Gate.ask(); return;
+    }
     if (sheetOpen()) {   // Back on a panel: only the panel closes (unless the browser went back further than its step)
       if (!sheetLeaveOk()) { sheetPush(); return; }
       closeSheet(true, 'pop'); if (!st.n || (st.n === this.stack.length && st.name === this.cur.name)) return;   // no state: a followed #link, its hashchange goes on
@@ -3589,7 +3630,8 @@ const App = {
     document.addEventListener('input', e => { const a = e.target.closest('[data-in]'); if (a) { const f = this.acts[a.dataset.in]; if (f) f(a, e); } });
     document.addEventListener('change', e => { const a = e.target.closest('[data-ch]'); if (a) { const f = this.acts[a.dataset.ch]; if (f) f(a, e); } });
     window.addEventListener('popstate', e => this.onPop(e));
-    const up = () => { this.touching = false; this.moved = this.touchEnd = Date.now(); };
+    addEventListener('pointerup', () => Gate.tap(), { capture: true, passive: true });   // before the tap's click
+    const up =() => { this.touching = false; this.moved = this.touchEnd = Date.now(); };
     addEventListener('touchstart', e => { this.touching = true; this.touchAt = Date.now();
       const t = e.target, f = () => { up(); t.removeEventListener('touchend', f); t.removeEventListener('touchcancel', f); };   // a redraw can take the touched element away: its touchend never reaches the window
       if (t && t.addEventListener) { t.addEventListener('touchend', f, { passive: true }); t.addEventListener('touchcancel', f, { passive: true }); } }, { passive: true });
@@ -3600,12 +3642,14 @@ const App = {
     const linkTo = h => { h = String(h || '').replace(/^#/, ''); if (/^addplayers=/.test(h)) { restoreTake(h); return 'setup'; } h = h === 'hist' ? 'past' : h; return this.screens[h] && h !== 'home' ? h : null; };
     window.addEventListener('hashchange', () => { const st = history.state; if (st && st.n) return;   // our own steps carry a state; a followed link does not
       const h = linkTo(location.hash); if (!h) return;
+      if (Gate.at) { Gate.at = false; try { history.replaceState({ n: 1, name: 'home', params: {} }, '', '#home'); } catch { } this.go(h); return; }   // followed from the gate (the exit question showing): the menu's step goes back under the link's screen
       if (this.cur && h === this.cur.name) { try { history.replaceState({ n: this.stack.length, name: h, params: this.cur.params }, '', '#' + h); } catch { } this.refresh(); return; }
       this.go(h, {}, 'in', { jumped: true }); });
     const first = linkTo(location.hash) || (location.hash || '').replace('#', '');
     try { history.scrollRestoration = 'manual'; } catch { }   // the app puts the page where it belongs; the browser's own guess jumped to the top
     const st = history.state || {}, home = { name: 'home', params: {} };
     if (st.sheet) { SH.back = true; try { history.back(); } catch { SH.back = false; } }   // reloaded with a panel open: its step goes
+    if (st.gate) Gate.armed = false;   // reloaded on the gate: it becomes the menu's step, and a new gate is made under it below
     this.stack = [home]; this.cur = home;
     if (first && first !== 'home' && this.screens[first] && st.n >= 2) {   // reloaded on a deeper step: keep that step, add nothing
       this.stack = Array.from({ length: st.n - 1 }, () => home).concat({ name: first, params: st.params || {} }); this.cur = this.stack[st.n - 1];
@@ -3613,6 +3657,7 @@ const App = {
       this.draw();
     } else {
       try { history.replaceState({ n: 1, name: 'home', params: {} }, '', '#home'); } catch { }
+      Gate.make();   // also when opened from a link (#board): the gate goes under the menu before the link's screen
       this.draw();
       if (first && first !== 'home' && this.screens[first]) this.go(first, {}, 'none');
     }
@@ -3649,7 +3694,7 @@ function openSheet(html, o = {}) {
   const m = $('#modal'); m.classList.remove('out');
   m.innerHTML = `<div class="scrim" data-act="sheet-close"></div><div class="bsheet ${o.cls || ''}" role="dialog" aria-modal="true">${html}</div>`;
   m.hidden = false; sheetClose = o.onClose || null; sheetDirty = o.dirty || null; sheetLeaveAt = 0; document.body.style.overflow = 'hidden';
-  if (!SH.back) sheetPush(); sheetDrag(m);
+  if (!SH.back && !o.noStep) sheetPush(); sheetDrag(m);   // noStep: a panel that is no step of its own (Gate's question: Back closes the app)
   if (o.after) o.after(m);
   return m;
 }
@@ -3665,6 +3710,35 @@ function closeSheet(now, how) {
   m.classList.add('out'); setTimeout(done, 280);
 }
 App.act('sheet-close', () => { if (sheetLeaveOk()) closeSheet(); });
+
+// ---------- Back on the menu, in the app installed on an Android phone: ask before closing (the live app's "Exit Golf Scores?") ----------
+// The first step in the phone's history becomes a gate under the menu's step, as the app opens. Back from the menu lands on the gate
+// and asks; Back again closes the app; Stay (or any tap) steps back onto the menu. Chrome's Back button skips the steps of a page that
+// has had no tap yet, and stops on them all once it has had one ("before or after creating history entries", Chromium's history
+// manipulation intervention): so Back before any tap closes the app, as the old app did. A tap on the menu makes a gate that is missing.
+const Gate = {
+  mem: false, at: false,   // at: the phone is on the gate's step (a link followed from there lands on a step with no state of ours)
+  make() { if (!this.on() || this.armed) return; try { history.replaceState({ gate: 1 }, '', '#home'); this.menu(); this.armed = true; } catch { } },
+  on() { try { return /Android/.test(navigator.userAgent) && matchMedia('(display-mode: standalone)').matches; } catch { return false; } },
+  get armed() { try { return sessionStorage.getItem('gs-gate') === '1'; } catch { return this.mem; } },   // kept over a reload: the gate is still there
+  set armed(v) { this.mem = !!v; try { if (v) sessionStorage.setItem('gs-gate', '1'); else sessionStorage.removeItem('gs-gate'); } catch { } },
+  menu() { history.pushState({ n: 1, name: 'home', params: {} }, '', '#home'); this.at = false; },
+  tap() {
+    if (!this.on() || SH.back) return;
+    const st = history.state || {};
+    if (st.gate) { if (!sheetOpen()) try { this.menu(); } catch { } return; }   // on the gate with the question gone: this tap steps back onto the menu
+    if (st.n === 1 && !st.sheet && App.stack.length === 1) this.make();   // the gate missing (a session from before it was made at the start)
+  },
+  stay() {   // the question closed: back onto the menu (in a tap; otherwise the next tap does it)
+    const st = history.state || {}, ua = navigator.userActivation;
+    if (st.gate && !sheetOpen() && (!ua || ua.isActive)) try { this.menu(); } catch { }
+  },
+  ask() {
+    if (sheetOpen()) return;
+    openSheet(`<h3>Exit Golf Scores?</h3><p class="muted">Press back again to close the app.</p><button class="btn btn--block" data-act="exit-stay">Stay</button>`, { noStep: true, onClose: () => Gate.stay() });
+  },
+};
+App.act('exit-stay', () => { closeSheet(); Gate.stay(); });
 // drag a panel down to close it: by the grab bar, or anywhere once its content is scrolled to the top
 function sheetDrag(m) {
   const b = m.querySelector('.bsheet'), sc = m.querySelector('.scrim'); if (!b || !sc) return;
@@ -4715,7 +4789,7 @@ App.screen('b30', () => {
     cards: () => s.b30.filter(a => Events.b30View(a, s.today).kind !== 'live').slice().sort((x, y) => String(y.date).localeCompare(String(x.date))).map(a => { const done = a.s.every(v => v > 0), t = sum(a.s);
       return `<div class="lbr b30cd"><span class="row-main"><span class="row-t">${esc(a.a.name)} &amp; ${esc(a.b.name)}</span><span class="row-s">${niceDate(a.date, true)} · ${done ? t + ' v ' + a.number : 'unfinished · Break ' + a.number}</span></span><button class="btn btn--quiet btn--sm" data-act="b30-change" data-id="${esc(a.id)}">${done ? 'Change' : 'Fill in'} ✎</button></div>`; }).join('') };
   return { scene: { size: 'low', kicker: `1 Dec – 31 Jan · ${{ before: 'Starts 1 Dec', open: 'Open', final: 'Final' }[d.status]}`, title: 'Break 30', sub: '2-ball scramble · 9 holes' },
-    body: `<div class="chips"><span class="chip tee-redm on">Men · Reds</span><span class="chip">Ladies · Yellow markers on the fairway</span></div>
+    body: `<div class="chips"><span class="chip tee-redm">Men · Reds</span><span class="chip tee-fairway">Ladies · Yellows on the fairway</span></div>
       ${d.live.length ? `<div class="list">${d.live.map(l => { const a = s.b30.find(x => x.id === l.id), by = Store.player(a.by), isMe = me.player && a.by === me.player.id;
         return `<button class="row wrap" data-go="b30play" data-p='${esc(JSON.stringify({ id: l.id }))}'><i class="dot-live"></i><span class="row-main"><span class="row-t">${esc(l.pair)}</span><span class="row-s">${esc(l.standing)}${l.need ? ' · ' + esc(l.need) : ''}</span></span><small class="muted">${isMe ? 'Continue' : esc(by ? by.first : '') + ' is scoring'}</small>${Art.icon('next', 'sm faint')}</button>${me.org && !isMe ? `<button class="linkbtn tap44" data-act="b30-clear" data-id="${esc(l.id)}">Clear this attempt</button>` : ''}`; }).join('')}</div>` : ''}
       <div class="card num30"><span class="label">What’s our number?</span><div class="frow"><label class="field"><span>Player</span><select class="input" data-ch="b30-a"><option value="">Choose</option>${playerOptions(B30.a, B30.b)}</select></label><label class="field"><span>Partner</span><select class="input" data-ch="b30-b"><option value="">Choose</option>${playerOptions(B30.b, B30.a)}</select></label></div>
@@ -4777,14 +4851,14 @@ App.screen('b30play', params => {
       <div class="hstrip">${a.s.map((x, i) => `<button class="${i + 1 === n ? 'on' : ''} ${x ? 'd' : ''}" data-act="b30-hole" data-n="${i + 1}">${i + 1}</button>`).join('')}</div>` },
     body: `<div class="sc-top"><span class="chip team-chip">${Art.icon('target', 'sm')} ${esc(stand)}</span></div>
       <div class="ents"><div class="ent" data-e="h${n}"><div class="ent-h"><div><b class="ent-n">Team score</b><span class="shots">one score for the pair</span></div><div class="ent-pts"><b class="serif num">${total || '–'}</b><small>total</small></div></div>
-        ${mine ? padButtons(e, par).replace(/data-act="sc"/g, 'data-act="b30-sc"').replace(/data-act="sc-more"/g, 'data-act="b30-more"').replace(/<div class="pad2">[\s\S]*$/, '') + (B30.more ? `<div class="pad">${[par + 3, par + 4, par + 5, par + 6].map(x => `<button class="pb r2 ${v === x ? 'on' : ''}" data-act="b30-sc" data-v="${x}"><b>${x}</b></button>`).join('')}</div>` : '') : `<p class="hint">${a.state === 'live' ? esc(by ? by.first : 'Their partner') + ' is scoring.' : 'Posted.'} ${v ? 'Hole ' + n + ': ' + v : ''}</p>`}</div></div>
+        ${mine ? padButtons(e, par).replace(/data-act="sc"/g, 'data-act="b30-sc"').replace(/data-act="sc-more"/g, 'data-act="b30-more"').replace(/<div class="pad2">[\s\S]*$/, '') + (B30.more ? `<div class="pad">${[par + 3, par + 4, par + 5, par + 6].map(x => `<button class="pb r2 ${v === x ? 'on' : ''}" data-act="b30-sc" data-k="h${n}" data-v="${x}"><b>${x}</b></button>`).join('')}</div>` : '') : `<p class="hint">${a.state === 'live' ? esc(by ? by.first : 'Their partner') + ' is scoring.' : 'Posted.'} ${v ? 'Hole ' + n + ': ' + v : ''}</p>`}</div></div>
       ${a.state === 'posted' ? `<div class="fin ${total < a.number ? 'gold' : ''}"><span class="label">${total < a.number ? 'Broken!' : 'Posted'}</span><b class="serif num">${total}</b><p>against Break ${a.number} · ${total < a.number ? (a.number - total) + ' under' : total === a.number ? 'level, not broken' : (total - a.number) + ' over'}</p></div>` : ''}
       ${mine ? `<button class="linkbtn" data-act="b30-stop" data-id="${esc(a.id)}">Stop this attempt</button>` : ''}`,
     dock: a.state !== 'live' ? `<button class="btn" data-go="b30" data-nav="out">See the Break 30 table</button>` : !mine ? '' : !left ? `<button class="btn btn--gold" data-act="b30-post" data-id="${esc(a.id)}">Finish and post the card</button>` : v && n < 9 ? `<button class="btn" data-act="b30-hole" data-n="${n + 1}">Next hole · ${n + 1} ${Art.icon('next')}</button>` : '' };
 });
-App.act('b30-hole', el => { const to = +el.dataset.n, d = to > B30.hole ? 'next' : 'prev'; B30.hole = to; B30.more = false; Celebrate.sweep(); App.refresh(d); });
+App.act('b30-hole', el => { const to = +el.dataset.n; if (!to || to === B30.hole) return; const d = to > B30.hole ? 'next' : 'prev'; B30.hole = to; B30.more = false; Celebrate.sweep(); App.refresh(d); });
 App.act('b30-more', () => { B30.more = !B30.more; App.refresh(); });
-App.act('b30-sc', el => { const a = Store.s.b30.find(x => x.id === App.cur.params.id), v = +el.dataset.v, n = B30.hole, par = Seed.PAR[n - 1]; if (a.s[n - 1] === v) return; a.s[n - 1] = v; B30.more = false; Store.save(); Celebrate.drop('b30');
+App.act('b30-sc', el => { const a = Store.s.b30.find(x => x.id === App.cur.params.id), v = +el.dataset.v, n = +(/^h(\d+)$/.exec(el.dataset.k || '') || [])[1] || B30.hole, par = Seed.PAR[n - 1]; if (a.s[n - 1] === v) return; a.s[n - 1] = v; B30.more = false; Store.save(); Celebrate.drop('b30');
   App.refresh().then(() => { const on = $('.pb.on'); on && on.classList.add('just'); clearTimeout(B30.t); B30.t = setTimeout(() => Celebrate.simple(Engine.level(v, par), v - par, $('.ent-pts'), { team: 'Break 30', hole: n, par }), 900); }); });
 App.act('b30-post', el => { const a = Store.s.b30.find(x => x.id === el.dataset.id), t = sum(a.s);
   openSheet(`<h3>Post your card?</h3><div class="card brk"><b class="serif">${t} against Break ${a.number}</b><small>${t < a.number ? 'Broken by ' + (a.number - t) : t === a.number ? 'Level, not broken' : (t - a.number) + ' over'}</small></div><p class="muted">It goes on the table straight away. You can’t change it after posting.</p><button class="btn btn--gold btn--block" data-act="b30-post-go" data-id="${esc(a.id)}">Post it</button>`); });
