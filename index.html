@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-5RY4fb9PqOI3Yqs4F7fhGWprq+DZKyhz1Z9x81EHiC0=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-8jinluGKUJ/zq88ZXYBjLAZeZ46EdCnEmq+0BQh14a4=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5733,12 +5733,18 @@ const Celebrate = (() => {
         el.firstElementChild.animate([{ transform: 'none' }, { transform: 'scale(1.12,.86)', offset: .15 }, { transform: 'translateY(-7px) scale(.95,1.06)', offset: .35 }, { transform: 'none', offset: .5 }, { transform: 'scaleX(-1)', offset: .65 }, { transform: 'none', offset: .85 }, { transform: 'scale(1.1,.88)' }], { duration: 800 });
         setTimeout(() => away(el, -1, 1150), 800); }; }
     if (trio) tag('3 in a row!', a.x, a.y, 'red', key); }
-  // where a score lives on the screen now: its points box when scoring, its team's row on the leaderboard, else the middle
-  function anchor(teamId, key) { const e = App.cur.name === 'score' && teamId === Score.team && $(`.ent[data-e="${CSS.escape(String(key))}"] .ent-pts`), row = App.cur.name === 'board' && $(`.lbx[data-team="${CSS.escape(String(teamId))}"] .lbr`), el = e || row;
-    if (!el) return { x: innerWidth / 2, y: innerHeight * .42, kind: 'mid' }; const b = el.getBoundingClientRect(); return { x: e ? b.left + b.width / 2 : b.left + b.width * .5, y: clamp(b.top + b.height / 2, 120, innerHeight - 140), kind: e ? 'score' : 'row', l: b.left, r: b.right }; }
+  // where a score lives on the screen now: its points box when scoring, its team's row on the leaderboard (the scorer's own row
+  // in the Players view, pl), else the middle
+  function anchor(teamId, key) { const e = App.cur.name === 'score' && teamId === Score.team && $(`.ent[data-e="${CSS.escape(String(key))}"] .ent-pts`);
+    let row = App.cur.name === 'board' && $(`.lbx[data-team="${CSS.escape(String(teamId))}"] .lbr`), pl = false;
+    if (App.cur.name === 'board' && !row) { const t = Store.team(teamId), h = t && t.holes[parseInt(key) - 1], en = h && h.entries.find(x => x.key === key);
+      row = en && en.slot ? $(`.lbr[data-flip="${CSS.escape('p' + teamId + ':' + en.slot)}"]`) : null; pl = !!row; }
+    const el = e || row;
+    if (!el) return { x: innerWidth / 2, y: innerHeight * .42, kind: 'mid' }; const b = el.getBoundingClientRect(); return { x: e ? b.left + b.width / 2 : b.left + b.width * .5, y: clamp(b.top + b.height / 2, 120, innerHeight - 140), kind: e ? 'score' : 'row', pl, l: b.left, r: b.right }; }
 
   const acts = {
-    birdie(a, key, trio) { if (reduced()) { if (trio) tag('3 in a row!', a.x, a.y, 'red', key); return; }
+    birdie(a, key, trio) { trio = trio && !a.pl;   // a team's run of birdies is not one player's: no "3 in a row!" on a player's row
+      if (reduced()) { if (trio) tag('3 in a row!', a.x, a.y, 'red', key); return; }
       if (a.kind === 'row') return rowBirds(a, key, trio);
       // the bird pops out of the score and sits on it; for three in a row two friends drop in beside it. Then off they go.
       const n = trio ? 3 : 1, d = side(a.x), base = { x: a.x, y: a.y - 26 };
@@ -5821,7 +5827,7 @@ const Celebrate = (() => {
     else if (lv === 2) run('eagle', teamId, key);
     else if (lv === 1) { const st = Board.streak(t), had = runs.get(teamId) || 0, trio = st >= 3 && st > had; if (st >= 3) runs.set(teamId, Math.max(had, st)); run('birdie', teamId, key, trio, mine); if (!mine && App.cur.name !== 'board') toast(`<b>${esc(t.name)}</b> · birdie on ${hole}`, { icon: 'star' }); }
     else if (mine && over > 0 && e.gross > 0 && App.cur.name === 'score' && !$('.fxsplat')) run('booger', teamId, key, over);
-    if (lv >= 2) { const st = Board.streak(t), had = runs.get(teamId) || 0; if (st >= 3 && st > had) { runs.set(teamId, st); const scr = App.cur.name, was = e.gross; setTimeout(() => { const t2 = Store.team(teamId), e2 = t2 && t2.holes[hole - 1].entries.find(x => x.key === key); if (document.hidden || App.cur.name !== scr || !e2 || e2.gross !== was || Board.streak(t2) < 3) return; const a = anchor(teamId, key); tag(st + ' in a row!', a.x, a.y, 'red', teamId + key); }, lv === 2 ? 2700 : 6700); }
+    if (lv >= 2) { const st = Board.streak(t), had = runs.get(teamId) || 0; if (st >= 3 && st > had) { runs.set(teamId, st); const scr = App.cur.name, was = e.gross; setTimeout(() => { const t2 = Store.team(teamId), e2 = t2 && t2.holes[hole - 1].entries.find(x => x.key === key); if (document.hidden || App.cur.name !== scr || !e2 || e2.gross !== was || Board.streak(t2) < 3) return; const a = anchor(teamId, key); if (!a.pl) tag(st + ' in a row!', a.x, a.y, 'red', teamId + key); }, lv === 2 ? 2700 : 6700); }
       if (!mine && App.cur.name !== 'board') toast(`<b>${esc(t.name)}</b> · ${['', '', 'eagle', 'HOLE IN ONE', 'albatross'][lv]} on ${hole}`, { icon: 'star' }); }
   }
   // before: the result just before the change. Only a change that finishes the round or our card celebrates: on the live records the
