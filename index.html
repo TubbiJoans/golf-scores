@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-8jinluGKUJ/zq88ZXYBjLAZeZ46EdCnEmq+0BQh14a4=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-Tb4ptzcTkGxXN/x/aiaGEBDZy0cWuFAdWl8+0a+tpeY=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -241,9 +241,12 @@ label.field>select.input{pointer-events:none}label.field:has(>select.input:not(:
 .chip.tee-gold{background:#C9A447;color:#2B2006;box-shadow:none}.chip.tee-green{background:#2B7A4B;color:#fff;box-shadow:none}.chip.tee-silver{background:#C3CBD0;color:#0D1F19;box-shadow:none}.chip.tee-orange{background:#E8833A;color:#2B1406;box-shadow:none}
 [data-theme=dark] .chip.tee-black{box-shadow:inset 0 0 0 1.5px #44544D}
 .chip[class*=" tee-"].on{outline:2.5px solid var(--green);outline-offset:2.5px;font-weight:800}.chip[class*=" tee-"].on::before{content:"✓";font-weight:800}
-/* Break 30's ladies' tee: the yellow markers, moved onto the fairway (mowing stripes) */
-.chip.tee-fairway{background:repeating-linear-gradient(90deg,#2A7348 0 16px,#2F7D4F 16px 32px);color:#fff;box-shadow:none;text-shadow:0 1px 0 rgba(0,0,0,.18)}
-.chip.tee-fairway::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#F2CB55;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),14px 0 0 #F2CB55;margin-right:14px}
+/* Break 30's ladies' tee: the yellow markers, moved onto the fairway (mowing stripes). Not a tee-* class: a handicap tee's
+   name makes its chip's tee-* class, and one named "Fairway" must stay a plain chip */
+.chip.b30-fw{background:repeating-linear-gradient(90deg,#2A7348 0 16px,#2F7D4F 16px 32px);color:#fff;box-shadow:none;text-shadow:0 1px 0 rgba(0,0,0,.18)}
+/* the two markers drawn alike (the creator, 8 Dec 2026: the copied one was flat): ::after moves in front of the words */
+.chip.b30-fw::before,.chip.b30-fw::after{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#F2CB55;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.chip.b30-fw::after{order:-1;margin-right:-2px}
 
 /* ---- menu ---- */
 .rc{background:var(--card);border-radius:26px;box-shadow:var(--sh2);padding:6px;display:flex;flex-direction:column;gap:6px;margin-top:-58px;position:relative;width:100%;text-align:left}
@@ -473,7 +476,9 @@ button.gpill{position:relative;height:36px}button.gpill::after{content:"";positi
 .bsheet>*{flex-shrink:0}
 .pic{width:auto;max-width:100%;max-height:50dvh;align-self:center}
 .res .row-s,.lbr .row-t,.lbr .row-s,.row.wrap .row-s{white-space:normal;overflow:visible;text-wrap:balance}
-.res .th3{white-space:nowrap}.res .th3 b{font-weight:700;color:var(--ink)}   /* a third's points stand apart from its hole range (the creator, 8 Dec 2026) */
+/* a third's points in their own mint pill, apart from its hole range (the creator, 8 Dec 2026: "needs to be noticeable") */
+.res .row-s:has(.th3){line-height:1.9}.res .th3{white-space:nowrap;margin-right:8px}
+.res .th3 b{display:inline-block;min-width:26px;margin-left:3px;padding:0 7px;border-radius:99px;background:var(--mint);color:var(--mint-ink);font:800 13px/20px var(--sans);text-align:center;font-variant-numeric:tabular-nums}.res .th3 b.no{background:var(--card2);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
 .lbr .row-t{line-height:1.2}
 .fxace{background:linear-gradient(180deg,#123F30,#082419);border-radius:24px;padding:16px 16px 14px;box-shadow:inset 0 0 0 2px #C9A447,0 0 0 4px rgba(8,36,26,.92),0 20px 44px -16px rgba(0,0,0,.6)}   /* a plaque: the gold words need a dark ground on the light page */
 .fxace strong{color:#F6D77E;text-shadow:0 2px 0 #9A7414,0 3px 0 #5E450A}.fxace>span{background:rgba(255,255,255,.14)}
@@ -4406,7 +4411,7 @@ App.screen('results', params => {
   const playersFirst = (r.board === 'players-first' || r.board === 'players') && r.players, top = playersFirst ? r.players : r.teams;
   const pod = top.filter(x => x.place <= 3 && x.started).slice(0, 3);
   const rows = (list, isP) => list.map(x => `<div class="row res" data-act="res-card" data-team="${esc(isP ? x.team : x.id)}" ${past ? `data-past="${esc(past.id)}"` : ''} role="button" tabindex="0"><span>${x.started ? medal(x.place, x.tied) : '<span class="medal m0">–</span>'}</span><span class="row-main"><span class="row-t">${esc(x.name)}</span>
-    <span class="row-s">${isP ? esc((r.teams.find(t => t.id === x.team) || {}).name || '') + (x.gross != null && r.kind === 'stroke' ? ' · gross ' + x.gross : '') : x.thirds.map(t => `${esc(t.label)} <b>${t.total == null ? '–' : t.total}</b>`).concat(x.finished ? [] : ['thru ' + x.thru]).map((v, i, a) => `<span class="th3">${v}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ')}${isP && !x.finished ? ' · thru ' + x.thru : ''}</span></span>
+    <span class="row-s">${isP ? esc((r.teams.find(t => t.id === x.team) || {}).name || '') + (x.gross != null && r.kind === 'stroke' ? ' · gross ' + x.gross : '') : x.thirds.map(t => `${esc(t.label)} ${t.total == null ? '<b class="no">–</b>' : `<b>${t.total}</b>`}`).concat(x.finished ? [] : ['thru ' + x.thru]).map(v => `<span class="th3">${v}</span>`).join(' ')}${isP && !x.finished ? ' · thru ' + x.thru : ''}</span></span>
     <b class="lb-tot serif num">${esc(x.display)}<small>${r.unit}</small></b></div>`).join('');
   // the second line (Top pair / Top individual) in Results' own words; the engine's highlights start with it too, so that copy is skipped
   const hi = [...(r.second ? [{ label: r.second.label, name: r.second.names.join(', ') + (r.second.tied ? ' (tied)' : ''), text: r.second.display }] : []), ...(r.highlights || []).slice(r.second ? 1 : 0)];
@@ -5109,7 +5114,7 @@ App.screen('b30', () => {
     cards: () => s.b30.filter(a => Events.b30View(a, s.today).kind !== 'live').slice().sort((x, y) => String(y.date).localeCompare(String(x.date))).map(a => { const done = a.s.every(v => v > 0), t = sum(a.s);
       return `<div class="lbr b30cd"><span class="row-main"><span class="row-t">${esc(a.a.name)} &amp; ${esc(a.b.name)}</span><span class="row-s">${niceDate(a.date, true)} · ${done ? t + ' v ' + a.number : 'unfinished · Break ' + a.number}</span></span><button class="btn btn--quiet btn--sm" data-act="b30-change" data-id="${esc(a.id)}">${done ? 'Change' : 'Fill in'} ✎</button></div>`; }).join('') };
   return { scene: { size: 'low', kicker: `1 Dec – 31 Jan · ${{ before: 'Starts 1 Dec', open: 'Open', final: 'Final' }[d.status]}`, title: 'Break 30', sub: '2-ball scramble · 9 holes' },
-    body: `<div class="chips"><span class="chip tee-redm">Men · Reds</span><span class="chip tee-fairway">Ladies · Yellows on the fairway</span></div>
+    body: `<div class="chips"><span class="chip tee-redm">Men · Reds</span><span class="chip b30-fw">Ladies · Yellows on the fairway</span></div>
       ${d.live.length ? `<div class="list">${d.live.map(l => { const a = s.b30.find(x => x.id === l.id), by = Store.player(a.by), isMe = me.player && a.by === me.player.id;
         return `<button class="row wrap" data-go="b30play" data-p='${esc(JSON.stringify({ id: l.id }))}'><i class="dot-live"></i><span class="row-main"><span class="row-t">${esc(l.pair)}</span><span class="row-s">${esc(l.standing)}${l.need ? ' · ' + esc(l.need) : ''}</span></span><small class="muted">${isMe ? 'Continue' : esc(by ? by.first : '') + ' is scoring'}</small>${Art.icon('next', 'sm faint')}</button>${me.org && !isMe ? `<button class="linkbtn tap44" data-act="b30-clear" data-id="${esc(l.id)}">Clear this attempt</button>` : ''}`; }).join('')}</div>` : ''}
       <div class="card num30"><span class="label">What’s our number?</span><div class="frow"><label class="field"><span>Player</span><select class="input" data-ch="b30-a"><option value="">Choose</option>${playerOptions(B30.a, B30.b)}</select></label><label class="field"><span>Partner</span><select class="input" data-ch="b30-b"><option value="">Choose</option>${playerOptions(B30.b, B30.a)}</select></label></div>
