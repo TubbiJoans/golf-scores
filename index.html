@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-5ID9tmsdWe/xP9CPQpGL4NT5Udrv/z5kMRRK/r/tkSg=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-GLMHZUJC1W5CB8YtmLOqhPgnnsBxMJUyJtFgQkX8trY=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4000,6 +4000,13 @@ const twoBoards = fm => { const f = fm && fm.segs.length === 1 ? Engine.format(f
 const sitWhere = (fm, rd) => { if (!fm || !rd || !(rd.teams || []).some(t => (t.players || []).length === 3)) return '';
   const on = fm.segs.filter(sg => Engine.sitsOut(sg.f, rd, 3));
   return !on.length ? '' : on.length === fm.segs.length ? 'each hole' : 'on holes ' + on.map(sg => sg.holes[0] + '–' + sg.holes[sg.holes.length - 1]).join(' and '); };
+// the holes on which player j (0–2) of a three sits out for the team: by hole number, 1, 4, 7 · 2, 5, 8 · 3, 6, 9, on the holes that sit out today
+const sitHoles = (fm, rd, j) => fm.segs.filter(sg => Engine.sitsOut(sg.f, rd, 3)).flatMap(sg => sg.holes).filter(n => Engine.sitter(n) === j).sort((a, b) => a - b);
+// (8 Dec 2026, the creator) the sitter isn't out of the game: they still play and put their score in, it just doesn't count for the team on that hole
+// ("their individual score still counts": for them on the players' board, else on their own card)
+const sitRule = (fm, sw, msg) => { const own = twoBoards(fm) ? 'for them' : 'on their own card';
+  return msg ? `one player sits out *for the team* ${sw}, in turn. They still play and put their score in. It counts ${own}, just not for the team on that hole.`
+    : `One player sits out for the team ${sw}, in turn. They still play and score, and it counts ${own}.`; };
 const Board = {
   open: new Set(), last: new Map(), moves: new Map(),
   view(r) { if (r.board === 'teams') return 'teams'; const k = r.board, p = Store.s.prefs.board[k]; return p || (k === 'players-first' ? 'players' : 'teams'); },
@@ -4082,12 +4089,11 @@ function rulesSheet(fmt, round) {
   const fm = fmt || Store.result().fmt, rd = round || Store.s.round, parts = fm.segs.map(sg => ({ sg, f: Engine.format(sg.f) })).filter(x => x.f);
   const sizes = [...new Set(rd.teams.map(t => t.players.length))].sort();
   const ph = Engine.playing({ ...rd, format: fm }), two = twoBoards(fm), sw = sitWhere(fm, rd);
-  const sitHoles = j => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => Engine.sitter(n) === j && fm.segs.some(sg => sg.holes.includes(n) && Engine.sitsOut(sg.f, rd, 3)));
   openSheet(`<h3>${esc(fm.name)}</h3>
     ${parts.map(({ sg, f }) => `<div class="card rule">${parts.length > 1 ? `<span class="label">Holes ${sg.holes[0]}–${sg.holes[sg.holes.length - 1]}</span>` : ''}<b>${esc(f.name)}</b><p>${esc(f.how)}</p><ul>${two ? '<li>Two leaderboards: individuals and teams.</li>' : ''}${f.rules.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       ${sizes.map(n => { const a = Engine.allowFor(f.id, n, rd); return a ? `<div class="alw"><span>${n === 2 ? 'Pairs' : 'Teams of ' + ['', '', '', 'three', 'four', 'five'][n]}</span><b>${esc(a.text)}</b><em>${esc(a.badge || '')}</em></div>` : ''; }).join('')}</div>`).join('')}
-    ${sw ? `<div class="card rule"><b>Teams of three</b><p>One score sits out ${esc(sw)}, in turn. It still counts on the player’s own card.</p>
-      ${rd.teams.filter(t => t.players.length === 3).map(t => `<p class="num">${t.players.map((p, j) => `${esc(p.name)} ${sitHoles(j).join(', ')}`).join(' · ')}</p>`).join('')}</div>` : ''}
+    ${sw ? `<div class="card rule"><b>Teams of three</b><p>${esc(sitRule(fm, sw))}</p>
+      ${rd.teams.filter(t => t.players.length === 3).map(t => `<p class="num">${t.players.map((p, j) => `${esc(p.name)} ${sitHoles(fm, rd, j).join(', ')}`).join(' · ')}</p>`).join('')}</div>` : ''}
     ${rd.teams.length ? `<div class="card rule"><b>Today’s playing handicaps</b>${rd.teams.map(t => `<div class="alw"><span>${esc(Engine.teamName(t))}</span><b>${(ph[t.id] || []).map(x => (parts.length > 1 ? (Engine.format(x.f) || {}).short + ' ' : '') + (x.ball != null ? 'ball ' + showHcp(x.ball) : (x.ph || []).map(showHcp).join(' / '))).join(' · ')}</b></div>`).join('')}
       <p class="hint">9-hole course handicap from the tee ratings, then the format’s allowance.</p></div>` : ''}
     <div class="card rule"><b>Marks</b><div class="legend">${[[-2, 'Eagle'], [-1, 'Birdie'], [1, 'Bogey'], [2, 'Double']].map(([k, n]) => `<span class="r${k}"><i>${Art.mark(k)}</i>${n}</span>`).join('')}</div></div>`);
@@ -4454,12 +4460,13 @@ function teamsMessage() {
   L.push(`🎲 Format: *${f.name}*`);
   if (f.segs.length > 1) f.segs.forEach(sg => { const x = Engine.format(sg.f); L.push(`• Holes ${sg.holes[0]}–${sg.holes[sg.holes.length - 1]}: *${x.name}*. ${x.how}`); }); else L.push((Engine.format(f.segs[0].f) || {}).how || '');
   if (twoBoards(f)) L.push('🏅 Two leaderboards: *individuals* and *teams*');   // (8 Dec 2026, the creator) so nobody takes it for individual only
-  const sw = sitWhere(f, rd); if (sw) L.push(`👥 Teams of three: one score sits out ${sw}, in turn. It still counts for the player.`);
+  const sw = sitWhere(f, rd); if (sw) L.push(`👥 Teams of three: ${sitRule(f, sw, true)}`);
   L.push('', 'Teams and starting holes:');
   // each team keeps its number from the team list; a blank handicap has no brackets; a name of only *_~` is left out; blank teams skipped
   Engine.groups(rd).forEach(g => { const ts = g.teams.map(id => rd.teams.find(x => x.id === id)).filter(t => t && t.players.length); if (!ts.length) return; L.push('', `*Hole ${g.start}*${g.wave ? ' (2nd group)' : ''}`);
     ts.forEach(t => { const ps = t.players.map(p => p.hcp == null ? p.name : `${p.name} (${showHcp(p.hcp)})`), nm = String(t.name || '').replace(/[*_~`]/g, '').trim();
-      L.push(`${rd.teams.indexOf(t) + 1}. ${nm ? `*${nm}*: ` : ''}${ps.length > 2 ? ps.slice(0, -1).join(', ') + ' & ' + ps[ps.length - 1] : ps.join(' & ')}`); }); });
+      L.push(`${rd.teams.indexOf(t) + 1}. ${nm ? `*${nm}*: ` : ''}${ps.length > 2 ? ps.slice(0, -1).join(', ') + ' & ' + ps[ps.length - 1] : ps.join(' & ')}`);
+      if (sw && t.players.length === 3) L.push(`   ↳ Sitting out for the team: ${t.players.map((p, j) => `${p.name} ${sitHoles(f, rd, j).join(', ')}`).join(' · ')}`); }); });   // who sits out where, under each three
   L.push('', 'Live scores: ' + appLink('board'));
   return L.join('\n');
 }
