@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-GLMHZUJC1W5CB8YtmLOqhPgnnsBxMJUyJtFgQkX8trY=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-5RY4fb9PqOI3Yqs4F7fhGWprq+DZKyhz1Z9x81EHiC0=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -189,6 +189,14 @@ textarea.input{height:auto;padding:12px 14px;line-height:1.45;resize:none}
 .bsheet::before{content:"";align-self:center;width:36px;height:4px;border-radius:4px;background:var(--line2);flex:none}
 .bsheet h3{font:400 28px/1.1 var(--serif);padding:2px 4px 0}
 #modal.out .bsheet{animation:sheetdown .28s var(--ease) forwards}#modal.out .scrim{animation:fadeout .28s forwards}
+/* the picker: the app's own list for a <select> (the select stays in the page; a tap on its field opens the list), over the page or a panel */
+label.field>select.input{pointer-events:none}label.field:has(>select.input:not(:disabled)){cursor:pointer}
+#pick{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end;justify-content:center}
+#pick.out .bsheet{animation:sheetdown .28s var(--ease) forwards}#pick.out .scrim{animation:fadeout .28s forwards}
+.bsheet.pick{overflow:hidden}.bsheet.pick>.list{flex-shrink:1;min-height:0;overflow:auto;overscroll-behavior:contain}.bsheet.pick>.sbox{flex:none}
+.pk-none{padding:8px 4px;color:var(--ink2);text-align:center}
+.pk-o{min-height:56px}.pk-o.on{background:color-mix(in srgb,var(--green) 12%,transparent)}.pk-o.on .row-t{color:var(--green)}
+.pk-d{font:600 15px/1 var(--sans);color:var(--ink2);white-space:nowrap}.pk-tick{width:20px;flex:none;display:grid;place-items:center;color:var(--green)}
 @keyframes sheetup{from{transform:translateY(100%)}}@keyframes sheetdown{to{transform:translateY(100%)}}
 @keyframes fadein{from{opacity:0}}@keyframes fadeout{to{opacity:0}}
 
@@ -306,7 +314,7 @@ table.sc{border-collapse:collapse;width:100%;font:600 13px var(--sans)}
 .sc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .team-chip{max-width:64%;overflow:hidden;height:40px;background:var(--card);box-shadow:var(--sh1)}
 [data-screen=b30play] .team-chip{max-width:100%;height:auto;min-height:40px;white-space:normal;padding:8px 13px}
-.sc-pos{display:flex;align-items:baseline;gap:6px;padding:4px 2px;min-height:44px}.sc-pos b{font-size:32px;line-height:1}.sc-pos small{font:600 12px var(--sans);color:var(--ink2)}
+.sc-pos{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:4px 2px;min-height:44px;min-width:44px}.sc-pos>.ic{align-self:center}.sc-pos b{font-size:32px;line-height:1}.sc-pos small{font:600 12px var(--sans);color:var(--ink2)}
 .ents{display:flex;flex-direction:column;gap:10px}
 .ent{background:var(--card);border-radius:22px;box-shadow:var(--sh1);padding:14px;display:flex;flex-direction:column;gap:12px}
 .ent-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -465,6 +473,7 @@ button.gpill{position:relative;height:36px}button.gpill::after{content:"";positi
 .bsheet>*{flex-shrink:0}
 .pic{width:auto;max-width:100%;max-height:50dvh;align-self:center}
 .res .row-s,.lbr .row-t,.lbr .row-s,.row.wrap .row-s{white-space:normal;overflow:visible;text-wrap:balance}
+.res .th3{white-space:nowrap}.res .th3 b{font-weight:700;color:var(--ink)}   /* a third's points stand apart from its hole range (the creator, 8 Dec 2026) */
 .lbr .row-t{line-height:1.2}
 .fxace{background:linear-gradient(180deg,#123F30,#082419);border-radius:24px;padding:16px 16px 14px;box-shadow:inset 0 0 0 2px #C9A447,0 0 0 4px rgba(8,36,26,.92),0 20px 44px -16px rgba(0,0,0,.6)}   /* a plaque: the gold words need a dark ground on the light page */
 .fxace strong{color:#F6D77E;text-shadow:0 2px 0 #9A7414,0 3px 0 #5E450A}.fxace>span{background:rgba(255,255,255,.14)}
@@ -671,7 +680,7 @@ const Engine = (() => {
   const al = (text, badge) => ({ text, badge });
   const FORMATS = [
     { id: 'house', name: 'Pairs 3-3-3', short: 'Pairs 3-3-3', how: 'Three holes each of Shamble, Greensomes and Scramble.',
-      rules: ['Our house format: three holes of each. Stableford all the way.', 'Holes 1–3 Shamble: best drive, then your own ball. Every score counts.',
+      rules: ['Our house format: three holes of each. Stableford all the way.', 'Holes 1–3 Shamble: best ball for two shots, then your own ball. Every score counts.',
         'Holes 4–6 Greensomes: pick one drive, then alternate shots.', 'Holes 7–9 Scramble: everyone plays every shot from the best ball.'],
       sizes: [2, 3], entry: 'mix', ball: '', count: 'mix', kind: 'pts', mixable: false, board: 'teams', parts: ['shamble', 'greensomes', 'scramble'],
       allow: { 2: al('75% each, then 60% low + 40% high, then 35% low + 15% high', HR), 3: al('75% each, then 50% + 30% + 20%, then 30% + 20% + 10%', HR) } },
@@ -687,8 +696,9 @@ const Engine = (() => {
       rules: ['Stableford points for every player.', 'Only the team’s best score on a hole counts.'],
       sizes: [2, 3], entry: 'each', count: 'best1', kind: 'pts', mixable: true, board: 'teams-first', each: { 2: 85, 3: 80 },
       allow: { 2: al('85% each', R), 3: al('80% each', O) } },
-    { id: 'shamble', name: 'Shamble', short: 'Shamble', how: 'Best drive, then everyone plays their own ball.',
-      rules: ['Everyone tees off and the team picks the best drive.', 'From there each player plays their own ball into the hole.', 'Stableford points. Every score counts.'],
+    // (8 Dec 2026, the creator) the Sifah Shamble, here and in 4-Person Shamble: the best ball for the first two shots, your own ball from the third
+    { id: 'shamble', name: 'Shamble', short: 'Shamble', how: 'Best ball for 2 shots, then your own ball.',
+      rules: ['The team picks the best ball for the first two shots: the drive and the second shot.', 'From the third shot each player plays their own ball into the hole.', 'Stableford points. Every score counts.'],
       sizes: [2, 3], entry: 'each', count: 'all', kind: 'pts', mixable: true, board: 'teams-first', each: { 2: 75, 3: 75 },
       allow: { 2: al('75% each', HR), 3: al('75% each', HR) } },
     { id: 'greensomes', name: 'Greensomes', short: 'Greensomes', how: 'All tee off, pick one drive, then alternate shots.',
@@ -743,19 +753,19 @@ const Engine = (() => {
     { id: 'wolf', name: 'Wolf', short: 'Wolf', how: 'The Wolf picks a partner on each hole, or goes it alone.',
       rules: ['The Wolf changes every hole, in playing order.', 'Wolf and partner win: 2 points each. The others win: 3 points each.',
         'Lone Wolf wins 4. Lone Wolf loses: 1 point to each of the others.', 'A tied hole scores nothing.'],
-      sizes: [2, 3, 4], entry: 'each', count: 'all', kind: 'wolf', mixable: false, board: 'players-first', each: { 2: 100, 3: 100, 4: 100 },
+      sizes: [2, 3, 4], entry: 'each', count: 'all', kind: 'wolf', mixable: false, board: 'players', each: { 2: 100, 3: 100, 4: 100 },   // players only (8 Dec 2026, the creator: "Yes Wolf too")
       allow: { 2: al('100% each', O), 3: al('100% each', O), 4: al('100% each', O) } },
     { id: 'bbb', name: 'Bingo Bango Bongo', short: 'Bingo Bango', how: 'Three points a hole: first on, closest, first in.',
       rules: ['Bingo: first on the green.', 'Bango: closest to the pin.', 'Bongo: first in the hole.', 'No handicap strokes.'],
-      sizes: [2, 3, 4, 5], entry: 'each', count: 'all', kind: 'bbb', mixable: false, board: 'players-first', none: true,
+      sizes: [2, 3, 4, 5], entry: 'each', count: 'all', kind: 'bbb', mixable: false, board: 'players', none: true,   // players only (8 Dec 2026, the creator: "Bingo Bango is based on individual")
       allow: { 2: al('no strokes', ''), 3: al('no strokes', ''), 4: al('no strokes', ''), 5: al('no strokes', '') } },
     { id: 'scr4', name: '4-Person Scramble', short: '4-Scramble', how: 'Everyone plays every shot from the best ball.',
       rules: ['Everyone tees off and the team picks the best ball.', 'Everyone plays the next shot from there, all the way in.', 'One score for the team. Stableford points.'],
       sizes: [2, 3, 4, 5], entry: 'ball', ball: 'Team ball', count: 'ball', kind: 'pts', mixable: true, board: 'teams',
       w: { 2: [35, 15], 3: [30, 20, 10], 4: [25, 20, 15, 10], 5: [20, 15, 10, 10, 5] },
       allow: { 2: al('35% low + 15% high', R), 3: al('30% low, 20%, 10% high', R), 4: al('25% low, 20%, 15%, 10% high', R), 5: al('20% low, 15%, 10%, 10%, 5% high', O) } },
-    { id: 'sh4', name: '4-Person Shamble', short: '4-Shamble', how: 'Best drive, then your own ball. The best two scores count.',
-      rules: ['Everyone tees off and the team picks the best drive.', 'From there each player plays their own ball into the hole.', 'The best two Stableford scores count on each hole.'],
+    { id: 'sh4', name: '4-Person Shamble', short: '4-Shamble', how: 'Best ball for 2 shots, then your own. Best two scores count.',
+      rules: ['The team picks the best ball for the first two shots: the drive and the second shot.', 'From the third shot each player plays their own ball into the hole.', 'The best two Stableford scores count on each hole.'],
       sizes: [2, 3, 4, 5], entry: 'each', count: 'best2', kind: 'pts', mixable: true, board: 'teams-first', each: { 2: 75, 3: 75, 4: 75, 5: 70 },
       allow: { 2: al('75% each', HR), 3: al('75% each', HR), 4: al('75% each', HR), 5: al('70% each', O) } },
     { id: 'b1of4', name: 'Best Ball of 4', short: 'Best 1 of 4', how: 'Everyone plays their own ball. The best score counts.',
@@ -783,7 +793,19 @@ const Engine = (() => {
     greensomes: { w: [45, 25, 15], text: '45% low + 25% middle + 15% high' }, chapman: { w: [45, 25, 15], text: '45% + 25% + 15%' },
     gruesomes: { w: [45, 25, 15], text: '45% + 25% + 15%' }, scramble: { w: [25, 15, 5], text: '25% low + 15% middle + 5% high' }
   };
+  // (8 Dec 2026, the creator: "Apply all fairness to the formats", reviews/2026-12-08_threes-fairness) rounds drawn from then on carry rv: 12.
+  // There a three among pairs plays Greensomes off 45/30/20, Gruesomes off 60/40/20 and Scramble off 25/15/5 less 2 strokes, and a three in a
+  // round of fours gets a higher allowance, as it has one score or ball fewer to choose from than a four. Rounds without rv keep the old figures.
+  const T3F = { ...T3, house: { text: '75% each, then 45% + 30% + 20%, then 25% + 15% + 5% less 2' },
+    greensomes: { w: [45, 30, 20], text: '45% low + 30% middle + 20% high' }, gruesomes: { w: [60, 40, 20], text: '60% + 40% + 20%' },
+    scramble: { w: [25, 15, 5], less: 2, text: '25% low + 15% middle + 5% high, less 2' } };
+  const L3 = { b1of4: { each: 90, text: '90% each' }, b2of4: { each: 105, text: '105% each' }, sh4: { each: 100, text: '100% each' },
+    skins: { each: 90, text: '90% each' }, scr4: { w: [40, 30, 20], text: '40% low, 30%, 20% high' } };
+  const fairOn = round => !!round && typeof round === 'object' && +round.rv >= 12;
   const turnOn = round => !!round && typeof round === 'object' && round.three === 'turn' && +round.tsize !== 4;
+  const liftOn = round => fairOn(round) && +round.tsize === 4 && round.three !== 'turn' && round.three !== 'all';   // a round of fours
+  // the allowances that replace a format's own for a team of three in this round, or null
+  const t3Tab = round => turnOn(round) ? (fairOn(round) ? T3F : T3) : liftOn(round) ? L3 : null;
   const SITS = ['pts', 'mstab', 'stroke', 'parbogey', 'skins'];          // the own-ball kinds where a three's score sits out
   const sitsOut = (fd, round, size) => size === 3 && turnOn(round) && !!fd && fd.entry === 'each' && SITS.indexOf(fd.kind) >= 0;
   const sitter = n => (n - 1) % 3;                                       // the player (0, 1 or 2) whose score sits out on hole n
@@ -791,7 +813,59 @@ const Engine = (() => {
   function allowFor(id, n, round) {
     const fd = format(id);
     if (!fd || !fd.allow || !fd.allow[n]) return null;
-    return (n === 3 && turnOn(round) && T3[id]) ? { text: T3[id].text, badge: O } : fd.allow[n];
+    const t = n === 3 ? (t3Tab(round) || {})[id] : null;
+    return t ? { text: t.text, badge: O } : fd.allow[n];
+  }
+  // (8 Dec 2026, the creator: "2 scores count", "change it that it works for how it is for the 3") a format's rule that reads wrong for a
+  // team of three: at = its place; turn = the words when one score sits out in turn; two = when the three counts two scores some other way
+  // (its best two, on an older round or a round of fours); all = under three: 'all'. A round with no three keeps every rule as written.
+  const OUT = ' A three’s comes from the two not sitting out.', OUT2 = ' A three counts the two not sitting out.';
+  // plus = a line added when the three sits out in turn, on a round with rv (the review's Shamble fix: the sitter's shots sit out too)
+  const SHOTS = 'On your sit-out hole the team can’t use your drive or second shot.';
+  const R3 = {
+    shamble: { at: 2, two: 'Stableford points. A pair counts both scores, a three counts two each hole.', plus: SHOTS },
+    stab: { at: 2, two: 'The team total is the players’ points added up (a three adds two each hole).' },
+    stroke: { at: 2, two: 'The team total is the players’ results added up (a three adds two each hole).' },
+    mstab: { at: 2, two: 'The team total is the players’ points added up (a three adds two each hole).' },
+    // Multiplier multiplies two of a three's scores under every rule, 'all' too
+    mult: { at: 1, turn: 'On each hole the partners’ points are multiplied: 2 × 2 = 4, but 3 × 0 = 0. A three multiplies the two not sitting out.',
+      two: 'On each hole the partners’ points are multiplied: 2 × 2 = 4, but 3 × 0 = 0. A three multiplies its best two.',
+      all: 'On each hole the partners’ points are multiplied: 2 × 2 = 4, but 3 × 0 = 0. A three multiplies its best two.' },
+    // a best-score format: the sitter's score is left out even when it is the team's best (on an older round the best of three is right)
+    bb: { at: 1, turn: 'Only the team’s best score on a hole counts.' + OUT }, b1of4: { at: 1, turn: 'Only the team’s best score on a hole counts.' + OUT },
+    b2of4: { at: 1, turn: 'The team’s best two scores on a hole count.' + OUT2 },
+    sh4: { at: 2, turn: 'The best two Stableford scores count on each hole.' + OUT2, plus: SHOTS },
+    parbogey: { at: 0, turn: 'The team’s best net score plays the par on each hole.' + OUT },
+    skins: { at: 0, turn: 'The team with the lowest best net score, on its own, wins the skin.' + OUT }
+  };
+  // the rules the rules card shows for a format in this round
+  function rulesFor(id, round) {
+    const fd = format(id);
+    if (!fd) return [];
+    const r = R3[id], has3 = !!round && Array.isArray(round.teams) && round.teams.some(t => t && Array.isArray(t.players) && t.players.length === 3);
+    const sits = !!r && has3 && sitsOut(fd, round, 3);
+    const w = !r || !has3 ? null : sits && r.turn ? r.turn : round.three === 'all' ? r.all : r.two;
+    const out = fd.rules.map((x, i) => w && i === r.at ? w : x);
+    if (sits && r.plus && fairOn(round)) out.push(r.plus);
+    if (fd.kind === 'bbb') { const b = bbbScale(round); if (b) out.push('Tee groups differ in size, so points count as in a four-ball: ' + b.say + '.'); }
+    return out;
+  }
+  // (8 Dec 2026, the fairness review) Bingo Bango Bongo shares three points a hole within a tee group, so a three-ball player averages 9 points
+  // to a four-ball player's 6¾. On a round with rv whose tee groups differ in size, a player's points on the players' board are scaled to a
+  // four-ball: a three-ball's count ¾, a two-ball's ½, a five-ball's 1¼. Returns { by: team id -> its tee group's size, say } or null.
+  function bbbScale(round) {
+    if (!fairOn(round)) return null;
+    const teams = teamsOf(round);
+    if (teams.length < 2) return null;
+    const sz = {};
+    teams.forEach((t, i) => { sz[teamId(t, i)] = playersOf(t).length; });
+    const gs = groups(round).map(g => ({ ids: g.teams, n: sum(g.teams.map(id => sz[id] || 0)) })).filter(g => g.n > 0);
+    const ns = [...new Set(gs.map(g => g.n))].sort((a, b) => a - b);
+    if (ns.length < 2) return null;
+    const by = {};
+    gs.forEach(g => g.ids.forEach(id => { by[id] = g.n; }));
+    const say = ns.filter(n => n !== 4).map(n => 'a ' + (['', 'one', 'two', 'three', 'four', 'five', 'six'][n] || n) + '-ball’s at ' + frac(n / 4)).join(', ');
+    return { by, say };
   }
 
   function houseFormat() {
@@ -953,14 +1027,14 @@ const Engine = (() => {
     ks.forEach(x => { if (x <= n) k = x; });
     return tbl[k];
   }
-  function teamPh(fd, vals, opp, turn) {
-    const n = vals.length, t3 = turn && n === 3 ? T3[fd.id] : null;   // a three among pairs (see T3)
+  function teamPh(fd, vals, opp, tab) {
+    const n = vals.length, t3 = tab && n === 3 && own(tab, fd.id) ? tab[fd.id] : null;   // a team of three's own figures in this round (see T3, T3F, L3)
     if (fd.none) return { ph: vals.map(() => 0) };
     if (fd.each) { const pct = (t3 && t3.each) || nearest(fd.each, n); return { ph: vals.map(v => rnd(v * pct / 100)) }; }
     if (fd.w) {
       if (!n) return { ball: 0 };
       const srt = vals.slice().sort((a, b) => a - b), w = (t3 && t3.w) || fd.w[n];
-      if (w) return { ball: rnd(srt.reduce((t, v, i) => t + v * w[i], 0) / 100) };
+      if (w) return { ball: rnd(srt.reduce((t, v, i) => t + v * w[i], 0) / 100) - ((t3 && t3.less) || 0) };
       return { ball: rnd(sum(vals) / n * sum(nearest(fd.w, n)) / 100) };   // a size with no table of its own: the same share of the average
     }
     if (fd.avg) return { ball: n ? rnd(sum(vals) / n) : 0 };
@@ -975,6 +1049,10 @@ const Engine = (() => {
     return fd.entry === 'ball' ? { ball: 0 } : { ph: vals.map(() => 0) };
   }
   const phText = x => x < 0 ? '+' + (-x) : String(x);
+  // points in quarters (sixths too, should a scale ever need them), as Bingo Bango Bongo's scaled players' board has them: 6¾, ½, 9
+  const FR = { 0: '', 2: '⅙', 3: '¼', 4: '⅓', 6: '½', 8: '⅔', 9: '¾', 10: '⅚' };
+  const frac = x => { const n = Math.round(x * 12), w = Math.floor(n / 12), r = n - 12 * w;
+    return FR[r] == null ? String(Math.round(x * 100) / 100) : ((w || !r) ? String(w) : '') + FR[r]; };
 
   // everything score() and playing() share: the card, the format, the teams with their handicaps
   function prepare(round) {
@@ -998,8 +1076,8 @@ const Engine = (() => {
       const o = ids.length === 2 ? byId[ids[0] === t.id ? ids[1] : ids[0]] : null;
       t.opp = (o && o !== t) ? o : null;
     });
-    const turn = turnOn(round);
-    T.forEach(t => { t.phs = fds.map(fd => teamPh(fd, t.vals, t.opp ? t.opp.vals : null, turn)); });
+    const tab = t3Tab(round);
+    T.forEach(t => { t.phs = fds.map(fd => teamPh(fd, t.vals, t.opp ? t.opp.vals : null, tab)); });
     return { round, par, siv, rk, fmt, fds, segOf, raw, grps, T, byId };
   }
   function playing(round) {
@@ -1387,13 +1465,13 @@ const Engine = (() => {
       if (kind === 'wolf' || kind === 'bbb') grps.forEach(g => g.teams.forEach(id => { const t = byId[id]; if (t) t.ps.forEach((p, j) => meet(t, j)); }));
       else T.forEach(t => t.holes.forEach(h => h.entries.forEach((e, j) => { if (e.gross != null) meet(t, j); })));
       T.forEach(t => t.ps.forEach((p, j) => meet(t, j)));
-      const L = [];
+      const L = [], bsc = kind === 'bbb' ? bbbScale(round) : null;
       T.forEach(t => t.ps.forEach((p, j) => {
-        const es = t.holes.map(h => h.entries[j]), vals = es.map(e => e.pts || 0);
+        const g = bsc && bsc.by[t.id] ? bsc.by[t.id] : 4, es = t.holes.map(h => h.entries[j]), vals = es.map(e => (e.pts || 0) * g / 4);
         // Wolf and Bingo Bango Bongo count the holes whose calls are settled (none in a group that can't play Wolf)
         const thru = kind === 'bbb' ? t.thru : kind === 'wolf' ? (t.wok ? t.thru : 0) : es.filter(e => e.gross != null).length;
         const st = thru > 0, total = sum(vals);
-        L.push({ team: t.id, slot: p.slot, name: p.name, total, display: kind === 'stroke' ? (st ? sgn(total) : '–') : String(total),
+        L.push({ team: t.id, slot: p.slot, name: p.name, total, display: kind === 'stroke' ? (st ? sgn(total) : '–') : bsc ? frac(total) : String(total),
           gross: (kind === 'stroke' && st) ? sum(es.map((e, i) => e.gross == null ? 0 : (e.gross || par[i] + 2 + e.strokes))) : null,
           started: st, finished: thru === 9, thru, cb: cbKeys(vals), ord: seen[t.id + ':' + p.slot] });
       }));
@@ -1407,7 +1485,7 @@ const Engine = (() => {
     if (complete) {
       if (kind === 'match') winner = { kind: 'none', names: [], text: 'All matches finished', sub: 'Tap Results for the scores', countback: false, display: '' };
       else {
-        const byPlayer = board === 'players-first' && !!players, list = byPlayer ? players : sorted, w = top(list);
+        const byPlayer = (board === 'players-first' || board === 'players') && !!players, list = byPlayer ? players : sorted, w = top(list);
         if (w.length) {
           winner = { kind: byPlayer ? 'player' : 'team', names: w.map(x => x.name),
             text: w.length === 1 ? w[0].name + (byPlayer ? ' wins!' : ' win!') : w.length === 2 ? w[0].name + ' and ' + w[1].name + ' share first!' : w.length + (byPlayer ? ' players' : ' teams') + ' share first',
@@ -1430,7 +1508,7 @@ const Engine = (() => {
       return { ids: st.filter(x => x.place === 1).map(idOf), eligible: kind !== 'match' && kind !== 'skins' && st.length >= 2 && st.every(x => x.thru >= 3) };
     };
     const lt = crown(sorted, t => t.id), lp = players ? crown(players, p => p.team + ':' + p.slot) : null;
-    const pf = board === 'players-first' && !!lp;
+    const pf = (board === 'players-first' || board === 'players') && !!lp;
     const leaders = { kind: pf ? 'player' : 'team', ids: (pf ? lp : lt).ids, eligible: (pf ? lp : lt).eligible, team: lt, player: lp };
 
     // ----- highlights and the birdie list -----
@@ -1663,7 +1741,7 @@ const Engine = (() => {
     // extras (see ENGINE-NOTES.md)
     ranks, strokes: strokesOn, nine, stab: stabPts, mstab: mstabPts, fourSizes, pairSizes,
     // a team of three among pairs (8 Dec 2026): whose score sits out, and the allowance line for the rules card
-    turnOn, sitter, sitsOut: (id, round, n) => sitsOut(format(id), round, n), allowFor
+    turnOn, fairOn, sitter, sitsOut: (id, round, n) => sitsOut(format(id), round, n), allowFor, rulesFor
   };
 })();
 
@@ -2597,7 +2675,7 @@ const Seed = (() => {
 const Live = (() => {
   const DEF = { title: 'Friday Golf', course: 'Jebel Sifah · Front 9', par: [4, 4, 5, 4, 5, 3, 4, 3, 4], si: [13, 1, 5, 15, 9, 11, 3, 17, 7] };
   const APART = [['gerry', 'frans']];          // as the live app (index.html:1239): never in one team or on one tee
-  const APPV = 11;                              // 11 = a team of three sits one score out in turn (8 Dec 2026; an older build reads three: 'turn' as best 2 of 3), 10 = Multiplier Stableford (an older build reads it as Pairs 3-3-3), 9 = team holds name the login (7 Dec 2026), 8 = the redesign, 7 = the old app: an organiser's phone writing it tells older phones to update
+  const APPV = 12;                              // 12 = rounds carry rv: 12, the fairness figures for teams of three (8 Dec 2026; an older build reads them on the old figures), 11 = a team of three sits one score out in turn (8 Dec 2026; an older build reads three: 'turn' as best 2 of 3), 10 = Multiplier Stableford (an older build reads it as Pairs 3-3-3), 9 = team holds name the login (7 Dec 2026), 8 = the redesign, 7 = the old app: an organiser's phone writing it tells older phones to update
   const SCORER = 'scorer', ADMIN = 'admin';     // the two shared logins, by username
   const SLOTS = 'abcde';
 
@@ -2695,6 +2773,7 @@ const Live = (() => {
     return { id: o.id || 'current', title: String(R.title || DEF.title), course: String(R.course || DEF.course), date: o.date || iso(new Date()), teeTime: String(R.time || ''),
       par: (Array.isArray(R.par) && R.par.length === 9 ? R.par : DEF.par).map(v => +v || 4), si: Array.isArray(R.si) && R.si.length === 9 ? R.si.map(Number) : DEF.si.slice(),
       tee: hc && hc.tee && hc.tee !== 'red' ? hc.tee : 'white', hcv: hc ? (+hc.v || 0) : 0, tsize: R.tsize === 4 ? 4 : 2, three: R.three === 'all' || R.three === 'turn' ? R.three : 'best2',
+      rv: Number.isInteger(R.rv) && R.rv > 0 ? R.rv : 0,
       teams, format: fm ? { ...Engine.makeFormat(fm), live: fm } : null, arch: R.arch && R.arch.id ? { id: R.arch.id, k: R.arch.k } : null };
   }
   const nameFor = (pl, raw) => { const hit = pl.pid && raw.find(p => eclId(p) === pl.pid); if (pl.raw != null && (!hit || findP(pl.raw, raw) === hit)) return pl.raw; return hit ? sugName(hit, raw) : String(pl.name || ''); };
@@ -2714,7 +2793,7 @@ const Live = (() => {
   function roundTo(rd, raw) {
     const pairs = pairsTo(rd.teams || [], raw), f = fmtTo(rd.format), doc = { title: rd.title, course: rd.course, time: rd.teeTime || '', par: rd.par.slice(), si: rd.si.slice(), pairs };
     if (rd.hcv >= 2) doc.hc = { v: rd.hcv, tee: rd.tee || 'white' };
-    if (f) doc.fmt = f; if (rd.three === 'all' || rd.three === 'turn') doc.three = rd.three; if (rd.tsize === 4) doc.tsize = 4;
+    if (f) doc.fmt = f; if (rd.three === 'all' || rd.three === 'turn') doc.three = rd.three; if (rd.tsize === 4) doc.tsize = 4; if (rd.rv > 0) doc.rv = rd.rv;
     if (rd.arch && rd.arch.k === pairKey(pairs)) doc.arch = { id: rd.arch.id, k: rd.arch.k };
     return doc;
   }
@@ -2776,6 +2855,7 @@ const Live = (() => {
   function archiveTo(rd, scores, raw) {
     const doc = { kind: 'archive', at: new Date().toISOString(), title: rd.title, course: rd.course, par: rd.par.slice(), si: rd.si.slice(), pairs: pairsTo(rd.teams, raw, true) };
     if (rd.hcv >= 2) doc.hc = { v: rd.hcv, tee: rd.tee || 'white' }; const f = fmtTo(rd.format); if (f) doc.fmt = f; if (rd.three === 'all' || rd.three === 'turn') doc.three = rd.three;
+    if (rd.tsize === 4) doc.tsize = 4; if (rd.rv > 0) doc.rv = rd.rv;   // a past round of fours keeps its size and its rules
     doc.scores = {}; for (const t of rd.teams) { const m = {}; for (const k in (scores[t.id] || {})) m[k] = valOut(scores[t.id][k]); doc.scores[t.id] = m; }
     return doc;
   }
@@ -3088,7 +3168,7 @@ const Store = (() => {
   function savePhone() { try { localStorage.setItem(PHONE, JSON.stringify({ setup: s.setup, prefs: s.prefs, feed: s.feed.slice(0, 12), sharedAt: s.sharedAt })); } catch { } }
   // redraw after a record changed, unless someone is typing or a sheet is open (then a little later)
   function later() { if (LIVE) s.today = iso(new Date()); clearTimeout(L.refreshT); L.refreshT = setTimeout(() => {
-    const a = document.activeElement; if ((a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || ($('#modal') && !$('#modal').hidden) || (typeof App !== 'undefined' && App.busy())) return later();
+    const a = document.activeElement; if ((a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || ($('#modal') && !$('#modal').hidden) || (typeof pickOpen === 'function' && pickOpen()) || (typeof App !== 'undefined' && App.busy())) return later();
     if (typeof liveRefresh === 'function' && App.cur) liveRefresh(); }, 60); }
 
   const roundFrom = () => Live.roundFrom(L.roundDoc, L.raw, { fallbackFmt: L.fmtDoc && L.fmtDoc.fmt, date: s.today });
@@ -3104,7 +3184,7 @@ const Store = (() => {
       s.club.players = Live.playersFrom(L.raw); L.sh.players = canon(Live.playersTo(s.club.players)); setRound(); later(); },
     organisers(doc) { s.club.organisers = Live.organisersFrom(doc); L.sh.orgs = canon(Live.organisersTo(s.club.organisers).emails); later(); },
     // rounds/format.appv: a newer app in use shows "The app has been updated" here; an older number is raised by an organiser's phone
-    // (the live app's needUpdate / appvUp). Live.APPV: 11 since a team of three sits one score out in turn (8 Dec; an older build reads it as best 2 of 3), 10 Multiplier Stableford (7 Dec; an older build reads it as Pairs 3-3-3), 9 team holds name the login (7 Dec; the rules then refuse an older app's holds), 8 the redesign, 7 the old app.
+    // (the live app's needUpdate / appvUp). Live.APPV: 12 since rounds carry rv: 12, the fairness figures for a three (8 Dec; an older build reads them on the old figures), 11 a team of three sits one score out in turn (8 Dec; an older build reads it as best 2 of 3), 10 Multiplier Stableford (7 Dec; an older build reads it as Pairs 3-3-3), 9 team holds name the login (7 Dec; the rules then refuse an older app's holds), 8 the redesign, 7 the old app.
     format(doc) { L.fmtDoc = doc; const v = (doc && +doc.appv) || 0;
       if (typeof Shell !== 'undefined') Shell.needUpdate(v > Live.APPV);
       if (doc && v < Live.APPV && MODE === 'cloud' && api.me().org) run(db.mergeFormat({ appv: Live.APPV })); if (!Live.fmtOK(L.roundDoc && L.roundDoc.fmt)) { setRound(); later(); } },
@@ -3706,6 +3786,8 @@ const App = {
 
   // Back and Forward: the step the browser landed on says which screen it is
   onPop(e) {
+    if (PK.back) { PK.back = false; const r = PK.run; PK.run = null; if (r) r(); return; }   // the list's step, taken back after a choice
+    if (PK.el) { closePick('pop'); return; }   // Back with the list open: only the list closes
     if (SH.back) { SH.back = false; const a = SH.after; SH.after = null; if (a) this.hist(a.push, a.st); if (sheetOpen()) sheetPush(); return; }   // a closed panel's step, taken back
     const st = (e && e.state) || {};
     if (st.gate) Gate.at = true; else if (st.n) Gate.at = false;
@@ -3757,7 +3839,7 @@ const App = {
     const first = linkTo(location.hash) || (location.hash || '').replace('#', '');
     try { history.scrollRestoration = 'manual'; } catch { }   // the app puts the page where it belongs; the browser's own guess jumped to the top
     const st = history.state || {}, home = { name: 'home', params: {} };
-    if (st.sheet) { SH.back = true; try { history.back(); } catch { SH.back = false; } }   // reloaded with a panel open: its step goes
+    if (st.sheet || st.pick) { SH.back = true; try { history.go(-(!!st.sheet + !!st.pick)); } catch { SH.back = false; } }   // reloaded with a panel or a list open: their steps go
     if (st.gate) Gate.armed = false;   // reloaded on the gate: it becomes the menu's step, and a new gate is made under it below
     this.stack = [home]; this.cur = home;
     if (first && first !== 'home' && this.screens[first] && st.n >= 2) {   // reloaded on a deeper step: keep that step, add nothing
@@ -3810,7 +3892,8 @@ function openSheet(html, o = {}) {
 // how: 'pop' (Back already took its step) or 'nav' (the next screen takes its step); otherwise the step is taken back here
 function closeSheet(now, how) {
   const m = $('#modal'); if (!m || m.hidden) return;
-  if (!how && !SH.back) { try { if (history.state && history.state.sheet) { SH.back = true; history.back(); } } catch { SH.back = false; } }
+  const pk = !!PK.el; if (pk) closePick('pop');   // a list open over the panel goes with it (its step is taken back with the panel's)
+  if (!how && !SH.back) { try { if (history.state && history.state.sheet) { SH.back = true; history.go(pk && history.state.pick ? -2 : -1); } } catch { SH.back = false; } }
   document.body.style.overflow = '';
   sheetDirty = null;
   m.querySelectorAll('.bsheet, .scrim').forEach(x => { x.style.animation = ''; });   // a drag that sprang back left these off
@@ -3819,6 +3902,69 @@ function closeSheet(now, how) {
   m.classList.add('out'); setTimeout(done, 280);
 }
 App.act('sheet-close', () => { if (sheetLeaveOk()) closeSheet(); });
+
+// ---------- the picker: the app's own list in place of the phone's for a <select> (8 Dec 2026, the creator: "the overlay as the theme
+// of the app"). The <select> stays in the page with its value: a tap on its field opens this sheet, a choice sets the value and sends
+// 'change' as the phone's list would, so every screen reads it as before. The sheet is a step of its own in the phone's history, so Back
+// closes just the list (and the panel under it, if any, stays). A list of more than 12 has a search box.
+const PK = { el: null, sel: null, find: null, back: false, run: null, kb: false, at: 0, inert: [] };
+const pickOpen = () => !!PK.el;
+function openPick(s, kb) {
+  if (!s || s.disabled || PK.el) return;
+  const f = s.closest('.field'), title = ((f && f.querySelector(':scope > span')) || {}).textContent || '';
+  const opts = [...s.options].filter(o => o.value !== '' && !o.disabled && !o.hidden);
+  if (!opts.length) return;
+  // the same <select> after a redraw: by its id, else its data-ch (and data-i)
+  PK.sel = s; PK.kb = !!kb; PK.at = performance.now(); PK.find = s.id ? '#' + CSS.escape(s.id) : s.dataset.ch ? `select[data-ch="${CSS.escape(s.dataset.ch)}"]${s.dataset.i != null ? `[data-i="${CSS.escape(s.dataset.i)}"]` : ''}` : null;
+  const row = o => { const t = o.textContent.trim(), k = t.lastIndexOf(' · '), on = o.value === s.value;   // "Abs A · 28": the name, then the number on the right
+    return `<button class="row pk-o ${on ? 'on' : ''}" data-v="${esc(o.value)}" role="option" aria-selected="${on}"><span class="row-main"><span class="row-t">${esc(k > 0 ? t.slice(0, k) : t)}</span></span>${k > 0 ? `<span class="pk-d num">${esc(t.slice(k + 3))}</span>` : ''}<i class="pk-tick">${on ? Art.icon('check', 'sm') : ''}</i></button>`; };
+  const el = document.createElement('div'); el.id = 'pick';
+  el.innerHTML = `<div class="scrim" data-pk="close"></div><div class="bsheet pick" role="dialog" aria-modal="true" aria-label="${esc(title.trim() || 'Choose')}">${title.trim() ? `<h3>${esc(title.trim())}</h3>` : ''}
+    ${opts.length > 12 ? `<label class="sbox">${Art.icon('search', 'sm')}<input id="pk-q" placeholder="Search" autocomplete="off" aria-label="Search"></label>` : ''}
+    <div class="list" role="listbox">${opts.map(row).join('')}</div>${opts.length > 12 ? '<p class="pk-none" hidden>No match</p>' : ''}</div>`;
+  document.body.append(el); PK.el = el; document.body.style.overflow = 'hidden';
+  PK.inert = [...document.body.children].filter(x => x !== el && x.id !== 'toasts' && !x.inert); PK.inert.forEach(x => { x.inert = true; });   // Tab stays in the list
+  try { history.pushState({ ...(history.state || {}), pick: 1 }, ''); } catch { }
+  const q = el.querySelector('#pk-q'), b = el.querySelector('.bsheet'), L = el.querySelector('.list'), none = el.querySelector('.pk-none');
+  // a list with a search box keeps its height while it filters, so the box stays put near the top (above a phone's keyboard)
+  if (q) { b.style.height = b.offsetHeight + 'px';
+    q.addEventListener('input', () => { const w = q.value.trim().toLowerCase(); let n = 0;
+      el.querySelectorAll('.pk-o').forEach(o => { o.hidden = !!w && !o.textContent.toLowerCase().includes(w); if (!o.hidden) n++; });
+      L.hidden = !n; if (none) none.hidden = !!n; L.scrollTop = 0; }); }
+  const on = el.querySelector('.pk-o.on');
+  if (on && L) L.scrollTop = Math.max(0, on.offsetTop - L.offsetTop - L.clientHeight / 2 + on.offsetHeight / 2);   // the chosen one in the middle
+  sheetDrag(el, () => closePick());
+  if (kb) (on || el.querySelector('.pk-o')).focus({ preventScroll: true });
+}
+// how: 'pop' when Back already took the list's step; then: what to do once the step is gone (the choice)
+function closePick(how, then) {
+  const el = PK.el; if (!el) return;
+  const s = PK.sel, kb = PK.kb, find = PK.find; PK.el = PK.sel = null; PK.inert.forEach(x => { x.inert = false; }); PK.inert = [];
+  if (!sheetOpen()) document.body.style.overflow = '';
+  let done = false; const run = () => { if (done) return; done = true; if (then) then(); else if (kb) { const f = s && s.isConnected ? s : find ? $(find) : null; if (f) f.focus({ preventScroll: true }); } };   // the field may have been drawn again under the list
+  if (how !== 'pop' && history.state && history.state.pick) { PK.back = true; PK.run = run; try { history.back(); } catch { PK.back = false; run(); } setTimeout(run, 600); }
+  else run();
+  const gone = () => el.remove();
+  if (reduced()) gone(); else { el.classList.add('out'); setTimeout(gone, 280); }
+}
+function pickChoose(v) {
+  const s = PK.sel, find = PK.find, kb = PK.kb;
+  closePick('', () => { const t = s && s.isConnected ? s : find ? $(find) : null;   // live scores may have drawn the page again under the list
+    if (t && !t.disabled && t.value !== v && [...t.options].some(o => o.value === v)) { t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); t.dispatchEvent(new Event('change', { bubbles: true })); }
+    if (kb) { const f = (s && s.isConnected ? s : null) || (find ? $(find) : null); if (f) f.focus({ preventScroll: true }); } });
+}
+document.addEventListener('click', e => {
+  if (PK.el) { if (performance.now() - PK.at < 350) { e.preventDefault(); return; }   // a double tap on the field: the second tap is not a choice
+    const o = e.target.closest('#pick .pk-o'); if (o) { e.preventDefault(); pickChoose(o.dataset.v); } else if (e.target.closest('#pick [data-pk="close"]')) closePick(); return; }
+  const f = e.target.closest('label.field'), s = f && f.querySelector(':scope > select.input');
+  if (!s) return;
+  e.preventDefault(); openPick(s, e.detail === 0);   // a click with no pointer (detail 0) came from the keyboard
+}, true);
+document.addEventListener('keydown', e => {
+  if (PK.el) { if (e.key === 'Escape') { e.preventDefault(); closePick(); } return; }
+  const s = e.target;
+  if (s && s.matches && s.matches('label.field > select.input') && (e.key === 'Enter' || e.key === ' ' || e.key === 'F4' || (e.altKey && e.key === 'ArrowDown'))) { e.preventDefault(); openPick(s, true); }
+});
 
 // ---------- Back on the menu, in the app installed on an Android phone: ask before closing (the live app's "Exit Golf Scores?") ----------
 // The first step in the phone's history becomes a gate under the menu's step, as the app opens. Back from the menu lands on the gate
@@ -3849,7 +3995,7 @@ const Gate = {
 };
 App.act('exit-stay', () => { closeSheet(); Gate.stay(); });
 // drag a panel down to close it: by the grab bar, or anywhere once its content is scrolled to the top
-function sheetDrag(m) {
+function sheetDrag(m, close) {   // close: what a drag down does (the picker's own); else the panel closes, as Back would
   const b = m.querySelector('.bsheet'), sc = m.querySelector('.scrim'); if (!b || !sc) return;
   let y0 = 0, x0 = 0, dy = 0, on = false, may = false, pts = [];
   const scrolled = el => { for (let x = el; x && x !== m; x = x.parentElement) if (x.scrollTop > 0) return true; return false; };   // the panel or a box in it scrolled down
@@ -3863,7 +4009,7 @@ function sheetDrag(m) {
     pts.push([t.clientY, e.timeStamp]); if (pts.length > 5) pts.shift(); }, { passive: false });
   const end = () => { if (!on) { may = false; return; } on = may = false;
     const a = pts[0], z = pts[pts.length - 1], v = (z[0] - a[0]) / Math.max(1, z[1] - a[1]);   // px a millisecond
-    if ((dy > Math.min(140, b.offsetHeight * .3) || (v > .5 && dy > 30)) && sheetLeaveOk()) { b.style.animation = ''; sc.style.animation = ''; closeSheet(); return; }   // the slide down carries on from here
+    if ((dy > Math.min(140, b.offsetHeight * .3) || (v > .5 && dy > 30)) && (close || sheetLeaveOk())) { b.style.animation = ''; sc.style.animation = ''; (close || closeSheet)(); return; }   // the slide down carries on from here
     b.style.transition = 'transform .25s var(--ease-out)'; b.style.transform = ''; sc.style.transition = 'opacity .25s'; sc.style.opacity = ''; };
   b.addEventListener('touchend', end); b.addEventListener('touchcancel', end);
 }
@@ -3913,12 +4059,13 @@ App.screen('home', () => {
   if (!r.teams.length) {
     roundCard = `<button class="rc" data-go="board"><div class="rc-top"><span class="label">Today</span></div><div class="rc-lead serif">No teams yet</div><div class="rc-sub">${me.org ? 'Set up the round in Setup' : 'The organiser draws the teams'}</div></button>`;
   } else {
-    const done = r.teams.filter(t => t.finished).length, lead = r.teams[0], lv = r.teams.filter(t => t.place === 1 && t.started);
-    const head = r.complete && r.winner ? esc(r.winner.text) : !r.started ? 'Ready to tee off' : lv.length > 1 ? `${lv.length} level in front` : `${esc(lead.name)} lead`;
+    const pl = r.board === 'players' && !!r.players, list = pl ? r.players : r.teams;   // a players-only format (Wolf, Bingo Bango Bongo): the leading player, once a point is settled
+    const done = r.teams.filter(t => t.finished).length, lead = list[0], lv = list.filter(t => t.place === 1 && t.started);
+    const head = r.complete && r.winner ? esc(r.winner.text) : !r.started ? 'Ready to tee off' : pl && !lv.length ? 'No points yet' : lv.length > 1 ? `${lv.length} level in front` : `${esc(lead.name)} ${pl ? 'leads' : 'lead'}`;
     roundCard = `<div class="rc ${r.started && !r.complete ? 'live' : ''}">
       <button class="rc-main" data-go="board" aria-label="Leaderboard and scores">
         <div class="rc-top"><span class="label">${r.started && !r.complete ? '<i class="dot-live"></i> Live' : r.complete ? 'Final' : 'Today'} · ${esc(r.fmt.name)}</span><span class="rc-n">${done} of ${r.teams.length} in</span></div>
-        <div class="rc-lead"><span class="serif">${head}</span>${r.started ? `<b class="serif num">${esc(lead.display)}<small>${r.unit}</small></b>` : ''}</div>
+        <div class="rc-lead"><span class="serif">${head}</span>${r.started && (!pl || lv.length) ? `<b class="serif num">${esc(lead.display)}<small>${r.unit}</small></b>` : ''}</div>
         <div class="rc-teams">${r.teams.map(t => `<span class="rc-t ${t.id === mine ? 'me' : ''}">${holeNums(t)}</span>`).join('')}</div>
       </button>
       ${mt && !mt.finished ? `<button class="btn btn--block" data-go="score">${Art.icon('pencil')} Score hole ${mt.next} <span class="btn-sub">${esc(mt.name)}</span></button>` : ''}
@@ -4004,12 +4151,15 @@ const sitWhere = (fm, rd) => { if (!fm || !rd || !(rd.teams || []).some(t => (t.
 const sitHoles = (fm, rd, j) => fm.segs.filter(sg => Engine.sitsOut(sg.f, rd, 3)).flatMap(sg => sg.holes).filter(n => Engine.sitter(n) === j).sort((a, b) => a - b);
 // (8 Dec 2026, the creator) the sitter isn't out of the game: they still play and put their score in, it just doesn't count for the team on that hole
 // ("their individual score still counts": for them on the players' board, else on their own card)
-const sitRule = (fm, sw, msg) => { const own = twoBoards(fm) ? 'for them' : 'on their own card';
-  return msg ? `one player sits out *for the team* ${sw}, in turn. They still play and put their score in. It counts ${own}, just not for the team on that hole.`
+// (8 Dec 2026, the fairness review) in a Shamble their drive and second shot sit out for the team too, on a round drawn since (rv): said in
+// the message; on the rules card it is one of the Shamble rules (Engine.rulesFor)
+const sitShots = (fm, rd) => !!rd && Engine.fairOn(rd) && fm.segs.some(sg => (sg.f === 'shamble' || sg.f === 'sh4') && Engine.sitsOut(sg.f, rd, 3));
+const sitRule = (fm, sw, msg, rd) => { const own = twoBoards(fm) ? 'for them' : 'on their own card';
+  return msg ? `one player sits out *for the team* ${sw}, in turn. They still play and put their score in. It counts ${own}, just not for the team on that hole.${sitShots(fm, rd) ? ' On their sit-out hole the team can’t use their drive or second shot either.' : ''}`
     : `One player sits out for the team ${sw}, in turn. They still play and score, and it counts ${own}.`; };
 const Board = {
   open: new Set(), last: new Map(), moves: new Map(),
-  view(r) { if (r.board === 'teams') return 'teams'; const k = r.board, p = Store.s.prefs.board[k]; return p || (k === 'players-first' ? 'players' : 'teams'); },
+  view(r) { if (r.board === 'teams') return 'teams'; if (r.board === 'players') return 'players'; const k = r.board, p = Store.s.prefs.board[k]; return p || (k === 'players-first' ? 'players' : 'teams'); },
   // a run of holes, in the team's own order, each with a birdie or better, still alive at the last hole played
   streak(t) { let run = 0, best = 0; for (const h of t.order) { const ho = t.holes[h - 1]; if (!ho.entries.some(e => e.gross != null)) break; if (ho.entries.some(e => e.level > 0)) run++; else run = 0; best = run; } return best; },
   // note the places this phone last drew, so a move can show an arrow for two minutes
@@ -4018,7 +4168,7 @@ const Board = {
   arrow(key) { const m = this.moves.get(key); return m ? `<em class="mv ${m.d > 0 ? 'up' : 'dn'}">${m.d > 0 ? '▲' : '▼'}${Math.abs(m.d)}</em>` : ''; },
 };
 
-function scorecard(t) {
+function scorecard(t, solo) {   // solo: a players-only format (Wolf, Bingo Bango Bongo), no team total row
   const slots = []; t.holes.forEach(h => h.entries.forEach(e => { const k = e.slot || 'ball'; if (!slots.includes(k)) slots.push(k); }));
   slots.sort((a, b) => (a === 'ball') - (b === 'ball') || a.localeCompare(b));
   const cell = e => { if (!e || e.gross == null) return '<td></td>'; if (e.gross === 0) return '<td class="pu">P</td>';
@@ -4026,14 +4176,15 @@ function scorecard(t) {
   return `<div class="sc-wrap"><table class="sc num"><tr><th></th>${t.holes.map(h => `<th>${h.n}</th>`).join('')}<th></th></tr>
     <tr class="sc-par"><th>Par</th>${t.holes.map(h => `<td>${h.par}</td>`).join('')}<td>${sum(t.holes.map(h => h.par))}</td></tr>
     ${slots.map(sl => `<tr><th>${sl === 'ball' ? 'Ball' : esc((t.players.find(p => p.slot === sl) || {}).name || '')}</th>${t.holes.map(h => cell(h.entries.find(e => (e.slot || 'ball') === sl))).join('')}<td></td></tr>`).join('')}
-    <tr class="sc-tot"><th>${t.holes.some(h => h.entries.some(e => e.unit === 'pts')) ? 'Pts' : 'Net'}</th>${t.holes.map(h => `<td>${h.total == null ? '' : h.total}</td>`).join('')}<td>${esc(t.display)}</td></tr></table></div>`;
+    ${solo ? '' : `<tr class="sc-tot"><th>${t.holes.some(h => h.entries.some(e => e.unit === 'pts')) ? 'Pts' : 'Net'}</th>${t.holes.map(h => `<td>${h.total == null ? '' : h.total}</td>`).join('')}<td>${esc(t.display)}</td></tr>`}</table></div>`;
 }
 
 function teamCard(t, r) {
+  const solo = r.board === 'players';   // a players-only format: the gross scores alone, no team figures
   return `<div class="lb-card ${Board.fresh === t.id ? 'in' : ''}">
-    <div class="thirds">${t.thirds.map(x => `<div><span class="label">${esc(x.label)}</span><b class="serif num">${x.total == null ? '–' : x.total}</b>${x.gets ? `<small>gets ${esc(x.gets)}</small>` : ''}</div>`).join('')}</div>
-    ${scorecard(t)}
-    ${t.proj != null ? `<p class="hint">On pace for about ${t.proj} ${r.unit} after 9 holes.</p>` : ''}
+    ${solo ? '' : `<div class="thirds">${t.thirds.map(x => `<div><span class="label">${esc(x.label)}</span><b class="serif num">${x.total == null ? '–' : x.total}</b>${x.gets ? `<small>gets ${esc(x.gets)}</small>` : ''}</div>`).join('')}</div>`}
+    ${scorecard(t, solo)}
+    ${t.proj != null && !solo ? `<p class="hint">On pace for about ${t.proj} ${r.unit} after 9 holes.</p>` : ''}
   </div>`;
 }
 
@@ -4052,7 +4203,7 @@ App.screen('board', () => {
     if (f && r.started) body += `<button class="strip feed ${newFeed ? 'in' : ''}" data-act="feed"><i class="dot-live"></i><span><b>${esc(f.team)}</b> ${esc(f.text)}</span>${Art.icon('down', 'sm')}</button>`;
     if (r.skins) body += `<div class="card skins"><b>${esc(r.skins.headline)}</b><div class="sk">${r.skins.holes.map(h => `<span class="${h.state}"><i>${h.n}</i>${h.state === 'won' ? esc((Store.team(h.team) || {}).name || '').split(' ')[0] + (h.worth > 1 ? ' ×' + h.worth : '') : h.state === 'tied' ? 'tied' : '…'}</span>`).join('')}</div></div>`;
     if (r.matches) body += r.matches.map(m => `<div class="card match"><span class="label">Match ${m.n} · starts on hole ${m.start}</span><div class="mrow"><b class="${m.lead === m.a ? 'ld' : ''}">${esc((Store.team(m.a) || {}).name || '')}</b><span>${esc(m.state)}</span><b class="${m.lead === m.b ? 'ld' : ''}">${esc((Store.team(m.b) || {}).name || '–')}</b></div><small class="muted">${m.final ? 'final' : 'thru ' + m.thru}</small></div>`).join('');
-    if (r.board !== 'teams') body += `<div class="seg">${(r.board === 'players-first' ? ['players', 'teams'] : ['teams', 'players']).map(v => `<button class="${view === v ? 'on' : ''}" data-act="lb-view" data-v="${v}">${v === 'players' ? 'Players' : 'Teams'}</button>`).join('')}</div>`;
+    if (r.board === 'players-first' || r.board === 'teams-first') body += `<div class="seg">${(r.board === 'players-first' ? ['players', 'teams'] : ['teams', 'players']).map(v => `<button class="${view === v ? 'on' : ''}" data-act="lb-view" data-v="${v}">${v === 'players' ? 'Players' : 'Teams'}</button>`).join('')}</div>`;
     if (view === 'players' && r.players) {
       Board.track(r.players.map(p => ({ key: 'p' + p.team + p.slot, place: p.place, started: p.started })));
       body += `<div class="lb">${r.players.map(p => { const k = p.team + ':' + p.slot, t = Store.team(p.team);
@@ -4090,7 +4241,7 @@ function rulesSheet(fmt, round) {
   const sizes = [...new Set(rd.teams.map(t => t.players.length))].sort();
   const ph = Engine.playing({ ...rd, format: fm }), two = twoBoards(fm), sw = sitWhere(fm, rd);
   openSheet(`<h3>${esc(fm.name)}</h3>
-    ${parts.map(({ sg, f }) => `<div class="card rule">${parts.length > 1 ? `<span class="label">Holes ${sg.holes[0]}–${sg.holes[sg.holes.length - 1]}</span>` : ''}<b>${esc(f.name)}</b><p>${esc(f.how)}</p><ul>${two ? '<li>Two leaderboards: individuals and teams.</li>' : ''}${f.rules.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${parts.map(({ sg, f }) => `<div class="card rule">${parts.length > 1 ? `<span class="label">Holes ${sg.holes[0]}–${sg.holes[sg.holes.length - 1]}</span>` : ''}<b>${esc(f.name)}</b><p>${esc(f.how)}</p><ul>${two ? '<li>Two leaderboards: individuals and teams.</li>' : ''}${Engine.rulesFor(f.id, rd).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       ${sizes.map(n => { const a = Engine.allowFor(f.id, n, rd); return a ? `<div class="alw"><span>${n === 2 ? 'Pairs' : 'Teams of ' + ['', '', '', 'three', 'four', 'five'][n]}</span><b>${esc(a.text)}</b><em>${esc(a.badge || '')}</em></div>` : ''; }).join('')}</div>`).join('')}
     ${sw ? `<div class="card rule"><b>Teams of three</b><p>${esc(sitRule(fm, sw))}</p>
       ${rd.teams.filter(t => t.players.length === 3).map(t => `<p class="num">${t.players.map((p, j) => `${esc(p.name)} ${sitHoles(fm, rd, j).join(', ')}`).join(' · ')}</p>`).join('')}</div>` : ''}
@@ -4148,7 +4299,7 @@ App.screen('score', () => {
   if (s.claims[mine] !== Store.holder()) Store.claim(mine);
   if (Score.team !== mine || Score.hole == null) { Score.team = mine; Score.hole = t.next || t.start; Score.more.clear(); }
   const n = Score.hole, h = t.holes[n - 1], f = Engine.format(h.f) || {}, seg = t.thirds[Math.floor((n - 1) / 3)] || {};   // the hole's own third (h.seg is the format's part: 0 on every hole of a one-format round)
-  const nx = Score.fin(r, h) ? Score.nextOpen(r, t, n) : null, pos = t.started ? ordinal(t.place) : '';
+  const nx = Score.fin(r, h) ? Score.nextOpen(r, t, n) : null, solo = r.board === 'players', pos = t.started && !solo ? ordinal(t.place) : '';   // a players-only format (Wolf, Bingo Bango Bongo): no team total or place
   const group = r.wolf && r.wolf.byGroup.find(g => g.players.some(p => p.team === mine)), wh = group && group.holes.find(x => x.n === n);
   const gFirst = Engine.groups(s.round).find(g => g.teams.includes(mine)), gKey = gFirst ? gFirst.teams[0] : mine;
   const names = (gFirst ? gFirst.teams : [mine]).flatMap(id => (Store.team(id) || { players: [] }).players.map(p => ({ k: id + ':' + p.slot, name: p.name })));
@@ -4159,13 +4310,13 @@ App.screen('score', () => {
     extra += `<div class="card grp">${[['p1', 'Bingo', 'first on the green'], ['p2', 'Bango', 'closest to the pin'], ['p3', 'Bongo', 'first in the hole']].map(([k, a, b]) => `<span class="label">${a} · ${b}</span><div class="chips">${names.map(x => `<button class="chip ${sc[n + k] === x.k ? 'on' : ''}" data-act="grp" data-t="${gKey}" data-k="${n}${k}" data-v="${x.k}">${esc(x.name)}</button>`).join('')}</div>`).join('')}</div>`; }
   const body = `
     <div class="sc-top"><button class="chip team-chip" data-act="team-sheet">${Art.icon('people', 'sm')}${esc(t.name)}${Art.icon('down', 'sm')}</button>
-      <button class="sc-pos" data-go="board" data-nav="out" aria-label="Leaderboard"><b class="serif num">${esc(t.display)}</b><small>${r.unit}${pos ? ' · ' + pos : ''}</small></button></div>
+      <button class="sc-pos" data-go="board" data-nav="out" aria-label="Leaderboard">${solo ? Art.icon('board') : `<b class="serif num">${esc(t.display)}</b><small>${r.unit}${pos ? ' · ' + pos : ''}</small>`}</button></div>
     <div class="ents">${h.entries.map(e => `<div class="ent ${e.counts === false ? 'nc' : ''} ${e.out ? 'out' : ''}" data-e="${esc(e.key)}">
       <div class="ent-h"><div><b class="ent-n">${esc(e.label)}</b>${f.kind === 'bbb' ? '<span class="shots">no handicap strokes</span>' : shotsLine(e)}</div>
         <div class="ent-pts">${e.out ? `<b class="serif num" data-v="${e.shown === '' ? '' : e.shown}">${e.shown === '' ? '–' : e.shown}</b><small>sits out</small>` : e.counts === false ? '<small>not counted</small>' : `<b class="serif num" data-v="${e.shown === '' ? '' : e.shown}">${e.shown === '' ? '–' : e.shown}</b><small>${e.unit}</small>`}</div></div>
       ${padButtons(e, h.par)}</div>`).join('')}</div>
     ${extra}${h.note ? `<p class="hole-note">${esc(h.note)}</p>` : ''}
-    ${t.finished ? `<div class="fin ${Score.finSeen === mine ? '' : 'in'}"><span class="label">Card complete</span><b class="serif num">${esc(t.display)}<small>${r.unit}</small></b><p>${ordinal(t.place)}${r.complete ? ' · all cards in' : ` · ${plural(r.teams.filter(x => !x.finished).length, 'team')} still out`}</p></div>` : ''}`;
+    ${t.finished ? `<div class="fin ${Score.finSeen === mine ? '' : 'in'}"><span class="label">Card complete</span>${solo ? '' : `<b class="serif num">${esc(t.display)}<small>${r.unit}</small></b>`}<p>${[solo ? '' : ordinal(t.place), r.complete ? 'all cards in' : `${plural(r.teams.filter(x => !x.finished).length, 'team')} still out`].filter(Boolean).join(' · ')}</p></div>` : ''}`;
   const dock = t.finished ? `<button class="btn ${r.complete ? 'btn--gold' : ''}" data-go="${r.complete ? 'results' : 'board'}" data-nav="out">${r.complete ? Art.icon('medal') + ' Results' : Art.icon('board') + ' Leaderboard'}</button>`
     : nx ? `<button class="btn" data-act="hole" data-n="${nx}">Next hole · ${nx} ${Art.icon('next')}</button>` : '';
   if (t.finished) setTimeout(() => { Score.finSeen = mine; }, 0); else if (Score.finSeen === mine) Score.finSeen = null;
@@ -4252,10 +4403,10 @@ const medal = (n, tied) => `<span class="medal m${n <= 3 ? n : 0}">${tied ? '<sm
 App.screen('results', params => {
   const { r, rd, past } = resultsFor(params), me = Store.me();
   if (!r.teams.length) return { scene: { size: 'low', title: 'Results' }, body: `<div class="empty"><h2 class="serif">Nothing to show yet</h2></div>` };
-  const playersFirst = r.board === 'players-first' && r.players, top = playersFirst ? r.players : r.teams;
+  const playersFirst = (r.board === 'players-first' || r.board === 'players') && r.players, top = playersFirst ? r.players : r.teams;
   const pod = top.filter(x => x.place <= 3 && x.started).slice(0, 3);
   const rows = (list, isP) => list.map(x => `<div class="row res" data-act="res-card" data-team="${esc(isP ? x.team : x.id)}" ${past ? `data-past="${esc(past.id)}"` : ''} role="button" tabindex="0"><span>${x.started ? medal(x.place, x.tied) : '<span class="medal m0">–</span>'}</span><span class="row-main"><span class="row-t">${esc(x.name)}</span>
-    <span class="row-s">${isP ? esc((r.teams.find(t => t.id === x.team) || {}).name || '') + (x.gross != null && r.kind === 'stroke' ? ' · gross ' + x.gross : '') : x.thirds.map(t => `${esc(t.label)} ${t.total == null ? '–' : t.total}`).join(' · ')}${x.finished ? '' : ' · thru ' + x.thru}</span></span>
+    <span class="row-s">${isP ? esc((r.teams.find(t => t.id === x.team) || {}).name || '') + (x.gross != null && r.kind === 'stroke' ? ' · gross ' + x.gross : '') : x.thirds.map(t => `${esc(t.label)} <b>${t.total == null ? '–' : t.total}</b>`).concat(x.finished ? [] : ['thru ' + x.thru]).map((v, i, a) => `<span class="th3">${v}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ')}${isP && !x.finished ? ' · thru ' + x.thru : ''}</span></span>
     <b class="lb-tot serif num">${esc(x.display)}<small>${r.unit}</small></b></div>`).join('');
   // the second line (Top pair / Top individual) in Results' own words; the engine's highlights start with it too, so that copy is skipped
   const hi = [...(r.second ? [{ label: r.second.label, name: r.second.names.join(', ') + (r.second.tied ? ' (tied)' : ''), text: r.second.display }] : []), ...(r.highlights || []).slice(r.second ? 1 : 0)];
@@ -4263,8 +4414,8 @@ App.screen('results', params => {
     scene: { size: 'mid', kicker: `${niceDate(rd.date, true)} · ${esc(roundName(rd, r))}`, title: r.complete ? (r.winner && r.winner.kind !== 'none' ? esc(r.winner.text) : 'Final results') : 'Results so far', sub: r.complete && r.winner && r.winner.countback ? 'On countback: last 3 holes, then last 6, then the 9th' : esc(rd.course), plain: 'Results', p: r.complete ? 1 : undefined },
     body: `
       <div class="podium">${[1, 0, 2].map(i => pod[i] ? `<div class="pd p${pod[i].place}"><b class="serif num">${esc(pod[i].display)}</b><span>${esc(pod[i].name)}</span><i class="serif">${pod[i].tied ? 'T' : ''}${pod[i].place}</i></div>` : '<div></div>').join('')}</div>
-      ${playersFirst ? `<div class="sec-h"><h2>Players</h2></div><div class="list">${rows(r.players, true)}</div><div class="sec-h"><h2>Teams</h2></div>` : ''}
-      <div class="list">${rows(r.teams, false)}</div>
+      ${r.board === 'players' && r.players ? `<div class="list">${rows(r.players, true)}</div>` : `${playersFirst ? `<div class="sec-h"><h2>Players</h2></div><div class="list">${rows(r.players, true)}</div><div class="sec-h"><h2>Teams</h2></div>` : ''}
+      <div class="list">${rows(r.teams, false)}</div>`}
       ${!playersFirst && r.players ? `<div class="sec-h"><h2>Players</h2></div><div class="list">${rows(r.players, true)}</div>` : ''}
       ${hi.length ? `<div class="awards">${hi.map(h => `<div class="card"><span class="label">${esc(h.label)}</span><b class="serif">${esc(h.name)}</b><small>${esc(h.text)}</small></div>`).join('')}</div>` : ''}`,
     dock: me.org ? `<button class="btn ${r.complete ? 'btn--gold' : ''}" data-act="pic" ${past ? `data-past="${esc(past.id)}"` : ''}>${Art.icon('share')} Share results</button>` : '',
@@ -4275,7 +4426,7 @@ App.screen('results', params => {
 // A round with a players' board and a teams' board shows both, the format's own first, a little tighter, then the best team and the best
 // individual and the rest of the highlights, one a line (8 Dec 2026, the creator). Other rounds: the one board, eight rows, as before.
 function drawPicture(r, rd) {
-  const top = r.board === 'players-first' && r.players ? r.players : r.teams, two = !!r.players && r.board !== 'teams', W = 1080;
+  const top = (r.board === 'players-first' || r.board === 'players') && r.players ? r.players : r.teams, two = !!r.players && (r.board === 'players-first' || r.board === 'teams-first'), W = 1080;
   const np = r.players ? r.players.length : 0, many = np > 12;   // a big field: tighter rows still, up to 20 players and 10 teams
   const PB = ['INDIVIDUALS', r.players ? r.players.slice(0, 20) : []], TB = ['TEAMS', r.teams.slice(0, 10)];
   const boards = two ? (r.board === 'players-first' ? [PB, TB] : [TB, PB]) : [['', top.slice(0, 8)]];
@@ -4326,7 +4477,7 @@ function drawPicture(r, rd) {
 App.act('pic', el => {
   const { r, rd, past } = resultsFor(el.dataset.past ? { past: el.dataset.past } : {});
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => {
-    const c = drawPicture(r, rd), url = c.toDataURL('image/png'), top = (r.board === 'players-first' && r.players ? r.players : r.teams).slice(0, 3);
+    const c = drawPicture(r, rd), url = c.toDataURL('image/png'), top = ((r.board === 'players-first' || r.board === 'players') && r.players ? r.players : r.teams).slice(0, 3);
     const line = `${r.complete ? 'Final results' : 'Results so far'}: ` + top.map((x, i) => `${i + 1}. ${x.name} ${x.display}`).join(', ');
     openSheet(`<h3>The results picture</h3><img class="pic" src="${url}" alt="${esc(line)}"><p class="hint">${esc(line)}</p>
       <button class="btn btn--block ${past ? '' : 'btn--gold'}" data-act="pic-share" ${past ? 'data-past="1"' : ''}>${Art.icon('share')} ${past ? 'Share' : r.complete ? 'Share and archive the round' : 'Share'}</button>${!past && !r.complete ? '<p class="hint">The round is archived when it is shared after every team has finished.</p>' : ''}`);
@@ -4348,12 +4499,12 @@ App.screen('past', () => {
   return { scene: { size: 'low', title: 'Past rounds', sub: plural(s.past.length, 'Friday') },
     body: s.past.length ? `<div class="list">${s.past.map(p => { const r = Engine.score(p.round, p.scores), mine = me.player && p.round.teams.some(t => t.players.some(x => x.pid === me.player.id));
       return `<div class="row past"><button class="row-main" data-go="results" data-p='${esc(JSON.stringify({ past: p.id }))}'><span class="row-t">${niceDate(p.round.date, true)} · ${esc(roundName(p.round, r))}</span>
-        <span class="row-s">${r.winner ? esc(winName(r.winner)) + ' · ' + esc(r.teams[0].display) + ' ' + r.unit : ''}${r.second ? ' · ' + esc(r.second.label.toLowerCase()) + ' ' + esc(r.second.names.join(', ')) : ''} · ${plural(r.teams.length, 'team')}</span></button>
+        <span class="row-s">${r.winner ? esc(winName(r.winner)) + ' · ' + esc(r.winner.display || r.teams[0].display) + ' ' + r.unit : ''}${r.second ? ' · ' + esc(r.second.label.toLowerCase()) + ' ' + esc(r.second.names.join(', ')) : ''} · ${plural(r.teams.length, 'team')}</span></button>
         ${mine ? '<span class="pill">You</span>' : ''}${me.org ? `<button class="ibtn" data-act="past-del" data-id="${esc(p.id)}" aria-label="Delete this round">${Art.icon('trash', 'sm')}</button>` : Art.icon('next', 'sm faint')}</div>`; }).join('')}</div>`
       : `<div class="empty"><h2 class="serif">No past rounds yet</h2><p class="muted">A round lands here when its results are shared.</p></div>` };
 });
 App.act('res-card', el => { const { r } = resultsFor(el.dataset.past ? { past: el.dataset.past } : {}), t = r.teams.find(x => x.id === el.dataset.team); if (!t) return;
-  openSheet(`<h3>${esc(t.name)}</h3><p class="muted">${esc(t.display)} ${r.unit} · ${esc(t.status)}</p>${teamCard(t, r)}`, { cls: 'card-sheet' }); });
+  openSheet(`<h3>${esc(t.name)}</h3><p class="muted">${r.board === 'players' ? '' : esc(t.display) + ' ' + r.unit + ' · '}${esc(t.status)}</p>${teamCard(t, r)}`, { cls: 'card-sheet' }); });
 App.act('past-del', el => { if (!armed(el, 'Delete?')) return; const s = Store.s; s.past = s.past.filter(p => p.id !== el.dataset.id); if (s.archivedAs === el.dataset.id) s.archivedAs = null; Store.save(); toast('Past round deleted'); App.refresh(); });
 
 // ---- 64-setup.js ----
@@ -4460,7 +4611,7 @@ function teamsMessage() {
   L.push(`🎲 Format: *${f.name}*`);
   if (f.segs.length > 1) f.segs.forEach(sg => { const x = Engine.format(sg.f); L.push(`• Holes ${sg.holes[0]}–${sg.holes[sg.holes.length - 1]}: *${x.name}*. ${x.how}`); }); else L.push((Engine.format(f.segs[0].f) || {}).how || '');
   if (twoBoards(f)) L.push('🏅 Two leaderboards: *individuals* and *teams*');   // (8 Dec 2026, the creator) so nobody takes it for individual only
-  const sw = sitWhere(f, rd); if (sw) L.push(`👥 Teams of three: ${sitRule(f, sw, true)}`);
+  const sw = sitWhere(f, rd); if (sw) L.push(`👥 Teams of three: ${sitRule(f, sw, true, rd)}`);
   L.push('', 'Teams and starting holes:');
   // each team keeps its number from the team list; a blank handicap has no brackets; a name of only *_~` is left out; blank teams skipped
   Engine.groups(rd).forEach(g => { const ts = g.teams.map(id => rd.teams.find(x => x.id === id)).filter(t => t && t.players.length); if (!ts.length) return; L.push('', `*Hole ${g.start}*${g.wave ? ' (2nd group)' : ''}`);
@@ -4480,7 +4631,7 @@ const partBody = {
         <button class="chip ${su.balance ? 'on' : ''}" data-act="su-bal" aria-pressed="${su.balance}">${Art.icon('swap', 'sm')} Balance</button></div>
       <button class="btn btn--block" data-act="su-draw" ${su.ticks.length < 2 ? 'disabled' : ''}>${Art.icon('shuffle')} Draw teams · ${su.ticks.length} playing</button>`; },
   teams() { const s = Store.s, su = s.setup, draft = su.draft, teams = draft ? draft.map((ids, i) => ({ i, players: ids.map(Store.player).filter(Boolean) })) : s.round.teams.map((t, i) => ({ i, id: t.id, name: t.name || '', players: t.players.map(p => ({ id: p.pid, first: p.name, hcp: p.hcp, lady: p.lady })) }));
-    const n3 = su.size === 2 ? teams.filter(t => t.players.length === 3).length : 0;
+    const n3 = su.size === 2 || teams.some(t => t.players.length === 2) ? teams.filter(t => t.players.length === 3).length : 0;   // a fours draw with a pair plays as pairs (su-use)
     return `<div class="tgrid">${teams.map(t => `<div class="tcard"><span class="label">${sizeWord(t.players.length)} ${t.i + 1}<em class="num">${showHcp(Math.round(sum(t.players.map(p => p.hcp || 0)) * 10) / 10)}</em></span>
         ${draft ? '' : `<input class="input tname" data-ch="su-tname" data-team="${esc(t.id)}" placeholder="Team name" value="${esc(t.name)}" maxlength="40" autocomplete="off" aria-label="Team ${t.i + 1} name">`}
         ${t.players.map((p, k) => `<button class="tp ${SU.swap && SU.swap.t === t.i && SU.swap.k === k ? 'sel' : ''}" data-act="su-swap" data-t="${t.i}" data-k="${k}"><b>${esc(p.first)}</b><small class="num">${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</small></button>`).join('')}</div>`).join('')}</div>
@@ -4584,7 +4735,9 @@ App.act('su-swap', el => { const s = Store.s, su = s.setup, t = +el.dataset.t, k
   Store.save(); App.refresh(); });
 App.act('su-use', el => { const s = Store.s, su = s.setup; if (!suWriteOk()) return; if (hasScores() && !armed(el, 'Tap again')) { toast('This round already has scores. New teams start a new card.'); return; }
   const teams = su.draft.map((ids, i) => ({ id: Store.live ? Live.newId() : 'ABCDEFGHIJKLMNOP'[i], name: '', start: null, wave: 0, players: ids.map(Store.player).filter(Boolean).map(p => ({ pid: p.id, name: p.first, hcp: p.hcp, lady: p.lady })) })).filter(t => t.players.length);
-  s.round.teams = Engine.assignStarts(teams, { apart: apartNames(), perTee: 4 }); s.round.tsize = su.size; s.round.three = su.size === 4 ? 'best2' : 'turn'; s.round.hcv = 4; s.round.date = s.today;
+  // (8 Dec 2026, the fairness review) a draw of fours with a pair in it (5 players: a three and a pair) plays as pairs, so the three sits out in turn
+  const size = su.size === 4 && teams.some(t => t.players.length === 2) ? 2 : su.size;
+  s.round.teams = Engine.assignStarts(teams, { apart: apartNames(), perTee: 4 }); s.round.tsize = size; s.round.three = size === 4 ? 'best2' : 'turn'; s.round.rv = 12; s.round.hcv = 4; s.round.date = s.today;
   s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null; su.draft = null; su.teeDone = false; su.fmtDone = false; su.rolled = null; Celebrate.reset(); Crown.reset();
   Store.save(); toast('Teams saved. Next, where they start.', { icon: 'check' }); suGo('tee'); });
 App.act('su-tee', (el, ev) => { const s = Store.s, rd = s.round, tb = ev.target.closest('.tb'), h = +el.dataset.h; if (suLocked()) return;
@@ -5746,7 +5899,7 @@ const Sim = { t: null, on: false, r: Seed.rng(77),
   stop() { Sim.on = false; clearInterval(Sim.t); },
 };
 // a score came in from another phone: redraw, and let the leaderboard rows slide to their new places
-function liveRefresh() { const n = App.cur.name; if ($('#modal') && !$('#modal').hidden) return;
+function liveRefresh() { const n = App.cur.name; if (($('#modal') && !$('#modal').hidden) || (typeof pickOpen === 'function' && pickOpen())) return;
   if (n === 'board') { const snap = flipSnapshot('[data-flip]'); App.refresh('none', { live: true }).then(() => flipPlay(snap, '[data-flip]')); }
   else if (Store.live || n === 'home' || n === 'score' || n === 'results') App.refresh('none', { live: true }); }   // live records: every screen follows them (the store waits while someone types)
 
