@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-Tb4ptzcTkGxXN/x/aiaGEBDZy0cWuFAdWl8+0a+tpeY=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-TlkgGN1RoqRGr0VxRl9dvcB8eiAym06JSWbwH1zo9xI=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -170,6 +170,8 @@ textarea.input{height:auto;padding:12px 14px;line-height:1.45;resize:none}
 .dock-in>*{pointer-events:auto;flex:1}
 .dock-in>.fit{flex:none}
 .dock-in .btn{height:56px;border-radius:18px;font-size:17px;box-shadow:var(--sh2)}
+.dock-in:has(>.lbtn.fit)>.btn{padding:0 14px;gap:7px}
+@media (max-width:355px){.dock-in>.btn.lbtn.fit{width:56px;padding:0}.dock-in>.lbtn.fit .lb-t{display:none}}
 .dock-rise{animation:rise .5s var(--ease-out) both}
 @keyframes rise{from{transform:translateY(28px);opacity:0}}
 
@@ -683,102 +685,130 @@ const Engine = (() => {
   // ===== 3. the formats =====
   const R = 'Recommended', O = 'Our rule', HR = 'House rule';
   const al = (text, badge) => ({ text, badge });
+  // the rules card and the teams message say how each format is played, step by step (8 Dec 2026, the creator: "a little bit more
+  // elaborate on what the format is about, so it's fully understood by everybody")
+  const PTS = 'par 2, birdie 3, eagle 4, albatross 5, bogey 1, double bogey or worse 0', WIN = 'The most points wins.';
+  const EACH = `Everyone plays their own ball and scores Stableford points on their net score: ${PTS}.`;
+  const ONE = `One score for the team, on the team’s handicap: Stableford points for the net score, ${PTS}.`;
+  const TWO1 = 'Everyone tees off and the team picks the best drive. Everyone plays their second shot from there.';
+  const TWO2 = 'The team picks the best second shot. From there each player plays their own ball into the hole.';
+  const SCR1 = 'Everyone tees off and the team picks the best drive.', SCR2 = 'Everyone plays their next shot from that spot, and the team picks the best again.';
+  const SCR3 = 'Keep going like that until the ball is holed, putts included.';
+  const MULT = 'On each hole the partners’ points are multiplied: 2 × 2 = 4, 3 × 2 = 6, but 3 × 0 = 0.';
+  const MP1 = 'Your pair plays the other pair in your tee group, as one match.', MPEND = 'The match ends when one side is more holes up than there are holes left.';
+  const MPPT = 'A match won is a point for the pair, a halved match half a point.', MPWIN = 'The most points wins, then the most holes up.';
+  const MPDRAW = 'Played on a draw of fours: each four splits into two pairs, as even on handicap as they go.';
+  // a mix (every part is Stableford): the points and the winner said once for the round, not under each part
+  const MIX = `Stableford points all the way, on your net score: ${PTS}. The most points over the nine holes wins.`;
   const FORMATS = [
     { id: 'house', name: 'Pairs 3-3-3', short: 'Pairs 3-3-3', how: 'Three holes each of Shamble, Greensomes and Scramble.',
-      rules: ['Our house format: three holes of each. Stableford all the way.', 'Holes 1–3 Shamble: best ball for two shots, then your own ball. Every score counts.',
-        'Holes 4–6 Greensomes: pick one drive, then alternate shots.', 'Holes 7–9 Scramble: everyone plays every shot from the best ball.'],
+      rules: ['Our house format: three holes each of three formats, Stableford points all the way.',
+        'Holes 1–3 Shamble: the pair picks the best drive, then the best second shot. From there each plays their own ball in, and both scores count.',
+        'Holes 4–6 Greensomes: both tee off and pick one drive. Then one ball, played in turn.', 'Holes 7–9 Scramble: everyone plays every shot from the best ball. One score for the pair.', WIN],
       sizes: [2, 3], entry: 'mix', ball: '', count: 'mix', kind: 'pts', mixable: false, board: 'teams', parts: ['shamble', 'greensomes', 'scramble'],
       allow: { 2: al('75% each, then 60% low + 40% high, then 35% low + 15% high', HR), 3: al('75% each, then 50% + 30% + 20%, then 30% + 20% + 10%', HR) } },
     { id: 'stab', name: 'Individual Stableford', short: 'Stableford', how: 'Everyone plays their own ball for Stableford points.',
-      rules: ['Net par is 2 points, net birdie 3, net eagle 4, net bogey 1.', 'A pick-up scores 0.', 'The team total is the players’ points added up.'],
+      rules: [`Everyone scores Stableford points on their net score: ${PTS}.`, 'Can’t score a point on a hole? Pick up: it scores 0 and keeps the game moving.',
+        'The team total is the players’ points added up.', WIN],
       sizes: [2, 3], entry: 'each', count: 'all', kind: 'pts', mixable: true, board: 'players-first', each: { 2: 95, 3: 95 },
       allow: { 2: al('95% each', R), 3: al('95% each', R) } },
     { id: 'stroke', name: 'Stroke Play', short: 'Stroke Play', how: 'Count every stroke. The lowest net score wins.',
-      rules: ['Each hole is your net strokes against par.', 'A pick-up counts as a net double bogey, the most a hole can cost you.', 'The team total is the players’ results added up.'],
+      rules: ['Everyone plays their own ball and counts every stroke.', 'Each hole is your net score against par: a net par is 0, a net bogey +1, a net birdie −1.',
+        'A pick-up counts as a net double bogey (+2), so pick up rather than score worse.', 'The team total is the players’ results added up.', 'The lowest total wins.'],
       sizes: [2, 3], entry: 'each', count: 'all', kind: 'stroke', mixable: false, board: 'players-first', each: { 2: 95, 3: 95 },
       allow: { 2: al('95% each', R), 3: al('95% each', R) } },
     { id: 'bb', name: 'Four-ball Better Ball', short: 'Better Ball', how: 'Everyone plays their own ball. The best score on each hole counts.',
-      rules: ['Stableford points for every player.', 'Only the team’s best score on a hole counts.'],
+      rules: [EACH, 'Only the team’s best score on a hole counts.', 'One good score is enough: if you’re out of the hole, pick up and leave it to your partner.', WIN],
       sizes: [2, 3], entry: 'each', count: 'best1', kind: 'pts', mixable: true, board: 'teams-first', each: { 2: 85, 3: 80 },
       allow: { 2: al('85% each', R), 3: al('80% each', O) } },
     // (8 Dec 2026, the creator) the Sifah Shamble, here and in 4-Person Shamble: the best ball for the first two shots, your own ball from the third
     { id: 'shamble', name: 'Shamble', short: 'Shamble', how: 'Best ball for 2 shots, then your own ball.',
-      rules: ['The team picks the best ball for the first two shots: the drive and the second shot.', 'From the third shot each player plays their own ball into the hole.', 'Stableford points. Every score counts.'],
+      rules: [TWO1, TWO2, `Each player scores Stableford points on their own ball: ${PTS}. Every score counts.`, WIN],
       sizes: [2, 3], entry: 'each', count: 'all', kind: 'pts', mixable: true, board: 'teams-first', each: { 2: 75, 3: 75 },
       allow: { 2: al('75% each', HR), 3: al('75% each', HR) } },
     { id: 'greensomes', name: 'Greensomes', short: 'Greensomes', how: 'All tee off, pick one drive, then alternate shots.',
-      rules: ['Everyone tees off and the team picks one drive.', 'Then one ball, played in turn.', 'Stableford points on the team’s handicap.'],
+      rules: ['Everyone tees off and the team picks the best drive.', 'A player whose drive wasn’t picked plays the second shot. Then you take turns on that one ball until it’s holed.', ONE, WIN],
       sizes: [2, 3], entry: 'ball', ball: 'Greensomes ball', count: 'ball', kind: 'pts', mixable: true, board: 'teams', w: { 2: [60, 40], 3: [50, 30, 20] },
       allow: { 2: al('60% low + 40% high', R), 3: al('50% low + 30% middle + 20% high', O) } },
     { id: 'foursomes', name: 'Foursomes', short: 'Foursomes', how: 'One ball, alternate shots.',
-      rules: ['One ball per team, played in turn.', 'Take the tee shots in turn too. A team of three rotates.', 'Stableford points on the team’s handicap.'],
+      rules: ['One ball per team. The players take turns hitting it until it’s holed.', 'The tee shots go in turn too, hole after hole, whoever holed the last putt. A team of three rotates.', ONE, WIN],
       sizes: [2, 3], entry: 'ball', ball: 'Foursomes ball', count: 'ball', kind: 'pts', mixable: true, board: 'teams', avg: true,
       allow: { 2: al('50% of combined', R), 3: al('one third of combined', O) } },
     { id: 'chapman', name: 'Pinehurst / Chapman', short: 'Chapman', how: 'All tee off, swap balls for the second shot, then one ball.',
-      rules: ['Everyone tees off, then plays a partner’s ball for the second shot.', 'Pick one ball and play it in turn from there.', 'Stableford points on the team’s handicap.'],
+      rules: ['Everyone tees off, then plays the second shot with a partner’s ball (a team of three passes the balls round).',
+        'The team picks the best of those balls. From there you take turns on it until it’s holed, starting with a player who didn’t hit that second shot.', ONE, WIN],
       sizes: [2, 3], entry: 'ball', ball: 'Chapman ball', count: 'ball', kind: 'pts', mixable: true, board: 'teams', w: { 2: [60, 40], 3: [50, 30, 20] },
       allow: { 2: al('60% low + 40% high', R), 3: al('50% + 30% + 20%', O) } },
     { id: 'scramble', name: 'Scramble', short: 'Scramble', how: 'Everyone plays every shot from the best ball.',
-      rules: ['Everyone tees off and the team picks the best ball.', 'Everyone plays the next shot from there, all the way in.', 'Stableford points on the team’s handicap.'],
+      rules: [SCR1, SCR2, SCR3, ONE, WIN],
       sizes: [2, 3], entry: 'ball', ball: 'Scramble ball', count: 'ball', kind: 'pts', mixable: true, board: 'teams', w: { 2: [35, 15], 3: [30, 20, 10] },
       allow: { 2: al('35% low + 15% high', R), 3: al('30% low + 20% middle + 10% high', R) } },
     { id: 'gruesomes', name: 'Gruesomes', short: 'Gruesomes', how: 'The other team picks your drive. Then alternate shots.',
-      rules: ['Everyone tees off and the other team in your group picks the drive you play.', 'Then one ball, played in turn.', 'A team out on its own plays its worst drive.'],
+      rules: ['Everyone tees off. The other team in your group then picks which of your drives you play: usually the worst one.',
+        'A player whose drive wasn’t picked plays the second shot. Then you take turns on that ball until it’s holed.', 'A team out on its own in its group plays its worst drive.', ONE, WIN],
       sizes: [2, 3], entry: 'ball', ball: 'Gruesomes ball', count: 'ball', kind: 'pts', mixable: true, board: 'teams', w: { 2: [60, 40], 3: [50, 30, 20] },
       allow: { 2: al('60% low + 40% high', O), 3: al('50% + 30% + 20%', O) } },
     { id: 'mstab', name: 'Modified Stableford', short: 'Mod. Stableford', how: 'Big points for birdies and eagles, minus points for bogeys.',
-      rules: ['Net albatross +8, eagle +5, birdie +2, par 0.', 'Net bogey −1. A double bogey or worse, or a pick-up, −3.', 'The team total is the players’ points added up.'],
+      rules: ['Everyone plays their own ball and puts in their own score.', 'Points for your net score on each hole: albatross +8, eagle +5, birdie +2, par 0.',
+        'Net bogey −1. A double bogey or worse, or a pick-up, −3.', 'The team total is the players’ points added up.', 'The most points wins. Totals can go below zero.'],
       sizes: [2, 3], entry: 'each', count: 'all', kind: 'mstab', mixable: false, board: 'players-first', each: { 2: 95, 3: 95 },
       allow: { 2: al('95% each', R), 3: al('95% each', R) } },
     // (7 Dec 2026, the creator: "the points you get are times together with your partner") a hole counts once every score is in
     { id: 'mult', name: 'Multiplier Stableford', short: 'Multiplier', how: 'Partners’ Stableford points are multiplied on each hole.',
-      rules: ['Stableford points for every player.', 'On each hole the partners’ points are multiplied: 2 × 2 = 4, but 3 × 0 = 0.'],
+      rules: [`Everyone plays their own ball and scores Stableford points: ${PTS}.`, MULT, 'A zero in any score that counts wipes out the hole.', WIN],
       sizes: [2, 3], entry: 'each', count: 'mult', kind: 'pts', mixable: false, board: 'teams-first', each: { 2: 95, 3: 95 },
       allow: { 2: al('95% each', O), 3: al('95% each', O) } },
     { id: 'parbogey', name: 'Par / Bogey', short: 'Par / Bogey', how: 'Match play against the course.',
-      rules: ['The team’s best net score plays the par on each hole.', 'Beat par to win the hole, match it to halve, miss it to lose.', 'The result is holes up or down on the course.'],
+      rules: ['Everyone plays their own ball, against the course instead of the other teams.', 'On each hole the team’s best net score plays the par.',
+        'Beat par to win the hole, match it to halve, miss it to lose.', 'The result is holes up or down on the course: +2 is two more holes won than lost.', 'The team furthest up wins.'],
       sizes: [2, 3], entry: 'each', count: 'best1', kind: 'parbogey', mixable: false, board: 'teams', each: { 2: 90, 3: 80 },
       allow: { 2: al('90% each', R), 3: al('80% each', O) } },
     { id: 'mp1', name: 'Singles Match Play', short: 'Singles', how: 'Two singles matches against the other pair in your group.',
-      rules: ['Player 1 plays player 1, player 2 plays player 2.', 'The lower net score wins the hole. A pick-up loses to any score.', 'A match ends when one side is more holes up than are left.'],
+      rules: [MPDRAW, 'Your pair plays the other pair in your tee group: player 1 against player 1, player 2 against player 2, as the teams are listed.',
+        'In each match the lower net score wins the hole and a level hole is halved. A pick-up loses to any score.', 'A match ends when one player is more holes up than there are holes left.',
+        'Each match won is a point for the pair, a halved match half a point.', MPWIN],
       sizes: [2], entry: 'each', count: 'all', kind: 'match', mixable: false, board: 'teams', match: 'mp1',
       allow: { 2: al('100% of the difference between the two opponents', R) } },
     { id: 'mp4', name: 'Four-ball Match Play', short: 'Four-ball', how: 'Pair against pair. Each side’s best net score counts.',
-      rules: ['Everyone plays their own ball.', 'The side with the lower best net score wins the hole.', 'The match ends when one side is more holes up than are left.'],
+      rules: [MPDRAW, MP1, 'Everyone plays their own ball. The side with the lower best net score wins the hole and a level hole is halved. A side that picks up both balls loses to any score.', MPEND, MPPT, MPWIN],
       sizes: [2], entry: 'each', count: 'best1', kind: 'match', mixable: false, board: 'teams', match: 'mp4',
       allow: { 2: al('90%, strokes taken off the lowest player in the group', R) } },
     { id: 'mpf', name: 'Foursomes Match Play', short: 'Foursomes match', how: 'Pair against pair, one ball a side, alternate shots.',
-      rules: ['One ball per side, played in turn.', 'The lower net score wins the hole. A pick-up loses to any score.', 'The match ends when one side is more holes up than are left.'],
+      rules: [MPDRAW, MP1, 'One ball per side. The players take turns hitting it, tee shots included.', 'The lower net score wins the hole and a level hole is halved. A pick-up loses to any score.', MPEND, MPPT, MPWIN],
       sizes: [2], entry: 'ball', ball: 'Foursomes ball', count: 'ball', kind: 'match', mixable: false, board: 'teams', match: 'mpf',
       allow: { 2: al('50% of the difference between the sides’ combined handicaps', R) } },
     { id: 'skins', name: 'Skins', short: 'Skins', how: 'One skin a hole. Win the hole outright to take it.',
-      rules: ['The team with the lowest best net score, on its own, wins the skin.', 'A tied hole carries its skin over to the next hole.', 'Skins still carried after hole 9 are left unclaimed.'],
+      rules: ['Everyone plays their own ball. Each hole is worth one skin.', 'The team with the lowest best net score, on its own, wins the skin.',
+        'If teams tie for the lowest, nobody wins it: the skin carries over and the next hole is worth one more.',
+        'Skins go in hole order, 1 to 9, whichever hole you start on. Any still carried after hole 9 are left unclaimed.', 'The most skins wins.'],
       sizes: [2, 3, 4, 5], entry: 'each', count: 'best1', kind: 'skins', mixable: false, board: 'teams', each: { 2: 90, 3: 80, 4: 75, 5: 70 },
       allow: { 2: al('90% each', O), 3: al('80% each', O), 4: al('75% each', O), 5: al('70% each', O) } },
     { id: 'wolf', name: 'Wolf', short: 'Wolf', how: 'The Wolf picks a partner on each hole, or goes it alone.',
-      rules: ['The Wolf changes every hole, in playing order.', 'Wolf and partner win: 2 points each. The others win: 3 points each.',
-        'Lone Wolf wins 4. Lone Wolf loses: 1 point to each of the others.', 'A tied hole scores nothing.'],
+      rules: ['Everyone in your tee group plays their own ball, for themselves.', 'The Wolf changes every hole, in turn round the group. The app shows who it is.',
+        'After each drive the Wolf can pick that player as a partner, or play alone as the Lone Wolf against the rest.', 'Each side’s best net score wins or loses the hole.',
+        'Wolf and partner win: 2 points each. The others win: 3 points each.', 'Lone Wolf wins: 4 points. Lone Wolf loses: 1 point to each of the others.', 'A tied hole scores nothing. ' + WIN],
       sizes: [2, 3, 4], entry: 'each', count: 'all', kind: 'wolf', mixable: false, board: 'players', each: { 2: 100, 3: 100, 4: 100 },   // players only (8 Dec 2026, the creator: "Yes Wolf too")
       allow: { 2: al('100% each', O), 3: al('100% each', O), 4: al('100% each', O) } },
     { id: 'bbb', name: 'Bingo Bango Bongo', short: 'Bingo Bango', how: 'Three points a hole: first on, closest, first in.',
-      rules: ['Bingo: first on the green.', 'Bango: closest to the pin.', 'Bongo: first in the hole.', 'No handicap strokes.'],
+      rules: ['Three points on every hole, open to anyone in your tee group.', 'Bingo: the first ball on the green.', 'Bango: once every ball is on the green, the one closest to the pin.',
+        'Bongo: the first ball in the hole.', 'The player furthest from the hole always plays next, so everyone gets a fair chance.', 'No handicap strokes. ' + WIN],
       sizes: [2, 3, 4, 5], entry: 'each', count: 'all', kind: 'bbb', mixable: false, board: 'players', none: true,   // players only (8 Dec 2026, the creator: "Bingo Bango is based on individual")
       allow: { 2: al('no strokes', ''), 3: al('no strokes', ''), 4: al('no strokes', ''), 5: al('no strokes', '') } },
     { id: 'scr4', name: '4-Person Scramble', short: '4-Scramble', how: 'Everyone plays every shot from the best ball.',
-      rules: ['Everyone tees off and the team picks the best ball.', 'Everyone plays the next shot from there, all the way in.', 'One score for the team. Stableford points.'],
+      rules: [SCR1, SCR2, SCR3, ONE, WIN],
       sizes: [2, 3, 4, 5], entry: 'ball', ball: 'Team ball', count: 'ball', kind: 'pts', mixable: true, board: 'teams',
       w: { 2: [35, 15], 3: [30, 20, 10], 4: [25, 20, 15, 10], 5: [20, 15, 10, 10, 5] },
       allow: { 2: al('35% low + 15% high', R), 3: al('30% low, 20%, 10% high', R), 4: al('25% low, 20%, 15%, 10% high', R), 5: al('20% low, 15%, 10%, 10%, 5% high', O) } },
     { id: 'sh4', name: '4-Person Shamble', short: '4-Shamble', how: 'Best ball for 2 shots, then your own. Best two scores count.',
-      rules: ['The team picks the best ball for the first two shots: the drive and the second shot.', 'From the third shot each player plays their own ball into the hole.', 'The best two Stableford scores count on each hole.'],
+      rules: [TWO1, TWO2, `Each player scores Stableford points: ${PTS}. The best two count on each hole.`, WIN],
       sizes: [2, 3, 4, 5], entry: 'each', count: 'best2', kind: 'pts', mixable: true, board: 'teams-first', each: { 2: 75, 3: 75, 4: 75, 5: 70 },
       allow: { 2: al('75% each', HR), 3: al('75% each', HR), 4: al('75% each', HR), 5: al('70% each', O) } },
     { id: 'b1of4', name: 'Best Ball of 4', short: 'Best 1 of 4', how: 'Everyone plays their own ball. The best score counts.',
-      rules: ['Stableford points for every player.', 'Only the team’s best score on a hole counts.'],
+      rules: [EACH, 'Only the team’s best score on a hole counts.', 'One good score is enough: if you’re out of the hole, pick up and leave it to the others.', WIN],
       sizes: [2, 3, 4, 5], entry: 'each', count: 'best1', kind: 'pts', mixable: true, board: 'teams-first', each: { 2: 85, 3: 75, 4: 75, 5: 70 },
       allow: { 2: al('85% each', R), 3: al('75% each', O), 4: al('75% each', R), 5: al('70% each', O) } },
     { id: 'b2of4', name: 'Best 2 of 4', short: 'Best 2 of 4', how: 'Everyone plays their own ball. The best two scores count.',
-      rules: ['Stableford points for every player.', 'The team’s best two scores on a hole count.'],
+      rules: [EACH, 'The team’s best two scores on a hole count.', WIN],
       sizes: [2, 3, 4, 5], entry: 'each', count: 'best2', kind: 'pts', mixable: true, board: 'teams-first', each: { 2: 95, 3: 85, 4: 85, 5: 80 },
       allow: { 2: al('95% each', O), 3: al('85% each', O), 4: al('85% each', R), 5: al('80% each', O) } }
   ];
@@ -828,32 +858,30 @@ const Engine = (() => {
   // plus = a line added when the three sits out in turn, on a round with rv (the review's Shamble fix: the sitter's shots sit out too)
   const SHOTS = 'On your sit-out hole the team can’t use your drive or second shot.';
   const R3 = {
-    shamble: { at: 2, two: 'Stableford points. A pair counts both scores, a three counts two each hole.', plus: SHOTS },
+    shamble: { at: 2, two: `Each player scores Stableford points on their own ball: ${PTS}. A pair counts both scores, a three counts two each hole.`, plus: SHOTS },
     stab: { at: 2, two: 'The team total is the players’ points added up (a three adds two each hole).' },
-    stroke: { at: 2, two: 'The team total is the players’ results added up (a three adds two each hole).' },
-    mstab: { at: 2, two: 'The team total is the players’ points added up (a three adds two each hole).' },
+    stroke: { at: 3, two: 'The team total is the players’ results added up (a three adds two each hole).' },
+    mstab: { at: 3, two: 'The team total is the players’ points added up (a three adds two each hole).' },
     // Multiplier multiplies two of a three's scores under every rule, 'all' too
-    mult: { at: 1, turn: 'On each hole the partners’ points are multiplied: 2 × 2 = 4, but 3 × 0 = 0. A three multiplies the two not sitting out.',
-      two: 'On each hole the partners’ points are multiplied: 2 × 2 = 4, but 3 × 0 = 0. A three multiplies its best two.',
-      all: 'On each hole the partners’ points are multiplied: 2 × 2 = 4, but 3 × 0 = 0. A three multiplies its best two.' },
+    mult: { at: 1, turn: MULT + ' A three multiplies the two not sitting out.', two: MULT + ' A three multiplies its best two.', all: MULT + ' A three multiplies its best two.' },
     // a best-score format: the sitter's score is left out even when it is the team's best (on an older round the best of three is right)
     bb: { at: 1, turn: 'Only the team’s best score on a hole counts.' + OUT }, b1of4: { at: 1, turn: 'Only the team’s best score on a hole counts.' + OUT },
     b2of4: { at: 1, turn: 'The team’s best two scores on a hole count.' + OUT2 },
-    sh4: { at: 2, turn: 'The best two Stableford scores count on each hole.' + OUT2, plus: SHOTS },
-    parbogey: { at: 0, turn: 'The team’s best net score plays the par on each hole.' + OUT },
-    skins: { at: 0, turn: 'The team with the lowest best net score, on its own, wins the skin.' + OUT }
+    sh4: { at: 2, turn: `Each player scores Stableford points: ${PTS}. The best two count on each hole.` + OUT2, plus: SHOTS },
+    parbogey: { at: 1, turn: 'On each hole the team’s best net score plays the par.' + OUT },
+    skins: { at: 1, turn: 'The team with the lowest best net score, on its own, wins the skin.' + OUT }
   };
-  // the rules the rules card shows for a format in this round
-  function rulesFor(id, round) {
+  // the rules the rules card (and the teams message) shows for a format in this round; mix: as a part of a mix
+  function rulesFor(id, round, mix) {
     const fd = format(id);
     if (!fd) return [];
     const r = R3[id], has3 = !!round && Array.isArray(round.teams) && round.teams.some(t => t && Array.isArray(t.players) && t.players.length === 3);
     const sits = !!r && has3 && sitsOut(fd, round, 3);
     const w = !r || !has3 ? null : sits && r.turn ? r.turn : round.three === 'all' ? r.all : r.two;
     const out = fd.rules.map((x, i) => w && i === r.at ? w : x);
-    if (sits && r.plus && fairOn(round)) out.push(r.plus);
-    if (fd.kind === 'bbb') { const b = bbbScale(round); if (b) out.push('Tee groups differ in size, so points count as in a four-ball: ' + b.say + '.'); }
-    return out;
+    if (sits && r.plus && fairOn(round)) out.splice(r.at + 1, 0, r.plus);   // right after the rule it belongs to
+    if (fd.kind === 'bbb') { const b = bbbScale(round); if (b) out.splice(out.length - 1, 0, 'Tee groups differ in size, so points count as in a four-ball: ' + b.say + '.'); }
+    return mix ? out.map(x => x.replace(`: ${PTS}.`, '.').replace(`, ${PTS}.`, '.')).filter(x => x !== WIN) : out;   // a part of a mix (MIX says these)
   }
   // (8 Dec 2026, the fairness review) Bingo Bango Bongo shares three points a hole within a tee group, so a three-ball player averages 9 points
   // to a four-ball player's 6¾. On a round with rv whose tee groups differ in size, a player's points on the players' board are scaled to a
@@ -956,16 +984,55 @@ const Engine = (() => {
     const fmt = normFormat(f);
     return fmt.segs.map(s => s.f);
   }
-  function suitsParts(ids, round, teams, grps) {
+  // (8 Dec 2026, the creator: "leave the match play to work with only fours") Setup offers match play on a round drawn as fours where every
+  // team is a four (8, 12, 16… players). Using it splits each four into two pairs on its tee (splitFours); to every other format such a round
+  // (tsize 4, every team a pair) is still its fours, and choosing one joins them again (joinPairs); once scores are in (keep) it stays in its
+  // pairs and plays on as a pairs round. Scoring plays any two pairs on a tee.
+  const MPNEED = 'Needs two pairs on every tee', M4NEED = 'Draw fours with 8, 12, 16… players';
+  const allOf = (teams, k) => teams.length > 0 && teams.every(t => playersOf(t).length === k);
+  const isFours = round => !!round && typeof round === 'object' && +round.tsize === 4 && allOf(teamsOf(round), 4);
+  // split: a round of fours that is now pairs, two of them on a tee somewhere (a late single may have made one a three, a late pair may start
+  // alone); a round of fours never has two pairs on a tee (a fresh draw of fours with a pair plays as pairs, tsize 2; 3 + 3 and a late pair has none)
+  const isSplit = round => { if (!round || typeof round !== 'object' || +round.tsize !== 4) return false; const t = teamsOf(round), n = x => playersOf(x).length;
+    if (!t.length || !t.every(x => n(x) === 2 || n(x) === 3)) return false;
+    const sz = {}; t.forEach((x, i) => { sz[teamId(x, i)] = n(x); });
+    return groups(round).some(g => g.teams.filter(id => sz[id] === 2).length >= 2); };
+  // the pairs of a tee joined into one team again (a team with no starting hole stays as it is)
+  function joinPairs(teams) {
+    const by = new Map(), out = [];
+    (Array.isArray(teams) ? teams : []).filter(t => t && typeof t === 'object').forEach(t => {
+      const s = slotOf(t);
+      if (s < 0) { out.push(t); return; }
+      if (!by.has(s)) { const j = { ...t, name: '', players: [] }; by.set(s, j); out.push(j); }
+      by.get(s).players.push(...playersOf(t));
+    });
+    return out;
+  }
+  // what Setup weighs a format against: a round of fours split for match play counts as its fours for any other format, or, with keep
+  // (scores are in, so the fours can't join again), as the pairs round it then becomes
+  function pickOn(round, ids, keep) {
+    let teams = teamsOf(round);
+    if (isSplit(round) && !ids.some(id => BY[id] && BY[id].kind === 'match')) {
+      if (keep) round = { ...round, tsize: 2, three: 'turn' }; else teams = joinPairs(teams);
+    }
+    return { round, teams, grps: teams.length >= 2 ? groups({ ...round, teams }) : [] };
+  }
+  // pick: Setup choosing a format (match play only on fours); without it, scoring a round as it stands
+  function suitsParts(ids, round, teams, grps, pick) {
     if (teams.length < 2) return 'Draw the teams first';
     const n = t => (Array.isArray(t.players) ? t.players : []).filter(p => p && typeof p === 'object').length;   // every player, a sixth included
     if (teams.some(t => n(t) < 2 || n(t) > 5)) return 'Every team needs 2 to 5 players';
     for (const id of ids) {
       const fd = BY[id];
+      if (fd.kind === 'match') {   // two pairs on every tee; Setup: a round of fours (Use splits it), or one already split for match play
+        if (pick && isFours(round)) continue;
+        if (pick && !isSplit(round)) return +round.tsize === 4 && allOf(teams, 2) ? MPNEED : M4NEED;   // split pairs moved to tees of their own: two pairs a tee is the need
+        if (!(allOf(teams, 2) && grps.every(g => g.teams.length === 2))) return MPNEED;
+        continue;
+      }
       const bad = teams.find(t => fd.sizes.indexOf(n(t)) < 0);
       if (bad) return n(bad) === 4 ? 'Not for teams of four' : n(bad) === 5 ? 'Not for teams of five' : 'Pairs only';
       if (FOURS.indexOf(id) >= 0 && !(+round.tsize === 4 || teams.some(t => n(t) === 4))) return 'Teams of four only';
-      if (fd.kind === 'match' && !grps.every(g => g.teams.length === 2)) return 'Needs an even number of pairs';
       if (fd.kind === 'wolf') {
         const sz = {};
         teams.forEach((t, i) => { sz[teamId(t, i)] = n(t); });
@@ -974,10 +1041,23 @@ const Engine = (() => {
     }
     return '';
   }
-  function suits(f, round) {
+  function suits(f, round, keep) {
     round = round && typeof round === 'object' ? round : {};
-    const teams = teamsOf(round);
-    return suitsParts(partsOf(f), round, teams, teams.length >= 2 ? groups(round) : []);
+    const ids = partsOf(f), v = pickOn(round, ids, keep);
+    return suitsParts(ids, v.round, v.teams, v.grps, true);
+  }
+  // (8 Dec 2026, the creator) on a round of fours, match play has the first roll every other time: when the last round of fours that could play
+  // it didn't. Its formats take turns, starting after the last one played: Four-ball, then Singles, then Foursomes. past: the archived rounds,
+  // newest first. Returns the match play formats in the order to try, or [] when it isn't match play's turn.
+  const MPTURN = ['mp4', 'mp1', 'mpf'];
+  function matchTurn(round, past) {
+    if (!(isFours(round) || isSplit(round))) return [];
+    const P = (Array.isArray(past) ? past : []).map(p => p && p.round ? p.round : p).filter(r => r && typeof r === 'object');
+    const mpOf = r => { const s = r.format ? normFormat(r.format).segs : null; return s && s.length === 1 && BY[s[0].f] && BY[s[0].f].kind === 'match' ? s[0].f : ''; };
+    const prev = P.find(r => isFours(r) || isSplit(r));
+    if (prev && mpOf(prev)) return [];
+    const last = P.find(r => mpOf(r)), i = last ? MPTURN.indexOf(mpOf(last)) : -1;
+    return MPTURN.map((x, k) => MPTURN[(i + 1 + k) % MPTURN.length]);
   }
 
   // ===== 6. the hat and the roll =====
@@ -991,22 +1071,23 @@ const Engine = (() => {
     }
     return s;
   }
-  function hat(mode, round, excluded) {
+  function hat(mode, round, excluded, keep) {
     round = round && typeof round === 'object' ? round : {};
     const ex = Array.isArray(excluded) ? excluded : [];
-    const teams = teamsOf(round), grps = teams.length >= 2 ? groups(round) : [];
     return FORMATS.filter(f => mode !== 'mix' || f.mixable).map(f => {
-      const why = suitsParts(f.parts || [f.id], round, teams, grps);
+      const ids = f.parts || [f.id], v = pickOn(round, ids, keep), why = suitsParts(ids, v.round, v.teams, v.grps, true);
       return { id: f.id, name: f.name, short: f.short, ok: !why, why, out: ex.indexOf(f.id) >= 0 };
     });
   }
   function roll(mode, round, opts) {
     opts = opts || {};
     const rand = rfn(opts.rand);
-    const pool = hat(mode, round, opts.excluded).filter(x => x.ok && !x.out).map(x => x.id);
+    const pool = hat(mode, round, opts.excluded, opts.keep).filter(x => x.ok && !x.out).map(x => x.id);
     const last = opts.last ? normFormat(opts.last) : null;
     if (mode !== 'mix') {
       if (!pool.length) return { error: 'No format suits today’s teams with these choices. Include a few more.' };
+      const pref = (Array.isArray(opts.prefer) ? opts.prefer : []).find(id => pool.indexOf(id) >= 0);   // match play's turn (matchTurn)
+      if (pref) return { format: makeFormat(pref), sat: '', turn: true };
       const others = last ? pool.filter(id => id !== last.key) : pool;
       const from = others.length ? others : pool;
       return { format: makeFormat(pick(from, rand)), sat: (others.length && others.length < pool.length) ? last.name : '' };
@@ -1570,6 +1651,19 @@ const Engine = (() => {
   const hc = p => { const h = hcpOf(p); return h == null ? 0 : h; };
   const byHcp = (list, rand) => shuffle(list, rand).sort((a, b) => hc(a) - hc(b));      // equal handicaps in random order
 
+  // a four as two pairs for match play (8 Dec 2026): the split whose pair handicaps are closest (low and high against the middle two when level),
+  // the lower handicap first in each pair, so the singles go low against low; both pairs get new ids (newId), so a phone that held the four
+  // holds no team after the split and falls back to its player's own pair
+  function splitFours(teams, newId) {
+    const ways = [[[0, 3], [1, 2]], [[0, 2], [1, 3]], [[0, 1], [2, 3]]];
+    return (Array.isArray(teams) ? teams : []).filter(t => t && typeof t === 'object').flatMap(t => {
+      const ps = playersOf(t);
+      if (ps.length !== 4) return [t];
+      const s = ps.slice().sort((a, b) => hc(a) - hc(b)), gap = w => Math.abs(sum(w[0].map(i => hc(s[i]))) - sum(w[1].map(i => hc(s[i]))));
+      const w = ways.reduce((a, b) => gap(b) < gap(a) - 1e-9 ? b : a);
+      return w.map(ix => ({ ...t, id: String(newId()), name: '', players: ix.map(i => s[i]) }));
+    });
+  }
   function drawPairs(list, rand) {
     const s = shuffle(list, rand), out = [];
     for (let i = 0; i + 1 < s.length; i += 2) out.push([s[i], s[i + 1]]);
@@ -1746,7 +1840,9 @@ const Engine = (() => {
     // extras (see ENGINE-NOTES.md)
     ranks, strokes: strokesOn, nine, stab: stabPts, mstab: mstabPts, fourSizes, pairSizes,
     // a team of three among pairs (8 Dec 2026): whose score sits out, and the allowance line for the rules card
-    turnOn, fairOn, sitter, sitsOut: (id, round, n) => sitsOut(format(id), round, n), allowFor, rulesFor
+    turnOn, fairOn, sitter, sitsOut: (id, round, n) => sitsOut(format(id), round, n), allowFor, rulesFor, MIX,
+    // match play on a round of fours (8 Dec 2026)
+    isFours, isSplit, splitFours, joinPairs, matchTurn
   };
 })();
 
@@ -4156,11 +4252,10 @@ const sitWhere = (fm, rd) => { if (!fm || !rd || !(rd.teams || []).some(t => (t.
 const sitHoles = (fm, rd, j) => fm.segs.filter(sg => Engine.sitsOut(sg.f, rd, 3)).flatMap(sg => sg.holes).filter(n => Engine.sitter(n) === j).sort((a, b) => a - b);
 // (8 Dec 2026, the creator) the sitter isn't out of the game: they still play and put their score in, it just doesn't count for the team on that hole
 // ("their individual score still counts": for them on the players' board, else on their own card)
-// (8 Dec 2026, the fairness review) in a Shamble their drive and second shot sit out for the team too, on a round drawn since (rv): said in
-// the message; on the rules card it is one of the Shamble rules (Engine.rulesFor)
-const sitShots = (fm, rd) => !!rd && Engine.fairOn(rd) && fm.segs.some(sg => (sg.f === 'shamble' || sg.f === 'sh4') && Engine.sitsOut(sg.f, rd, 3));
+// (8 Dec 2026, the fairness review) in a Shamble their drive and second shot sit out for the team too, on a round drawn since (rv): one of the
+// Shamble rules (Engine.rulesFor), on the rules card and in the message
 const sitRule = (fm, sw, msg, rd) => { const own = twoBoards(fm) ? 'for them' : 'on their own card';
-  return msg ? `one player sits out *for the team* ${sw}, in turn. They still play and put their score in. It counts ${own}, just not for the team on that hole.${sitShots(fm, rd) ? ' On their sit-out hole the team can’t use their drive or second shot either.' : ''}`
+  return msg ? `one player sits out *for the team* ${sw}, in turn. They still play and put their score in. It counts ${own}, just not for the team on that hole.`
     : `One player sits out for the team ${sw}, in turn. They still play and score, and it counts ${own}.`; };
 const Board = {
   open: new Set(), last: new Map(), moves: new Map(),
@@ -4245,13 +4340,13 @@ function rulesSheet(fmt, round) {
   const fm = fmt || Store.result().fmt, rd = round || Store.s.round, parts = fm.segs.map(sg => ({ sg, f: Engine.format(sg.f) })).filter(x => x.f);
   const sizes = [...new Set(rd.teams.map(t => t.players.length))].sort();
   const ph = Engine.playing({ ...rd, format: fm }), two = twoBoards(fm), sw = sitWhere(fm, rd);
-  openSheet(`<h3>${esc(fm.name)}</h3>
-    ${parts.map(({ sg, f }) => `<div class="card rule">${parts.length > 1 ? `<span class="label">Holes ${sg.holes[0]}–${sg.holes[sg.holes.length - 1]}</span>` : ''}<b>${esc(f.name)}</b><p>${esc(f.how)}</p><ul>${two ? '<li>Two leaderboards: individuals and teams.</li>' : ''}${Engine.rulesFor(f.id, rd).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+  openSheet(`<h3>${esc(fm.name)}</h3>${parts.length > 1 ? `<p class="muted">${esc(Engine.MIX)}</p>` : ''}
+    ${parts.map(({ sg, f }) => `<div class="card rule">${parts.length > 1 ? `<span class="label">Holes ${sg.holes[0]}–${sg.holes[sg.holes.length - 1]}</span>` : ''}<b>${esc(f.name)}</b><p>${esc(f.how)}</p><ul>${two ? '<li>Two leaderboards: individuals and teams.</li>' : ''}${Engine.rulesFor(f.id, rd, parts.length > 1).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       ${sizes.map(n => { const a = Engine.allowFor(f.id, n, rd); return a ? `<div class="alw"><span>${n === 2 ? 'Pairs' : 'Teams of ' + ['', '', '', 'three', 'four', 'five'][n]}</span><b>${esc(a.text)}</b><em>${esc(a.badge || '')}</em></div>` : ''; }).join('')}</div>`).join('')}
     ${sw ? `<div class="card rule"><b>Teams of three</b><p>${esc(sitRule(fm, sw))}</p>
       ${rd.teams.filter(t => t.players.length === 3).map(t => `<p class="num">${t.players.map((p, j) => `${esc(p.name)} ${sitHoles(fm, rd, j).join(', ')}`).join(' · ')}</p>`).join('')}</div>` : ''}
     ${rd.teams.length ? `<div class="card rule"><b>Today’s playing handicaps</b>${rd.teams.map(t => `<div class="alw"><span>${esc(Engine.teamName(t))}</span><b>${(ph[t.id] || []).map(x => (parts.length > 1 ? (Engine.format(x.f) || {}).short + ' ' : '') + (x.ball != null ? 'ball ' + showHcp(x.ball) : (x.ph || []).map(showHcp).join(' / '))).join(' · ')}</b></div>`).join('')}
-      <p class="hint">9-hole course handicap from the tee ratings, then the format’s allowance.</p></div>` : ''}
+      <p class="hint">9-hole course handicap from the tee ratings, then the format’s allowance. Strokes go on the hardest holes first, by stroke index (a plus handicap gives them back on the easiest).</p></div>` : ''}
     <div class="card rule"><b>Marks</b><div class="legend">${[[-2, 'Eagle'], [-1, 'Birdie'], [1, 'Bogey'], [2, 'Double']].map(([k, n]) => `<span class="r${k}"><i>${Art.mark(k)}</i>${n}</span>`).join('')}</div></div>`);
 }
 App.act('rules', () => rulesSheet());
@@ -4322,8 +4417,10 @@ App.screen('score', () => {
       ${padButtons(e, h.par)}</div>`).join('')}</div>
     ${extra}${h.note ? `<p class="hole-note">${esc(h.note)}</p>` : ''}
     ${t.finished ? `<div class="fin ${Score.finSeen === mine ? '' : 'in'}"><span class="label">Card complete</span>${solo ? '' : `<b class="serif num">${esc(t.display)}<small>${r.unit}</small></b>`}<p>${[solo ? '' : ordinal(t.place), r.complete ? 'all cards in' : `${plural(r.teams.filter(x => !x.finished).length, 'team')} still out`].filter(Boolean).join(' · ')}</p></div>` : ''}`;
+  // (8 Dec 2026, the creator: "have a button when you're in scoring to be able to go back to leaderboard") always in the dock, beside Next hole
+  const lb = `<button class="btn btn--quiet lbtn ${nx ? 'fit' : ''}" data-go="board" data-nav="out" aria-label="Leaderboard">${Art.icon('board')}<span class="lb-t">Leaderboard</span></button>`;   // beside Next hole: tighter, and just the icon on a phone under 356 px
   const dock = t.finished ? `<button class="btn ${r.complete ? 'btn--gold' : ''}" data-go="${r.complete ? 'results' : 'board'}" data-nav="out">${r.complete ? Art.icon('medal') + ' Results' : Art.icon('board') + ' Leaderboard'}</button>`
-    : nx ? `<button class="btn" data-act="hole" data-n="${nx}">Next hole · ${nx} ${Art.icon('next')}</button>` : '';
+    : nx ? `<button class="btn" data-act="hole" data-n="${nx}">Next hole · ${nx} ${Art.icon('next')}</button>${lb}` : lb;
   if (t.finished) setTimeout(() => { Score.finSeen = mine; }, 0); else if (Score.finSeen === mine) Score.finSeen = null;
   return {
     scene: { size: 'mid', plain: 'Hole ' + n, top: '', extra: `<div class="hole-head"><div><div class="scene-kicker">${esc(seg.label || f.short || '')}${h.sits ? ' · ' + esc(h.sits) + ' sits out' : t.players.length === 3 && ((f.count === 'all' && s.round.three !== 'all' && ['pts', 'mstab', 'stroke'].includes(f.kind)) || f.count === 'mult') ? ' · best 2 of 3' : ''}</div>
@@ -4523,13 +4620,14 @@ const apartNames = () => Store.s.club.apart;
 const apartKey = x => String(x || '').trim().toLowerCase();   // as the engine compares them
 const breaksApart = names => { const nm = names.map(apartKey); return apartNames().find(([a, b]) => nm.includes(apartKey(a)) && nm.includes(apartKey(b))); };
 const hasScores = () => Object.values(Store.s.scores).some(sc => Object.keys(sc).some(k => sc[k] != null));   // a score or a group call, as the live app
+const keepPairs = () => Engine.isSplit(Store.s.round) && hasScores();   // a round of fours split for match play, scores in: it stays in its pairs
 
 function setupState() {
   const s = Store.s, rd = s.round, has = rd.teams.length > 0, su = s.setup;
   const sizes = rd.teams.map(t => t.players.length), cnt = n => sizes.filter(x => x === n).length;
   const tsum = has ? [[2, 'pair'], [3, 'three'], [4, 'four'], [5, 'five']].filter(([n]) => cnt(n)).map(([n, w]) => plural(cnt(n), w)).join(' and ') : '';
   const holes = [...new Set(rd.teams.map(t => t.start))].sort((a, b) => a - b);
-  const suits = has && rd.format ? Engine.suits(rd.format, rd) : '';
+  const suits = has && rd.format ? Engine.suits(rd.format, rd, keepPairs()) : '';
   const st = {
     who: { done: has || !!su.draft, sum: plural(has ? sum(sizes) : su.ticks.length, 'player') },
     teams: { done: has && !su.draft, sum: tsum },
@@ -4614,9 +4712,14 @@ function teamsMessage() {
   L.push(`⛳ ${pictureTitle(rd)}${String(rd.course || '').trim() ? ' · ' + rd.course : ''}`); if (rd.teeTime)   // the live shape (brief B 7.2): typed title or Friday Golf; the course only when set
    L.push(`🕖 Tee-off: *${time12(rd.teeTime)}*`);
   L.push(`🎲 Format: *${f.name}*`);
-  if (f.segs.length > 1) f.segs.forEach(sg => { const x = Engine.format(sg.f); L.push(`• Holes ${sg.holes[0]}–${sg.holes[sg.holes.length - 1]}: *${x.name}*. ${x.how}`); }); else L.push((Engine.format(f.segs[0].f) || {}).how || '');
-  if (twoBoards(f)) L.push('🏅 Two leaderboards: *individuals* and *teams*');   // (8 Dec 2026, the creator) so nobody takes it for individual only
-  const sw = sitWhere(f, rd); if (sw) L.push(`👥 Teams of three: ${sitRule(f, sw, true, rd)}`);
+  // how each format is played, as the rules card says it (8 Dec 2026, the creator: "same on the WhatsApp message … so it's fully understood")
+  const mix = f.segs.length > 1, rules = id => Engine.rulesFor(id, rd, mix).map(x => '• ' + x);
+  if (mix) L.push(Engine.MIX);
+  if (mix) f.segs.forEach(sg => { const x = Engine.format(sg.f); L.push('', `*Holes ${sg.holes[0]}–${sg.holes[sg.holes.length - 1]}: ${x.name}.* ${x.how}`, ...rules(x.id)); });
+  else { const x = Engine.format(f.segs[0].f); if (x) L.push(x.how, ...rules(x.id)); }
+  const sw = sitWhere(f, rd), two = twoBoards(f); if (two || sw) L.push('');
+  if (two) L.push('🏅 Two leaderboards: *individuals* and *teams*');   // (8 Dec 2026, the creator) so nobody takes it for individual only
+  if (sw) L.push(`👥 Teams of three: ${sitRule(f, sw, true, rd)}`);
   L.push('', 'Teams and starting holes:');
   // each team keeps its number from the team list; a blank handicap has no brackets; a name of only *_~` is left out; blank teams skipped
   Engine.groups(rd).forEach(g => { const ts = g.teams.map(id => rd.teams.find(x => x.id === id)).filter(t => t && t.players.length); if (!ts.length) return; L.push('', `*Hole ${g.start}*${g.wave ? ' (2nd group)' : ''}`);
@@ -4651,13 +4754,14 @@ const partBody = {
       <div class="fcol"><label class="field"><span>Tee-off</span><input class="input" type="time" id="su-time" value="${esc(rd.teeTime)}" data-ch="su-time"></label>
         <div class="field"><span>Men’s tee</span><div class="chips">${Engine.MENS_TEES.map(k => `<button class="chip tee-${k} ${rd.tee === k ? 'on' : ''}" data-act="su-mtee" data-k="${k}">${esc(Engine.TEES[k].name)}</button>`).join('')}</div></div></div>
       <button class="btn btn--block" data-act="su-next" data-to="game">Next: the game</button>`; },
-  game() { const s = Store.s, su = s.setup, rd = s.round, cur = rd.format, suits = cur ? Engine.suits(cur, rd) : '', hat = Engine.hat(su.mode === 'mix' ? 'mix' : 'single', rd, su.hatOut), inHat = hat.filter(h => h.ok && !h.out), R = su.rolled;
+  game() { const s = Store.s, su = s.setup, rd = s.round, kp = keepPairs(), cur = rd.format, suits = cur ? Engine.suits(cur, rd, kp) : '', hat = Engine.hat(su.mode === 'mix' ? 'mix' : 'single', rd, su.hatOut, kp), inHat = hat.filter(h => h.ok && !h.out), R = su.rolled;
     const last = Store.lastFormat();
     let pick = '';
-    if (su.mode === 'hand') { const mix = Engine.FORMATS.filter(f => f.mixable && !Engine.suits(f.id, rd));
-      pick = `<div class="list flist">${Engine.FORMATS.map(f => { const why = Engine.suits(f.id, rd); return `<button class="row" data-act="su-pick" data-f="${esc(f.id)}" ${why ? 'disabled' : ''}><span class="row-main"><span class="row-t">${esc(f.name)}</span><span class="row-s">${esc(why || f.how)}</span></span>${R && R.key === f.id ? Art.icon('check') : ''}</button>`; }).join('')}</div>
+    if (su.mode === 'hand') { const mix = Engine.FORMATS.filter(f => f.mixable && !Engine.suits(f.id, rd, kp));
+      pick = `<div class="list flist">${Engine.FORMATS.map(f => { const why = Engine.suits(f.id, rd, kp); return `<button class="row wrap" data-act="su-pick" data-f="${esc(f.id)}" ${why ? 'disabled' : ''}><span class="row-main"><span class="row-t">${esc(f.name)}</span><span class="row-s">${esc(why || f.how)}</span></span>${R && R.key === f.id ? Art.icon('check') : ''}</button>`; }).join('')}</div>
         <div class="card own"><span class="label">Or build your own 3-3-3</span><div class="frow3">${[0, 1, 2].map(i => `<label class="field"><span>Holes ${i * 3 + 1}–${i * 3 + 3}</span><select class="input" data-ch="su-own" data-i="${i}"><option value="">Choose</option>${mix.map(f => `<option value="${esc(f.id)}" ${SU.hand[i] === f.id ? 'selected' : ''}>${esc(f.short)}</option>`).join('')}</select></label>`).join('')}</div></div>`; }
     else pick = `<button class="roll" data-act="su-roll" ${inHat.length < (su.mode === 'mix' ? 3 : 1) ? 'disabled' : ''}>${Art.icon('dice', 'lg')}<b id="reel">${R ? 'Roll again' : su.mode === 'mix' ? 'Roll a 3-3-3 mix' : 'Roll for today’s format'}</b></button>
+      ${mpTurn().some(id => inHat.some(h => h.id === id)) ? '<p class="hint">Fours today, so the first roll goes to match play.</p>' : ''}
       <button class="hatline" data-act="su-hat" aria-expanded="${SU.hatOpen}">In the hat: ${plural(inHat.length, 'format')} ${Art.icon('down', 'sm')}</button>
       ${SU.hatOpen ? `<div class="chips hat">${hat.map(h => `<button class="chip ${h.ok && !h.out ? 'on' : ''}" data-act="su-hat-t" data-f="${esc(h.id)}" ${h.ok ? '' : 'disabled'} title="${esc(h.why || '')}">${esc((Engine.format(h.id) || {}).short || h.name)}</button>`).join('')}</div>${last ? `<p class="hint">Last time was ${esc(last.name)}, so it sits this one out when there is a choice.</p>` : ''}` : ''}`;
     return `${cur && !R ? `<div class="fmt-now ${suits ? 'bad' : ''}"><div><span class="label">${suits ? 'Doesn’t suit today’s teams' : 'Now'}</span><b class="serif">${esc(cur.name)}</b><small>${esc(suits || fmtLine(cur))}</small></div><button class="chip" data-act="su-rules">Rules</button></div>` : ''}
@@ -4757,19 +4861,32 @@ App.act('su-mtee', el => { const s = Store.s; if (!suWriteOk()) return; if (hasS
 App.act('su-mode', el => { Store.s.setup.mode = el.dataset.m; Store.s.setup.rolled = null; Store.save(); App.refresh(); });
 App.act('su-hat', () => { SU.hatOpen = !SU.hatOpen; App.refresh(); });
 App.act('su-hat-t', el => { const su = Store.s.setup, f = el.dataset.f, i = su.hatOut.indexOf(f); i >= 0 ? su.hatOut.splice(i, 1) : su.hatOut.push(f); Store.save(); App.refresh(); });
-App.act('su-roll', async el => { const s = Store.s, su = s.setup, res = Engine.roll(su.mode === 'mix' ? 'mix' : 'single', s.round, { excluded: su.hatOut, last: Store.lastFormat() });
+// (8 Dec 2026, the creator) on a round of fours, every other time, the first roll goes to match play (Engine.matchTurn); Roll again is as usual
+const mpTurn = () => { const s = Store.s, f = s.round.format; return s.setup.mode === 'single' && !s.setup.rolled && !(f && isMatch(f)) ? Engine.matchTurn(s.round, (s.past || []).filter(p => p.id !== s.archivedAs)) : []; };
+App.act('su-roll', async el => { const s = Store.s, su = s.setup, res = Engine.roll(su.mode === 'mix' ? 'mix' : 'single', s.round, { excluded: su.hatOut, last: Store.lastFormat(), prefer: mpTurn(), keep: keepPairs() });
   if (res.error) return toast(esc(res.error), { icon: 'info' });
-  const reel = $('#reel'), names = Engine.hat(su.mode === 'mix' ? 'mix' : 'single', s.round, su.hatOut).filter(h => h.ok && !h.out).map(h => (Engine.format(h.id) || {}).short || h.name);
+  const reel = $('#reel'), names = Engine.hat(su.mode === 'mix' ? 'mix' : 'single', s.round, su.hatOut, keepPairs()).filter(h => h.ok && !h.out).map(h => (Engine.format(h.id) || {}).short || h.name);
   el.classList.add('spin'); if (reel && !reduced()) for (let i = 0; i < 12; i++) { reel.textContent = names[(i * 7) % names.length]; await wait(60 + i * 9); }
   su.rolled = res.format; SU.rolledSeen = null; Store.save(); App.refresh().then(() => { SU.rolledSeen = res.format.key; }); });
 App.act('su-pick', el => { Store.s.setup.rolled = Engine.makeFormat(el.dataset.f); Store.save(); App.refresh().then(() => $('#part-game').scrollIntoView({ block: 'start', behavior: 'smooth' })); });
 App.act('su-own', el => { SU.hand[+el.dataset.i] = el.value; if (SU.hand.every(Boolean)) { Store.s.setup.rolled = Engine.makeFormat(SU.hand.slice()); Store.save(); App.refresh(); } });
 App.act('su-rules', el => rulesSheet(el.dataset.r ? Store.s.setup.rolled : Store.s.round.format));
-App.act('su-keep', () => { Store.s.setup.fmtDone = true; Store.save(); suGo('send'); });
-App.act('su-fmt-use', el => { if (!suWriteOk()) return; const s = Store.s, su = s.setup, f = su.rolled, why = Engine.suits(f, s.round);
+// (8 Dec 2026) match play on a round of fours splits each four into two pairs on its tee; any other format joins them again
+const isMatch = f => f.segs.length === 1 && (Engine.format(f.segs[0].f) || {}).kind === 'match';
+const regroupFor = f => isMatch(f) ? Engine.isFours(Store.s.round) : Engine.isSplit(Store.s.round);
+// Keep: the same split or join as Use when the teams were drawn again under a match play format (fours again) or after one
+App.act('su-keep', el => { const f = Store.s.round.format; if (f && regroupFor(f)) return useFormat(el, f); Store.s.setup.fmtDone = true; Store.save(); suGo('send'); });
+App.act('su-fmt-use', el => useFormat(el, Store.s.setup.rolled));
+function useFormat(el, f) { if (!suWriteOk()) return; const s = Store.s, su = s.setup, why = Engine.suits(f, s.round, keepPairs());
   if (why) return toast(`${esc(f.name)} doesn’t suit today’s teams (${esc(why)}). Choose another.`, { icon: 'info' });
-  if (hasScores() && (!s.round.format || s.round.format.key !== f.key) && !armed(el, 'Tap again')) { toast('Scores exist. Changing the format scores the round again the new way.'); return; }
-  s.round.format = f; su.rolled = null; su.fmtDone = true; s.sharedAt = null; Store.save(); toast(`${esc(f.name)} it is. Every phone now scores this format.`, { icon: 'check' }); suGo('send'); });
+  const mp = isMatch(f), kp = !mp && keepPairs(), regroup = !kp && regroupFor(f);   // kp: the split pairs play on as a pairs round, their scores kept
+  if (regroup && hasScores()) return toast(`Scores are in, so the fours can’t ${mp ? 'split into pairs' : 'join up again'}. Choose another format.`, { icon: 'info' });
+  const same = s.round.format && s.round.format.key === f.key;   // kp on the same format (Keep): the pairs rules still score it again
+  if (hasScores() && (!same || kp) && !armed(el, 'Tap again')) { toast(same ? 'Scores exist. Playing on as pairs scores the round again.' : 'Scores exist. Changing the format scores the round again the new way.'); return; }
+  if (regroup) { const used = new Set(s.round.teams.map(t => t.id)), newId = () => Store.live ? Live.newId() : [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find(c => !used.has(c) && used.add(c));
+    s.round.teams = mp ? Engine.splitFours(s.round.teams, newId) : Engine.joinPairs(s.round.teams); s.claims = {}; }
+  if (kp) { s.round.tsize = 2; s.round.three = 'turn'; }
+  s.round.format = f; su.rolled = null; su.fmtDone = true; s.sharedAt = null; Store.save(); toast(`${esc(f.name)} it is.${regroup ? mp ? ' Each four plays as two pairs.' : ' The pairs join up as fours again.' : kp ? ' The pairs play on as pairs.' : ''} Every phone now scores this format.`, { icon: 'check' }); suGo('send'); }
 const suSent = () => { const s = Store.s; s.sharedAt = s.today + 'T06:45'; s.setup.open = 'none'; Store.save(); App.refresh(); };   // at once: a delayed redraw could swallow the next tap
 App.act('su-shared', el => { window.open(el.href, '_blank', 'noopener'); suSent(); });
 App.act('su-copy', async () => { try { await navigator.clipboard.writeText(teamsMessage()); toast('Teams copied. Paste them into the WhatsApp group.', { icon: 'check' }); suSent(); } catch { toast('Could not copy. Use Share on WhatsApp instead.'); } });
@@ -4936,7 +5053,7 @@ App.act('la-add', el => { if (!suWriteOk()) return; const c = el.closest('.frow'
   const h = Engine.parseHcp(c.querySelector('[data-hc]').value); if (h == null) return toast(`${esc(nm)} needs a handicap. Type it in the Hcp box.`);
   const p = addPlayer(nm, h); if (!p) return; Store.save(); LATE.ticks.push(p.id); lateSheet(); toast(`${esc(p.first)} added to the players list`, { icon: 'check' }); });
 function lateDone(msg) { const s = Store.s, su = s.setup; su.ticks = [...new Set([...su.ticks, ...LATE.ticks])]; LATE.ticks = []; s.sharedAt = null; Store.save(); closeSheet(true);
-  const f = s.round.format, why = f && Engine.suits(f, s.round);
+  const f = s.round.format, why = f && Engine.suits(f, s.round, keepPairs());
   toast(`${msg}${why ? ` ${esc(f.name)} doesn’t suit the teams now: choose another game.` : ' Send the teams again.'}`, { icon: 'check', ms: 5000 });
   suGo(why ? 'game' : 'send'); }
 const lateNames = ps => ps.map(p => esc(sugOf(p, Store.s.club.players))).join(' & ');
@@ -4950,7 +5067,7 @@ App.act('la-team', () => { if (suLocked() || !suWriteOk()) return; const s = Sto
   const t = rd.teams.find(x => x.id === id); lateDone(`${lateNames(add)} start on hole ${t.start}${t.wave ? ' (2nd group)' : ''}.`); });
 App.act('la-join', el => { if (suLocked() || !suWriteOk()) return; const s = Store.s, rd = s.round, add = LATE.ticks.map(Store.player).filter(Boolean), t = rd.teams.find(x => x.id === el.dataset.team);
   if (!t || !add.length) return; if (t.players.length + add.length > 5) return toast('At most five in a team.');
-  if (t.players.length === 2 && add.length === 1 && Engine.turnOn(rd) && Object.values(s.scores[t.id] || {}).some(v => v != null))
+  if (t.players.length === 2 && add.length === 1 && (Engine.turnOn(rd) || +rd.tsize === 4) && Object.values(s.scores[t.id] || {}).some(v => v != null))   // tsize 4: a pair of fours split for match play
     return toast('This pair has scores in. Join a team that hasn’t started.', { icon: 'info', ms: 5000 });
   const bad = breaksApart([...t.players.map(p => p.name), ...add.map(p => p.first)]); if (bad) return toast(`${esc(bad[0])} and ${esc(bad[1])} can’t be in the same team.`, { icon: 'info' });
   t.players.push(...add.map(lateP)); let moved = '';
