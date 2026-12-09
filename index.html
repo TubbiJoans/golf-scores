@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-TlkgGN1RoqRGr0VxRl9dvcB8eiAym06JSWbwH1zo9xI=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-xZyiMJzAZX6MOKSnh+cffTN5y/h1ZeLOXWED1Psm7WQ=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -317,7 +317,7 @@ table.sc{border-collapse:collapse;width:100%;font:600 13px var(--sans)}
 .hstrip .d{background:rgba(255,255,255,.86);color:#0D1F19;border-color:transparent}
 .hstrip .on{box-shadow:0 0 0 3px var(--gold-fill);background:#fff;color:#0D1F19}
 .sc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.team-chip{max-width:64%;overflow:hidden;height:40px;background:var(--card);box-shadow:var(--sh1)}
+.team-chip{max-width:64%;overflow:hidden;height:40px;background:var(--card);box-shadow:var(--sh1)}.team-chip>svg{flex:none}.team-chip .tc-n{min-width:0;overflow:hidden;text-overflow:ellipsis}
 [data-screen=b30play] .team-chip{max-width:100%;height:auto;min-height:40px;white-space:normal;padding:8px 13px}
 .sc-pos{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:4px 2px;min-height:44px;min-width:44px}.sc-pos>.ic{align-self:center}.sc-pos b{font-size:32px;line-height:1}.sc-pos small{font:600 12px var(--sans);color:var(--ink2)}
 .ents{display:flex;flex-direction:column;gap:10px}
@@ -4409,7 +4409,7 @@ App.screen('score', () => {
   if (r.kind === 'bbb') { const sc = s.scores[gKey] || {};
     extra += `<div class="card grp">${[['p1', 'Bingo', 'first on the green'], ['p2', 'Bango', 'closest to the pin'], ['p3', 'Bongo', 'first in the hole']].map(([k, a, b]) => `<span class="label">${a} · ${b}</span><div class="chips">${names.map(x => `<button class="chip ${sc[n + k] === x.k ? 'on' : ''}" data-act="grp" data-t="${gKey}" data-k="${n}${k}" data-v="${x.k}">${esc(x.name)}</button>`).join('')}</div>`).join('')}</div>`; }
   const body = `
-    <div class="sc-top"><button class="chip team-chip" data-act="team-sheet">${Art.icon('people', 'sm')}${esc(t.name)}${Art.icon('down', 'sm')}</button>
+    <div class="sc-top"><button class="chip team-chip" data-act="team-sheet">${Art.icon('people', 'sm')}<span class="tc-n">${esc(t.name)}</span>${Art.icon('down', 'sm')}</button>
       <button class="sc-pos" data-go="board" data-nav="out" aria-label="Leaderboard">${solo ? Art.icon('board') : `<b class="serif num">${esc(t.display)}</b><small>${r.unit}${pos ? ' · ' + pos : ''}</small>`}</button></div>
     <div class="ents">${h.entries.map(e => `<div class="ent ${e.counts === false ? 'nc' : ''} ${e.out ? 'out' : ''}" data-e="${esc(e.key)}">
       <div class="ent-h"><div><b class="ent-n">${esc(e.label)}</b>${f.kind === 'bbb' ? '<span class="shots">no handicap strokes</span>' : shotsLine(e)}</div>
