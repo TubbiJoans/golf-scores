@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-/okqxUUhMq8gjPPoIdHqsV6oSxEPfHiRFzMod/B5wwM=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-rQybDThZsR2F/OggZnwVSR91vxU3HYSikOhlgMfKNgE=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2260,7 +2260,10 @@ const Events = (() => {
   // ================= One-day events (9 Dec 2026, the creator: the Christmas Scramble on Boxing Day, "like Eclectic", no scoring on the card) =================
   // The round is set up in Setup as any Friday and carries the event's id (round.ev); its leaderboard and results show on the event's card, not in Past rounds.
   // fmt and size: what linking presets in Setup. A tee-off time goes in `time` once the creator gives one.
-  const GDAYS = [{ id: 'xmas26', name: 'Christmas Scramble', short: 'Christmas', date: '2026-12-26', note: 'Boxing Day', how: '4-ball scramble', time: '13:00', fmt: 'scr4', size: 4, theme: 'xmas' }];   // theme: the Christmas dressing (72-festive.js)
+  // (10 Dec 2026) the creator, after trying it live: "pull it off for now… post it again around the 20th of December". The event waits in HELD;
+  // to bring it back, move it into GDAYS (test_xmas, test_festive and test_demo expect it there).
+  const HELD = [{ id: 'xmas26', name: 'Christmas Scramble', short: 'Christmas', date: '2026-12-26', note: 'Boxing Day', how: '4-ball scramble', time: '13:00', fmt: 'scr4', size: 4, theme: 'xmas' }];   // theme: the Christmas dressing (72-festive.js)
+  const GDAYS = [];
   const gday = id => GDAYS.find(g => g.id === id) || null;
   // the event a round belongs to: its link, or (a round saved by an older build, which drops the link but keeps the title) the event's name on its day
   const gdayOf = (rd, date) => !rd || typeof rd !== 'object' ? null : rd.ev ? gday(rd.ev) : GDAYS.find(g => { if (String(rd.title || '').trim() !== g.name) return false; const n = (utc(day(date || rd.date)) - utc(g.date)) / 864e5; return n >= -2 && n <= 1; }) || null;
@@ -2269,7 +2272,7 @@ const Events = (() => {
   const gdayNear = today => GDAYS.find(g => { const n = (utc(g.date) - utc(today)) / 864e5; return n >= 0 && n <= 2; }) || null;
 
   return { ECL, B30, PAR, SI, season, seasonOf, eclectic, eclecticMessage,
-    b30Status, b30Number, weekOf, break30, canStart, weekUsed, break30Message, b30View, marginText, GDAYS, gday, gdayOf, gdayNear, gdayPut };
+    b30Status, b30Number, weekOf, break30, canStart, weekUsed, break30Message, b30View, marginText, GDAYS, HELD, gday, gdayOf, gdayNear, gdayPut };
 })();
 
 // ---- 12-whs.js ----
@@ -5388,6 +5391,7 @@ function gdayCard(g) {
 const GD = { asked: false };
 App.screen('day', params => {
   const s = Store.s, me = Store.me(), g = Events.gday(params && params.id) || Events.GDAYS[0];
+  if (!g) return App.screens.events();   // no event on (held, 10 Dec 2026): an old link to it opens Events
   if (!GD.asked) { GD.asked = true; Store.refreshPast(); }   // read Past rounds again on the way in (they are not followed live)
   markDay(g.id);
   const n = gdayNow(g), r = n.r, f = Engine.format(g.fmt), linked = Events.gdayOf(s.round, s.round.date) === g;
