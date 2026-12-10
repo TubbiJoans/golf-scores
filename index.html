@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-xZyiMJzAZX6MOKSnh+cffTN5y/h1ZeLOXWED1Psm7WQ=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-/okqxUUhMq8gjPPoIdHqsV6oSxEPfHiRFzMod/B5wwM=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -220,7 +220,7 @@ label.field>select.input{pointer-events:none}label.field:has(>select.input:not(:
 .hint{font:500 13px/1.4 var(--sans);color:var(--ink2)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .btnrow{display:flex;gap:10px}.btnrow>*{flex:1}.btnrow>.fit{flex:none;width:56px;padding:0}
-.btn-sub{font:500 13px var(--sans);opacity:.75;margin-left:2px}
+.btn-sub{font:500 13px var(--sans);opacity:.75;margin-left:2px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .frow{display:flex;gap:10px;align-items:flex-end}.frow>*{flex:1;min-width:0}.frow>.btn{flex:none}.frow>.input.num{flex:0 0 84px}
 .fcol{display:flex;flex-direction:column;gap:12px}
 .frow3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -236,7 +236,7 @@ label.field>select.input{pointer-events:none}label.field:has(>select.input:not(:
 .tile--hc .tile-ic{background:linear-gradient(145deg,#f8cf6a,#d4961a);color:#3a2900}
 .tile--events .tile-ic{background:linear-gradient(145deg,#ee6b74,#b5202e);color:#fff}
 .tile--past .tile-ic{background:linear-gradient(145deg,#6d8fb5,#2d4b70);color:#fff}
-.tile-num{font-size:30px;line-height:1}
+.tile-num{font-size:30px;line-height:1}@media (max-width:340px){.tile:has(>.pill){gap:9px}}
 .gold{color:var(--gold)}
 /* tee chips wear their tee's colour, like the blocks on the tee; the chosen one gets a ring (outline, so it never fights the white chip's edge) */
 .chip.tee-black{background:#1b1f1d;color:#fff;box-shadow:none}.chip.tee-blue{background:#2A6DA4;color:#fff;box-shadow:none}.chip.tee-white{background:#fff;color:#0D1F19;box-shadow:inset 0 0 0 1.5px var(--line2)}.chip.tee-yellow{background:#E9C465;color:#2B2006;box-shadow:none}.chip.tee-red,.chip.tee-redm{background:#D4432E;color:#fff;box-shadow:none}
@@ -363,7 +363,8 @@ table.sc{border-collapse:collapse;width:100%;font:600 13px var(--sans)}
 
 /* ---- setup ---- */
 .status{display:flex;align-items:center;justify-content:space-between;gap:12px}.status>div{display:flex;flex-direction:column;gap:2px;min-width:0}.status b{font-size:24px;line-height:1.1}.status small{color:var(--ink2);font-size:13px}
-.status .label{display:flex;align-items:center;gap:7px;color:var(--red)}.status.un{background:var(--mint);box-shadow:none}.status.un .label{color:var(--mint-ink)}.status.fin .label{color:var(--gold)}.status.busy{background:var(--red-soft);box-shadow:none}
+.status .label{display:flex;align-items:center;gap:7px;color:var(--red)}.status.un{background:var(--mint);box-shadow:none}.status.un .label{color:var(--mint-ink)}.status.fin .label{color:inherit;opacity:.8}.status.fin small{color:inherit;opacity:.8}.status.won .label{color:var(--gold)}:root:not([data-theme=dark]) .status.won .label{color:#856010}
+.ev--day .ev-two{grid-template-columns:minmax(0,1fr) auto}.ev--day .ev-two b{white-space:normal;overflow-wrap:anywhere}.status.busy{background:var(--red-soft);box-shadow:none}
 .parts{display:flex;flex-direction:column;gap:10px}
 .part{background:var(--card);border-radius:22px;box-shadow:var(--sh1);overflow:hidden;scroll-margin-top:120px}
 .part-h{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;text-align:left;min-height:60px}
@@ -409,7 +410,7 @@ table.sc{border-collapse:collapse;width:100%;font:600 13px var(--sans)}
 
 /* ---- events ---- */
 .ev{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;border-radius:24px;padding:18px;color:#fff;box-shadow:var(--sh2)}
-.ev--ecl{background:linear-gradient(140deg,#0E6249,#0A3F31)}.ev--b30{background:linear-gradient(140deg,#22688A,#143E57)}
+.ev--ecl{background:linear-gradient(140deg,#0E6249,#0A3F31)}.ev--day{background:linear-gradient(140deg,#A3322B,#5E1A17)}.status.evlink .label{color:var(--red)}.ev--b30{background:linear-gradient(140deg,#22688A,#143E57)}
 .ev .label{color:rgba(255,255,255,.75)}.ev h2{font-size:38px;line-height:1}.ev p{font-size:14px;opacity:.88}
 .ev-top{display:flex;justify-content:space-between;align-items:center}.ev .pill{background:rgba(255,255,255,.18);color:#fff}
 .ev-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ev-two div{background:rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;min-width:0}.ev-two b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -526,6 +527,97 @@ details.acct summary{cursor:pointer;display:flex;gap:8px;align-items:center;min-
    see #sky behind it: the frost is off then and eases back in afterwards (no pop) */
 .gbtn,.gpill,.hstrip button{transition:transform .15s var(--ease),-webkit-backdrop-filter .3s var(--ease),backdrop-filter .3s var(--ease)}
 .vt-on .gbtn,.vt-on .gpill,.vt-on .hstrip button{-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:none}
+
+/* ---------- Christmas (9 Dec 2026): the Christmas Scramble's card and screen, and the app through its round (72-festive.js) ---------- */
+/* a hat on a letter */
+.xw{white-space:nowrap}.xh{position:relative;display:inline-block}
+.xh::before{content:'';position:absolute;left:-.2em;top:-.5em;width:.86em;height:.72em;background:var(--xhat) no-repeat center/contain;transform:rotate(-16deg);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.scene-h:has(.xh){padding-top:0}.scene-title:has(.xh){margin-top:5px}
+.scene-title .xh::before{top:-.24em;width:.66em;height:.56em}
+/* the card */
+.ev--day.xmas{position:relative;overflow:hidden;isolation:isolate;padding-top:46px;background:radial-gradient(120% 90% at 85% 0%,#C2403A 0%,rgba(194,64,58,0) 60%),linear-gradient(150deg,#A3322B,#5E1A17)}
+.ev--day.xmas>*{position:relative;z-index:1}
+.ev--day.xmas .xgar,.ev--day.xmas .xsnow,.ev--day.xmas .xdeer{position:absolute;z-index:0}
+.xgar{left:0;top:0;width:100%;height:46px;pointer-events:none;will-change:transform}   /* its own layer: the lights' twinkle repaints the tinsel only */
+.ev--day.xmas h2{padding-top:.18em}
+@media (max-width:359px){.ev--day.xmas .evt{display:block}.ev--day.xmas .evd{display:none}}   /* (10 Dec 2026) under 360 px the tee-off line ran into the reindeer: it takes its own line */
+.ev--day.xmas .label{color:#fff}.ev--day.xmas .pill{background:rgba(74,14,11,.72)}
+.xdeer{right:14px;bottom:-14px;width:76px;height:72px;pointer-events:none;animation:xpeek 6s ease-in-out infinite}
+.xdeer .eye{transform-box:fill-box;transform-origin:center;animation:blink 3.4s infinite}
+@keyframes xpeek{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-3px) rotate(-4deg)}60%{transform:translateY(-1px) rotate(3deg)}}
+/* fairy lights twinkle; baubles swing */
+.xlit{animation:xtw 1.6s ease-in-out infinite}
+@keyframes xtw{0%,100%{opacity:1}50%{opacity:.55}}
+/* the lights' glow: a sparkle that runs along the string (each bulb flares in turn), the tinsel's shimmer, and a glint on each bauble */
+.xhalo{transform-box:fill-box;transform-origin:center;animation:xhl 2.4s ease-in-out infinite}
+@keyframes xhl{0%,100%{opacity:.45;transform:scale(.8)}10%{opacity:1;transform:scale(1.45)}26%{opacity:.45;transform:scale(.8)}}
+.xshim{animation:xshim 2.2s linear 3}.rc.xmas .xshim{animation:none}   /* (10 Dec 2026) 3 passes, not endless (a main-thread repaint each frame); none on the menu card, redrawn on every score */
+@keyframes xshim{to{stroke-dashoffset:-97}}
+.xglint{transform-box:fill-box;transform-origin:center;opacity:0;animation:xgl 3.6s ease-in-out infinite}
+@keyframes xgl{0%,72%,100%{opacity:0;transform:scale(.2) rotate(0)}82%{opacity:1;transform:scale(1.2) rotate(45deg)}92%{opacity:0;transform:scale(.3) rotate(90deg)}}
+.xbal{transform-box:view-box;animation:xsw 2.4s ease-in-out infinite alternate}
+@keyframes xsw{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+/* snow: two layers falling at their own speed (moved, never repainted) */
+.xsnow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.xsnow::before{content:'';position:absolute;left:0;right:0;top:-130px;height:calc(100% + 130px);
+  background-image:radial-gradient(circle at 12px 14px,#fff 1.5px,transparent 2.2px),radial-gradient(circle at 64px 42px,rgba(255,255,255,.85) 1.1px,transparent 1.8px),radial-gradient(circle at 118px 22px,#fff 1.7px,transparent 2.4px),radial-gradient(circle at 150px 76px,rgba(255,255,255,.8) 1.1px,transparent 1.7px),radial-gradient(circle at 36px 96px,#fff 1.3px,transparent 2px),radial-gradient(circle at 96px 112px,rgba(255,255,255,.9) 1.2px,transparent 1.9px);
+  background-size:170px 130px;animation:xfall 10s linear infinite;will-change:transform}
+.xsnow.b::before{background-size:230px 130px;animation-duration:16s;opacity:.55;filter:blur(.5px)}
+@keyframes xfall{from{transform:translateY(0)}to{transform:translateY(130px)}}
+/* the header picture */
+.sky-xmas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.xcaps{opacity:.92}:root[data-theme=dark] .xcaps{opacity:.42}
+.sky-snow{position:absolute;inset:0;pointer-events:none;opacity:.9}
+/* the sleigh: a strip the width of the picture, moved across (transform only); the team bobs and tilts inside it */
+.sky-sleigh{position:absolute;left:0;top:40px;width:100%;height:40px;pointer-events:none;transform:translateX(-130px);animation:xsleigh 24s linear 1.5s infinite;will-change:transform}
+.sky-sleigh svg{display:block;width:104px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));animation:xbob 1.2s ease-in-out infinite alternate}
+@keyframes xsleigh{0%{transform:translate(-130px,14px)}18%{transform:translate(calc(50% - 50px),-6px)}36%{transform:translate(calc(100% + 30px),-18px)}100%{transform:translate(calc(100% + 30px),-18px)}}
+@keyframes xbob{from{transform:translateY(2px) rotate(-6deg)}to{transform:translateY(-2px) rotate(-3deg)}}
+.xd-lb,.xd-lf{transform-box:fill-box;animation:xgal .32s ease-in-out infinite alternate}
+.xd-lb{transform-origin:40% 0}.xd-lf{transform-origin:20% 0;animation-direction:alternate-reverse}
+@keyframes xgal{from{transform:rotate(-22deg)}to{transform:rotate(18deg)}}
+/* the app through the round: a hat on the Live pill, tinsel on the menu's round card, Santa's hat for the leader */
+#app.xmas #netbar .netpill{overflow:visible}
+#app.xmas #netbar .netpill::after{content:'';position:absolute;left:-9px;top:-12px;width:24px;height:20px;background:var(--xhat) no-repeat center/contain;transform:rotate(-20deg);pointer-events:none}
+.rc.xmas{position:relative;overflow:hidden;padding-top:30px}
+.rc.xmas>.xgar{position:absolute;height:40px;opacity:.95}
+.rc.xmas>.rc-main{position:relative}
+.crown .xhat{width:22px;height:19px;display:block;transform:rotate(-14deg) translateY(-2px)}
+/* the celebrations' cast */
+.fxp .xs-al{transform-origin:18px 36px}.fxp .xs-ar{transform-origin:42px 36px}
+.fxp .xg-sw{transform-origin:34px 40px}
+.fxp .xg-lid{transform-box:fill-box;transform-origin:50% 100%}
+/* Santa's green, the cracker, the stocking and the reindeer (9 Dec 2026) */
+.fxp.xgreen{transform-origin:50% 75%}
+.fxp .xpg,.fxp .xdrift,.fxp .xrd,.fxp .xcrk,.fxp .xcrown,.fxp .xstock{display:block;overflow:visible}
+.fxp .xpg-pin{transform-box:view-box;transform-origin:128px 70px}.fxp .xpg-flag{transform-box:fill-box;transform-origin:0 50%}
+.fxp .xbody{position:relative;transform-origin:50% 100%}
+.fxp .xbody .xcrown{position:absolute}
+.fxball.xpb{width:8px;height:8px;box-shadow:0 0 0 .8px rgba(0,0,0,.28),0 0 6px 1px rgba(255,255,255,.7)}
+.fxp .xk-l,.fxp .xk-r{transform-box:view-box;transform-origin:60px 20px}
+.fxp .xrdb{transform-origin:50% 100%}
+.fxp .xstk{position:relative}.fxp .xstr{position:absolute;left:0;bottom:100%;width:1.6px;background:linear-gradient(#C9B27A,#8C7440)}
+.fxp .xstock{transform-origin:34.1% 5%;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.fxp .xbanner{display:flex;align-items:center}
+.fxp .xpeek{width:64px;transform-origin:50% 90%}.fxp .xpeek .xdeer{display:block;width:64px;height:60px}
+.fxp .xbanner>span{position:relative;padding:6px 14px 6px 12px;background:#FFFDF6;color:#B8281F;font:800 15px var(--sans);white-space:nowrap;border-radius:6px 2px 2px 6px;box-shadow:0 0 0 2px #D63A31 inset,0 8px 18px -8px rgba(0,0,0,.45);margin-right:22px}
+.fxp .xbanner>span::after{content:'';position:absolute;left:100%;top:50%;width:24px;border-top:1.4px solid #6E4528}
+.fxtag.coal{background:#2A2522}
+.xsnowb .drip{transform-box:fill-box;transform-origin:top;animation:drip 2.8s ease-in forwards}.xsnowb .d2{animation-duration:3.3s}
+.fxtag.bang{background:#FFD460;color:#B8281F;font-size:20px;letter-spacing:.04em;box-shadow:0 0 0 2.5px #fff inset,0 10px 24px -8px rgba(0,0,0,.45)}
+.fxp .xcoal{display:block;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.6)) drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.fxtag.xred{background:linear-gradient(135deg,#D63A31,#A3241C);box-shadow:0 0 0 2px #fff inset,0 10px 24px -8px rgba(0,0,0,.45)}
+/* the little tee on the event's screen */
+.xtee{position:relative;display:block;width:100%;height:132px;margin-top:4px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#1E3F5C 0%,#2D5E80 62%,#E9EFF2 62.5%,#F7FAFB 100%);box-shadow:var(--sh1);-webkit-tap-highlight-color:transparent}
+.xtee .xgolf{position:absolute;left:18px;bottom:6px}
+.xtee .xg-sw{transform-origin:34px 40px}
+.xtee-flag{position:absolute;right:26px;bottom:8px;width:40px;height:70px}
+.xtee-flag path:last-child{transform-origin:20px 15px;animation:flagwave 2.8s ease-in-out infinite}
+.xtee-ball{position:absolute;left:83px;bottom:9px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 .8px #C9CED0}
+.xtee .xgolf>circle:last-child{display:none}
+/* paused while screens change, as the flag is */
+.vt-on .xsnow::before,.vt-on .sky-sleigh,.vt-on .xlit,.vt-on .xhalo,.vt-on .xshim,.vt-on .xglint,.vt-on .xbal,.vt-on .xdeer,.vt-on .xd-lb,.vt-on .xd-lf,.vt-on .sky-sleigh svg,.vt-on .xdeer .eye,.vt-on .xtee-flag path{animation-play-state:paused}
+.fxp .xhat.fly{width:26px;height:22px}
 
 </style>
 <script>window.FG_CFG = {
@@ -2165,8 +2257,19 @@ const Events = (() => {
     return L.join('\n');
   }
 
+  // ================= One-day events (9 Dec 2026, the creator: the Christmas Scramble on Boxing Day, "like Eclectic", no scoring on the card) =================
+  // The round is set up in Setup as any Friday and carries the event's id (round.ev); its leaderboard and results show on the event's card, not in Past rounds.
+  // fmt and size: what linking presets in Setup. A tee-off time goes in `time` once the creator gives one.
+  const GDAYS = [{ id: 'xmas26', name: 'Christmas Scramble', short: 'Christmas', date: '2026-12-26', note: 'Boxing Day', how: '4-ball scramble', time: '13:00', fmt: 'scr4', size: 4, theme: 'xmas' }];   // theme: the Christmas dressing (72-festive.js)
+  const gday = id => GDAYS.find(g => g.id === id) || null;
+  // the event a round belongs to: its link, or (a round saved by an older build, which drops the link but keeps the title) the event's name on its day
+  const gdayOf = (rd, date) => !rd || typeof rd !== 'object' ? null : rd.ev ? gday(rd.ev) : GDAYS.find(g => { if (String(rd.title || '').trim() !== g.name) return false; const n = (utc(day(date || rd.date)) - utc(g.date)) / 864e5; return n >= -2 && n <= 1; }) || null;
+  // Setup offers the link from two days before the event to the day itself
+  const gdayPut = (g, date) => { if (!g || !g.date || !date) return false; const n = (utc(date) - utc(g.date)) / 864e5; return n >= 0 && n <= 1; };   // a round from the day (or archived after midnight) can go on the card
+  const gdayNear = today => GDAYS.find(g => { const n = (utc(g.date) - utc(today)) / 864e5; return n >= 0 && n <= 2; }) || null;
+
   return { ECL, B30, PAR, SI, season, seasonOf, eclectic, eclecticMessage,
-    b30Status, b30Number, weekOf, break30, canStart, weekUsed, break30Message, b30View, marginText };
+    b30Status, b30Number, weekOf, break30, canStart, weekUsed, break30Message, b30View, marginText, GDAYS, gday, gdayOf, gdayNear, gdayPut };
 })();
 
 // ---- 12-whs.js ----
@@ -2776,7 +2879,7 @@ const Seed = (() => {
 const Live = (() => {
   const DEF = { title: 'Friday Golf', course: 'Jebel Sifah · Front 9', par: [4, 4, 5, 4, 5, 3, 4, 3, 4], si: [13, 1, 5, 15, 9, 11, 3, 17, 7] };
   const APART = [['gerry', 'frans']];          // as the live app (index.html:1239): never in one team or on one tee
-  const APPV = 12;                              // 12 = rounds carry rv: 12, the fairness figures for teams of three (8 Dec 2026; an older build reads them on the old figures), 11 = a team of three sits one score out in turn (8 Dec 2026; an older build reads three: 'turn' as best 2 of 3), 10 = Multiplier Stableford (an older build reads it as Pairs 3-3-3), 9 = team holds name the login (7 Dec 2026), 8 = the redesign, 7 = the old app: an organiser's phone writing it tells older phones to update
+  const APPV = 13;                              // 13 = rounds carry ev, the one-day event they are played for (9 Dec 2026; an older build drops it on save, the title stays), 12 = rounds carry rv: 12, the fairness figures for teams of three (8 Dec 2026; an older build reads them on the old figures), 11 = a team of three sits one score out in turn (8 Dec 2026; an older build reads three: 'turn' as best 2 of 3), 10 = Multiplier Stableford (an older build reads it as Pairs 3-3-3), 9 = team holds name the login (7 Dec 2026), 8 = the redesign, 7 = the old app: an organiser's phone writing it tells older phones to update
   const SCORER = 'scorer', ADMIN = 'admin';     // the two shared logins, by username
   const SLOTS = 'abcde';
 
@@ -2875,7 +2978,8 @@ const Live = (() => {
       par: (Array.isArray(R.par) && R.par.length === 9 ? R.par : DEF.par).map(v => +v || 4), si: Array.isArray(R.si) && R.si.length === 9 ? R.si.map(Number) : DEF.si.slice(),
       tee: hc && hc.tee && hc.tee !== 'red' ? hc.tee : 'white', hcv: hc ? (+hc.v || 0) : 0, tsize: R.tsize === 4 ? 4 : 2, three: R.three === 'all' || R.three === 'turn' ? R.three : 'best2',
       rv: Number.isInteger(R.rv) && R.rv > 0 ? R.rv : 0,
-      teams, format: fm ? { ...Engine.makeFormat(fm), live: fm } : null, arch: R.arch && R.arch.id ? { id: R.arch.id, k: R.arch.k } : null };
+      teams, format: fm ? { ...Engine.makeFormat(fm), live: fm } : null, arch: R.arch && R.arch.id ? { id: R.arch.id, k: R.arch.k } : null,
+      ev: typeof R.ev === 'string' && /^[a-z0-9-]{1,40}$/.test(R.ev) ? R.ev : null };   // (9 Dec 2026) the one-day event the round is played for (Events.GDAYS)
   }
   const nameFor = (pl, raw) => { const hit = pl.pid && raw.find(p => eclId(p) === pl.pid); if (pl.raw != null && (!hit || findP(pl.raw, raw) === hit)) return pl.raw; return hit ? sugName(hit, raw) : String(pl.name || ''); };
   function pairsTo(teams, raw, ladies) {
@@ -2894,7 +2998,7 @@ const Live = (() => {
   function roundTo(rd, raw) {
     const pairs = pairsTo(rd.teams || [], raw), f = fmtTo(rd.format), doc = { title: rd.title, course: rd.course, time: rd.teeTime || '', par: rd.par.slice(), si: rd.si.slice(), pairs };
     if (rd.hcv >= 2) doc.hc = { v: rd.hcv, tee: rd.tee || 'white' };
-    if (f) doc.fmt = f; if (rd.three === 'all' || rd.three === 'turn') doc.three = rd.three; if (rd.tsize === 4) doc.tsize = 4; if (rd.rv > 0) doc.rv = rd.rv;
+    if (f) doc.fmt = f; if (rd.three === 'all' || rd.three === 'turn') doc.three = rd.three; if (rd.tsize === 4) doc.tsize = 4; if (rd.rv > 0) doc.rv = rd.rv; if (rd.ev) doc.ev = rd.ev;
     if (rd.arch && rd.arch.k === pairKey(pairs)) doc.arch = { id: rd.arch.id, k: rd.arch.k };
     return doc;
   }
@@ -2957,6 +3061,7 @@ const Live = (() => {
     const doc = { kind: 'archive', at: new Date().toISOString(), title: rd.title, course: rd.course, par: rd.par.slice(), si: rd.si.slice(), pairs: pairsTo(rd.teams, raw, true) };
     if (rd.hcv >= 2) doc.hc = { v: rd.hcv, tee: rd.tee || 'white' }; const f = fmtTo(rd.format); if (f) doc.fmt = f; if (rd.three === 'all' || rd.three === 'turn') doc.three = rd.three;
     if (rd.tsize === 4) doc.tsize = 4; if (rd.rv > 0) doc.rv = rd.rv;   // a past round of fours keeps its size and its rules
+    if (rd.ev) doc.ev = rd.ev;   // and the event it was played for (its results show on the event's card)
     doc.scores = {}; for (const t of rd.teams) { const m = {}; for (const k in (scores[t.id] || {})) m[k] = valOut(scores[t.id][k]); doc.scores[t.id] = m; }
     return doc;
   }
@@ -3043,6 +3148,8 @@ const LocalDB = (() => {
     archive(id, doc, arch) { const H = get(K.H, []), e = { id, ...doc }, i = H.findIndex(a => a && a.id === id); if (i >= 0) H[i] = e; else H.unshift(e); set(K.H, H);
       const R = get(K.R, null); if (R) set(K.R, { ...R, arch }); setTimeout(() => { fire(K.H); fire(K.R); }, 0); },
     deleteArchive(id) { write(K.H, get(K.H, []).filter(a => a && a.id !== id)); },
+    linkArchive(id, ev, title, cur) { const re = (o, t) => { const { ev: _e, ...r } = o; return ev ? { ...r, ev, title: t } : { ...r, title: t }; };
+      write(K.H, get(K.H, []).map(a => a && a.id === id ? re(a, title) : a)); if (cur != null) { const R = get(K.R, null); if (R) write(K.R, re(R, cur)); } },
     removeAllPairs(roundDoc) { set(K.S, {}); set(K.C, {}); set(K.R, roundDoc); setTimeout(() => { fire(K.S); fire(K.R); }, 0); },
     clearScores() { set(K.S, {}); set(K.C, {}); const R = get(K.R, null); if (R) { const { arch: _a, ...r } = R; set(K.R, r); } setTimeout(() => { fire(K.S); fire(K.R); }, 0); },
     mergeEclectic(year, patch) { const k = K.E + year; write(k, merge(get(k, null), patch)); },
@@ -3126,6 +3233,11 @@ const FireDB = (cfg, opt = {}) => {
     async setOrganisers(doc) { if (ro) no(); await fs.setDoc(d('rounds', 'organisers'), doc); },
     async archive(id, doc, arch) { if (ro) no(); const b = fs.writeBatch(db); b.set(d('rounds', id), doc); b.set(d('rounds', 'current'), { arch }, { merge: true }); await b.commit(); loadArchives(); },
     async deleteArchive(id) { if (ro) no(); if (!String(id).startsWith('arch-')) return; await fs.deleteDoc(d('rounds', id)); loadArchives(); },
+    // onto an event's card (ev) or off it (null), with today's round when it is that archive's (cur: its title): one batch, so the two never part,
+    // even with no signal; it fails as a whole if the archive has gone
+    async linkArchive(id, ev, title, cur) { if (ro) no(); if (!String(id).startsWith('arch-')) return; const b = fs.writeBatch(db), v = ev || fs.deleteField();
+      b.update(d('rounds', id), { ev: v, title }); if (cur != null) b.set(d('rounds', 'current'), { ev: v, title: cur }, { merge: true });
+      try { await b.commit(); } finally { loadArchives(); } },
     async removeAllPairs(roundDoc, ids) { if (ro) no(); const b = fs.writeBatch(db); ids.forEach(id => b.delete(d('scores', id))); b.set(d('rounds', 'current'), roundDoc); await b.commit(); },
     async clearScores(ids) { if (ro) no(); await Promise.all([...ids.map(id => fs.deleteDoc(d('scores', id))), fs.setDoc(d('rounds', 'current'), { arch: null }, { merge: true })]); },
     async mergeEclectic(year, patch) { if (ro) no(); await fs.setDoc(d('rounds', 'eclectic-' + year), del(patch), { merge: true }); },
@@ -3275,6 +3387,14 @@ const Store = (() => {
   const roundFrom = () => Live.roundFrom(L.roundDoc, L.raw, { fallbackFmt: L.fmtDoc && L.fmtDoc.fmt, date: s.today });
   function setRound() {
     const keepDate = s.round && s.round.date; s.round = roundFrom(); if (keepDate) s.round.date = keepDate;
+    const ev = s.round.ev && Events.gday(s.round.ev);   // (9 Dec 2026) an event's link on a new, empty round after its day (an older build's "Start next Friday" copies it): not the event's
+    if (ev && !s.round.teams.length && s.today > ev.date) { if (s.round.title === ev.name) s.round.title = Live.DEF.title; s.round.ev = null; }
+    // (10 Dec 2026) s.setup is this phone's: a round linked on another phone starts this phone's draw at the event's team size, once (a later choice stays)
+    if (ev && s.round.ev && !s.round.teams.length && s.setup.evSized !== ev.id) { s.setup.size = ev.size; s.setup.evSized = ev.id; savePhone(); }
+    // and once the round is no longer the event's (unlinked, or the next Friday), back to pairs if still on the event's size, once; not before the round
+    // itself has come in (the roster comes first and calls this on the default round)
+    const was = s.setup.evSized && !/:off$/.test(s.setup.evSized) && Events.gday(s.setup.evSized);
+    if (was && L.got.round && !Events.gdayOf(s.round, s.round.date)) { if (s.setup.size === was.size) s.setup.size = 2; s.setup.evSized = was.id + ':off'; savePhone(); }
     const enc = Live.roundTo(s.round, L.raw); L.sh.round = canon(enc); L.sh.fmt = canon(enc.fmt || null);
     s.archivedAs = s.round.arch && s.round.arch.k === Live.pairKey(enc.pairs) ? s.round.arch.id : null; cache = null;
   }
@@ -3285,7 +3405,7 @@ const Store = (() => {
       s.club.players = Live.playersFrom(L.raw); L.sh.players = canon(Live.playersTo(s.club.players)); setRound(); later(); },
     organisers(doc) { s.club.organisers = Live.organisersFrom(doc); L.sh.orgs = canon(Live.organisersTo(s.club.organisers).emails); later(); },
     // rounds/format.appv: a newer app in use shows "The app has been updated" here; an older number is raised by an organiser's phone
-    // (the live app's needUpdate / appvUp). Live.APPV: 12 since rounds carry rv: 12, the fairness figures for a three (8 Dec; an older build reads them on the old figures), 11 a team of three sits one score out in turn (8 Dec; an older build reads it as best 2 of 3), 10 Multiplier Stableford (7 Dec; an older build reads it as Pairs 3-3-3), 9 team holds name the login (7 Dec; the rules then refuse an older app's holds), 8 the redesign, 7 the old app.
+    // (the live app's needUpdate / appvUp). Live.APPV: 13 since rounds carry ev (the one-day event), 12 since rounds carry rv: 12, the fairness figures for a three (8 Dec; an older build reads them on the old figures), 11 a team of three sits one score out in turn (8 Dec; an older build reads it as best 2 of 3), 10 Multiplier Stableford (7 Dec; an older build reads it as Pairs 3-3-3), 9 team holds name the login (7 Dec; the rules then refuse an older app's holds), 8 the redesign, 7 the old app.
     format(doc) { L.fmtDoc = doc; const v = (doc && +doc.appv) || 0;
       if (typeof Shell !== 'undefined') Shell.needUpdate(v > Live.APPV);
       if (doc && v < Live.APPV && MODE === 'cloud' && api.me().org) run(db.mergeFormat({ appv: Live.APPV })); if (!Live.fmtOK(L.roundDoc && L.roundDoc.fmt)) { setRound(); later(); } },
@@ -3567,9 +3687,10 @@ const Store = (() => {
       s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; save(); },
     newRound() { s.setup.last = s.round.teams.flatMap(t => t.players.map(p => p.pid));
       const ids = LIVE ? [...new Set(Object.keys(L.sh.scores).concat(Object.keys(L.sh.claims)))] : [];
-      s.round = { ...s.round, id: 'r-' + s.today + '-' + uid(), teams: [], format: null, teeTime: '', arch: null }; s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null;
-      s.setup = { ...s.setup, open: 'who', ticks: [], draft: null, rolled: null, teeDone: false, fmtDone: false, unlocked: false };
-      if (LIVE) { const doc = { ...(L.roundDoc || Live.roundTo(s.round, L.raw)), pairs: [] }; delete doc.tsize; if (!Live.fmtOK(doc.fmt) && L.fmtDoc && Live.fmtOK(L.fmtDoc.fmt)) doc.fmt = L.fmtDoc.fmt;
+      const g = Events.gdayOf(s.round, s.round.date), title = g && s.round.title === g.name ? Live.DEF.title : s.round.title;   // an event's round: the next one is a plain Friday
+      s.round = { ...s.round, id: 'r-' + s.today + '-' + uid(), teams: [], format: null, teeTime: '', arch: null, ev: null, title }; s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null;
+      s.setup = { ...s.setup, open: 'who', ticks: [], draft: null, rolled: null, teeDone: false, fmtDone: false, unlocked: false, ...(g && s.setup.size === g.size ? { size: 2 } : {}) };
+      if (LIVE) { const doc = { ...(L.roundDoc || Live.roundTo(s.round, L.raw)), pairs: [], title }; delete doc.tsize; delete doc.ev; if (g && g.time && doc.time === g.time) doc.time = ''; if (!Live.fmtOK(doc.fmt) && L.fmtDoc && Live.fmtOK(L.fmtDoc.fmt)) doc.fmt = L.fmtDoc.fmt;
         L.pend = {}; L.sh.scores = {}; L.sh.claims = {}; L.roundDoc = doc; setRound(); savePhone(); run(db.removeAllPairs(doc, ids)); cache = null; return; }
       save(); },
     // usernames for players added on this phone, as the live app makes them (first.initial, more letters on a clash, accents folded)
@@ -3577,7 +3698,21 @@ const Store = (() => {
       rows.forEach((p, i) => { if (!p.user && raw[i].n) p.user = Live.loginOf(raw[i], raw); raw[i].u = p.user; });
       const seen = new Map(); for (const p of rows) { if (!p.user) continue; if (seen.has(p.user)) return `${p.first} and ${seen.get(p.user)} would both have the username ${p.user}. Change one of the names.`; seen.set(p.user, p.first); }
       return ''; },
-    lastFormat() { return s.past.length ? s.past[0].round.format : null; },
+    // an archive onto an event's card (gid) or off it (null); a title typed by hand stays. Live: the archive first, then this phone and the current round
+    // done: once it is saved (at once in the demo; in the live app only after the server has it)
+    relinkPast(id, g, on, done) { const p = s.past.find(x => x.id === id); if (!p || !g) return false;
+      if (LIVE && L.net !== 'live' && L.net !== 'sync') { toast('No signal. Try again when it shows Live.', { icon: 'info' }); return false; }   // this phone's view of today's round must be fresh
+      const swap = t => on ? (t === Live.DEF.title ? g.name : t) : (t === g.name ? Live.DEF.title : t), title = swap(p.round.title);
+      const cur = s.archivedAs === id && (on ? !s.round.ev : Events.gdayOf(s.round, s.round.date) === g), curTitle = cur ? swap(s.round.title) : null;   // today's round goes with it
+      const fin = () => { try { if (done) done(); } catch (e) { console.warn(e); } };   // the screen's own follow-up never reads as "Not saved"
+      const apply = () => { const q = s.past.find(x => x.id === id); if (q) q.round = { ...q.round, ev: on ? g.id : null, title };
+        if (cur && s.archivedAs === id) { s.round.ev = on ? g.id : null; s.round.title = curTitle; } save(); };
+      if (LIVE) run(Promise.resolve().then(() => db.linkArchive(id, on ? g.id : null, title, curTitle)).then(() => { apply(); later(); fin(); })); else { apply(); fin(); } return true; },
+    unlinkPast(id, done) { const p = s.past.find(x => x.id === id), g = p && Events.gdayOf(p.round, p.round.date); return g ? api.relinkPast(id, g, false, done) : false; },
+    // not while today's round is already the event's (and isn't this archive): the card would have two rounds
+    linkPast(id, gid, done) { const p = s.past.find(x => x.id === id), g = Events.gday(gid), mine = Events.gdayOf(s.round, s.round.date) === g && s.archivedAs !== id;
+      return p && g && !mine && !Events.gdayOf(p.round, p.round.date) ? api.relinkPast(id, g, true, done) : false; },
+    lastFormat() { const p = s.past.find(x => !Events.gdayOf(x.round)); return p ? p.round.format : null; },   // the last Friday's (an event's round is not one)
     pastResult(id) { const p = s.past.find(x => x.id === id); return p ? { entry: p, result: Engine.score(p.round, p.scores) } : null; },
 
     // ---- events and handicaps ----
@@ -3768,6 +3903,7 @@ const App = {
     const art = sky.firstElementChild; sky.dataset.size = size;
     if (this.sw && !this.sw.shown) this.sw.skyY = y; else this.skyTo(y);   // in a screen change it glides with the new screen's rise (App.swap)
     if (art.style.getPropertyValue('--p') !== String(p)) art.style.setProperty('--p', p);
+    if (typeof Xmas !== 'undefined') Xmas.sky();   // (9 Dec 2026) the Christmas dressing, on the event's screen and through its round
   },
   skyTo(y) { const art = $('#sky .sky-art'); if (art && art.style.getPropertyValue('--sky-y') !== y) art.style.setProperty('--sky-y', y); },
 
@@ -4163,9 +4299,10 @@ App.screen('home', () => {
     const pl = r.board === 'players' && !!r.players, list = pl ? r.players : r.teams;   // a players-only format (Wolf, Bingo Bango Bongo): the leading player, once a point is settled
     const done = r.teams.filter(t => t.finished).length, lead = list[0], lv = list.filter(t => t.place === 1 && t.started);
     const head = r.complete && r.winner ? esc(r.winner.text) : !r.started ? 'Ready to tee off' : pl && !lv.length ? 'No points yet' : lv.length > 1 ? `${lv.length} level in front` : `${esc(lead.name)} ${pl ? 'leads' : 'lead'}`;
-    roundCard = `<div class="rc ${r.started && !r.complete ? 'live' : ''}">
+    const xm = Xmas.on();   // the Christmas Scramble's round: tinsel on the card
+    roundCard = `<div class="rc ${r.started && !r.complete ? 'live' : ''} ${xm ? 'xmas' : ''}">${xm ? Xmas.garland() : ''}
       <button class="rc-main" data-go="board" aria-label="Leaderboard and scores">
-        <div class="rc-top"><span class="label">${r.started && !r.complete ? '<i class="dot-live"></i> Live' : r.complete ? 'Final' : 'Today'} · ${esc(r.fmt.name)}</span><span class="rc-n">${done} of ${r.teams.length} in</span></div>
+        <div class="rc-top"><span class="label">${r.started && !r.complete ? '<i class="dot-live"></i> Live' : r.complete ? 'Final' : 'Today'} · ${esc((Events.gdayOf(s.round, s.round.date) || r.fmt).name)}</span><span class="rc-n">${done} of ${r.teams.length} in</span></div>
         <div class="rc-lead"><span class="serif">${head}</span>${r.started && (!pl || lv.length) ? `<b class="serif num">${esc(lead.display)}<small>${r.unit}</small></b>` : ''}</div>
         <div class="rc-teams">${r.teams.map(t => `<span class="rc-t ${t.id === mine ? 'me' : ''}">${holeNums(t)}</span>`).join('')}</div>
       </button>
@@ -4174,8 +4311,9 @@ App.screen('home', () => {
   }
   const liveB30 = Store.break30().live || [], myLive = me.player && s.b30.find(a => Events.b30View(a, s.today).kind === 'live' && (a.a.pid === me.player.id || a.b.pid === me.player.id));   // in play = started today and not posted (an older one left open is unfinished)
   const hcap = me.player && Store.handicap(me.player.id);
-  const evSub = liveB30.length ? `<i class="dot-live"></i> Break 30 · ${plural(liveB30.length, 'pair')} on the course` : `Eclectic ${Store.season().label} · Break 30`;
-  const last = s.past[0], lastRes = last && Engine.score(last.round, last.scores);
+  const up = Events.GDAYS.find(g => s.today <= g.date), nd = !newEvent() && newDay();   // a one-day event to come (9 Dec 2026: the Christmas Scramble)
+  const evSub = liveB30.length ? `<i class="dot-live"></i> Break 30 · ${plural(liveB30.length, 'pair')} on the course` : up ? `${esc(up.short || up.name)} · ${niceDate(up.date)}` : `Eclectic ${Store.season().label} · Break 30`;
+  const last = pastFridays()[0], lastRes = last && Engine.score(last.round, last.scores);
   const tile = (go, icon, title, sub, right = '') => `<button class="row tile tile--${go}" data-go="${go}"><span class="tile-ic">${Art.icon(icon)}</span><span class="row-main"><span class="row-t">${title}</span><span class="row-s">${sub}</span></span>${right}${Art.icon('next', 'sm faint')}</button>`;
   return {
     scene: { size: 'tall', kicker: longDate(d), title: 'Friday <i>Golf</i>', sub: esc(s.round.course), plain: 'Golf Scores',
@@ -4185,7 +4323,7 @@ App.screen('home', () => {
       ${roundCard}
       <div class="list">
         ${tile('hc', 'handicap', 'Handicaps', hcap && hcap.index != null ? 'Your handicap' : 'Your handicap and rounds', hcap && hcap.index != null ? `<b class="tile-num serif num">${showHcp(hcap.index)}</b>` : '')}
-        ${newEvent() ? tile('events', 'events', 'Events', 'Break 30 is on · 1 Dec – 31 Jan', '<span class="pill gold">New</span>').replace('tile tile--events', 'tile tile--events newev') : tile('events', 'events', 'Events', evSub)}
+        ${newEvent() ? tile('events', 'events', 'Events', 'Break 30 is on · 1 Dec – 31 Jan', '<span class="pill gold">New</span>').replace('tile tile--events', 'tile tile--events newev') : nd ? tile('events', 'events', 'Events', `${esc(nd.short || nd.name)} · ${niceDate(nd.date)}`, '<span class="pill gold">New</span>').replace('tile tile--events', 'tile tile--events newev') : tile('events', 'events', 'Events', evSub)}
         ${tile('past', 'past', 'Past rounds', lastRes && lastRes.winner ? `${niceDate(last.round.date)} · ${esc(lastRes.winner.names.join(', '))}` : 'Every Friday’s final standings')}
         ${tile('setup', 'setup', 'Setup', me.org ? 'Organiser tools' : 'Organisers only', me.org ? '' : Art.icon('lock', 'sm faint'))}
       </div>
@@ -4201,6 +4339,10 @@ App.screen('home', () => {
 const seenB30 = () => { try { return !!Store.s.prefs.seenB30 || localStorage.getItem('gs-seen-b30') != null; } catch { return !!Store.s.prefs.seenB30; } };
 const markB30 = () => { Store.s.prefs.seenB30 = true; try { localStorage.setItem('gs-seen-b30', '1'); } catch { } Store.save(); };
 const newEvent = () => Store.break30().status === 'open' && !seenB30();
+// a one-day event is new on the menu until its card is opened (as Break 30's), on this phone
+const seenDays = () => { const p = Store.s.prefs.seenDays || []; try { return p.concat((localStorage.getItem('gs-seen-days') || '').split(',').filter(Boolean)); } catch { return p; } };
+const markDay = id => { if (seenDays().includes(id)) return; Store.s.prefs.seenDays = [...new Set([...(Store.s.prefs.seenDays || []), id])]; try { localStorage.setItem('gs-seen-days', [...new Set(seenDays())].join(',')); } catch { } Store.save(); };
+const newDay = () => Events.GDAYS.find(g => Store.s.today <= g.date && !seenDays().includes(g.id)) || null;
 // About & privacy (brief B 1.13), the live app's words
 App.act('about', () => openSheet(`<h3>About</h3><p>An unofficial app for Friday golf at Jebel Sifah, run by the players. It isn’t linked to the club or any golf body, and its handicaps aren’t official.</p>
   <h3>Privacy</h3><ul class="plain"><li>Stored: names, usernames, Friday handicaps, and the scores and rounds posted. The public players list shows first names and the start of surnames.</li>
@@ -4307,7 +4449,7 @@ App.screen('board', () => {
     if (view === 'players' && r.players) {
       Board.track(r.players.map(p => ({ key: 'p' + p.team + p.slot, place: p.place, started: p.started })));
       body += `<div class="lb">${r.players.map(p => { const k = p.team + ':' + p.slot, t = Store.team(p.team);
-        return `<div class="lbr ${p.place === 1 && p.started ? 'lead' : ''}" data-flip="${esc('p' + k)}"><span class="lb-pl serif num">${crown === k ? `<i class="crown" data-crown>${Art.icon('crown')}</i>` : ''}${esc(p.placeText)}${Board.arrow('p' + p.team + p.slot)}</span>
+        return `<div class="lbr ${p.place === 1 && p.started ? 'lead' : ''}" data-flip="${esc('p' + k)}"><span class="lb-pl serif num">${crown === k ? `<i class="crown" data-crown>${crownArt()}</i>` : ''}${esc(p.placeText)}${Board.arrow('p' + p.team + p.slot)}</span>
           <span class="row-main"><span class="row-t">${esc(p.name)}</span><span class="row-s">${esc(t ? t.name : '')}${p.gross != null && r.kind === 'stroke' ? ' · gross ' + p.gross : ''}</span></span>
           <span class="lb-st">${p.finished ? 'F' : p.started ? p.thru : ''}</span><span class="lb-tot serif num">${esc(p.display)}<small>${r.unit}</small></span></div>`; }).join('')}</div>`;
     } else {
@@ -4315,18 +4457,19 @@ App.screen('board', () => {
       body += `<div class="lb">${r.teams.map(t => { const st = Board.streak(t), ev = (r.events || []).filter(e => e.team === t.id).pop(), open = Board.open.has(t.id);
         const sub = st >= 3 ? `<span class="hot">${st} birdies in a row</span>` : t.finished ? (t.birdies ? plural(t.birdies, 'birdie') : 'Finished') : ev ? `<span class="hot">${['', 'Birdie', 'Eagle', 'Hole in one', 'Albatross'][ev.level]} on ${ev.hole}</span>` : t.players.map(p => `${esc(p.name)} ${showHcp(p.hcp)}`).join(' · ');
         return `<div class="lbx ${open ? 'open' : ''}" data-flip="${esc(t.id)}" data-team="${esc(t.id)}"><button class="lbr ${t.place === 1 && t.started ? 'lead' : ''} ${t.id === mine ? 'mine' : ''}" data-act="lb-open" data-id="${esc(t.id)}" aria-expanded="${open}">
-          <span class="lb-pl serif num">${crown === t.id ? `<i class="crown" data-crown>${Art.icon('crown')}</i>` : ''}${esc(t.placeText)}${Board.arrow(t.id)}</span>
+          <span class="lb-pl serif num">${crown === t.id ? `<i class="crown" data-crown>${crownArt()}</i>` : ''}${esc(t.placeText)}${Board.arrow(t.id)}</span>
           <span class="row-main"><span class="row-t">${esc(t.name)}</span><span class="row-s">${t.id === mine ? '<b class="you">You</b>' : ''}${sub}</span></span>
           <span class="lb-st">${holeNums(t)}<small>${t.finished ? 'Finished' : !t.started ? 'Hole ' + t.start : r.kind === 'match' && t.holes.some(h => h.entered && !h.done) ? 'On ' + t.on : 'Thru ' + t.thru}</small></span>
           <span class="lb-tot serif num">${esc(t.display)}<small>${r.unit}</small></span></button>${open ? teamCard(t, r) : ''}</div>`; }).join('')}</div>`;
     }
-    body += `<div class="btnrow"><button class="btn btn--quiet" data-go="results">${Art.icon('medal', 'sm')} Results</button><button class="btn btn--quiet" data-go="past">${Art.icon('past', 'sm')} Past rounds</button></div>`;
+    const g = Events.gdayOf(Store.s.round, Store.s.round.date);   // an event's round: its card, not Past rounds (9 Dec 2026)
+    body += `<div class="btnrow"><button class="btn btn--quiet" data-go="results">${Art.icon('medal', 'sm')} Results</button>${g ? `<button class="btn btn--quiet" data-go="day" data-p='${esc(JSON.stringify({ id: g.id }))}'>${Art.icon('events', 'sm')} ${esc(g.short || g.name)}</button>` : `<button class="btn btn--quiet" data-go="past">${Art.icon('past', 'sm')} Past rounds</button>`}</div>`;
   }
   const dock = !r.teams.length ? '' : r.complete ? `<button class="btn btn--gold" data-go="results">${Art.icon('medal')} Results</button>`
     : mt && !mt.finished ? `<button class="btn" data-go="score">${Art.icon('pencil')} Score hole ${mt.next}</button>`
     : !mt ? `<button class="btn btn--quiet" data-go="score">${Art.icon('pencil')} ${me.signedIn ? 'Pick your team' : 'Sign in to score'}</button>` : '';
   return {
-    scene: { size: 'mid', kicker: r.started && !r.complete ? '<i class="dot-live"></i> Live' : r.complete ? 'Final' : 'Leaderboard', title: esc(r.fmt ? r.fmt.name : 'Leaderboard'), sub: r.fmt ? esc(fmtLine(r.fmt)) : '', plain: 'Leaderboard',
+    scene: { size: 'mid', kicker: (r.started && !r.complete ? '<i class="dot-live"></i> Live' : r.complete ? 'Final' : 'Leaderboard') + (Events.gdayOf(Store.s.round, Store.s.round.date) ? ' · ' + esc(Events.gdayOf(Store.s.round, Store.s.round.date).name) : ''), title: esc(r.fmt ? r.fmt.name : 'Leaderboard'), sub: r.fmt ? esc(fmtLine(r.fmt)) : '', plain: 'Leaderboard',
       right: r.teams.length ? `<button class="gbtn" data-act="rules" aria-label="Rules">${Art.icon('info')}</button>` : '' },
     body, dock, after: () => Crown.settle(),
   };
@@ -4335,6 +4478,8 @@ App.act('lb-open', el => { const id = el.dataset.id; Board.open.has(id) ? Board.
 App.act('lb-view', el => { const r = Store.result(); Store.s.prefs.board[r.board] = el.dataset.v; Store.save(); Crown.quiet(); App.refresh(); });
 App.act('feed', () => openSheet(`<h3>Live</h3><div class="list">${Store.s.feed.map(f => `<div class="row"><span class="row-main"><span class="row-t">${esc(f.team)}</span><span class="row-s">${esc(f.text)}</span></span></div>`).join('')}</div>`));
 
+// the leader's crown; on the Christmas Scramble's round, Santa's hat (9 Dec 2026)
+const crownArt = () => Xmas.on() ? Xmas.hat() : Art.icon('crown');
 // the rules card: how today's format works, its allowances, and today's playing handicaps
 function rulesSheet(fmt, round) {
   const fm = fmt || Store.result().fmt, rd = round || Store.s.round, parts = fm.segs.map(sg => ({ sg, f: Engine.format(sg.f) })).filter(x => x.f);
@@ -4500,10 +4645,16 @@ const pictureTitle = rd => { const t = String(rd.title || '').trim(); return aut
 // who won, for a list (brief B 6.10): one name; two joined with "and" … share first; three or more as a count
 const winName = w => !w || !w.names.length ? '' : w.names.length === 1 ? w.names[0] : w.names.length === 2 ? w.names.join(' and ') + ' share first' : w.names.length + (w.kind === 'player' ? ' players' : ' teams') + ' share first';
 const PAST = { asked: false };
+// where a shared round lands: a one-day event's round on the event's card (9 Dec 2026), any other in Past rounds
+const archNote = again => { const g = Events.gdayOf(Store.s.round, Store.s.round.date); return g ? `Saved to the ${g.name} card` : again ? 'Past round updated' : 'Round archived to Past rounds'; };
+// Past rounds lists the Fridays: an event's round is kept on its own card
+const pastFridays = () => Store.s.past.filter(p => !Events.gdayOf(p.round));
 const medal = (n, tied) => `<span class="medal m${n <= 3 ? n : 0}">${tied ? '<small>T</small>' : ''}${n}</span>`;
 
 App.screen('results', params => {
   const { r, rd, past } = resultsFor(params), me = Store.me();
+  // (9 Dec 2026) a past round from an event's day that was shared before it was linked: organisers can put it on the event's card (while the card has no round)
+  const putG = me.org && past && !Events.gdayOf(past.round) ? Events.GDAYS.find(g => Events.gdayPut(g, past.round.date) && ['today', 'over'].includes(gdayNow(g).kind) && Events.gdayOf(Store.s.round, Store.s.round.date) !== g) : null;
   if (!r.teams.length) return { scene: { size: 'low', title: 'Results' }, body: `<div class="empty"><h2 class="serif">Nothing to show yet</h2></div>` };
   const playersFirst = (r.board === 'players-first' || r.board === 'players') && r.players, top = playersFirst ? r.players : r.teams;
   const pod = top.filter(x => x.place <= 3 && x.started).slice(0, 3);
@@ -4519,7 +4670,8 @@ App.screen('results', params => {
       ${r.board === 'players' && r.players ? `<div class="list">${rows(r.players, true)}</div>` : `${playersFirst ? `<div class="sec-h"><h2>Players</h2></div><div class="list">${rows(r.players, true)}</div><div class="sec-h"><h2>Teams</h2></div>` : ''}
       <div class="list">${rows(r.teams, false)}</div>`}
       ${!playersFirst && r.players ? `<div class="sec-h"><h2>Players</h2></div><div class="list">${rows(r.players, true)}</div>` : ''}
-      ${hi.length ? `<div class="awards">${hi.map(h => `<div class="card"><span class="label">${esc(h.label)}</span><b class="serif">${esc(h.name)}</b><small>${esc(h.text)}</small></div>`).join('')}</div>` : ''}`,
+      ${hi.length ? `<div class="awards">${hi.map(h => `<div class="card"><span class="label">${esc(h.label)}</span><b class="serif">${esc(h.name)}</b><small>${esc(h.text)}</small></div>`).join('')}</div>` : ''}
+      ${putG ? `<button class="btn btn--quiet btn--block" data-act="res-put" data-past="${esc(past.id)}" data-ev="${esc(putG.id)}">${Art.icon('events', 'sm')} Put on the ${esc(putG.short || putG.name)} card</button>` : ''}`,
     dock: me.org ? `<button class="btn ${r.complete ? 'btn--gold' : ''}" data-act="pic" ${past ? `data-past="${esc(past.id)}"` : ''}>${Art.icon('share')} Share results</button>` : '',
   };
 });
@@ -4588,7 +4740,7 @@ App.act('pic', el => {
 });
 App.act('pic-share', async () => {
   const { c, line, live } = App.pic || {}; if (!c) return;
-  if (live && Store.result().complete) { const again = !!Store.s.archivedAs; Store.archive(); toast(again ? 'Past round updated' : 'Round archived to Past rounds', { icon: 'archive' }); }
+  if (live && Store.result().complete) { const again = !!Store.s.archivedAs; Store.archive(); toast(archNote(again), { icon: 'archive' }); }
   try { const blob = await new Promise(res => c.toBlob(res, 'image/png')), file = new File([blob], 'golf-results.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Golf results', text: line }); closeSheet(); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'golf-results.png'; a.click(); toast('Picture saved. Send it from your photos.', { icon: 'check' });
@@ -4598,8 +4750,9 @@ App.act('pic-share', async () => {
 App.screen('past', () => {
   const s = Store.s, me = Store.me();
   if (!PAST.asked) { PAST.asked = true; Store.refreshPast(); }   // read again on the way in (Past rounds are not followed live)
-  return { scene: { size: 'low', title: 'Past rounds', sub: plural(s.past.length, 'Friday') },
-    body: s.past.length ? `<div class="list">${s.past.map(p => { const r = Engine.score(p.round, p.scores), mine = me.player && p.round.teams.some(t => t.players.some(x => x.pid === me.player.id));
+  const list = pastFridays();
+  return { scene: { size: 'low', title: 'Past rounds', sub: plural(list.length, 'Friday') },
+    body: list.length ? `<div class="list">${list.map(p => { const r = Engine.score(p.round, p.scores), mine = me.player && p.round.teams.some(t => t.players.some(x => x.pid === me.player.id));
       return `<div class="row past"><button class="row-main" data-go="results" data-p='${esc(JSON.stringify({ past: p.id }))}'><span class="row-t">${niceDate(p.round.date, true)} · ${esc(roundName(p.round, r))}</span>
         <span class="row-s">${r.winner ? esc(winName(r.winner)) + ' · ' + esc(r.winner.display || r.teams[0].display) + ' ' + r.unit : ''}${r.second ? ' · ' + esc(r.second.label.toLowerCase()) + ' ' + esc(r.second.names.join(', ')) : ''} · ${plural(r.teams.length, 'team')}</span></button>
         ${mine ? '<span class="pill">You</span>' : ''}${me.org ? `<button class="ibtn" data-act="past-del" data-id="${esc(p.id)}" aria-label="Delete this round">${Art.icon('trash', 'sm')}</button>` : Art.icon('next', 'sm faint')}</div>`; }).join('')}</div>`
@@ -4607,6 +4760,9 @@ App.screen('past', () => {
 });
 App.act('res-card', el => { const { r } = resultsFor(el.dataset.past ? { past: el.dataset.past } : {}), t = r.teams.find(x => x.id === el.dataset.team); if (!t) return;
   openSheet(`<h3>${esc(t.name)}</h3><p class="muted">${r.board === 'players' ? '' : esc(t.display) + ' ' + r.unit + ' · '}${esc(t.status)}</p>${teamCard(t, r)}`, { cls: 'card-sheet' }); });
+App.act('res-put', el => { const g = Events.gday(el.dataset.ev); if (!g || !suWriteOk() || !armed(el, 'Tap again to put it on the card')) return;
+  const id = el.dataset.past; el.disabled = true;   // while it saves; a failed save redraws the screen
+  if (!Store.linkPast(id, g.id, () => { toast(`Saved to the ${esc(g.name)} card`, { icon: 'check' }); if (App.cur && App.cur.name === 'results' && App.cur.params && App.cur.params.past === id) App.go('day', { id: g.id }); })) el.disabled = false; });
 App.act('past-del', el => { if (!armed(el, 'Delete?')) return; const s = Store.s; s.past = s.past.filter(p => p.id !== el.dataset.id); if (s.archivedAs === el.dataset.id) s.archivedAs = null; Store.save(); toast('Past round deleted'); App.refresh(); });
 
 // ---- 64-setup.js ----
@@ -4621,6 +4777,7 @@ const apartKey = x => String(x || '').trim().toLowerCase();   // as the engine c
 const breaksApart = names => { const nm = names.map(apartKey); return apartNames().find(([a, b]) => nm.includes(apartKey(a)) && nm.includes(apartKey(b))); };
 const hasScores = () => Object.values(Store.s.scores).some(sc => Object.keys(sc).some(k => sc[k] != null));   // a score or a group call, as the live app
 const keepPairs = () => Engine.isSplit(Store.s.round) && hasScores();   // a round of fours split for match play, scores in: it stays in its pairs
+const gdayNowOf = () => Events.gdayOf(Store.s.round, Store.s.round.date);   // the one-day event this round is played for, if any
 
 function setupState() {
   const s = Store.s, rd = s.round, has = rd.teams.length > 0, su = s.setup;
@@ -4709,7 +4866,7 @@ function suWriteOk() {
 
 function teamsMessage() {
   const s = Store.s, rd = s.round, f = rd.format || Engine.makeFormat('house'), L = [];
-  L.push(`⛳ ${pictureTitle(rd)}${String(rd.course || '').trim() ? ' · ' + rd.course : ''}`); if (rd.teeTime)   // the live shape (brief B 7.2): typed title or Friday Golf; the course only when set
+  L.push(`${Xmas.isX(gdayNowOf()) ? '🎄' : '⛳'} ${pictureTitle(rd)}${String(rd.course || '').trim() ? ' · ' + rd.course : ''}`); if (rd.teeTime)   // the live shape (brief B 7.2): typed title or Friday Golf; the course only when set
    L.push(`🕖 Tee-off: *${time12(rd.teeTime)}*`);
   L.push(`🎲 Format: *${f.name}*`);
   // how each format is played, as the rules card says it (8 Dec 2026, the creator: "same on the WhatsApp message … so it's fully understood")
@@ -4788,7 +4945,7 @@ App.screen('setup', () => {
   else if (held) status = '';
   else if (locked) status = `<div class="card status"><div><span class="label"><i class="dot-live"></i> Round in progress</span><b class="serif">${done} of ${r.teams.length} teams finished</b><small>Teams, holes and format are locked until everyone is in.</small></div><button class="btn btn--ghost btn--sm" data-act="su-unlock">Change something</button></div>`;
   else if (s.setup.unlocked && Store.inProgress()) status = `<div class="card status un"><div><span class="label">${Art.icon('unlock', 'sm')} Unlocked until you leave Setup</span><small>Changes now affect the round in progress. Scores stay with their team.</small></div></div>`;
-  else if (r.complete) status = `<div class="card status fin"><div><span class="label">Round finished</span><b class="serif">${esc(r.winner ? r.winner.text : '')}</b><small>${s.archivedAs ? 'Archived to Past rounds.' : 'Share the results to archive it.'}</small></div><button class="btn btn--sm ${s.archivedAs ? '' : 'btn--gold'}" data-go="results">Results</button></div>
+  else if (r.complete) status = `<div class="card status fin"><div><span class="label">Round finished</span><b class="serif">${esc(r.winner ? r.winner.text : '')}</b><small>${s.archivedAs ? (gdayNowOf() ? 'Saved to its event card.' : 'Archived to Past rounds.') : 'Share the results to archive it.'}</small></div><button class="btn btn--sm ${s.archivedAs ? '' : 'btn--gold'}" data-go="results">Results</button></div>
     ${s.archivedAs ? `<button class="btn btn--block" data-act="su-new">${Art.icon('plus')} Start next Friday</button>` : ''}`;
   const shown = locked ? null : open, fresh = shown !== SU.shown, wasDone = SU.wasDone || {}; SU.shown = shown; SU.wasDone = Object.fromEntries(PARTS.map(p => [p[0], st[p[0]].done]));
   const parts = PARTS.map(([k, name, ic], i) => { const isOpen = open === k && !locked, x = st[k];
@@ -4800,7 +4957,7 @@ App.screen('setup', () => {
       <button class="row" data-act="cl-course"><span class="tile-ic">${Art.icon('flag')}</span><span class="row-main"><span class="row-t">Round &amp; course card</span><span class="row-s">${esc(s.round.title)} · par ${sum(s.round.par)}</span></span>${Art.icon('next', 'sm faint')}</button>
       <button class="row" data-act="cl-finish"><span class="tile-ic">${Art.icon('archive')}</span><span class="row-main"><span class="row-t">Finish the round</span><span class="row-s">${r.complete ? 'Ready to archive' : r.teams.length ? `${done} of ${r.teams.length} teams done` : 'No round yet'}</span></span>${Art.icon('next', 'sm faint')}</button></div>`;
   return { scene: { size: 'low', kicker: niceDate(s.round.date, true), title: 'Setup', sub: esc(s.round.title) },
-    body: status + restoreCard + `<div class="parts">${parts}</div>` + club,
+    body: status + restoreCard + dayCard() + `<div class="parts">${parts}</div>` + club,
     dock: allDone && !locked && !r.started ? `<button class="btn" data-go="board" data-nav="out">${Art.icon('board')} Open the leaderboard</button>` : '' };
 });
 
@@ -4846,6 +5003,7 @@ App.act('su-use', el => { const s = Store.s, su = s.setup; if (!suWriteOk()) ret
   const teams = su.draft.map((ids, i) => ({ id: Store.live ? Live.newId() : 'ABCDEFGHIJKLMNOP'[i], name: '', start: null, wave: 0, players: ids.map(Store.player).filter(Boolean).map(p => ({ pid: p.id, name: p.first, hcp: p.hcp, lady: p.lady })) })).filter(t => t.players.length);
   // (8 Dec 2026, the fairness review) a draw of fours with a pair in it (5 players: a three and a pair) plays as pairs, so the three sits out in turn
   const size = su.size === 4 && teams.some(t => t.players.length === 2) ? 2 : su.size;
+  const ev = gdayNowOf(); if (ev && (s.archivedAs || s.today > ev.date)) { s.round.ev = null; if (s.round.title === ev.name) s.round.title = Live.DEF.title; }   // (9 Dec 2026) the event's card keeps its own round
   s.round.teams = Engine.assignStarts(teams, { apart: apartNames(), perTee: 4 }); s.round.tsize = size; s.round.three = size === 4 ? 'best2' : 'turn'; s.round.rv = 12; s.round.hcv = 4; s.round.date = s.today;
   s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null; su.draft = null; su.teeDone = false; su.fmtDone = false; su.rolled = null; Celebrate.reset(); Crown.reset();
   Store.save(); toast('Teams saved. Next, where they start.', { icon: 'check' }); suGo('tee'); });
@@ -4862,7 +5020,7 @@ App.act('su-mode', el => { Store.s.setup.mode = el.dataset.m; Store.s.setup.roll
 App.act('su-hat', () => { SU.hatOpen = !SU.hatOpen; App.refresh(); });
 App.act('su-hat-t', el => { const su = Store.s.setup, f = el.dataset.f, i = su.hatOut.indexOf(f); i >= 0 ? su.hatOut.splice(i, 1) : su.hatOut.push(f); Store.save(); App.refresh(); });
 // (8 Dec 2026, the creator) on a round of fours, every other time, the first roll goes to match play (Engine.matchTurn); Roll again is as usual
-const mpTurn = () => { const s = Store.s, f = s.round.format; return s.setup.mode === 'single' && !s.setup.rolled && !(f && isMatch(f)) ? Engine.matchTurn(s.round, (s.past || []).filter(p => p.id !== s.archivedAs)) : []; };
+const mpTurn = () => { const s = Store.s, f = s.round.format; return s.setup.mode === 'single' && !s.setup.rolled && !(f && isMatch(f)) && !gdayNowOf() ? Engine.matchTurn(s.round, (s.past || []).filter(p => p.id !== s.archivedAs && !Events.gdayOf(p.round))) : []; };   // an event's round has its own format, and doesn't count in the turns
 App.act('su-roll', async el => { const s = Store.s, su = s.setup, res = Engine.roll(su.mode === 'mix' ? 'mix' : 'single', s.round, { excluded: su.hatOut, last: Store.lastFormat(), prefer: mpTurn(), keep: keepPairs() });
   if (res.error) return toast(esc(res.error), { icon: 'info' });
   const reel = $('#reel'), names = Engine.hat(su.mode === 'mix' ? 'mix' : 'single', s.round, su.hatOut, keepPairs()).filter(h => h.ok && !h.out).map(h => (Engine.format(h.id) || {}).short || h.name);
@@ -4890,6 +5048,35 @@ function useFormat(el, f) { if (!suWriteOk()) return; const s = Store.s, su = s.
 const suSent = () => { const s = Store.s; s.sharedAt = s.today + 'T06:45'; s.setup.open = 'none'; Store.save(); App.refresh(); };   // at once: a delayed redraw could swallow the next tap
 App.act('su-shared', el => { window.open(el.href, '_blank', 'noopener'); suSent(); });
 App.act('su-copy', async () => { try { await navigator.clipboard.writeText(teamsMessage()); toast('Teams copied. Paste them into the WhatsApp group.', { icon: 'check' }); suSent(); } catch { toast('Could not copy. Use Share on WhatsApp instead.'); } });
+// ---- a one-day event (9 Dec 2026, the Christmas Scramble): set up here as any Friday, the round carries the event's id, so its leaderboard
+// and results show on the event's card instead of Past rounds. Linked from the event's card (organisers) or the link card here, around the day.
+function dayCard() {
+  const s = Store.s, g = gdayNowOf();
+  if (g) return `<div class="card status evlink on"><div><span class="label">${niceDate(g.date, true)} · ${esc(g.note)}</span><b class="serif">${esc(g.name)}</b></div>${s.archivedAs ? '' : '<button class="chip" data-act="su-unday">Unlink</button>'}</div>`;
+  const n = Events.gdayNear(s.today);
+  return n && !s.past.some(p => Events.gdayOf(p.round) === n) ? `<div class="card status evlink"><div><span class="label">${niceDate(n.date, true)} · ${esc(n.note)}</span><b class="serif">${esc(n.name)}</b></div><button class="btn btn--sm" data-act="su-day" data-id="${esc(n.id)}">Link</button></div>` : '';
+}
+// link the round to an event: a fresh round (or one with teams and no scores) is linked as it is, with the event's format and team size ready;
+// a finished, archived round makes way for a new one; on the day, a round with scores is linked as it is after a second tap (it was meant for the event),
+// before the day it's a Friday's and must be finished first; true when linked
+function gdayLink(el, id) {
+  const s = Store.s, g = Events.gday(id); if (!g || !suWriteOk()) return false;
+  if (gdayNowOf() === g) return true;
+  if (s.round.teams.length && hasScores()) {
+    if (s.archivedAs) { if (!armed(el, 'Tap again to start a new round')) return false; if (!suWriteOk()) return false; Store.newRound(); Celebrate.reset(); Crown.reset(); }
+    else if (s.today !== g.date) { toast('Finish the last round first: Setup, Finish the round.', { icon: 'info', ms: 4000 }); return false; }
+    else if (!armed(el, Store.result().complete ? 'Tap again to put this round on the card' : 'Tap again to link the round in progress')) return false;
+  }
+  else if (s.round.teams.length && !armed(el, 'Tap again to link today’s teams')) return false;   // 2: teams drawn: ask first
+  const rd = s.round, fresh = !hasScores();
+  rd.ev = g.id; rd.title = g.name; s.sharedAt = null;
+  let redraw = false;
+  if (fresh) { const f = Engine.makeFormat(g.fmt); s.setup.size = g.size; s.setup.evSized = g.id; if (g.time) rd.teeTime = g.time; s.setup.rolled = null; s.setup.fmtDone = false; if (!rd.teams.length || !Engine.suits(f, rd, keepPairs())) rd.format = f; else redraw = true; }
+  Store.save(); toast(`Linked to the ${esc(g.name)}.${fresh && g.time ? ' Tee-off ' + esc(time12(g.time)) + '.' : ''}${fresh && (!rd.teams.length || redraw) ? ' Draw the teams as fours.' : ''}`, { icon: 'check' }); return true;
+}
+App.act('su-day', el => { if (gdayLink(el, el.dataset.id)) App.refresh(); });
+App.act('su-unday', el => { const s = Store.s, g = gdayNowOf(); if (!g || s.archivedAs || !suWriteOk() || !armed(el, 'Tap again to unlink')) return;
+  s.round.ev = null; if (s.round.title === g.name) s.round.title = Live.DEF.title; if (s.setup.size === g.size && !s.round.teams.length) s.setup.size = 2; if (g.time && s.round.teeTime === g.time && !hasScores()) s.round.teeTime = ''; s.sharedAt = null; Store.save(); toast(`No longer linked to the ${esc(g.name)}.`, { icon: 'check' }); App.refresh(); });
 App.act('su-new', el => { if (!suWriteOk()) return; if (!armed(el, 'Tap again to start a new round')) return; if (!suWriteOk()) return; closeSheet(true); Store.newRound(); Celebrate.reset(); Crown.reset(); toast('New round. Who’s in?', { icon: 'check' }); suGo('who'); });
 
 // ---- paste the WhatsApp "who's playing" list ----
@@ -5137,7 +5324,7 @@ App.act('cl-finish', () => { const s = Store.s, r = Store.result(), done = r.tea
     <button class="btn btn--danger btn--block" data-act="fin-clear" ${prog || !r.started ? 'disabled' : ''}>Clear all scores</button>`); });
 App.act('fin-arch', el => { if (!suWriteOk()) return; if (!armed(el, 'Tap again to archive')) return; if (!suWriteOk()) return;
   if (!Store.result().complete) { closeSheet(true); toast('Not every team has finished now, so it wasn’t archived.', { icon: 'info', ms: 4000 }); return App.refresh(); }   // a score removed on another phone while the sheet was open
-  const again = !!Store.s.archivedAs; Store.archive(); closeSheet(); toast(again ? 'Past round updated' : 'Round archived to Past rounds', { icon: 'archive' }); App.refresh(); });
+  const again = !!Store.s.archivedAs; Store.archive(); closeSheet(); toast(archNote(again), { icon: 'archive' }); App.refresh(); });
 App.act('fin-clear', el => { if (!suWriteOk()) return; if (!armed(el, 'Tap again to clear every score')) return; if (!suWriteOk()) return; Store.clearScores(); Celebrate.reset(); Crown.reset(); closeSheet(); toast('Scores cleared'); App.refresh(); });
 
 // ---- 65-events.js ----
@@ -5172,11 +5359,51 @@ const appLink = hash => (location.protocol === 'file:' ? location.href.split(/[?
 App.screen('events', () => {
   const s = Store.s, e = Store.eclectic(), b = Store.break30(), st = { before: 'Starts 1 Dec', open: 'Open', final: 'Final' }[b.status] || 'Open';
   return { scene: { size: 'low', title: 'Events', sub: 'Winter ' + e.season.label },
-    body: `<button class="ev ev--ecl" data-go="ecl"><div class="ev-top"><span class="label">1 Nov – 28 Feb</span><span class="pill">${e.season.status === 'open' ? 'Open' : 'Final'}</span></div><h2 class="serif">Eclectic ${e.season.label}</h2><p>${e.data.players ? plural(e.data.players, 'player') + ' · ' + plural(e.data.cards, 'card') : 'No cards yet'}</p>
+    body: Events.GDAYS.filter(g => !['final', 'over'].includes(gdayNow(g).kind)).map(g => (markDay(g.id), gdayCard(g))).join('') + `<button class="ev ev--ecl" data-go="ecl"><div class="ev-top"><span class="label">1 Nov – 28 Feb</span><span class="pill">${e.season.status === 'open' ? 'Open' : 'Final'}</span></div><h2 class="serif">Eclectic ${e.season.label}</h2><p>${e.data.players ? plural(e.data.players, 'player') + ' · ' + plural(e.data.cards, 'card') : 'No cards yet'}</p>
         <div class="ev-two"><div><span class="label">Net leader</span><b>${esc(e.data.leaders.net.names.join(' & ') || '–')}</b></div><div><span class="label">Gross leader</span><b>${esc(e.data.leaders.gross.names.join(' & ') || '–')}</b></div></div></button>
       <button class="ev ev--b30" data-go="b30"><div class="ev-top"><span class="label">1 Dec – 31 Jan</span><span class="pill">${b.live.length ? '<i class="dot-live"></i> ' + plural(b.live.length, 'pair') + ' out' : st}</span></div><h2 class="serif">Break 30</h2><p>2-ball scramble · beat your number</p>
-        <div class="ev-two"><div><span class="label">Leader</span><b>${b.leader ? esc(b.leader.pairs.join(', ')) : '–'}</b></div><div><span class="label">Broken</span><b>${b.broken.times ? plural(b.broken.times, 'time') : 'Not yet'}</b></div></div></button>` };
+        <div class="ev-two"><div><span class="label">Leader</span><b>${b.leader ? esc(b.leader.pairs.join(', ')) : '–'}</b></div><div><span class="label">Broken</span><b>${b.broken.times ? plural(b.broken.times, 'time') : 'Not yet'}</b></div></div></button>`
+      + Events.GDAYS.filter(g => ['final', 'over'].includes(gdayNow(g).kind)).map(gdayCard).join('') };
 });
+
+// ---------- one-day events (9 Dec 2026, the creator: the Christmas Scramble on Boxing Day, "like Eclectic": information, no scoring here) ----------
+// The round is set up in Setup as any Friday, linked to the event (Events.GDAYS, round.ev); the card follows it: the day, then the round live, then its result.
+// kind: soon / today (no round yet), drawn (teams, no score), live, final (finished: archived, or every team in), over (the day passed without a round)
+function gdayNow(g) {
+  const s = Store.s, cur = s.round.teams.length && Events.gdayOf(s.round, s.round.date) === g ? Store.result() : null;
+  if (cur && !s.archivedAs) return { kind: cur.complete ? 'final' : cur.started ? 'live' : 'drawn', r: cur, past: null };
+  const p = s.past.find(x => Events.gdayOf(x.round) === g);
+  if (p) return { kind: 'final', r: Engine.score(p.round, p.scores), past: p };
+  if (cur) return { kind: 'final', r: cur, past: null };   // archived on another phone; this phone's Past rounds not read again yet
+  return { kind: s.today === g.date ? 'today' : s.today < g.date ? 'soon' : 'over', r: null, past: null };
+}
+const gdayLead = r => { const pl = r.board === 'players' && !!r.players, l = (pl ? r.players : r.teams).filter(t => t.place === 1 && t.started); return !l.length ? '–' : l.length > 1 ? `${l.length} level` : l[0].name; };
+function gdayCard(g) {
+  const n = gdayNow(g), r = n.r, w = r && r.winner, pill = { soon: 'Coming up', today: 'Today', drawn: Store.s.today === g.date ? 'Today' : 'Teams drawn', live: '<i class="dot-live"></i> Live', final: 'Final', over: '' }[n.kind];
+  const x = Xmas.isX(g), room = !(n.kind === 'final' && w) && n.kind !== 'live';   // dressed for Christmas; the reindeer looks in while the bottom is free
+  return `<button class="ev ev--day ${x ? 'xmas' : ''}" data-go="day" data-p='${esc(JSON.stringify({ id: g.id }))}'>${x ? Xmas.card(room) : ''}<div class="ev-top"><span class="label">${niceDate(g.date, true)} · ${esc(g.note)}</span>${pill ? `<span class="pill">${pill}</span>` : ''}</div><h2 class="serif">${x ? Xmas.hats(g.name) : esc(g.name)}</h2><p>${esc(g.how)}${g.time ? `<span class="evt"><span class="evd"> · </span>tee-off ${esc(time12(g.time))}</span>` : ''}</p>
+    ${n.kind === 'final' && w ? `<div class="ev-two"><div><span class="label">Winners</span><b>${esc(winName(w))}</b></div><div><span class="label">Score</span><b>${esc(w.display || r.teams[0].display)} ${r.unit}</b></div></div>`
+      : n.kind === 'live' ? `<div class="ev-two"><div><span class="label">Leader</span><b>${esc(gdayLead(r))}</b></div><div><span class="label">In</span><b>${r.teams.filter(t => t.finished).length} of ${r.teams.length}</b></div></div>` : ''}</button>`;
+}
+const GD = { asked: false };
+App.screen('day', params => {
+  const s = Store.s, me = Store.me(), g = Events.gday(params && params.id) || Events.GDAYS[0];
+  if (!GD.asked) { GD.asked = true; Store.refreshPast(); }   // read Past rounds again on the way in (they are not followed live)
+  markDay(g.id);
+  const n = gdayNow(g), r = n.r, f = Engine.format(g.fmt), linked = Events.gdayOf(s.round, s.round.date) === g;
+  const four = { ...s.round, tsize: g.size, three: 'best2', rv: 12, teams: [], format: Engine.makeFormat(g.fmt) };   // the rules as they read for a round of fours
+  const done = r ? r.teams.filter(t => t.finished).length : 0, res = n.past ? ` data-p='${esc(JSON.stringify({ past: n.past.id }))}'` : '';
+  const top = n.kind === 'live' || n.kind === 'drawn' ? `<div class="card status"><div><span class="label">${n.kind === 'live' ? '<i class="dot-live"></i> Live' : 'Teams drawn'}</span><b class="serif">${n.kind === 'live' ? esc(gdayLead(r)) : plural(r.teams.length, 'team')}</b><small>${done} of ${r.teams.length} teams in</small></div><button class="btn btn--sm" data-go="board">Leaderboard</button></div>`
+    : n.kind === 'final' ? `<div class="card status won"><div><span class="label">${r.winner ? 'Winners' : 'Final'}</span><b class="serif">${esc(r.winner ? winName(r.winner) : '')}</b><small>${r.winner ? esc(r.winner.display || r.teams[0].display) + ' ' + r.unit + ' · ' : ''}${plural(r.teams.length, 'team')}</small></div><button class="btn btn--sm btn--gold" data-go="results"${res}>Results</button></div>` : '';
+  const rules = `<div class="card rule"><span class="label">How it’s played</span><b>${esc(f.name)}</b><p>${esc(f.how)}</p><ul>${Engine.rulesFor(g.fmt, four, false).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${[4, 3].map(k => { const a = Engine.allowFor(g.fmt, k, four); return a ? `<div class="alw"><span>Teams of ${k === 4 ? 'four' : 'three'}</span><b>${esc(a.text)}</b><em></em></div>` : ''; }).join('')}</div>`;
+  const set = me.org && (linked || Events.gdayNear(s.today) === g) && n.kind !== 'final' && n.kind !== 'over', off = me.org && n.kind === 'final' && n.past;
+  return { scene: { size: 'low', kicker: `${longDate(fromIso(g.date))} · ${esc(g.note)}`, title: Xmas.isX(g) ? Xmas.hats(g.name) : esc(g.name), sub: esc(g.how) + (g.time ? ' · tee-off ' + esc(time12(g.time)) : '') },
+    body: top + rules + (Xmas.isX(g) ? teeBox() : ''),
+    dock: off ? `<button class="btn btn--quiet" data-act="day-off" data-id="${esc(n.past.id)}">Move to Past rounds</button>` : !set ? '' : linked ? `<button class="btn" data-go="setup">${Art.icon('setup')} Open Setup</button>` : `<button class="btn" data-act="day-setup" data-id="${esc(g.id)}">${Art.icon('setup')} Set up the round</button>` };
+});
+App.act('day-setup', el => { if (gdayLink(el, el.dataset.id)) App.go('setup'); });
+App.act('day-off', el => { if (!suWriteOk() || !armed(el, 'Tap again to move it to Past rounds')) return; el.disabled = true; if (!Store.unlinkPast(el.dataset.id, () => { toast('Moved to Past rounds', { icon: 'check' }); if (App.cur && App.cur.name === 'day') App.refresh(); })) el.disabled = false; });
 
 // ---------- Eclectic ----------
 const Ecl = { open: null };
@@ -5745,13 +5972,14 @@ const Cast = {
 const Celebrate = (() => {
   const seen = new Set(), pend = new Map(); let lastTap = 0, timer = null, runs = new Map(), doneCards = new Set(), roundDone = false, batchBefore = null;
   const fx = () => $('#fx'), vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch { } };
+  const xm = () => typeof Xmas !== 'undefined' && Xmas.on();   // the Christmas Scramble's round (the Christmas cast, below)
   function piece(html, x, y, key, cls = '') { const el = document.createElement('div'); el.className = 'fxp ' + cls; el.innerHTML = html; el.style.left = x + 'px'; el.style.top = y + 'px'; if (key) el.dataset.for = key; fx().append(el); return el; }
   function fly(el, frames, o) { const a = el.animate(frames, { fill: 'forwards', easing: 'cubic-bezier(.3,.6,.3,1)', ...o }); a.onfinish = () => el.remove(); return a; }
-  function tag(text, x, y, cls, key, ms = 1600) { x = clamp(x, 96, innerWidth - 96); y = Math.max(y, 150); const el = piece(`<span class="fxtag ${cls}">${text}</span>`, x, y, key, 'ctr'); fly(el, [{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-130%) scale(1.08)', opacity: 1, offset: .18 }, { transform: 'translate(-50%,-150%) scale(1)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-190%) scale(.96)', opacity: 0 }], { duration: ms }); }
+  function tag(text, x, y, cls, key, ms = 1600) { x = clamp(x, 96, innerWidth - 96); y = Math.max(y, 150); const el = piece(`<span class="fxtag ${cls}">${text}</span>`, x, y, key, 'ctr'); fly(el, [{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-130%) scale(1.08)', opacity: 1, offset: .18 }, { transform: 'translate(-50%,-150%) scale(1)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-190%) scale(.96)', opacity: 0 }], { duration: ms }); return el; }
   function sparks(x, y, n, colors, key, spread = 90) { if (reduced()) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, d = spread * (.4 + Math.random() * .8), c = colors[i % colors.length];
     const el = piece(`<i class="spark" style="background:${c}"></i>`, x, y, key); fly(el, [{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 30}px) scale(.3)`, opacity: 0 }], { duration: 700 + Math.random() * 500 }); } }
   function confetti(ms = 4000, key) { if (reduced()) return; const c = document.createElement('canvas'), W = c.width = innerWidth, H = c.height = innerHeight; c.className = 'fxconf'; if (key) c.dataset.for = key; fx().append(c); const g = c.getContext('2d');
-    const cols = ['#E9C465', '#D4432E', '#49C79D', '#2A6DA4', '#FFFFFF', '#0C5A43'], P = Array.from({ length: 150 }, () => ({ x: W / 2, y: H * .45, vx: (Math.random() - .5) * 14, vy: -6 - Math.random() * 12, r: 4 + Math.random() * 5, a: Math.random() * 6, va: (Math.random() - .5) * .4, c: cols[Math.random() * cols.length | 0] }));
+    const cols = xm() ? ['#D63A31', '#2E7D4F', '#E9C465', '#FFFFFF', '#B8281F', '#49C79D'] : ['#E9C465', '#D4432E', '#49C79D', '#2A6DA4', '#FFFFFF', '#0C5A43'], P = Array.from({ length: 150 }, () => ({ x: W / 2, y: H * .45, vx: (Math.random() - .5) * 14, vy: -6 - Math.random() * 12, r: 4 + Math.random() * 5, a: Math.random() * 6, va: (Math.random() - .5) * .4, c: cols[Math.random() * cols.length | 0] }));
     const t0 = performance.now(); (function tick(t) { const k = (t - t0) / ms; g.clearRect(0, 0, W, H); if (k >= 1 || !c.isConnected) return c.remove();
       P.forEach(p => { p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.globalAlpha = Math.min(1, (1 - k) * 2.5); g.fillStyle = p.c; g.fillRect(-p.r, -p.r * .45, p.r * 2, p.r * .9); g.restore(); }); requestAnimationFrame(tick); })(t0); }
   // ---- flight: a smooth curve through points, the body leaning the way it flies and bobbing with each wing beat
@@ -5918,7 +6146,7 @@ const Celebrate = (() => {
         const g = pet(piece(Cast.green(), gx, gy, key, 'fxgreen'), putt); g._soft = 1;   // big and still: a tap on Back or a hole number under it still works
         fly(g, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .05 }, { transform: 'scale(1)', opacity: 1, offset: .075 }, { transform: 'scale(1)', opacity: 1, offset: .93 }, { transform: 'scale(.92)', opacity: 0 }], { duration: D, easing: 'linear' });
         fly(words, [{ opacity: 1, transform: 'translate(-50%,-50%)' }, { opacity: 1, transform: 'translate(-50%,-50%)', offset: .93 }, { opacity: 0, transform: 'translate(-50%,-62%)' }], { duration: D, easing: 'linear' });
-        const drop = teeShot(key, cup, 320), plaque = words.firstElementChild;
+        const drop = teeShot(key, cup, 320), plaque = words.firstElementChild; if (xm()) santaTee(key, 320);
         // the plaque pops up as the ball drops, the letters fall into it one by one, then the line
         plaque.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, delay: drop, fill: 'both', easing: 'cubic-bezier(.3,.7,.4,1)' });
         [...plaque.querySelectorAll('strong i')].forEach((l, j) => l.animate([{ transform: 'translateY(-60px) rotate(-14deg) scale(.6)', opacity: 0 }, { transform: 'translateY(6px) rotate(3deg) scale(1.08,.92)', opacity: 1, offset: .62 }, { transform: 'translateY(-3px) scale(.98,1.03)', opacity: 1, offset: .82 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: drop + 120 + j * 42, fill: 'both', easing: 'cubic-bezier(.3,.7,.4,1)' }));
@@ -5927,7 +6155,7 @@ const Celebrate = (() => {
           g.firstElementChild.animate([{ transform: 'none' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(3px,-1px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'none' }], { duration: 280 });
           ring(cup, key, 0); ring(cup, key, 150); sparks(cup.x, cup.y, 34, ['var(--gold-fill)', '#fff', '#F2B233'], key, 100);
           const rain = ['#E9C465', '#D4432E', '#49C79D', '#2A6DA4', '#A98BFF', '#FF9F43']; for (let i = 0; i < 5; i++) setTimeout(() => words.isConnected && sparks(40 + Math.random() * (W - 80), 110 + Math.random() * H * .4, 22, rain, key, 110), 400 + i * 450);
-          flyPast(key, top + 8); }, drop); }
+          (xm() ? sleighPast : flyPast)(key, top + 8); }, drop); }
       if (o.ask && o.players) setTimeout(() => { if (!words.isConnected) return; const c = piece(`<div class="fxask"><span class="label">Whose tee shot?</span><div>${o.players.map((p, i) => `<button class="btn btn--sm" data-act="ace-who" data-t="${esc(o.teamId)}" data-h="${o.hole}" data-w="${i + 1}" data-n="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`, W / 2, top + 212, key, 'ctr live');   // in the block the scan kept clear of the score pads
         c.style.transform = 'translate(-50%,-50%)'; c.animate([{ transform: 'translate(-50%,-30%)', opacity: 0 }, { transform: 'translate(-50%,-50%)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.3,.7,.4,1)' }); setTimeout(() => c.remove(), 9000); }, reduced() ? 600 : 3300); },
     booger(a, key, over) { if (reduced()) return; const big = over >= 3, n = over === 1 ? 1 : over === 2 ? 2 : over === 3 ? 4 : 5, name = ['', 'Bogey', 'Double bogey', 'Triple bogey', 'Quadruple bogey'][over] || '+' + over;
@@ -5937,7 +6165,243 @@ const Celebrate = (() => {
         for (let i = 0; i < n; i++) { const s = (big && i === 0) ? 96 : over === 1 ? 70 : 44 + Math.random() * 16, x = clamp(a.x - 150 + Math.random() * 260, 8, innerWidth - s - 8), y = clamp(a.y - 380 + Math.random() * 200, 70, Math.max(70, a.y - 190));
           const sp = piece(Cast.splat(s), x, y, key, 'fxsplat'); fly(sp, [{ transform: `translate(${a.x - x - s / 2}px,${a.y - y}px) scale(.1)`, opacity: 1 }, { transform: 'translate(0,0) scale(1.15)', offset: .1 }, { transform: 'scale(1)', offset: .14 }, { transform: 'scale(1)', opacity: 1, offset: .85 }, { transform: 'translateY(16px) scale(1)', opacity: 0 }], { duration: 3600, delay: i * 70 }); } }, 520); },
   };
-  function run(kind, teamId, key, extra, mine) { const a = anchor(teamId, key); if (kind === 'birdie' && a.kind === 'mid' && !(mine && App.cur.name === 'score')) return; acts[kind](a, teamId + key, extra); }
+  // ---- Christmas (9 Dec 2026, the creator: "Santa jumping around when it comes to like scoring birdies, or Santa hitting it"): on the
+  // Christmas Scramble's round the cast is Santa, his sleigh, his presents and, for a bogey, a lump of coal. The same timings and the same
+  // rules: who sees what, the score pad first, a corrected score takes it all back.
+  const XC = ['#D63A31', '#2E7D4F', '#E9C465', '#fff'], WRAP = [['#2E7D4F', '#E9C465'], ['#D63A31', '#E9C465'], ['#3F86D6', '#F8F5EE']];
+  const pick = kind => (xm() && xacts[kind]) || acts[kind];
+  // Santa jumps for joy where he stands: n hops, arms up, a squash on each landing
+  function hoho(el, n = 2) { const s = el.firstElementChild; if (!s) return; el.classList.add('perch');
+    s.animate([{ transform: 'none' }, { transform: 'scale(1.12,.86)', offset: .14 }, { transform: 'translateY(-30px) scale(.94,1.07)', offset: .45 }, { transform: 'translateY(-34px)', offset: .55 }, { transform: 'scale(1.1,.88)', offset: .86 }, { transform: 'none' }], { duration: 560, iterations: n, easing: 'ease-in-out' });
+    [['.xs-al', 118], ['.xs-ar', -118]].forEach(([q, deg]) => { const g = s.querySelector(q); g && g.animate([{ transform: 'none' }, { transform: `rotate(${deg}deg)`, offset: .3 }, { transform: `rotate(${deg}deg)`, offset: .7 }, { transform: 'none' }], { duration: 560, iterations: n }); }); }
+  // off he goes in big bounces (d: +1 right, -1 left)
+  function hopOff(el, d) { if (!el || !el.isConnected) return; pets.delete(el); const c = mid(el); stop(el); el.classList.remove('perch');
+    const P = [c]; let x = c.x; for (let i = 0; i < 3; i++) { P.push({ x: x + 30 * d, y: c.y - 46 + i * 4 }); x += 60 * d; P.push({ x, y: c.y + 2 }); } P.push({ x: x + 50 * d, y: c.y - 60 }); P.push({ x: x + 380 * d, y: c.y - 240 });
+    route(el, P, { ms: 1700, bob: 0, tilt: .25, face: d }).onfinish = () => el.remove(); }
+  // a present drops to (x, y) from `from`, gives a little bounce, its lid pops off and out come sparks
+  function present(x, y, key, from, delay = 0) { const s = 28, c = WRAP[Math.floor(Math.random() * 3)], el = piece(Xmas.gift(s, c[0], c[1]), 0, 0, key), f = from || { x, y: y - 60 }, T = (dx, dy, r = 0, k = 1) => `translate(${(x - s / 2 + dx).toFixed(1)}px,${(y - s + dy).toFixed(1)}px) rotate(${r}deg) scale(${k})`;
+    fly(el, [{ transform: `translate(${(f.x - s / 2).toFixed(1)}px,${(f.y - s / 2).toFixed(1)}px) rotate(-20deg) scale(.5)`, opacity: 0 }, { transform: T(0, 0, 8), opacity: 1, offset: .25, easing: 'cubic-bezier(.3,.7,.4,1)' }, { transform: T(0, -10, -4), offset: .33 }, { transform: T(0, 0), offset: .42 }, { transform: T(0, 0), opacity: 1, offset: .9 }, { transform: T(0, 0, 0, .8), opacity: 0 }], { duration: 2200, delay, easing: 'ease-in' });
+    setTimeout(() => { if (!el.isConnected) return; const lid = el.querySelector('.xg-lid'); lid && lid.animate([{ transform: 'none' }, { transform: 'translate(6px,-22px) rotate(28deg)', offset: .6 }, { transform: 'translate(10px,-14px) rotate(44deg)', opacity: 0 }], { duration: 640, fill: 'forwards' }); sparks(x, y - s * .6, 14, XC, key, 50); }, delay + 1000); }
+  // a tapped Santa: a backflip, a "Ho ho ho!", a present by the score, and off he hops
+  function flip(el) { const key = el.dataset.for, c = mid(el), d = side(c.x), w = el.offsetWidth, h = el.offsetHeight, x = c.x - w / 2, y = c.y - h / 2; stop(el); el.classList.remove('perch'); pets.delete(el); vib(15);
+    el.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${x}px,${y - 74}px) rotate(${180 * d}deg)`, offset: .5 }, { transform: `translate(${x}px,${y}px) rotate(${360 * d}deg)` }], { duration: 760, easing: 'cubic-bezier(.4,0,.4,1)', fill: 'forwards' }).onfinish = () => hopOff(el, d);
+    note(c.x, c.y - 42, key, 'Ho ho ho!'); sparks(c.x, c.y, 16, XC, key, 60); present(c.x + 34 * d, c.y + h / 2, key, c, 300); }
+  // the watchers' leaderboard: Santa bounces along the team's row, lands on its total, jumps for joy, and hops away
+  function rowSanta(a, key, trio) { const W = a.r - a.l, y = a.y - 22, el = pet(piece(Xmas.santa(34), 0, 0, key), flip), P = [{ x: a.l - 40, y }];
+    for (let i = 1; i <= 3; i++) { const x = a.l + (W - 40) * i / 3; P.push({ x: x - (W - 40) / 6, y: y - 36 }); P.push({ x, y }); }
+    route(el, P, { ms: 1600, bob: 0, tilt: .2, land: true, face: 1 }).onfinish = () => { if (!el.isConnected || !pets.has(el)) return; hoho(el, 1); setTimeout(() => hopOff(el, -1), 800); };
+    if (trio) tag('3 in a row!', a.x, a.y + 44, 'red', key); }   // under the row Santa bounces along
+  // the words beside Santa (sw wide, standing on the score), on the side with more room; with room on neither side, under the score
+  function beside(text, a, sw, key) { const W = innerWidth, el = tag(text, a.x, a.y + 6, 'red', key), w = el.offsetWidth, need = sw / 2 + 12 + w / 2, L = a.x - need, R = a.x + need, ok = x => x - w / 2 >= 8 && x + w / 2 <= W - 8;
+    const x = ok(L) && ok(R) ? (a.x > W / 2 ? L : R) : ok(L) ? L : ok(R) ? R : null;
+    if (x != null) el.style.left = x + 'px'; else el.style.top = Math.max(150, a.y + 70) + 'px'; }
+  // a tapped sleigh: presents tumble out, and it's off
+  // f: the way it must face (the banner's words must not mirror)
+  function presents(sl, f) { const key = sl.dataset.for, c = mid(sl), d = f || side(c.x); stop(sl); pets.delete(sl); vib([30, 30, 60]); note(c.x, c.y - 30, key, 'Ho ho ho!');
+    if (sl._s && pets.has(sl._s)) hopOff(sl._s, -d);
+    for (let i = 0; i < 4; i++) { const s = 24 + Math.random() * 8, cl = WRAP[i % 3], el = piece(Xmas.gift(s, cl[0], cl[1]), 0, 0, key), x = c.x + (Math.random() - .5) * 140, F = [];
+      for (let j = 0; j <= 20; j++) { const q = j / 20; F.push({ transform: `translate(${(c.x - s / 2 + (x - c.x) * q).toFixed(1)}px,${(c.y - s / 2 - 40 * Math.sin(q * Math.PI) + 560 * q * q).toFixed(1)}px) rotate(${(q * 300 * (i % 2 ? 1 : -1)).toFixed(0)}deg)` }); }
+      fly(el, F, { duration: 1700, delay: i * 90, easing: 'linear' }); }
+    sparks(c.x, c.y, 22, XC, key, 80);
+    route(sl, [c, { x: c.x - d * 10, y: c.y - 20 }, { x: c.x + d * 140, y: c.y - 180 }, { x: c.x + d * 480, y: c.y - 400 }], { ms: 1300, ease: easeIn, bob: 2, beat: 200, face: d }).onfinish = () => sl.remove(); }
+  // the hole in one: Santa hits it. He's at the tee (the bottom of the screen) as the ball goes, and jumps for joy as it drops
+  function santaTee(key, drop) { const W = innerWidth, H = innerHeight, x0 = W * .68, s = 84, k = s / 72, el = piece(Xmas.golfer(s), x0 - 4 - 59 * k, H + 2 - 84 * k, key), sw = el.querySelector('.xg-sw'), own = el.querySelector('svg > circle:last-child');
+    if (own) own.remove();   // his ball is the tee shot's
+    fly(el, [{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none', offset: .04 }, { opacity: 1, transform: 'none', offset: .9 }, { opacity: 0, transform: 'translateY(26px)' }], { duration: drop + 1900, easing: 'ease-out' });
+    if (sw) sw.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-150deg)', offset: .45, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: 'rotate(8deg)', offset: .6 }, { transform: 'rotate(118deg)' }], { duration: 560, fill: 'forwards', easing: 'cubic-bezier(.3,.6,.4,1)' });
+    setTimeout(() => { const g = el.firstElementChild; if (el.isConnected && g) g.animate([{ transform: 'none' }, { transform: 'translateY(-24px)', offset: .4 }, { transform: 'none', offset: .7 }, { transform: 'translateY(-12px)', offset: .85 }, { transform: 'none' }], { duration: 900 }); }, drop); }
+  // and the sleigh flies past to salute it (tap it for presents)
+  function sleighPast(key, y) { const W = innerWidth, el = pet(piece(Xmas.team(true, 170), 0, 0, key), presents);
+    route(el, [{ x: -190, y: y + 50 }, { x: W * .35, y }, { x: W * .7, y: y + 18 }, { x: W + 200, y: y - 50 }], { ms: 3400, delay: 300, bob: 4, beat: 220, tilt: .6, face: 1 }).onfinish = () => el.remove(); }
+  // ---- Santa's golf, the cracker, the stocking and the reindeer (9 Dec 2026, the creator: "have Santa do a putt on a green … falls in the
+  // hole if you get a birdie", "be more creative", "work on the coal side", "reindeer are cool, play around with them") ----
+  // the screen's free bands from y0 down, clear of `sel`, the dock and any cast already up ([{t, h}]). A green or stocking still opening
+  // counts by the room it took (_box), not by its first small frame
+  function bands(sel, y0) { const H = innerHeight, busy = [...document.querySelectorAll(sel + ', #dock, #fx .xgreen, #fx .xstk')].map(e => e._box || e.getBoundingClientRect()).filter(b => b.height && b.bottom > 0 && b.top < H),
+      free = t => !busy.some(b => b.bottom > t && b.top < t + 8), out = [];
+    for (let t = Math.round(y0); t < H - 14; t += 8) if (free(t)) { let e = t; while (e + 8 <= H - 6 && free(e)) e += 8; out.push({ t, h: e - t }); t = e; }
+    return out; }
+  // the open space under the score, clear of the screen's blocks and the dock: the first band at least 120px tall, else the tallest ({t, h})
+  function room(a) { const B = bands('#view .sheet > *, #view .ent', a.y + 24); return B.find(b => b.h >= 120) || B.reduce((m, b) => b.h > m.h ? b : m, { t: 0, h: 0 }); }
+  // no such room (four to a card, a short screen): the nearest band at least `need` tall that only covers words, never a button. Under the
+  // score first, else over it; never across the score's own name and points. null: none
+  function spare(a, need) { const B = bands('#view button, #view input, #view select, #view a[href], #view .hstrip', safeTop() + 8);
+    return B.find(b => b.t >= a.y + 8 && b.h >= need) || B.filter(b => b.t + b.h <= a.y + 8 && b.h >= need).pop() || null; }
+  // no room on the screen for the stocking (a short screen): it hangs from the top, in the sky of the header picture on the side away from
+  // the back button, the coal landing just above the hole strip. The strip at least has to be there and nothing to tap above it on that side
+  function skyHang(s) { const hs = $('#view .hstrip'); if (!hs) return null; const f = hs.getBoundingClientRect().top - 22, y = f - 20 - 58 * s / 44, x = innerWidth - 64;   // f: the coal's floor, its bounce and spin clear of the strip
+    if (y < safeTop() + 24) return null;
+    return [...document.querySelectorAll('#view button, #view input, #view select, #view a[href]')].some(e => { const b = e.getBoundingClientRect(); return b.height && b.right > x - 44 && b.left < x + 44 && b.top < f && b.bottom > 0; }) ? null : { x, y, floor: f }; }
+  // his green: in the open under the score's card, up to half as big again and as big as the room allows; else in a spare band, at least .6
+  // the size. wide: room it needs on its left (px at full size); under: room it would like under it (below: it got it); ms: how long it stays.
+  // null: nowhere to put it without covering a button (the plain celebration plays)
+  function xgreen(a, key, ms, wide = 0, under = 0) { const W = innerWidth, cap = Math.min(1.5, (W - 12) / (180 + wide)); let R = room(a), fit = u => Math.min(cap, (R.h - 22) / (96 + u)), below = under > 0 && fit(under) >= .75, S = fit(below ? under : 0);
+    if (S < .75) { below = false; R = spare(a, Math.ceil(96 * Math.min(.6, cap) + 22)); if (!R) return null; S = fit(0); }
+    const y = R.t + 8, x = clamp(Math.round((W + wide * S - 180 * S) / 2), 6 + wide * S, W - 180 * S - 6), g = piece(Xmas.green(S), x, y, key, 'xgreen'), bot = y + 96 * S + (below ? under * S : 0);
+    g._box = { top: R.t, bottom: bot, height: bot - R.t };
+    fly(g, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.05)', opacity: 1, offset: 260 / ms }, { transform: 'scale(1)', opacity: 1, offset: 360 / ms }, { transform: 'scale(1)', opacity: 1, offset: 1 - 320 / ms }, { transform: 'scale(.92)', opacity: 0 }], { duration: ms, easing: 'linear' });
+    return { g, x, y, S, below, cup: { x: x + 128 * S, y: y + 70 * S } }; }
+  // Santa side on with his club, his ball at B (the celebration's own ball); he drops in at `at` ms. Tap him: a backflip and a present
+  const GS = 54, GK = GS / 72;
+  function xgolfer(B, key, at, S = 1) { const el = pet(piece(`<div class="xbody">${Xmas.golfer(Math.round(GS * S))}</div>`, 0, 0, key), flip), own = el.querySelector('svg > circle:last-child'), k = GK * S; if (own) own.remove(); el._soft = 1; el._S = S;   // a control under him still takes the tap
+    el.style.transform = `translate(${(B.x - 61 * k).toFixed(1)}px,${(B.y - 80.4 * k).toFixed(1)}px)`;
+    el.firstElementChild.animate([{ transform: 'translateY(-16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: at, fill: 'backwards', easing: 'cubic-bezier(.3,.7,.4,1)' });
+    return el; }
+  // his club: a putting stroke, or a full swing for the chip; either strikes the ball at `hit` ms
+  function swing(sa, hit, full) { const sw = sa.querySelector('.xg-sw'); if (!sw) return;
+    if (full) sw.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(140deg)', offset: .45, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: 'rotate(-8deg)', offset: .6 }, { transform: 'rotate(-110deg)' }], { duration: 760, delay: hit - 456, fill: 'forwards' });
+    else sw.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(16deg)', offset: .55, easing: 'ease-in' }, { transform: 'rotate(-9deg)', offset: .78 }, { transform: 'rotate(-6deg)' }], { duration: 640, delay: hit - 499, fill: 'forwards' }); }
+  // the ball, from his feet (B) into the cup: there from `appear`, struck at `hit`. A putt rolls with a little borrow; a chip flies, pitches
+  // short, hops and runs. Both go round the lip before they drop. Returns when it drops
+  function xroll(ball, B, cup, appear, hit, chip, S = 1) { const R = [], at = (t, x, y, s = 1, o = 1) => R.push([t, x, y, s * S, o]), E = { x: cup.x - 7 * S, y: cup.y + S };
+    at(0, B.x, B.y, 1, 0); at(appear, B.x, B.y, 1, 0); at(appear + 200, B.x, B.y); let t = hit; at(t, B.x, B.y);
+    if (chip) { const L = { x: cup.x - 46 * S, y: cup.y + 2 * S }, H = { x: cup.x - 28 * S, y: cup.y + 1.5 * S };
+      for (let i = 1; i <= 16; i++) { const k = i / 16; at(t + k * 760, B.x + (L.x - B.x) * k, B.y + (L.y - B.y) * k - 300 * S * k * (1 - k), 1 + .5 * Math.sin(Math.PI * k)); } t += 760;
+      for (let i = 1; i <= 6; i++) { const k = i / 6; at(t + k * 240, L.x + (H.x - L.x) * k, L.y + (H.y - L.y) * k - 56 * S * k * (1 - k)); } t += 240;
+      for (let i = 1; i <= 6; i++) { const k = i / 6, e = 1 - (1 - k) * (1 - k); at(t + k * 360, H.x + (E.x - H.x) * e, H.y + (E.y - H.y) * e); } t += 360; }
+    else { for (let i = 1; i <= 18; i++) { const k = i / 18, e = 1 - Math.pow(1 - k, 1.7); at(t + k * 900, B.x + (E.x - B.x) * e, B.y + (E.y - B.y) * e + 5 * S * Math.sin(Math.PI * e)); } t += 900; }
+    for (let i = 1; i <= 8; i++) { const k = i / 8, th = Math.PI - k * 1.2 * Math.PI; at(t + k * 220, cup.x + 7 * S * Math.cos(th), cup.y + S + 2.6 * S * Math.sin(th)); } t += 220;
+    at(t + 60, cup.x, cup.y + S, .3, 0);
+    fly(ball, R.map(([q, x, y, s, o]) => ({ offset: q / (t + 60), transform: `translate(${(x - 4).toFixed(1)}px,${(y - 4).toFixed(1)}px) scale(${s.toFixed(2)})`, opacity: o })), { duration: t + 60, easing: 'linear' });
+    return t; }
+  // in it goes: the flagstick wobbles, the flag waves, a ring and a puff of snow from the cup
+  function holed(G, key) { const c = G.cup, pin = G.g.querySelector('.xpg-pin'), fl = G.g.querySelector('.xpg-flag');
+    pin && pin.animate([{ transform: 'none' }, { transform: 'rotate(-8deg)', offset: .2 }, { transform: 'rotate(6deg)', offset: .45 }, { transform: 'rotate(-3deg)', offset: .7 }, { transform: 'none' }], { duration: 800 });
+    fl && fl.animate([{ transform: 'none' }, { transform: 'scaleX(.75) skewY(7deg)' }, { transform: 'scaleX(1.12) skewY(-5deg)' }, { transform: 'none' }], { duration: 520, iterations: 2 });
+    ring(c, key, 0); sparks(c.x, c.y, 20, XC, key, 60); sparks(c.x, c.y - 3, 10, ['#fff'], key, 30); }
+  // Santa on the green, it's in: club up, n jumps, "Ho ho ho!"
+  function cheerSanta(sa, key, n = 2) { const b = sa.querySelector('.xbody'), sw = sa.querySelector('.xg-sw'), c = mid(sa), j = Math.min(1, sa._S || 1);   // a small Santa jumps less high
+    sw && sw.animate([{ transform: 'rotate(-6deg)' }, { transform: 'rotate(-125deg)', offset: .2 }, { transform: 'rotate(-115deg)', offset: .8 }, { transform: 'rotate(-125deg)' }], { duration: 560 * n + 240, fill: 'forwards' });
+    b && b.animate([{ transform: 'none' }, { transform: 'scale(1.08,.9)', offset: .14 }, { transform: `translateY(${(-26 * j).toFixed(1)}px) scale(.95,1.06)`, offset: .45 }, { transform: `translateY(${(-29 * j).toFixed(1)}px)`, offset: .55 }, { transform: 'scale(1.08,.92)', offset: .86 }, { transform: 'none' }], { duration: 560, iterations: n, delay: 120, easing: 'ease-in-out' });
+    note(c.x, c.y - 46, key, 'Ho ho ho!'); }
+  // a tapped reindeer takes off into the sky
+  function leap(el) { const key = el.dataset.for, c = mid(el), d = side(c.x); stop(el); pets.delete(el); vib(12); sparks(c.x, c.y, 12, XC, key, 50);
+    route(el, [c, { x: c.x + d * 40, y: c.y - 60 }, { x: c.x + d * 110, y: c.y - 40 }, { x: c.x + d * 180, y: c.y - 130 }, { x: c.x + d * 440, y: c.y - 320 }], { ms: 1300, ease: easeIn, bob: 0, face: d, tilt: .6 }).onfinish = () => el.remove(); }
+  const reindeer = (s, key) => pet(piece(`<div class="xrdb">${Xmas.deer(s)}</div>`, 0, 0, key), leap);
+  // three in a row: three reindeer gallop past in a row
+  function deerRow(y, key, delay, S = 1) { const W = innerWidth, c = Math.min(S, 1.3), gap = Math.round(54 * c);
+    for (let i = 0; i < 3; i++) { const el = reindeer(Math.round(46 * c), key), x0 = -50 - i * gap, x1 = W + 50 + (2 - i) * gap;
+      route(el, [{ x: x0, y: y + 6 }, { x: (x0 + x1) / 2, y: y - 6 }, { x: x1, y }], { ms: 2600, delay, bob: 5, beat: 150, tilt: .25, face: 1 }).onfinish = () => el.remove(); } }
+  // the eagle's cracker at C: two reindeer gallop in, one on each end, and pull. BANG! They tumble over and run off, and the paper
+  // crown flies out onto Santa's head (if he's gone, it just pops)
+  function crackerPull(C, key, sa, delay, S = 1) { const W = innerWidth, c = Math.min(S, 1.3), s = Math.round(56 * c), k = s / 72, h = s * 52 / 72, cw = Math.round(110 * c), end = C.x - cw / 2 + 5 * cw / 120, mx = 65 * k, my = 22 * k;
+    const ck = piece(Xmas.cracker(cw), C.x - cw / 2, C.y - cw / 6, key), L = reindeer(s, key), R = reindeer(s, key);
+    ck.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: delay + 300, fill: 'backwards' });
+    const pl = { x: end - mx + s / 2, y: C.y - my + h / 2 }, pr = { x: 2 * C.x - end + mx - s / 2, y: pl.y }, t1 = delay + 780, tb = t1 + 760;
+    route(L, [{ x: -s, y: pl.y - 8 }, { x: pl.x - 50, y: pl.y - 4 }, pl], { ms: 760, delay, ease: easeOut, bob: 3, beat: 130, tilt: .2, face: 1, land: true });
+    route(R, [{ x: W + s, y: pr.y - 8 }, { x: pr.x + 50, y: pr.y - 4 }, pr], { ms: 760, delay, ease: easeOut, bob: 3, beat: 130, tilt: .2, face: -1, land: true });
+    const tug = [{ transform: 'none' }, { transform: 'translateX(-5px) rotate(-9deg)', offset: .25 }, { transform: 'translateX(-1px) rotate(-3deg)', offset: .45 }, { transform: 'translateX(-7px) rotate(-12deg)', offset: .7 }, { transform: 'translateX(-3px) rotate(-6deg)', offset: .85 }, { transform: 'translateX(-8px) rotate(-13deg)' }];
+    [L, R].forEach(e => e.firstElementChild.animate(tug, { duration: 740, delay: t1, fill: 'forwards' }));
+    [['.xk-l', -1], ['.xk-r', 1]].forEach(([q, o]) => { const g = ck.querySelector(q); g && g.animate([{ transform: 'none' }, { transform: `translateX(${o * 3}px)`, offset: .25 }, { transform: 'none', offset: .45 }, { transform: `translateX(${o * 4}px)`, offset: .7 }, { transform: `translateX(${o * 2}px)`, offset: .85 }, { transform: `translateX(${o * 5}px)` }], { duration: 740, delay: t1, fill: 'forwards' }); });
+    setTimeout(() => { if (!ck.isConnected) return; vib([40, 30, 120]);
+      [['.xk-l', -1], ['.xk-r', 1]].forEach(([q, o]) => { const g = ck.querySelector(q); g && g.animate([{ transform: `translateX(${o * 5}px)`, opacity: 1 }, { transform: `translate(${o * 40}px,-12px) rotate(${o * 50}deg)`, opacity: 0 }], { duration: 520, fill: 'forwards', easing: 'cubic-bezier(.2,.7,.4,1)' }); });
+      setTimeout(() => ck.remove(), 560);
+      tag('BANG!', C.x, C.y + 4, 'bang', key, 1100); sparks(C.x, C.y, 30, ['var(--gold-fill)', '#D63A31', '#2E7D4F', '#fff'], key, 85); sparks(C.x, C.y, 12, ['#fff'], key, 40);
+      [[L, -1], [R, 1]].forEach(([e, o]) => { if (!e.isConnected || !pets.has(e)) return; const b = e.firstElementChild; b.getAnimations().forEach(x => x.cancel());
+        b.animate([{ transform: 'translateX(-8px) rotate(-13deg)' }, { transform: 'translate(-22px,-12px) rotate(-55deg)', offset: .5 }, { transform: 'translate(-26px,0) rotate(-78deg)' }], { duration: 440, fill: 'forwards', easing: 'ease-out' });
+        setTimeout(() => { if (!e.isConnected || !pets.has(e)) return; const c = mid(e); stop(e);
+          route(e, [c, { x: c.x + o * 26, y: c.y - 26 }, { x: c.x + o * 90, y: c.y - 8 }, { x: o > 0 ? W + 90 : -90, y: c.y - 40 }], { ms: 1000, ease: easeIn, bob: 4, beat: 130, tilt: .3, face: o }).onfinish = () => e.remove(); }, 900); });
+      // the paper crown: up out of the cracker with a spin, and down onto Santa's hat
+      const here = sa && sa.isConnected && pets.has(sa), hb = here && sa.querySelector('.xbody').getBoundingClientRect(), T = here ? { x: hb.left + 31 * GK * S, y: hb.top + 6 * GK * S - 4 } : { x: C.x, y: C.y - 130 };
+      const cr = piece(Xmas.crown(30), 0, 0, key), top = Math.min(C.y, T.y) - 80, F = [];
+      for (let i = 0; i <= 24; i++) { const u = i / 24, x = (1 - u) * (1 - u) * C.x + 2 * u * (1 - u) * (C.x + T.x) / 2 + u * u * T.x, y = (1 - u) * (1 - u) * C.y + 2 * u * (1 - u) * top + u * u * T.y;
+        F.push({ transform: `translate(${(x - 15).toFixed(1)}px,${(y - 9).toFixed(1)}px) rotate(${(u * 712 - 8).toFixed(0)}deg) scale(${(.5 + .5 * Math.min(1, u * 3)).toFixed(2)})` }); }
+      cr.animate(F, { duration: 900, fill: 'forwards' }).onfinish = () => { if (!cr.isConnected) return; cr.remove();
+        if (sa && sa.isConnected && pets.has(sa)) { const b = sa.querySelector('.xbody'); b.insertAdjacentHTML('beforeend', Xmas.crown(26)); const c2 = b.lastElementChild;
+          c2.style.left = (31 * GK * S - 13).toFixed(1) + 'px'; c2.style.top = (6 * GK * S - 13).toFixed(1) + 'px'; c2.style.transform = 'rotate(-8deg)';
+          sparks(T.x, T.y, 14, ['#F7D660', '#fff'], key, 36); cheerSanta(sa, key, 2); }
+        else sparks(T.x, T.y, 16, ['#F7D660', '#fff'], key, 44); }; }, tb); }
+  // the round (or our card) finished on the Christmas round: the sleigh flies over with a banner. Tap it for presents
+  // It flies along the first band clear of the buttons (the sky of the header picture, unless a notch leaves too little of it); none: no banner
+  function xbanner() { if (reduced() || !xm() || $('#fx .xbanner')) return; const W = innerWidth, B = bands('#view button, #view input, #view select, #view a[href], #view .hstrip', safeTop() + 8).find(b => b.h >= 68);
+    if (!B) return; const y = B.t + B.h / 2,
+    el = pet(piece(`<div class="xbanner"><span>Merry Christmas!</span>${Xmas.team(true, 140)}</div>`, 0, 0, 'xbanner'), sl => presents(sl, 1)), w = el.offsetWidth; el._soft = 1;   // a control under it still takes the tap
+    route(el, [{ x: -w / 2 - 20, y: y + 10 }, { x: W * .4, y }, { x: W * .7, y: y + 6 }, { x: W + w / 2 + 20, y: y - 10 }], { ms: 5600, delay: 400, bob: 4, beat: 240, tilt: .12, face: 1 }).onfinish = () => el.remove(); }
+  // our card done: once the last score's green or stocking has gone (the page mustn't slide buttons under them), up comes the finished box,
+  // and the banner flies over the page as it then stands. If the scorer has touched the screen since (a fix, another hole), the page stays
+  // where they have it. While it waits, the round finishing leaves the banner to it (cardWait)
+  let cardWait = false;
+  function cardDone(my, t0 = Date.now()) { let n = 0; cardWait = true;   // t0: the finishing tap (a touch after it is the scorer moving on)
+    const go = () => { cardWait = false; const t = Store.team(my), f = $('.fin'); if (!t || !t.finished || !['score', 'board'].includes(App.cur.name)) return;
+      const up = f && App.cur.name === 'score' && !(App.touchAt > t0 + 150) && !(lastTap > t0);   // (the finishing tap's own touch may log just after it)
+      if (up) f.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }); setTimeout(xbanner, up ? 700 : 0); };
+    (function wait() { if ($('#fx .xgreen, #fx .xstk') && ++n < 40) return setTimeout(wait, 250); go(); })(); }
+  // Santa stands on the score; the sleigh swoops down, he hops in, and away they go (an albatross: a loop-the-loop, and presents).
+  // The albatross, and an eagle on the leaderboard
+  function sleighPick(a, key, loop) { if (reduced()) return tag(loop ? 'Albatross!' : 'Eagle!', a.x, a.y, loop ? 'blue' : 'gold', key);
+    const k = a.kind === 'row' ? .8 : 1, d = side(a.x), at = { x: a.x, y: a.y - 32 * k }, sa = pet(piece(Xmas.santa(44 * k), 0, 0, key), flip);
+    route(sa, [{ x: a.x, y: a.y + 6 }, { x: a.x, y: at.y - 40 }, at], { ms: 520, bob: 0, tilt: 0, land: true, ease: easeOut, s: q => Math.min(1, .3 + q * 2.2), op: q => Math.min(1, q * 5) }).onfinish = () => { if (sa.isConnected && pets.has(sa)) { hoho(sa, 1); note(at.x, at.y - 44 * k, key, '!'); } };
+    const W = Math.round(150 * k), sl = pet(piece(Xmas.team(false, W), 0, 0, key), presents), meet = { x: at.x + d * W * .3, y: at.y - 6 * k }; sl._s = sa;   // the sleigh is the back of the team: its seat comes down on Santa
+    route(sl, [{ x: d > 0 ? -W : innerWidth + W, y: at.y - 240 }, { x: meet.x - d * 150, y: meet.y - 70 }, meet], { ms: 1150, delay: 700, ease: easeIO, bob: 2, beat: 200, tilt: .5, land: true, face: d }).onfinish = () => {
+      if (!sl.isConnected || !pets.has(sl)) return;
+      if (sa.isConnected && pets.has(sa)) { pets.delete(sa); sa.remove(); sl.innerHTML = Xmas.team(true, W); }   // in he hops
+      tag(loop ? 'Albatross!' : 'Eagle!', a.x, a.y, loop ? 'blue' : 'gold', key, loop ? 2200 : 1600); sparks(at.x, at.y, loop ? 40 : 30, ['var(--gold-fill)', '#fff', '#D63A31', '#2E7D4F'], key); vib(loop ? [90, 50, 90, 50, 280] : [60, 40, 140]);
+      const c = meet, P = loop ? [c, { x: c.x + d * 70, y: c.y - 40 }, { x: c.x + d * 120, y: c.y - 140 }, { x: c.x + d * 40, y: c.y - 210 }, { x: c.x - d * 40, y: c.y - 140 }, { x: c.x + d * 10, y: c.y - 70 }, { x: c.x + d * 160, y: c.y - 160 }, { x: c.x + d * 520, y: c.y - 380 }]
+        : [c, { x: c.x + d * 50, y: c.y - 24 }, { x: c.x + d * 170, y: c.y - 150 }, { x: c.x + d * 520, y: c.y - 380 }];
+      route(sl, P, { ms: loop ? 2600 : 1700, ease: easeIn, bob: 3, beat: 200, free: !!loop, face: d }).onfinish = () => sl.remove();
+      if (loop) for (let i = 0; i < 4; i++) present(clamp(a.x + (i - 1.5) * 56, 30, innerWidth - 30), a.y + 40, key, { x: c.x, y: c.y - 60 }, 900 + i * 180); };
+    vib(20); }
+  const xacts = {
+    birdie(a, key, trio) { trio = trio && !a.pl;
+      if (reduced()) { if (trio) tag('3 in a row!', a.x, a.y, 'red', key); return; }
+      if (a.kind === 'row') { rowSanta(a, key, trio); if (trio) deerRow(a.y + 2, key, 500); return; }
+      // Santa putts on a snowy green: the ball takes a little borrow, goes round the lip and drops; up goes his putter and he jumps for joy.
+      // Three in a row: three reindeer gallop past in a row. Then off he hops.
+      const G = xgreen(a, key, 4200, 0, trio ? 40 : 0); if (!G) return acts.birdie(a, key, trio);
+      const S = G.S, B = { x: G.x + 54 * S, y: G.y + 73 * S }, sa = xgolfer(B, key, 240, S), hit = 1100, ball = piece('<i class="fxball xpb"></i>', 0, 0, key);
+      swing(sa, hit); const drop = xroll(ball, B, G.cup, 300, hit, false, S);
+      setTimeout(() => { if (!G.g.isConnected) return; holed(G, key); tag(trio ? '3 in a row!' : 'Birdie!', G.x + 90 * S, G.y + 30 * S, 'red', key); vib(trio ? [35, 40, 35] : 35);
+        if (pets.has(sa)) cheerSanta(sa, key, 2); if (trio) deerRow(G.below ? G.y + 96 * S + 6 : G.y + 40 * S, key, 150, S); }, drop);   // no room under the green: across it
+      setTimeout(() => { if (pets.has(sa)) hopOff(sa, -1); }, drop + 1500); },
+    // Santa chips in from the snow; then the reindeer pull a cracker and its paper crown lands on his head
+    eagle(a, key) { if (reduced()) return tag('Eagle!', a.x, a.y, 'gold', key);
+      if (a.kind !== 'score') return sleighPick(a, key);   // a team's row on the board, or the middle of another screen: the sleigh
+      const W = innerWidth, D = 6900, G = xgreen(a, key, D, 80, 64); if (!G) return acts.eagle(a, key);
+      const S = G.S, B = { x: G.x - 18 * S, y: G.y + 84 * S }, hit = 1100;   // the drift reaches 78 to the green's left
+      const dr = piece(Xmas.drift(Math.round(84 * S)), B.x - 60 * S, B.y - 14 * S, key); fly(dr, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none', offset: .05 }, { opacity: 1, transform: 'none', offset: .93 }, { opacity: 0, transform: 'none' }], { duration: D });
+      const sa = xgolfer(B, key, 240, S), ball = piece('<i class="fxball xpb"></i>', 0, 0, key); swing(sa, hit, true); const drop = xroll(ball, B, G.cup, 300, hit, true, S);
+      setTimeout(() => { if (!G.g.isConnected) return; holed(G, key); tag('Eagle!', G.x + 90 * S, G.y + 30 * S, 'gold', key, 1800); vib([60, 40, 140]); if (pets.has(sa)) cheerSanta(sa, key, 1);
+        crackerPull({ x: clamp(G.x + 90 * S, 101 * Math.min(S, 1.3) + 6, W - 101 * Math.min(S, 1.3) - 6), y: G.below ? G.y + 96 * S + 30 : G.y + 62 * S }, key, sa, 200, S); }, drop);
+      setTimeout(() => { if (pets.has(sa)) hopOff(sa, -1); }, drop + 4000);
+      vib(20); },
+    albatross(a, key) { sleighPick(a, key, true); },
+    // a bogey: a stocking comes down on its string, tips up, and coal tumbles out onto the score (one lump for a bogey, more for worse; worse
+    // than a double it shakes the lot out). A double or worse: snowballs hit the screen and a reindeer looks up and shakes its head
+    booger(a, key, over) { if (reduced()) return; const W = innerWidth, n = over === 1 ? 1 : over === 2 ? 2 : over === 3 ? 4 : 5, balls = over <= 1 ? 0 : over === 2 ? 1 : over === 3 ? 2 : 3, name = ['', 'Bogey', 'Double bogey', 'Triple bogey', 'Quadruple bogey'][over] || '+' + over;
+      vib(over === 1 ? 20 : over === 2 ? [20, 40, 20] : [30, 40, 30, 40, 90]);
+      // tipped up, the stocking stands its own height above its loop: the string is at least that long, so it never swings up over the
+      // buttons, and there's room under it for the coal. No room for even a small one, clear of the buttons: the plain bogey plays
+      const tall = s => Math.ceil(58 * s / 44 + 4), need = s => tall(s) + 80; let R = room(a), s, L, P, floor; if (R.h < need(40)) R = spare(a, need(40));
+      if (R) { s = R.h >= 240 ? 62 : R.h >= need(50) ? 50 : 40; L = clamp(Math.round(R.h - 170), tall(s), 90); P = { x: clamp(a.x - 40, 50, W - 50), y: R.t - 8 + 3 * s / 44 + L }; floor = P.y + clamp(R.h - L - 40, 70, 150); }   // hung from the card's bottom, like a mantelpiece
+      else { const Q = skyHang(40); if (!Q) return acts.booger(a, key, over); s = 40; P = Q; L = Q.y + 12; floor = Q.floor; }   // or from the top of the screen, in the sky
+      const k = s / 44, lx = 15 * k, shake = over >= 3, tip = 900, pour = tip + 300, up = pour + n * 150 + (shake ? 1000 : 560), T = up + 640;
+      const st = piece(`<div class="xstk"><i class="xstr" style="height:${L.toFixed(0)}px;left:${(lx - .8).toFixed(1)}px"></i>${Xmas.stocking(s)}</div>`, P.x - lx, P.y - 3 * k, key), sv = st.querySelector('.xstock'), o = t => t / T;
+      st.style.transformOrigin = `${lx.toFixed(1)}px ${-L.toFixed(0)}px`;   // it swings from the top of its string
+      st.firstElementChild._box = { top: P.y - L, bottom: floor + 20, height: floor + 20 - P.y + L };   // the room it takes, string to coal
+      const gone = 'translateY(-24px) rotate(-50deg)', ow = 0;
+      fly(st, [{ transform: gone, opacity: ow, easing: 'cubic-bezier(.3,.7,.4,1)' }, { transform: 'translateY(0) rotate(7deg)', opacity: 1, offset: o(560), easing: 'ease-in-out' }, { transform: 'translateY(0) rotate(-4deg)', opacity: 1, offset: o(820), easing: 'ease-in-out' }, { transform: 'translateY(0) rotate(0deg)', opacity: 1, offset: o(tip) },
+        { transform: 'translateY(0) rotate(0deg)', opacity: 1, offset: o(up), easing: 'cubic-bezier(.5,0,.8,.4)' }, { transform: gone, opacity: ow }], { duration: T, easing: 'linear' });
+      if (sv) { sv.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(176deg)' }], { duration: 300, delay: tip, fill: 'forwards', easing: 'cubic-bezier(.5,0,.5,1)' });
+        if (shake) sv.animate([{ transform: 'rotate(176deg)' }, { transform: 'rotate(158deg)' }, { transform: 'rotate(194deg)' }, { transform: 'rotate(164deg)' }, { transform: 'rotate(188deg)' }, { transform: 'rotate(176deg)' }], { duration: 760, delay: pour + 60, fill: 'forwards' });
+        sv.animate([{ transform: 'rotate(176deg)' }, { transform: 'rotate(0)' }], { duration: 300, delay: up - 320, fill: 'forwards', easing: 'ease-in-out' }); }
+      const mouth = { x: P.x - 5, y: P.y + 6 }; let first = null;
+      for (let i = 0; i < n; i++) { const cs = i ? 22 + Math.random() * 10 : 32, ch = cs * .8, x = clamp(P.x - 6 + (i ? (Math.random() - .5) * 130 : 0), 24, W - 24), y = floor + (i ? Math.random() * 14 : 0), r = (Math.random() < .5 ? -1 : 1) * (150 + i * 50), at = pour + i * (shake ? 170 : 150);
+        const Lf = (dx, dy, rr) => `translate(${(x - cs / 2 + dx).toFixed(1)}px,${(y - ch + dy).toFixed(1)}px) rotate(${rr.toFixed(0)}deg) scale(1)`, m = `translate(${(mouth.x - cs / 2).toFixed(1)}px,${(mouth.y - ch / 2).toFixed(1)}px) rotate(0deg)`;
+        const el = piece(Xmas.coal(cs), 0, 0, key); if (!i) first = el;
+        fly(el, [{ transform: m + ' scale(.5)', opacity: 0 }, { transform: m + ' scale(.75)', opacity: 1, offset: .02, easing: 'cubic-bezier(.5,0,1,.6)' }, { transform: Lf(0, 0, r), offset: .2, easing: 'cubic-bezier(0,.5,.5,1)' }, { transform: Lf(6, -16, r * 1.15), offset: .27, easing: 'cubic-bezier(.5,0,1,.5)' }, { transform: Lf(10, 0, r * 1.25), offset: .34 }, { transform: Lf(10, 0, r * 1.25), opacity: 1, offset: .88 }, { transform: Lf(10, 6, r * 1.25), opacity: 0 }], { duration: 2400, delay: at, easing: 'linear', fill: 'both' });
+        setTimeout(() => { if (el.isConnected) sparks(x, y - 2, 10, ['#2A2522', '#57504B', '#9A918A'], key, 38); }, at + 480); }
+      setTimeout(() => { if (first && first.isConnected) tag(name, P.x - 120, floor - 10, 'coal', key, 2400); }, pour + 520);
+      const wx = clamp(P.x - 120, 96, W - 96), wy = Math.max(floor - 10, 150), onWords = (x, y, sz) => x < wx + 90 && x + sz > wx - 90 && y < wy + 8 && y + sz + 40 > wy - 80;   // a snowball keeps off the words
+      for (let j = 0; j < balls; j++) setTimeout(() => { if (!st.isConnected) return; const sz = j === 2 ? 92 : 60 + Math.random() * 16, lft = P.x > W / 2 ? j % 2 === 0 : j % 2 === 1; let x, y, tries = 0;
+        do { x = lft ? 10 + Math.random() * Math.max(4, W / 2 - sz - 20) : W / 2 + Math.random() * Math.max(4, W / 2 - sz - 10); y = clamp(safeTop() + 70 + Math.random() * 150, 60, Math.max(60, innerHeight - sz * 1.5 - 120)); } while (onWords(x, y, sz) && ++tries < 12);
+        const sp = piece(Xmas.splat(sz), x, y, key, 'xsnowb'); vib(25);
+        fly(sp, [{ transform: 'translateY(160px) scale(.1)', opacity: 1, easing: 'cubic-bezier(.4,0,1,1)' }, { transform: 'translateY(0) scale(1.15)', offset: .05 }, { transform: 'translateY(0) scale(.97)', offset: .08 }, { transform: 'translateY(0) scale(1)', offset: .1 }, { transform: 'translateY(30px) scale(1)', opacity: 1, offset: .85 }, { transform: 'translateY(40px) scale(1)', opacity: 0 }], { duration: 3800 });
+        setTimeout(() => { if (sp.isConnected) sparks(x + sz / 2, y + sz * .45, 12, ['#fff', '#DCEAF4'], key, 64); }, 190); }, pour + 380 + j * 420);
+      if (over >= 2) setTimeout(() => { if (!st.isConnected) return; const hd = piece(`<div class="xpeek">${Xmas.deerHead()}</div>`, P.x > W / 2 ? 16 : W - 80, innerHeight, key);
+        fly(hd, [{ transform: 'translateY(0)' }, { transform: 'translateY(-54px)', offset: .16 }, { transform: 'translateY(-54px)', offset: .84 }, { transform: 'translateY(0)' }], { duration: 2300, easing: 'ease-in-out' });
+        hd.firstElementChild.animate([{ transform: 'none' }, { transform: 'rotate(-14deg)', offset: .3 }, { transform: 'rotate(12deg)', offset: .48 }, { transform: 'rotate(-12deg)', offset: .66 }, { transform: 'rotate(9deg)', offset: .82 }, { transform: 'none' }], { duration: 1150, delay: 480 }); }, pour + 640); },
+  };
+  function run(kind, teamId, key, extra, mine) { const a = anchor(teamId, key); if (kind === 'birdie' && a.kind === 'mid' && !(mine && App.cur.name === 'score')) return; pick(kind)(a, teamId + key, extra); }
 
   // what to play for a score, once the tapping has stopped
   function play(teamId, key, mine) {
@@ -5948,25 +6412,25 @@ const Celebrate = (() => {
     else if (lv === 4) run('albatross', teamId, key);
     else if (lv === 2) run('eagle', teamId, key);
     else if (lv === 1) { const st = Board.streak(t), had = runs.get(teamId) || 0, trio = st >= 3 && st > had; if (st >= 3) runs.set(teamId, Math.max(had, st)); run('birdie', teamId, key, trio, mine); if (!mine && App.cur.name !== 'board') toast(`<b>${esc(t.name)}</b> · birdie on ${hole}`, { icon: 'star' }); }
-    else if (mine && over > 0 && e.gross > 0 && App.cur.name === 'score' && !$('.fxsplat')) run('booger', teamId, key, over);
+    else if (mine && over > 0 && e.gross > 0 && App.cur.name === 'score' && !$('.fxsplat, .xsnowb, .xstk')) run('booger', teamId, key, over);
     if (lv >= 2) { const st = Board.streak(t), had = runs.get(teamId) || 0; if (st >= 3 && st > had) { runs.set(teamId, st); const scr = App.cur.name, was = e.gross; setTimeout(() => { const t2 = Store.team(teamId), e2 = t2 && t2.holes[hole - 1].entries.find(x => x.key === key); if (document.hidden || App.cur.name !== scr || !e2 || e2.gross !== was || Board.streak(t2) < 3) return; const a = anchor(teamId, key); if (!a.pl) tag(st + ' in a row!', a.x, a.y, 'red', teamId + key); }, lv === 2 ? 2700 : 6700); }
       if (!mine && App.cur.name !== 'board') toast(`<b>${esc(t.name)}</b> · ${['', '', 'eagle', 'HOLE IN ONE', 'albatross'][lv]} on ${hole}`, { icon: 'star' }); }
   }
   // before: the result just before the change. Only a change that finishes the round or our card celebrates: on the live records the
   // app starts before the round has arrived, so what was already finished when it opened is not known from reset() alone
-  function finishChecks(mine, before) {
+  function finishChecks(mine, before, tb) {
     const r = Store.result(), my = Store.myTeam(), mt = my && Store.team(my);
     if (before && before.complete) roundDone = true;
     if (before && mt && mt.finished && (before.teams.find(t => t.id === my) || {}).finished) doneCards.add(my);
-    if (r.complete && !roundDone && (App.cur.name === 'board' || App.cur.name === 'score')) { roundDone = true; confetti(); vib([40, 60, 40]); if (r.winner) toast(`Round complete! ${esc(r.winner.text)}${r.second ? ' · ' + esc(r.second.label) + ': ' + esc(r.second.names.join(', ')) : ''}`, { icon: 'crown', ms: 5200 }); if (App.cur.name === 'board') App.refresh(); return; }
+    if (r.complete && !roundDone && (App.cur.name === 'board' || App.cur.name === 'score')) { roundDone = true; confetti(); if (!cardWait) xbanner(); vib([40, 60, 40]); if (r.winner) toast(`Round complete! ${esc(r.winner.text)}${r.second ? ' · ' + esc(r.second.label) + ': ' + esc(r.second.names.join(', ')) : ''}`, { icon: 'crown', ms: 5200 }); if (App.cur.name === 'board') App.refresh(); return; }
     if (!r.complete) roundDone = false;
     // our card done: on our own tap, or on another phone's (match play, Wolf, Bingo Bango Bongo) while we are on the scoring screen
-    if ((mine || App.cur.name === 'score') && mt && mt.finished && !doneCards.has(my)) { doneCards.add(my); confetti(); vib([40, 60, 40]); const f = $('.fin'); f && f.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }); }
+    if ((mine || App.cur.name === 'score') && mt && mt.finished && !doneCards.has(my)) { doneCards.add(my); confetti(); vib([40, 60, 40]); cardDone(my, tb); }
   }
   Store.onScore(ch => {
     $$(`#fx [data-for="${CSS.escape(String(ch.teamId) + ch.key)}"]`).forEach(el => el.remove());   // a change takes back whatever was flying for that score
     if (ch.by === 'me') { lastTap = Date.now(); if (!pend.size) batchBefore = ch.before; pend.set(ch.teamId + '|' + ch.key, 1); clearTimeout(timer);
-      timer = setTimeout(() => { const keys = [...pend.keys()], b = batchBefore; pend.clear(); batchBefore = null; keys.forEach(k => { const [t, key] = k.split('|'); play(t, key, true); }); setTimeout(() => finishChecks(true, b), 800); Crown.poke(); }, 1100); }
+      timer = setTimeout(() => { const keys = [...pend.keys()], b = batchBefore, tb = lastTap; pend.clear(); batchBefore = null; keys.forEach(k => { const [t, key] = k.split('|'); play(t, key, true); }); setTimeout(() => finishChecks(true, b, tb), 800); Crown.poke(); }, 1100); }
     else setTimeout(() => { play(ch.teamId, ch.key, false); finishChecks(false, ch.before); }, Math.max(2500, 1100 - (Date.now() - lastTap)));
     Crown.poke();
   });
@@ -5975,8 +6439,9 @@ const Celebrate = (() => {
     if (level === 1) acts.birdie(a, 'b30'); else if (level === 2) acts.eagle(a, 'b30'); else if (level === 3) acts.ace(a, 'b30', info || { hole: '' }); else if (level >= 4) acts.albatross(a, 'b30'); else if (over > 0) acts.booger(a, 'b30', over); }
   // the demo sheet's "show a celebration"
   function demo(kind) { const row = $('.lbx .lbr') || $('.ent-pts'), b = row ? row.getBoundingClientRect() : null, a = b ? { x: b.left + b.width / 2, y: clamp(b.top + b.height / 2, 140, innerHeight - 160), kind: $('.ent-pts') ? 'score' : 'row', l: b.left, r: b.right } : { x: innerWidth / 2, y: innerHeight * .45, kind: 'score' };
-    if (kind === 'confetti') return confetti(); if (kind === 'trio') return acts.birdie(a, 'demo', true); if (kind === 'booger') return acts.booger({ ...a, kind: 'score' }, 'demo', 2);
-    if (kind === 'ace') return acts.ace(a, 'demo', { team: 'Dana & Marco', who: 'Marco', hole: 6, par: 3 }); acts[kind](a, 'demo'); }
+    if (kind === 'confetti') return confetti(); if (kind === 'trio') return pick('birdie')(a, 'demo', true); if (kind === 'booger') return pick('booger')({ ...a, kind: 'score' }, 'demo', 2);
+    if (kind === 'bogey' || kind === 'triple') return pick('booger')({ ...a, kind: 'score' }, 'demo', kind === 'bogey' ? 1 : 3); if (kind === 'banner') return xbanner();
+    if (kind === 'ace') return acts.ace(a, 'demo', { team: 'Dana & Marco', who: 'Marco', hole: 6, par: 3 }); pick(kind)(a, 'demo'); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) sweep(); });
   function sweep() { const f = fx(); if (f) f.innerHTML = ''; pets.clear(); }
   const drop = key => $$(`#fx [data-for="${CSS.escape(String(key))}"]`).forEach(el => el.remove());
@@ -6005,7 +6470,7 @@ const Crown = (() => {
     const land = () => { s.id = to; flying = false; App.refresh().then(() => { const d = $(sel); if (!d) return; const b = d.getBoundingClientRect(); Celebrate.tag('New leader!', b.left + 90, b.top + 16, 'gold'); Celebrate.sparks(b.left + 10, b.top + 4, 14, ['var(--gold-fill)', '#fff'], null, 40); try { navigator.vibrate && navigator.vibrate([30, 40, 60]); } catch { } }); };
     if (!from || !dest || reduced()) return land();
     const a = from.getBoundingClientRect(), b = dest.getBoundingClientRect(); flying = true; from.style.visibility = 'hidden';
-    const el = document.createElement('div'); el.className = 'fxp'; el.innerHTML = Cast.crown(24); $('#fx').append(el);
+    const el = document.createElement('div'); el.className = 'fxp'; el.innerHTML = typeof Xmas !== 'undefined' && Xmas.on() ? Xmas.hat('fly') : Cast.crown(24); $('#fx').append(el);
     const an = el.animate([{ transform: `translate(${a.left}px,${a.top}px) rotate(0)` }, { transform: `translate(${(a.left + b.left) / 2 + 60}px,${Math.min(a.top, b.top) - 70}px) rotate(180deg)`, offset: .5 }, { transform: `translate(${b.left - 6}px,${b.top - 10}px) rotate(360deg)` }], { duration: 700, easing: 'cubic-bezier(.4,0,.4,1)' });
     an.onfinish = () => { el.remove(); land(); }; }
   function settle() { const r = Store.result(), view = Board.view(r), s = st[view === 'players' ? 'players' : 'teams'];
@@ -6013,6 +6478,150 @@ const Crown = (() => {
     if (leftAt && Date.now() - leftAt > 35000) { const L = leaders(r, view); if (L.ok && L.ids.length === 1 && s.id !== L.ids[0]) { s.id = L.ids[0]; leftAt = 0; return App.refresh(); } } leftAt = 0; poke(); }
   return { holder, poke, settle, quiet() { clearTimeout(timer); }, left() { leftAt = Date.now(); }, reset() { st.teams = { id: null, had: false }; st.players = { id: null, had: false }; } };
 })();
+
+// ---- 72-festive.js ----
+// ---------- Christmas (9 Dec 2026, the creator: "make it as festive as you can … Christmas hats on the lettering on the events card …
+// tinsel, reindeers, maybe Santa jumping around when it comes to scoring birdies, or Santa hitting it") ----------
+// Two places dress up:
+//   - the Christmas Scramble's own card and screen, always (Events.GDAYS, theme 'xmas');
+//   - the whole app while the round is the Christmas Scramble's (Xmas.on()): snow and a sleigh over the header picture, snowy peaks, a hat
+//     on the flag and the Live pill, tinsel on the menu's round card, Santa's hat for the leader, and Santa's own celebrations (70-celebrate.js).
+// Everything here is drawn as SVG; nothing takes a tap except the celebrations' own pieces and the little tee on the event's screen.
+const Xmas = (() => {
+  const RED = '#D63A31', RED2 = '#B8281F', FUR = '#F8F5EE', GOLD = '#E9C465', GREEN = '#2E7D4F', SKIN = '#F2C7A5', BOOT = '#221C1A', DEER = '#8A5A36';
+  const isX = g => !!(g && g.theme === 'xmas');
+  const on = () => isX(Events.gdayOf(Store.s.round, Store.s.round.date));
+  const dayHere = () => App.cur && App.cur.name === 'day' && isX(Events.gday((App.cur.params || {}).id) || Events.GDAYS[0]);
+
+  // ---- the cast ----
+  // Santa's hat: on letters, on the leader, on the Live pill and the flag
+  const hat = (cls = '') => `<svg class="xhat ${cls}" viewBox="0 0 48 40" aria-hidden="true"><path d="M6 30C8 16 18 5 31 5c8 0 13 6 12.5 15-.3 4-2 7-4.5 8.5.6-5.5-1.5-10.5-7-12.5 1.6 4 2.5 9 2.5 14z" fill="${RED}"/><path d="M12 29c1.5-9 6-17 13-21-4.5 5-7 12-7.5 21z" fill="#fff" opacity=".16"/><rect x="2.5" y="26.5" width="35" height="10" rx="5" fill="${FUR}"/><path d="M4.5 33.5h31" stroke="#DCD6C8" stroke-width="2" stroke-linecap="round"/><circle cx="40" cy="29.5" r="5.4" fill="${FUR}"/></svg>`;
+  // Santa, standing, arms out (the arms and legs move on their own: .xs-al, .xs-ar)
+  const santa = (s = 54) => `<svg class="xsanta" width="${s}" height="${Math.round(s * 74 / 60)}" viewBox="0 0 60 74"><path d="M21 52h8v12h-8zM31 52h8v12h-8z" fill="${RED2}"/><path d="M15 70c0-4 2-6 6-6h8v6.5c0 1-.8 1.5-1.6 1.5H17c-1.2 0-2-.8-2-2zM31 64h8c4 0 6 2 6 6 0 1.2-.8 2-2 2H32.6c-.8 0-1.6-.5-1.6-1.5z" fill="${BOOT}"/>
+<g class="xs-al"><path d="M18 36c-6 2-9 7-10 13" stroke="${RED}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M4.6 47.8h7" stroke="${FUR}" stroke-width="2.8" stroke-linecap="round"/><circle cx="8" cy="51.4" r="4.2" fill="${GREEN}"/></g>
+<g class="xs-ar"><path d="M42 36c6 2 9 7 10 13" stroke="${RED}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M48.4 47.8h7" stroke="${FUR}" stroke-width="2.8" stroke-linecap="round"/><circle cx="52" cy="51.4" r="4.2" fill="${GREEN}"/></g>
+<ellipse cx="30" cy="44" rx="15.5" ry="13.5" fill="${RED}"/><rect x="27.5" y="31" width="5" height="25" fill="${FUR}"/><rect x="14.6" y="44" width="30.8" height="5" fill="${BOOT}"/><rect x="26.3" y="42.8" width="7.4" height="7.4" rx="1.2" fill="none" stroke="${GOLD}" stroke-width="2"/><path d="M15.4 51.5c8 6 21.2 6 29.2 0l.6 3.6c-9 6.4-21.4 6.4-30.4 0z" fill="${FUR}"/>
+<circle cx="30" cy="22" r="9.5" fill="${SKIN}"/><circle cx="23.6" cy="24" r="2.2" fill="#F09A8A" opacity=".55"/><circle cx="36.4" cy="24" r="2.2" fill="#F09A8A" opacity=".55"/><path d="M19.5 21c0 12 5.5 17.5 10.5 17.5S40.5 33 40.5 21c-2.8 4.5-6.4 6-10.5 6s-7.7-1.5-10.5-6z" fill="${FUR}"/><path d="M23.5 26.2c2.8-2.4 5.2-2 6.5-.6 1.3-1.4 3.7-1.8 6.5.6-2.6 2-5 1.8-6.5.6-1.5 1.2-3.9 1.4-6.5-.6z" fill="#fff"/><circle cx="30" cy="24.2" r="2.1" fill="#E58E78"/><circle class="eye" cx="26.4" cy="20.4" r="1.35" fill="#2A1A14"/><circle class="eye" cx="33.6" cy="20.4" r="1.35" fill="#2A1A14"/>
+<path d="M19.6 16.5c1.5-8.5 8-13 15-12.5 6 .5 10.5 5 10.5 11.5-1.5-3.2-4-5-7-5 1.6 2 2.4 4 2.4 6z" fill="${RED}"/><rect x="18" y="13.6" width="24" height="6" rx="3" fill="${FUR}"/><circle cx="45.2" cy="16.4" r="3.6" fill="${FUR}"/></svg>`;
+  // Santa the golfer, side on and facing right, the club at the ball; .xg-sw (arms and club) swings about his shoulders
+  const golfer = (s = 80) => `<svg class="xgolf" width="${s}" height="${Math.round(s * 84 / 72)}" viewBox="0 0 72 84"><path d="M24 62l-3 13M38 62l4 13" stroke="${RED2}" stroke-width="8" stroke-linecap="round"/><path d="M14 79c0-3 2-5 6-5h5v6H16c-1 0-2-.4-2-1zM39 74h5c4 0 6 2 6 5 0 .6-1 1-2 1h-9z" fill="${BOOT}"/>
+<ellipse cx="31" cy="50" rx="15" ry="15" fill="${RED}"/><rect x="16" y="50" width="30" height="5" fill="${BOOT}"/><rect x="34" y="49" width="7" height="7" rx="1.2" fill="none" stroke="${GOLD}" stroke-width="2"/><path d="M16.5 58c8 5 21 5 29 0l.4 3.4c-9 5.6-21 5.6-30 0z" fill="${FUR}"/>
+<circle cx="35" cy="27" r="9.5" fill="${SKIN}"/><path d="M27 28c-1 11 5 17 11 17 5 0 8-5 7-14-3 3-6 4-9 3.5-3-.5-6-3-9-6.5z" fill="${FUR}"/><circle cx="43.5" cy="28.5" r="2" fill="#E58E78"/><circle class="eye" cx="39.5" cy="24.6" r="1.35" fill="#2A1A14"/>
+<path d="M44 21c-1-8-7-13-15-12-6 1-11 6-12 13-1 4 0 7 2 9 1-4 2-7 5-9 0 2 0 4 1 5z" fill="${RED}"/><rect x="25" y="17.6" width="22" height="6" rx="3" fill="${FUR}" transform="rotate(-8 36 20.6)"/><circle cx="18.6" cy="31.4" r="3.6" fill="${FUR}"/>
+<g class="xg-sw"><path d="M33 40c3 8 6 13 9 18" stroke="${RED}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M42 58l13 20" stroke="#9AA4A8" stroke-width="2.2" stroke-linecap="round"/><path d="M52.5 77.5c2 1.6 5 1.6 7 .4" stroke="#3B4246" stroke-width="3.4" stroke-linecap="round"/><circle cx="42" cy="58.5" r="4.4" fill="${GREEN}"/></g>
+<circle cx="61" cy="80.4" r="2.6" fill="#fff" stroke="#C9CED0" stroke-width=".8"/></svg>`;
+  // a reindeer side on, galloping to the right (.xd-lb, .xd-lf: the legs)
+  const deerG = (x = 0, y = 0, lag = 0) => `<g transform="translate(${x} ${y})"><g class="xd-lb" style="animation-delay:${lag}s"><path d="M19 30l-6 14M24 31l-2 14" stroke="#6E4528" stroke-width="3.2" stroke-linecap="round"/></g><g class="xd-lf" style="animation-delay:${lag}s"><path d="M45 31l6 13M49 30l8 11" stroke="#6E4528" stroke-width="3.2" stroke-linecap="round"/></g>
+<path d="M16 22c-4-3-6 1-3 4z" fill="#F2E6D6"/><ellipse cx="33" cy="26" rx="18" ry="9" fill="${DEER}"/><ellipse cx="34" cy="30.5" rx="12" ry="3.6" fill="#C79A6E"/><path d="M46 23c3-6 6-10 10-12l4 4c-3 2-6 6-9 11z" fill="${DEER}"/><ellipse cx="59" cy="11" rx="6.6" ry="4.6" fill="${DEER}" transform="rotate(15 59 11)"/><ellipse cx="64" cy="13.4" rx="3.2" ry="2.6" fill="#A06E46"/><circle cx="66.6" cy="13" r="1.8" fill="#2A1A14"/><circle cx="59.4" cy="9.6" r="1.05" fill="#1A120D"/><path d="M55 7l-5-3 3 5z" fill="${DEER}"/>
+<path d="M57 6c-2-5-5-7-8-8M53.6 2.2l-3.4-.4M57.4 6c2-5 5-7 7-9M61.2 1.4l2.4-3" stroke="#D4B486" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M48.5 18l4 6.5" stroke="${RED}" stroke-width="2.8"/><circle cx="52.4" cy="25.4" r="1.8" fill="${GOLD}"/></g>`;
+  // the sleigh, Santa in it or not, with a sack of presents
+  const sleighG = (who) => `<g><path d="M4 44h56c8 0 12-6 10-12" stroke="${GOLD}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M16 40v4M46 40v4" stroke="${GOLD}" stroke-width="2.4"/>
+${who ? `<ellipse cx="34" cy="24" rx="10" ry="7.5" fill="${RED}"/><circle cx="34" cy="13" r="6.6" fill="${SKIN}"/><path d="M27 13c0 8 3.5 12 7 12s7-4 7-12c-2 2.6-4.4 3.6-7 3.6S29 15.6 27 13z" fill="${FUR}"/><circle class="eye" cx="36.6" cy="11.4" r="1" fill="#2A1A14"/><path d="M27.6 9c1-5 5-8 9.4-7.6 4 .4 6.6 3.4 6.6 7.4-1-2-2.8-3.2-5-3.2 1 1.4 1.6 2.6 1.6 3.4z" fill="${RED}"/><rect x="26.4" y="7.6" width="16" height="4.2" rx="2.1" fill="${FUR}"/><circle cx="43.8" cy="9.4" r="2.6" fill="${FUR}"/><path d="M42 22c6 0 12 1 18 3" stroke="#6E4528" stroke-width="1.4" fill="none"/><circle cx="42" cy="22.4" r="2.6" fill="${GREEN}"/>` : ''}
+<path d="M8 20c-2-9 3-14 8-14s9 5 7 14z" fill="#7A5230"/><rect x="10" y="3" width="8" height="7" rx="1" fill="${GREEN}" transform="rotate(-12 14 6.5)"/><path d="M14 3v7" stroke="${GOLD}" stroke-width="1.6" transform="rotate(-12 14 6.5)"/>
+<path d="M6 22h48c6 0 8 6 6 12l-4 6H14c-6 0-10-6-8-18z" fill="${RED}"/><path d="M7 30h52" stroke="${GOLD}" stroke-width="2.2"/><path d="M6 22c-4-8 0-14 6-12" stroke="${RED}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="12" cy="10" r="2.4" fill="${GOLD}"/></g>`;
+  // the team: two reindeer pulling the sleigh, to the right
+  const team = (who = true, s = 150) => `<svg class="xteam" width="${s}" height="${Math.round(s * 56 / 214)}" viewBox="0 -8 214 56">${sleighG(who)}<path d="M60 26C90 30 110 24 136 25M60 26c40 6 70 2 98-1" stroke="#6E4528" stroke-width="1.2" fill="none"/>${deerG(78, 2, 0)}${deerG(140, -2, -.14)}</svg>`;
+  // a present (.xg-lid pops off)
+  const gift = (s = 30, c = GREEN, r = GOLD) => `<svg class="xgift" width="${s}" height="${s}" viewBox="0 0 40 40"><rect x="5" y="17" width="30" height="21" rx="2" fill="${c}"/><rect x="18" y="17" width="4" height="21" fill="${r}"/><g class="xg-lid"><rect x="3" y="11" width="34" height="8" rx="2" fill="${c}"/><rect x="3" y="11" width="34" height="8" rx="2" fill="#fff" opacity=".14"/><rect x="18" y="11" width="4" height="8" fill="${r}"/><path d="M20 11c-6-9-12-5-8-1 2 2 6 1 8 1 2 0 6 1 8-1 4-4-2-8-8 1z" fill="${r}"/></g></svg>`;
+  // ---- the celebrations' props (9 Dec 2026, the creator: "Santa … do a putt on a green … falls in the hole if you get a birdie", "work on the
+  // coal side", "reindeer are cool, play around with them") ----
+  const uid = () => 'x' + Math.random().toString(36).slice(2, 8);
+  // a snowy green with a candy-cane flagstick, 180 x 96; the cup at (128, 70). .xpg-pin wiggles, .xpg-flag waves
+  const green = (k = 1) => { const id = uid(), rim = [[8, 70], [24, 81], [52, 88], [90, 91], [128, 88], [156, 81], [172, 70], [40, 56], [140, 56]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7.5" fill="#F4F7FA"/>`).join('');
+    return `<svg class="xpg" width="${Math.round(180 * k)}" height="${Math.round(96 * k)}" viewBox="0 0 180 96" aria-hidden="true"><defs><clipPath id="${esc(id)}"><ellipse cx="90" cy="69" rx="72" ry="14"/></clipPath></defs><ellipse cx="92" cy="84" rx="84" ry="10" fill="rgba(0,30,10,.18)"/>
+<ellipse cx="90" cy="72" rx="86" ry="21" fill="#F4F7FA"/>${rim}<ellipse cx="90" cy="72" rx="84" ry="19.5" fill="none" stroke="#D5E3EE" stroke-width="1.4"/>
+<ellipse cx="90" cy="70" rx="76" ry="16" fill="#3F9A60"/><ellipse cx="90" cy="69" rx="72" ry="14" fill="#56B276"/><path clip-path="url(#${esc(id)})" d="M32 50h13l-9 40H23zM70 50h13l-9 40H61zM108 50h13l-9 40H99zM146 50h13l-9 40h-13z" fill="#64BE84"/>
+<ellipse class="xpg-cup" cx="128" cy="70" rx="6.4" ry="2.6" fill="#0B2A1E"/><path d="M121.6 70a6.4 2.6 0 0 0 12.8 0" stroke="#fff" stroke-opacity=".7" stroke-width="1" fill="none"/>
+<g class="xpg-pin"><path d="M128 70V13c0-7.5 9-7.5 9 0" stroke="#F8F5EE" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M128 70V13c0-7.5 9-7.5 9 0" stroke="${RED}" stroke-width="2.8" fill="none" stroke-dasharray="3.2 3.2"/>
+<g class="xpg-flag"><path d="M128.6 16l23 7.5-23 7.5z" fill="${RED}"/><path d="M128.6 16l23 7.5-23 7.5z" fill="#fff" opacity=".12"/><circle cx="151.6" cy="23.5" r="2.6" fill="${FUR}"/></g></g></svg>`; };
+  // a little snowdrift for Santa to stand in
+  const drift = (w = 84) => `<svg class="xdrift" width="${w}" height="${Math.round(w * 24 / 84)}" viewBox="0 0 84 24" aria-hidden="true"><path d="M2 22c2-9 10-12 17-9 3-8 15-10 21-3 6-6 17-5 21 3 8-3 18 1 21 9z" fill="#F4F7FA"/><path d="M2 22c2-9 10-12 17-9 3-8 15-10 21-3 6-6 17-5 21 3 8-3 18 1 21 9" stroke="#D5E3EE" stroke-width="1.4" fill="none"/><path d="M14 22h58" stroke="#D5E3EE" stroke-width="2" stroke-linecap="round"/></svg>`;
+  // a reindeer side on, facing right, galloping on the spot (its legs: .xd-lb, .xd-lf); its mouth is at (65, 16) of 72 x 52
+  const deer = (s = 60) => `<svg class="xrd" width="${s}" height="${Math.round(s * 52 / 72)}" viewBox="0 -6 72 52" aria-hidden="true">${deerG(0, 0, -Math.random() * .3)}</svg>`;
+  // a Christmas cracker, 120 x 40: .xk-l and .xk-r pull apart with a bang
+  const cracker = (s = 110) => { const half = `<path d="M30 11h30v18H30z" fill="${RED}"/><path d="M30 11L22 15.5v9L30 29z" fill="${RED2}"/><path d="M22 15.5L8 9l-4 3.4 3.4 2.6-4 2.6 4 2.4-4 2.6 4 2.4-3.4 2.6L8 31l14-6.5z" fill="${RED}"/><path d="M8 9v22" stroke="${GOLD}" stroke-width="1.6"/>
+<path d="M34 11h3.4v18H34zM52 11h8v18h-8z" fill="${GOLD}"/><path d="M30 12.6h30v3H30z" fill="#fff" opacity=".22"/><circle cx="44" cy="20" r="2.4" fill="#fff" opacity=".9"/>`;
+    return `<svg class="xcrk" width="${s}" height="${Math.round(s / 3)}" viewBox="0 0 120 40" aria-hidden="true"><g class="xk-l">${half}</g><g class="xk-r"><g transform="translate(120 0) scale(-1 1)">${half}</g></g><path d="M60 11v18" stroke="${RED2}" stroke-width="1" opacity=".6"/></svg>`; };
+  // the cracker's paper crown
+  const crown = (s = 30, c = '#F7D660') => `<svg class="xcrown" width="${s}" height="${Math.round(s * .6)}" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 22V7l6.4 6.6L14.6 3 20 12.6 25.4 3l5.2 10.6L37 7v15z" fill="${c}" stroke="rgba(90,60,0,.35)" stroke-width="1" stroke-linejoin="round"/><path d="M3 18.4h34" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></svg>`;
+  // a Christmas stocking hung by its loop (at 15, 2 of 44 x 60): the coal comes out of it
+  const stocking = (s = 44) => `<svg class="xstock" width="${s}" height="${Math.round(s * 60 / 44)}" viewBox="0 0 44 60" aria-hidden="true"><path d="M11 13h21v21c0 3 2 4.6 5 5.6 6 2 7 10.4 2.4 14.4-3 2.6-8 3-13 2L15 54C8 52.6 5.6 46 8 40.6c1.6-3.4 3-5.6 3-9.6z" fill="${RED}"/><path d="M11 22h21v5H11z" fill="${FUR}" opacity=".9"/>
+<path d="M33.6 40.6c5.6 1.4 7.4 9 3.6 13l-5-1.2c2.6-3.4 2.4-8-1.4-11z" fill="${GREEN}"/><path d="M8.4 41c-2.4 5 .4 11 6.6 12.6l1.4-5.4c-3-1-4.4-3.4-3.8-6.4z" fill="${GREEN}"/><rect x="8" y="4" width="27" height="11" rx="4" fill="${FUR}"/><path d="M10 10h23" stroke="#DCD6C8" stroke-width="1.6" stroke-linecap="round"/><path d="M12.6 5c-1.4-5.6 6.2-6 4.8 0" stroke="${GOLD}" stroke-width="1.6" fill="none"/></svg>`;
+  // a snowball splatted on the screen, sliding down (.drip: as the usual splat's)
+  const splat = (s = 70) => `<svg width="${s}" height="${Math.round(s * 1.5)}" viewBox="0 0 70 105" aria-hidden="true"><path d="M35 6c8-6 14 2 16 8 8-4 16 4 12 12 8 4 6 16-2 18 2 8-8 14-14 8-2 8-14 8-16 0-8 6-18-2-14-10-8-2-10-14-2-18-4-8 4-16 12-12 0-6 4-10 8-6z" fill="#FBFDFF" stroke="#9FBCD3" stroke-width="2.4"/><ellipse cx="38" cy="30" rx="15" ry="11" fill="#DCE8F2"/><ellipse cx="40" cy="32" rx="8" ry="6" fill="#CFDFEC"/><circle cx="27" cy="21" r="4.5" fill="#fff"/>
+<path class="drip" d="M24 50h7v26a3.5 3.5 0 0 1-7 0z" fill="#F1F6FA"/><path class="drip d2" d="M40 50h6v40a3 3 0 0 1-6 0z" fill="#F1F6FA"/><circle cx="6" cy="30" r="3" fill="#F1F6FA"/><circle cx="64" cy="14" r="2.6" fill="#F1F6FA"/><circle cx="60" cy="56" r="2" fill="#F1F6FA"/></svg>`;
+  // a lump of coal (for a bogey: the naughty list)
+  const coal =(s = 30) => `<svg class="xcoal" width="${s}" height="${Math.round(s * .8)}" viewBox="0 0 40 32"><path d="M5 20l5-12 12-4 11 5 3 12-9 8-15-1z" fill="#2A2522"/><path d="M10 8l12-4-2 9z" fill="#57504B"/><path d="M22 4l11 5-9 5z" fill="#433D39"/><path d="M20 13l4 1 3 15-15-1z" fill="#1B1816"/><path d="M5 20l5-12 10 5-8 15z" fill="#38322F"/><circle cx="15" cy="10" r="1" fill="#9A918A"/><circle cx="27" cy="9" r=".8" fill="#9A918A"/></svg>`;
+  // a reindeer looking over the edge of the card
+  const deerHead = () => `<svg class="xdeer" viewBox="0 0 64 60" aria-hidden="true"><path d="M24 17c-3-6-8-9-12-10M18 11l-3-6M14 8.4l-6-1M40 17c3-6 8-9 12-10M46 11l3-6M50 8.4l6-1" stroke="#D4B486" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="25" rx="7" ry="3.6" fill="${DEER}" transform="rotate(25 16 25)"/><ellipse cx="48" cy="25" rx="7" ry="3.6" fill="${DEER}" transform="rotate(-25 48 25)"/><ellipse cx="32" cy="33" rx="13" ry="15.5" fill="${DEER}"/><ellipse cx="32" cy="43" rx="9" ry="7.2" fill="#C79A6E"/><ellipse cx="32" cy="38.8" rx="4.4" ry="3.3" fill="#2A1A14"/><circle cx="30.6" cy="37.8" r="1.1" fill="#fff" opacity=".5"/><g class="eye"><circle cx="26.2" cy="28.4" r="2.1" fill="#1A120D"/><circle cx="37.8" cy="28.4" r="2.1" fill="#1A120D"/></g><circle cx="26.9" cy="27.7" r=".7" fill="#fff"/><circle cx="38.5" cy="27.7" r=".7" fill="#fff"/><path d="M17 55c8 5 22 5 30 0l2 6H15z" fill="${GREEN}"/><path d="M19 56.6c7 3.6 19 3.6 26 0" stroke="${RED}" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/></svg>`;
+  // tinsel with fairy lights and baubles, for the top edge of a card (9 Dec 2026, the creator: "the string of lights … spruce it up"): the bulbs
+  // glow (a halo each) and a sparkle chases along them, the tinsel shimmers, red bows where it's pinned up, and the baubles catch the light
+  function garland(cls = '') {
+    const W = 340, sc = 4, half = W / sc / 2, id = 'xgar', q = x => { const i = Math.floor(x / (W / sc)), u = (x - i * W / sc) / (W / sc); return 5 + 4 * 17 * u * (1 - u); };   // each loop sags 17
+    let d = 'M0 5'; for (let i = 0; i < sc; i++) d += ` Q${i * W / sc + half} 39 ${(i + 1) * W / sc} 5`;
+    const cols = ['#FF5A4F', '#FFD460', '#5BE38F', '#62B5FF'], N = 16;   // the glows' ids are fixed (xgar0-3): the same in every garland, so a redraw matches the last
+    const defs = cols.map((c, j) => `<radialGradient id="${esc(id + j)}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".4" stop-color="${c}" stop-opacity=".38"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
+    const lights = Array.from({ length: N }, (_, i) => { const x = +(11 + i * 21.2).toFixed(1), y = +q(x).toFixed(1), j = i % 4, chase = (i * .15 - 2.4).toFixed(2);   // the sparkle runs left to right, one bulb every .15 s
+      return `<g class="xlit" style="animation-delay:${((-i * .37) % 1.6).toFixed(2)}s"><circle class="xhalo" cx="${x}" cy="${y + 9}" r="9.5" fill="url(#${esc(id + j)})" style="animation-delay:${chase}s"/><rect x="${x - 1.9}" y="${y + .4}" width="3.8" height="3.6" rx=".8" fill="#1D4E34"/>
+<path d="M${x} ${y + 3.8}c-2.9 0-3.5 3-3.2 5.2.3 2.6 1.7 4.4 3.2 4.4s2.9-1.8 3.2-4.4c.3-2.2-.3-5.2-3.2-5.2z" fill="${cols[j]}"/><ellipse cx="${x - 1}" cy="${y + 7}" rx=".9" ry="1.7" fill="#fff" opacity=".75"/></g>`; }).join('');
+    const balls = Array.from({ length: sc }, (_, i) => { const x = i * W / sc + half, c = ['#E23B32', GOLD, '#D9DEE2', '#3F86D6'][i % 4];
+      return `<g class="xbal" style="transform-origin:${x}px 22px;animation-delay:${-i * .6}s"><path d="M${x} 22v5" stroke="${GOLD}" stroke-width="1.2"/><rect x="${x - 2.4}" y="25.6" width="4.8" height="3" rx=".8" fill="${GOLD}"/><circle cx="${x}" cy="34" r="6.6" fill="${c}"/>
+<path d="M${x - 6.2} 34.6c4 1.8 8.4 1.8 12.4 0" stroke="#fff" stroke-opacity=".4" stroke-width="1.2" fill="none"/><circle cx="${x - 2.2}" cy="31.8" r="1.8" fill="#fff" opacity=".55"/><path class="xglint" style="animation-delay:${(i * .9).toFixed(1)}s" d="M${x + 3} 26.8l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" fill="#fff"/></g>`; }).join('');
+    const bows = [1, 2, 3].map(i => { const x = i * W / sc; return `<g><path d="M${x} 5c-3.4-5.4-10.4-5.8-10.4-1 0 4.6 6.4 4.2 10.4 1zM${x} 5c3.4-5.4 10.4-5.8 10.4-1 0 4.6-6.4 4.2-10.4 1z" fill="#D63A31"/><path d="M${x} 5l-4 8.6 2.6-.6 1 2.2zM${x} 5l4 8.6-2.6-.6-1 2.2z" fill="#B8281F"/><circle cx="${x}" cy="5" r="2.4" fill="${GOLD}"/></g>`; }).join('');
+    return `<svg class="xgar ${cls}" viewBox="0 0 ${W} 46" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs>${defs}</defs>${balls}<path d="${d}" stroke="#1F6B45" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#2F8F5B" stroke-width="3.4" fill="none" stroke-dasharray="1 3.4" stroke-linecap="round"/><path d="${d}" stroke="${GOLD}" stroke-width="2.2" fill="none" stroke-dasharray=".1 5.2" stroke-linecap="round"/>
+<path class="xshim" d="${d}" stroke="#FFF1B0" stroke-width="2.6" fill="none" stroke-dasharray="6 91" stroke-linecap="round" opacity=".9"/>${lights}${bows}</svg>`;
+  }
+  // a hat on the first letter (9 Dec 2026, the creator: one hat, on the C only)
+  const hats = text => { const [w, ...rest] = String(text).split(' '); return (w ? `<span class="xw"><span class="xh">${esc(w[0])}</span>${esc(w.slice(1))}</span>` : '') + (rest.length ? ' ' + esc(rest.join(' ')) : ''); };
+  const snow = (cls = '') => `<i class="xsnow ${cls}" aria-hidden="true"></i><i class="xsnow b ${cls}" aria-hidden="true"></i>`;
+  // the event's card, dressed: tinsel along the top, snow, and (while there's room at the bottom) a reindeer looking in
+  const card = room => `${garland()}${snow()}${room ? deerHead() : ''}`;
+
+  // ---- the header picture: snow on the peaks, a hat on the flag, lights round the palm, snow falling and a sleigh going over now and then ----
+  function capOn(p, l, r, dep = 9) {   // a cap of snow on a peak: down each side by dep, with a wavy edge
+    const at = (a, b) => ({ x: p.x + (a.x - p.x) * dep / (a.y - p.y), y: p.y + dep }), L = at(l), R = at(r), w = R.x - L.x;
+    return `M${p.x} ${p.y}L${L.x.toFixed(1)} ${L.y}q${(w * .17).toFixed(1)} -3 ${(w * .3).toFixed(1)} .5q${(w * .2).toFixed(1)} -4 ${(w * .38).toFixed(1)} -.6q${(w * .16).toFixed(1)} -2.4 ${(w * .32).toFixed(1)} .1z`;
+  }
+  const P = (x, y) => ({ x, y });
+  const SKY = () => `<svg class="sky-xmas" viewBox="0 0 390 300" aria-hidden="true"><g class="xcaps" fill="#fff">
+<path d="${capOn(P(104, 86), P(84, 112), P(128, 110), 10)}"/><path d="${capOn(P(150, 100), P(128, 110), P(176, 124), 7)}"/>
+<path d="${capOn(P(58, 92), P(38, 122), P(82, 124), 11)}"/><path d="${capOn(P(18, 104), P(0, 118), P(38, 122), 8)}"/></g>
+<g transform="translate(236.5 176.5) rotate(-12) scale(.3)">${hat().replace('<svg class="xhat " viewBox="0 0 48 40" aria-hidden="true">', '').replace('</svg>', '')}</g>
+<g class="xpalm">${[[44.4, 236], [44.2, 229], [44.6, 222], [45, 215], [45.6, 208]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="1.6" fill="${['#FF5A4F', '#FFD460', '#5BE38F', '#62B5FF', '#FF5A4F'][i]}"/>`).join('')}</g></svg>`;
+  // called on every draw (App.sky): dress the picture on the event's screen and through the event's round, and take it all off after
+  function sky() {
+    const app = $('#app'), sk = $('#sky'), art = sk && sk.firstElementChild, round = on(), dress = round || dayHere();
+    if (app) app.classList.toggle('xmas', round);
+    if (!art) return;
+    const has = art.querySelector('.sky-xmas');
+    if (dress && !has) { art.insertAdjacentHTML('beforeend', SKY()); sk.insertAdjacentHTML('beforeend', `<div class="sky-snow">${snow()}</div><div class="sky-sleigh">${team(true, 104)}</div>`); }
+    else if (!dress && has) { has.remove(); sk.querySelectorAll('.sky-snow,.sky-sleigh').forEach(e => e.remove()); }
+  }
+  // the hat as a picture, for the Live pill and the title's first letter (CSS), so the title's text stays whole
+  try { document.documentElement.style.setProperty('--xhat', `url("data:image/svg+xml,${encodeURIComponent(hat().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}")`); } catch { }
+
+  return { on, isX, hat, hats, santa, golfer, team, gift, coal, deerHead, garland, snow, card, sky, green, drift, deer, cracker, crown, stocking, splat };
+})();
+
+// ---- the event's screen: a little tee at the bottom. Tap it and Santa has a swing (now and then it goes in) ----
+const Tee = { n: 0, busy: false };
+const teeBox = () => `<button class="xtee" data-act="x-tee" aria-label="Santa tees off">${Xmas.snow()}${Xmas.golfer(70)}<svg class="xtee-flag" viewBox="0 0 40 70" aria-hidden="true"><ellipse cx="20" cy="64" rx="18" ry="4.5" fill="#3E9A62"/><ellipse cx="20" cy="64" rx="3.4" ry="1.3" fill="#0b2a1e"/><path d="M20 64V10" stroke="#E8E2D2" stroke-width="1.8" stroke-linecap="round"/><path d="M20 10l17 5-17 6z" fill="#D63A31"/></svg><i class="xtee-ball"></i></button>`;
+App.act('x-tee', el => { if (Tee.busy) return; const g = el.querySelector('.xg-sw'), ball = el.querySelector('.xtee-ball'), flag = el.querySelector('.xtee-flag'); if (!g || !ball || !flag) return;
+  if (reduced()) { Celebrate.tag('Ho ho ho!', innerWidth / 2, el.getBoundingClientRect().top - 10, 'red'); return; }
+  Tee.busy = true; Tee.n++; const inIt = Tee.n % 3 === 0, b = el.getBoundingClientRect(), f = flag.getBoundingClientRect(), x0 = ball.offsetLeft, y0 = ball.offsetTop;
+  const cup = { x: f.left - b.left + f.width / 2 - 4, y: f.top - b.top + f.height * .9 - 4 }, end = inIt ? cup : { x: cup.x + (Tee.n % 2 ? 26 : -30), y: cup.y + 1 };
+  g.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-150deg)', offset: .45, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: 'rotate(8deg)', offset: .62 }, { transform: 'rotate(118deg)' }], { duration: 760, easing: 'cubic-bezier(.3,.6,.4,1)' });
+  const dx = end.x - x0, dy = end.y - y0, F = [];
+  for (let i = 0; i <= 24; i++) { const k = i / 24; F.push({ transform: `translate(${(dx * k).toFixed(1)}px,${(dy * k - 64 * 4 * k * (1 - k)).toFixed(1)}px) scale(${(1 - .2 * k).toFixed(2)})` }); }
+  if (!inIt) F.push({ transform: `translate(${(dx + (Tee.n % 2 ? 10 : -10)).toFixed(1)}px,${dy.toFixed(1)}px) scale(.8)` });
+  F.push({ transform: `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${inIt ? 0 : .8})`, opacity: inIt ? 0 : 1 });
+  ball.animate(F, { duration: 1300, delay: 460, easing: 'linear', fill: 'forwards' }).onfinish = () => {
+    if (!el.isConnected || !App.cur || App.cur.name !== 'day') { Tee.busy = false; return; }
+    const at = { x: b.left + end.x + 4, y: b.top + end.y };
+    if (inIt) { Celebrate.sparks(at.x, at.y, 26, ['#E9C465', '#fff', '#D63A31', '#2E7D4F'], null, 70); Celebrate.tag('In! Ho ho ho!', at.x - 60, at.y - 40, 'red'); }
+    else Celebrate.sparks(at.x, at.y, 8, ['#fff'], null, 30);
+    setTimeout(() => { ball.getAnimations().forEach(a => a.cancel()); Tee.busy = false; }, 650); };
+});
 
 // ---- 80-demo.js ----
 // ---------- the demo's own controls: who is holding the phone, the state of the round, and other teams scoring ----------
@@ -6051,7 +6660,7 @@ Store.load();
 if (Store.s.setup.unlocked) { Store.s.setup.unlocked = false; Store.save(); }   // closing the app counts as leaving Setup
 Celebrate.reset();
 // leaving Setup lets its lock go, once the next screen is current; leaving Handicaps means it is read again next visit (as the live tracker page)
-App.leave = name => { if (name === 'setup') { LKS.was = null; LKS.entered = false; setTimeout(() => Store.lockRelease(), 0); } if (name === 'setup' && Store.s.setup.unlocked) { Store.s.setup.unlocked = false; Store.save(); } if (name === 'past') PAST.asked = false; if (name === 'hc') { const d = Store.hcData(); d.loaded = false; d.scores = {}; HC.every = false; } if (name === 'board') Crown.left(); if (name === 'score') { Score.hole = null; Score.more.clear(); } Celebrate.sweep(); };
+App.leave = name => { if (name === 'setup') { LKS.was = null; LKS.entered = false; setTimeout(() => Store.lockRelease(), 0); } if (name === 'setup' && Store.s.setup.unlocked) { Store.s.setup.unlocked = false; Store.save(); } if (name === 'past') PAST.asked = false; if (name === 'day') GD.asked = false; if (name === 'hc') { const d = Store.hcData(); d.loaded = false; d.scores = {}; HC.every = false; } if (name === 'board') Crown.left(); if (name === 'score') { Score.hole = null; Score.more.clear(); } Celebrate.sweep(); };
 App.start();
 window.FG = { App, Store, Engine, Events, WHS, Sim, Celebrate };   // for the tests
 
