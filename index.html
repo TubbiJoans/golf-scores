@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-nVV8Oxag+2xnoXcyoTtabyZzfmAHEHDaGqt98ZCStJ8=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-K9IqAsHWP9kOUeckv3One3x6raQeqkjffq9h6CvKZVI=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -6230,6 +6230,7 @@ const Celebrate = (() => {
       const gx = Math.round(W / 2 - 115), gy = top + 92, cup = { x: gx + 128, y: gy + 110 }, D = 7400;
       const vg = reduced() ? null : piece('', 0, 0, key, 'fxvig'); if (vg) vg.style.background = `radial-gradient(120% 70% at 50% ${top + 140}px,rgba(6,18,30,0) 34%,rgba(6,18,30,.5) 100%)`;
       const words = piece(`<div class="fxace"><strong class="serif">${title}</strong><span data-aceline>${line}</span></div>`, W / 2, top + 58, key, 'ctr');
+      { const s = words.querySelector('strong'); if (s.scrollWidth > s.clientWidth + 1) s.style.fontSize = Math.floor(parseFloat(getComputedStyle(s).fontSize) * (s.clientWidth - 2) / s.scrollWidth) + 'px'; }   // (10 Dec 2026) a phone without the web font draws the title in a wider serif: shrink it to fit the plaque
       if (reduced()) { fly(words, [{ opacity: 1, transform: 'translate(-50%,-50%)' }, { opacity: 1, transform: 'translate(-50%,-50%)', offset: .95 }, { opacity: 0, transform: 'translate(-50%,-50%)' }], { duration: 5000 }); }
       else {
         fly(vg, [{ opacity: 0 }, { opacity: 1, offset: .06 }, { opacity: 1, offset: .86 }, { opacity: 0 }], { duration: D, easing: 'linear' });
