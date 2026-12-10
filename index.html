@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-rQybDThZsR2F/OggZnwVSR91vxU3HYSikOhlgMfKNgE=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-nVV8Oxag+2xnoXcyoTtabyZzfmAHEHDaGqt98ZCStJ8=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3314,7 +3314,7 @@ const Store = (() => {
   // ---- local and cloud: the records as last received, and what this phone keeps for itself ----
   const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, y) => (o[y] = x[y], o), {}) : x);
   const L = { got: { round: false, scores: false }, raw: [], rosterSrv: false, rosterVer: 0, scoresSrv: false, b30Srv: false, srvClaims: {}, retook: new Map(), want: null, ask: null, pick: null, lostNow: null, roundDoc: null, fmtDoc: null, net: 'connecting', netMsg: '', lock: null, eclNames: {}, eclPar: {},
-    sh: { players: null, orgs: null, round: null, fmt: null, scores: {}, claims: {}, past: null, ecl: {}, b30: null }, pend: {}, timers: {}, refreshT: null };
+    sh: { players: null, orgs: null, round: null, fmt: null, scores: {}, claims: {}, past: null, ecl: {}, b30: null }, pend: {}, timers: {}, refreshT: null, off: {}, restored: [], roundSrv: false, carry: [] };
   // the Setup lock (rounds/setup-lock {dev, name, at}), as the live app: one organiser in Setup at a time. A lock's age is never read
   // from the time written in it (phones' clocks differ): each phone notes when IT saw the lock change, and a lock lapses 2 minutes after that.
   const LOCK_STALE = 120000, LOCK_BEAT = 25000, LK = { lock: null, seen: 0, okAt: 0, claimP: null, off: false, fns: [] };
@@ -3371,8 +3371,9 @@ const Store = (() => {
       setup: { ...blankSetup(), ...(ph.setup || {}) }, past: [], ecl: {}, b30: [], hc: {}, hcp: { profiles: {}, courses: [], scores: {}, loaded: false },
       prefs: { board: {}, ecl: 'net', b30: 'board', seenB30: false, me9: null, ...(ph.prefs || {}) } };
     if (MODE === 'local') { s.who = phoneStore().getItem('fg-next-who') || ''; setTimeout(() => api.hcMine(), 0); }
-    if (MODE === 'cloud') db.onAuth(u => { const e = u && u.email ? String(u.email).toLowerCase() : ''; s.who = !e ? '' : e === Live.acct(Live.SCORER) ? 'scorer' : Live.uname(e);
-      ownHolds(L.docs, s.claims, false); ownHolds(L.docs, L.sh.claims, false); cache = null; later(); if (s.who) api.hcMine(); });
+    if (MODE === 'cloud') db.onAuth(u => { const e = u && u.email ? String(u.email).toLowerCase() : ''; s.who = !e ? '' : e === Live.acct(Live.SCORER) ? 'scorer' : Live.uname(e); if (!e) try { localStorage.removeItem(HCK); } catch { }
+      ownHolds(L.docs, s.claims, false); ownHolds(L.docs, L.sh.claims, false); cache = null; later(); if (s.who) api.hcMine(); appvUp(); });
+    heldBack();
     setTimeout(() => { L.calm = true; }, 8000);
     db.start(handlers);
     // keep the Setup lock while Setup is on screen; let it go when the page is left
@@ -3406,13 +3407,14 @@ const Store = (() => {
       if (msg && msg !== L.netShown) { L.netShown = msg; toast(esc(msg), { icon: 'info', ms: 5000 }); } },   // "Could not connect…", "Cannot load the round: …" (live)
     roster(doc, o) { L.raw = Live.rosterList(doc); L.rosterSrv = !!(o && o.server); L.rosterVer++;
       s.club.players = Live.playersFrom(L.raw); L.sh.players = canon(Live.playersTo(s.club.players)); setRound(); later(); },
-    organisers(doc) { s.club.organisers = Live.organisersFrom(doc); L.sh.orgs = canon(Live.organisersTo(s.club.organisers).emails); later(); },
+    organisers(doc) { s.club.organisers = Live.organisersFrom(doc); L.sh.orgs = canon(Live.organisersTo(s.club.organisers).emails); later(); appvUp(); },
     // rounds/format.appv: a newer app in use shows "The app has been updated" here; an older number is raised by an organiser's phone
     // (the live app's needUpdate / appvUp). Live.APPV: 13 since rounds carry ev (the one-day event), 12 since rounds carry rv: 12, the fairness figures for a three (8 Dec; an older build reads them on the old figures), 11 a team of three sits one score out in turn (8 Dec; an older build reads it as best 2 of 3), 10 Multiplier Stableford (7 Dec; an older build reads it as Pairs 3-3-3), 9 team holds name the login (7 Dec; the rules then refuse an older app's holds), 8 the redesign, 7 the old app.
     format(doc) { L.fmtDoc = doc; const v = (doc && +doc.appv) || 0;
       if (typeof Shell !== 'undefined') Shell.needUpdate(v > Live.APPV);
-      if (doc && v < Live.APPV && MODE === 'cloud' && api.me().org) run(db.mergeFormat({ appv: Live.APPV })); if (!Live.fmtOK(L.roundDoc && L.roundDoc.fmt)) { setRound(); later(); } },
-    round(doc) { L.roundDoc = doc; L.got.round = true; setRound(); later(); },
+      appvUp(); if (!Live.fmtOK(L.roundDoc && L.roundDoc.fmt)) { setRound(); later(); } },
+    round(doc, o) { const was = s.round.teams.map(t => ({ id: t.id, pids: t.players.map(p => p.pid) })); for (const r of L.restored) if (!was.some(w => w.id === r.id)) was.push(r);
+      L.roundDoc = doc; L.got.round = true; L.roundSrv = !!(o && o.server); setRound(); redrawn(was); offSent(); later(); },
     lock(doc) { L.lock = doc; lockSet(doc); lockTell(); },
     scores(docs, o) {
       // other phones' scores are told (feed, celebrations) only once a fresh copy from the server has been seen, or after 8 s:
@@ -3427,16 +3429,18 @@ const Store = (() => {
       // a team picked while this phone only had an old copy: now the server says whether it was still free (as the live app's unconf/flushHeld)
       let mineNow = null;
       if (L.want && !L.scoresSrv) claims[L.want] = holder();   // still waiting: this phone keeps showing the team it picked
-      if (L.want && L.scoresSrv) { const id = L.want, by = claims[id], me = holder(); L.want = null;
-        if (by && by !== 'free' && by !== me) { delete L.pend[id]; clearTimeout(L.timers[id]); const t = s.round.teams.find(x => x.id === id);
+      if (L.want && L.scoresSrv) { const id = L.want, by = claims[id], me = holder(); L.want = null; L.restored = L.restored.filter(r => r.id !== id);
+        if (L.got.round && !s.round.teams.some(x => x.id === id)) { delete L.pend[id]; clearTimeout(L.timers[id]); delete claims[id]; }   // drawn again meanwhile: redrawn() has its taps
+        else if (by && by !== 'free' && by !== me) { delete L.pend[id]; clearTimeout(L.timers[id]); const t = s.round.teams.find(x => x.id === id);
           L.lostNow = id; toast(`Someone else was already scoring ${esc(t ? Engine.teamName(t) : 'that team')}. Pick your own team.`, { icon: 'info' }); }
         else { claims[id] = me; mineNow = id; setTimeout(() => { save(); if (L.pend[id]) flush(id); }, 0); const t = s.round.teams.find(x => x.id === id);
           toast(`Confirmed: you’re scoring ${esc(t ? Engine.teamName(t) : 'your team')}.`, { icon: 'check' }); } }
-      L.sh.scores = JSON.parse(JSON.stringify(scores));
+      keepHeld(); L.sh.scores = JSON.parse(JSON.stringify(scores));
       for (const id in L.pend) Object.assign(scores[id] || (scores[id] = {}), L.pend[id]);   // a tap not yet sent is never undone by an older copy
       for (const id in scores) for (const k in L.pend[id] || {}) if (L.pend[id][k] == null) delete scores[id][k];
       s.scores = scores; s.claims = claims; s.asks = asks; if (o && o.server) L.calm = true; L.sh.claims = { ...claims }; if (mineNow) L.sh.claims[mineNow] = L.srvClaims[mineNow]; if (L.want) L.sh.claims[L.want] = L.srvClaims[L.want]; cache = null;   // so the next save writes the claim
       claimNews(oldC, !!(o && o.server));   // after the shadows: what it lets go below is written
+      if (o && o.server) { offSent(); if (L.carry.length) carryOn(); }
       // what other phones changed: the feed, the leaderboard arrows and the celebrations on this phone
       const after = result();
       for (const id in scores) for (const k in scores[id]) if (!old[id] || old[id][k] !== scores[id][k]) told(id, k, scores[id][k], old[id] && old[id][k], before, after);
@@ -3515,7 +3519,9 @@ const Store = (() => {
     if (L.got.scores) for (const t of s.round.teams) { const p = Live.scorePatch(L.sh.scores[t.id], s.scores[t.id] || {});
       if (!Object.keys(p).length) { if (L.pend[t.id]) { delete L.pend[t.id]; clearTimeout(L.timers[t.id]); } continue; }   // put back as it was: nothing to send
       const q = L.pend[t.id] = {}; for (const k in p) q[k] = p[k] === null ? null : s.scores[t.id][k];
+      if ((L.net !== 'live' && L.net !== 'sync') || L.want === t.id) { const o = L.off[t.id] || (L.off[t.id] = { at: 0, taps: {} }); Object.assign(o.taps, q); o.at = Date.now(); }   // maybe on an old copy of the round
       clearTimeout(L.timers[t.id]); L.timers[t.id] = setTimeout(() => flush(t.id), 300); }
+    keepHeld();
     // claims: this phone takes or lets go of a team
     const me = holder();
     if (L.got.scores && !L.scoresSrv) { for (const id in s.claims) if (s.claims[id] === me && L.sh.claims[id] !== me) L.want = id;   // no fresh copy: ask the server first
@@ -3527,9 +3533,11 @@ const Store = (() => {
     // Past rounds deleted here
     if (L.sh.past) { const ids = new Set(s.past.map(p => p.id)); L.sh.past.filter(id => !ids.has(id)).forEach(id => run(db.deleteArchive(id))); L.sh.past = [...ids]; }
     // Eclectic cards: one merge per card
-    for (const y in s.ecl) { const sh = L.sh.ecl[y] || (L.sh.ecl[y] = {}), cur = Object.fromEntries((s.ecl[y] || []).map(c => [c.id, c])), open = +y === Events.season(s.today).year;
+    for (const y in s.ecl) { const sh = L.sh.ecl[y] || (L.sh.ecl[y] = {}), cur = Object.fromEntries((s.ecl[y] || []).map(c => [c.id, c])), se = Events.season(s.today), open = +y === se.year && se.status === 'open';
       const out = (c, card) => { const p = player(c.pid) || { id: c.pid, first: (L.eclNames[y] || {})[c.pid]?.first || '', last: (L.eclNames[y] || {})[c.pid]?.last || '' };
-        const h = open && player(c.pid) ? player(c.pid).hcp : (c.hcpThen ?? (player(c.pid) || {}).hcp ?? 0);
+        // (10 Dec 2026) a finished season (a past one, or this one after 28 Feb) keeps the handicap saved with the player's cards; today's only if none was saved
+        const kept = (s.ecl[y] || []).map(x => x.pid === c.pid ? x.hcpThen : null).find(v => v != null);
+        const h = open && player(c.pid) ? player(c.pid).hcp : (c.hcpThen ?? kept ?? (player(c.pid) || {}).hcp ?? 0);
         run(db.mergeEclectic(+y, Live.eclecticPatch(+y, L.eclPar[y] || s.round.par, p, h, c.id, card))); };
       for (const id in cur) { const c = canon(cur[id]); if (sh[id] !== c) { sh[id] = c; out(cur[id], cur[id]); } }
       for (const id in sh) if (!cur[id]) { const c = JSON.parse(sh[id]); delete sh[id]; out(c, null); } }
@@ -3538,10 +3546,67 @@ const Store = (() => {
       for (const id in cur) { const a = cur[id], c = canon(a), was = L.sh.b30[id] ? JSON.parse(L.sh.b30[id]) : null; if (L.sh.b30[id] === c) continue; L.sh.b30[id] = c; b30Out(a, was); }
       for (const id in L.sh.b30) if (!cur[id]) { const a = JSON.parse(L.sh.b30[id]); delete L.sh.b30[id]; run(db.b30Delete(id, weeksOf(a))); } }
   }
+  // (10 Dec 2026, pstack's review) taps held while a team is being confirmed (no signal) live only in memory, so a reload lost them
+  // (brief B 2.10: kept on the phone). They are kept in this phone's storage until the server answers, for 6 hours at most
+  const HELD = 'fg-next-held', SIX_H = 6 * 3600e3, TAB = Math.random().toString(36).slice(2, 10);   // TAB: this copy of the app (a reload takes the record over)
+  // the record: { held: {id, pids, taps} (a team being confirmed), carry: [{id, pids, taps}] (a re-draw still being worked out), at, tab }
+  function keepHeld() { if (!LIVE || !L.got.round) return;
+    try { const id = L.want, t = id && s.round.teams.find(x => x.id === id), q = id && L.pend[id], r = id && L.restored.find(x => x.id === id);
+      const pids = t ? t.players.map(p => p.pid) : r ? r.pids : null, held = q && pids && Object.keys(q).length ? { id, pids, taps: q } : null;
+      const carry = L.carry.map(c => ({ id: c.w.id, pids: c.w.pids, taps: c.taps }));
+      if (held || carry.length) phoneStore().setItem(HELD, JSON.stringify({ held, carry, at: Date.now(), tab: TAB }));
+      else { const h = JSON.parse(phoneStore().getItem(HELD) || 'null'); if (h && (h.tab === TAB || !(Date.now() - h.at < SIX_H))) phoneStore().removeItem(HELD); } } catch { } }   // another copy of the app's record stays
+  function heldBack() { try { const h = JSON.parse(phoneStore().getItem(HELD) || 'null'), ok = x => x && x.id && x.taps && Array.isArray(x.pids);
+    if (!h || !(Date.now() - h.at < SIX_H)) { phoneStore().removeItem(HELD); return; }
+    for (const x of [h.held, ...(Array.isArray(h.carry) ? h.carry : [])].filter(ok)) { L.off[x.id] = { at: h.at, taps: { ...x.taps } }; L.restored.push({ id: x.id, pids: x.pids }); }
+    if (ok(h.held)) { L.want = h.held.id; L.pend[h.held.id] = h.held.taps; }
+    phoneStore().setItem(HELD, JSON.stringify({ ...h, tab: TAB })); } catch { } }   // this copy's now: it lets go of it once the server answers
+  // (10 Dec 2026, pstack's review) the organiser drew the teams again while this phone, with no signal, still scored an old team: its taps
+  // went to a team no longer in the round. The same players' new team gets them when it is free and has nothing on those holes; otherwise
+  // the phone says so (brief B 2.13) and which holes to enter again. Only taps typed in the last 6 hours, with no signal or held
+  // taps sent while the server's copy of the round still has their team were on the round as it is: a later draw never carries them
+  function offSent() { if (L.roundSrv) for (const t of s.round.teams) if (!L.pend[t.id] && L.want !== t.id) delete L.off[t.id]; }
+  function redrawn(was) {
+    const ids = new Set(s.round.teams.map(t => t.id));
+    for (const w of was) { if (ids.has(w.id)) continue;
+      const o = L.off[w.id];
+      if (L.want === w.id) L.want = null; L.restored = L.restored.filter(r => r.id !== w.id);
+      delete L.pend[w.id]; clearTimeout(L.timers[w.id]); delete L.off[w.id];
+      const taps = o && Date.now() - o.at < SIX_H ? o.taps : {};
+      if (!s.round.teams.length || !Object.keys(taps).some(k => /^\d+/.test(k) && taps[k] != null)) continue;   // no teams now (Start next Friday): nothing to move or enter again
+      L.carry.push({ w, taps }); }
+    // the new team's scores and holder are read from the server's copy of the scores, never this phone's older one: now if this phone has
+    // it, else when it comes (a copy of the round can come first)
+    if (L.carry.length && L.scoresSrv) carryOn(); else keepHeld();
+  }
+  function carryOn() { const me = holder();
+    for (const { w, taps, touched } of L.carry.splice(0)) { const keys = Object.keys(taps).filter(k => /^\d+/.test(k) && taps[k] != null);
+      const same = s.round.teams.find(t => t.players.length === w.pids.length && w.pids.every(pid => t.players.some(p => p.pid === pid)));
+      const by = same && s.claims[same.id], have = same ? s.scores[same.id] || {} : {}, mine = same && L.pend[same.id] || {}, free = same && (!by || by === 'free' || by === me);   // the server's copy and this phone's own taps not yet sent
+      // a player's score goes to the same player's place in the new team, a one-ball hole's ('4') as it is; anything else (a Wolf
+      // pick, a group's call) is left to enter again, as is a hole the new team already has
+      const out = {}, left = new Set();
+      for (const k of keys) { const m = /^(\d+)([a-e]|w)?$/.exec(k); let to = null, v = taps[k];
+        if (free && m) { if (!m[2]) to = k;
+          else if (m[2] === 'w') { const i = typeof v === 'string' && v.length === 1 && 'abcde'.includes(v) ? 'abcde'.indexOf(v) : +v - 1, j = same.players.findIndex(p => p.pid === w.pids[i]);   // whose ball (a one-ball hole in one)
+            if (j >= 0) { to = k; v = typeof v === 'string' && isNaN(+v) ? 'abcde'[j] : j + 1; } }
+          else { const j = same.players.findIndex(p => p.pid === w.pids['abcde'.indexOf(m[2])]); if (j >= 0) to = m[1] + 'abcde'[j]; } }
+        if (to && (to in mine || (touched && touched[same.id + ' ' + to]))) continue;   // tapped again or cleared on the new team since: that newer action stays
+        if (to && have[to] == null) out[to] = v; else left.add(parseInt(k)); }
+      const holes = [...left].sort((a, b) => a - b), again = holes.length ? ` Enter ${holes.length === 1 ? 'hole' : 'holes'} ${holes.join(', ')} again.` : '';
+      if (Object.keys(out).length) {
+        s.scores[same.id] = { ...(s.scores[same.id] || {}), ...out }; for (const x in s.claims) if (s.claims[x] === me) delete s.claims[x]; s.claims[same.id] = me; L.pick = same.id; cache = null;
+        L.pend[same.id] = { ...(L.pend[same.id] || {}), ...out };   // kept through the next copy of the scores until sent
+        save(); toast(`The teams were drawn again. Your scores moved to ${esc(Engine.teamName(same))}.${again}`, { icon: again ? 'info' : 'check', ms: again ? 7000 : 4500 }); continue; }
+      toast(`${same ? 'The teams were drawn again.' : 'The pairs have changed since you last scored.'}${again}`, { icon: 'info', ms: 7000 }); }
+    keepHeld();
+  }
+  // rounds/format.appv is raised by an organiser's phone: when the format arrives, and when the organiser signs in after it (the live app's appvUp)
+  function appvUp() { const d = L.fmtDoc, v = (d && +d.appv) || 0; if (d && v < Live.APPV && MODE === 'cloud' && api.me().org) { d.appv = Live.APPV; run(db.mergeFormat({ appv: Live.APPV })); } }
   function flush(id) {
     const q = L.pend[id]; if (!q) return;
     if (L.want === id) { L.timers[id] = setTimeout(() => flush(id), 1000); return; }   // held until the server says the team is this phone's
-    delete L.pend[id];
+    delete L.pend[id]; keepHeld();
     const patch = {}; for (const k in q) patch[k] = Live.valOut(q[k]);
     const sh = L.sh.scores[id] || (L.sh.scores[id] = {}); for (const k in q) { if (q[k] == null) delete sh[k]; else sh[k] = q[k]; }
     run(db.mergeScores(id, patch));
@@ -3568,6 +3633,11 @@ const Store = (() => {
   function load() { if (LIVE) loadLive(); else loadDemo(); }
   function save() { if (!LIVE) return saveDemo(); cache = null; savePhone(); sync(); }
 
+  // this login's handicap record, its scores and the courses, as last read (hcMine): kept on this phone, live modes only
+  const HCK = 'fg-next-hc', hcSig = p => JSON.stringify([p && p.hi, p && p.n, p && p.updated]);
+  function hcKeep() { if (!LIVE) return; const uid = api.hcUid(), p = uid && s.hcp.profiles[uid], sc = uid && s.hcp.scores[uid]; if (!p || !sc) return;
+    try { phoneStore().setItem(HCK, JSON.stringify({ uid, p, sc, c: s.hcp.courses })); } catch { } }
+  function hcKept(uid) { if (!LIVE) return null; try { const k = JSON.parse(phoneStore().getItem(HCK) || 'null'); return k && k.uid === uid && k.p && Array.isArray(k.sc) ? k : null; } catch { return null; } }
   const api = {
     get s() { return s; }, mode: MODE, live: LIVE, db, load, save, result, player, byUser, holder, netText, get net() { return L.net; },
     reset(scn) { if (LIVE) return; const who = s ? s.who : 'dana.k'; s = Seed.build(scn); s.who = scn ? who : 'dana.k'; hcDemoReady(); saveDemo(); },
@@ -3590,7 +3660,7 @@ const Store = (() => {
       if (LIVE) { const rel = Object.keys(L.sh.claims).filter(t => L.sh.claims[t] === me).map(t => Promise.resolve(db.putClaim(t, { by: null, req: null })).catch(() => { }));
         rel.push(api.lockRelease());
         for (const t in L.sh.claims) if (L.sh.claims[t] === me) delete L.sh.claims[t];
-        s.who = ''; phoneStore().removeItem('fg-next-who'); savePhone(); cache = null;
+        s.who = ''; phoneStore().removeItem('fg-next-who'); try { phoneStore().removeItem(HCK); } catch { } savePhone(); cache = null;
         if (MODE === 'cloud') Promise.race([Promise.all(rel), wait(1500)]).then(() => run(db.signOut())); return; }
       s.who = ''; save(); },
     // how far the round has gone, 0..1: it lifts the sun
@@ -3655,6 +3725,7 @@ const Store = (() => {
       const before = result(), sc = s.scores[teamId] || (s.scores[teamId] = {}), was = sc[key];
       if (v == null) delete sc[key]; else sc[key] = v;
       if (/^\d$/.test(key) && v == null) delete sc[key + 'w'];
+      for (const c of L.carry) { const t = c.touched || (c.touched = {}); t[teamId + ' ' + key] = 1; if (/^\d$/.test(key) && v == null) t[teamId + ' ' + key + 'w'] = 1; }   // (10 Dec 2026) changed or cleared while a re-draw is worked out: a move leaves it alone
       cache = null; const after = result(), t = after.teams.find(x => x.id === teamId);
       const hole = parseInt(key), h = t && t.holes[hole - 1], e = h && h.entries.find(x => x.key === key);
       if (e && typeof v === 'number' && !/[xwp]/.test(key.slice(1))) {
@@ -3686,7 +3757,7 @@ const Store = (() => {
       const i = s.past.findIndex(p => p.id === id); if (i >= 0) s.past[i] = e; else s.past.unshift(e); s.archivedAs = id; save(); return id; },
     clearScores() {
       if (LIVE) { const ids = Object.keys(L.sh.scores).concat(Object.keys(L.sh.claims)); s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.round.arch = null;
-        L.pend = {}; L.sh.scores = {}; L.sh.claims = {}; L.sh.round = canon(Live.roundTo(s.round, L.raw)); savePhone(); run(db.clearScores([...new Set(ids)])); cache = null; return; }
+        L.pend = {}; L.off = {}; L.carry = []; L.want = null; L.restored = []; keepHeld(); L.sh.scores = {}; L.sh.claims = {}; L.sh.round = canon(Live.roundTo(s.round, L.raw)); savePhone(); run(db.clearScores([...new Set(ids)])); cache = null; return; }
       s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; save(); },
     newRound() { s.setup.last = s.round.teams.flatMap(t => t.players.map(p => p.pid));
       const ids = LIVE ? [...new Set(Object.keys(L.sh.scores).concat(Object.keys(L.sh.claims)))] : [];
@@ -3694,7 +3765,7 @@ const Store = (() => {
       s.round = { ...s.round, id: 'r-' + s.today + '-' + uid(), teams: [], format: null, teeTime: '', arch: null, ev: null, title }; s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null;
       s.setup = { ...s.setup, open: 'who', ticks: [], draft: null, rolled: null, teeDone: false, fmtDone: false, unlocked: false, ...(g && s.setup.size === g.size ? { size: 2 } : {}) };
       if (LIVE) { const doc = { ...(L.roundDoc || Live.roundTo(s.round, L.raw)), pairs: [], title }; delete doc.tsize; delete doc.ev; if (g && g.time && doc.time === g.time) doc.time = ''; if (!Live.fmtOK(doc.fmt) && L.fmtDoc && Live.fmtOK(L.fmtDoc.fmt)) doc.fmt = L.fmtDoc.fmt;
-        L.pend = {}; L.sh.scores = {}; L.sh.claims = {}; L.roundDoc = doc; setRound(); savePhone(); run(db.removeAllPairs(doc, ids)); cache = null; return; }
+        L.pend = {}; L.off = {}; L.carry = []; L.want = null; L.restored = []; keepHeld(); L.sh.scores = {}; L.sh.claims = {}; L.roundDoc = doc; setRound(); savePhone(); run(db.removeAllPairs(doc, ids)); cache = null; return; }
       save(); },
     // usernames for players added on this phone, as the live app makes them (first.initial, more letters on a clash, accents folded)
     fixUsers(rows) { const raw = rows.map(p => ({ n: String(p.first || ''), l: String(p.last || ''), ...(p.user ? { u: p.user } : {}) }));
@@ -3733,10 +3804,11 @@ const Store = (() => {
     // as the live tracker's loadAll (handicap/index.html 294-306): everyone's record and the courses; a login made again gets its
     // email put right, or a new record pointing at the old one (an organiser then moves the rounds across)
     async hcLoad() {
-      const h = hdb(), uid = api.hcUid(), email = api.hcEmail(), me = api.me();
+      const h = hdb(), uid = api.hcUid(), email = api.hcEmail(), me = api.me(), v0 = s.hcp.ver || 0;
       if (!uid && !me.org) { s.hcp.loaded = true; return s.hcp; }   // the shared scorer, or nobody: no records to read
       try {
-        const [P, C] = await Promise.all([h.hcProfiles(), h.hcCourses()]);
+        let [P, C] = await Promise.all([h.hcProfiles(), h.hcCourses()]);
+        for (let v = v0, i = 0; (s.hcp.ver || 0) !== v && i < 5; i++) { v = s.hcp.ver || 0; P = await h.hcProfiles(); }   // (10 Dec 2026) a record saved on this phone while it read: read the records again, so it isn't undone
         let profiles = Live.hcProfiles(P);
         if (uid && profiles[uid] && profiles[uid].email && profiles[uid].email.toLowerCase() !== email) { try { await h.hcSaveProfile(uid, { email }); profiles[uid].email = email; } catch { } }
         if (uid && !profiles[uid]) { const old = Object.entries(profiles).filter(([, p]) => p.email && p.email.toLowerCase() === email).sort((a, b) => (b[1].n || 0) - (a[1].n || 0))[0];
@@ -3744,22 +3816,30 @@ const Store = (() => {
         s.hcp.profiles = profiles; s.hcp.courses = Live.hcCourses(C); s.hcp.err = '';
         if (uid && profiles[uid]) await api.hcScoresOf(uid, true);
       } catch (e) { s.hcp.err = String((e && (e.code || e.message)) || 'no signal'); }
-      s.hcp.loaded = true; return s.hcp;
+      s.hcp.loaded = true; if (!s.hcp.err) { s.hcp.seen = true; hcKeep(); } return s.hcp;   // seen: read once this visit
     },
     async hcScoresOf(uid, force) { if (!force && s.hcp.scores[uid]) return s.hcp.scores[uid]; const x = Live.hcScores(await hdb().hcScores(uid)); s.hcp.scores[uid] = x; return x; },
     hcRecord(uid) { const sc = s.hcp.scores[uid]; if (!sc) return null; const p = s.hcp.profiles[uid]; return HCW.computeRecord(sc, { startHI: p && p.startHI, today: api.today() }); },
     // keep the player's Index on their record, for the players list and the team draw (the live refreshCache)
     async hcRefresh(uid) { const sc = await api.hcScoresOf(uid, true), r = api.hcRecord(uid), data = { hi: r.hi, n: sc.length, updated: Date.now() };
-      await hdb().hcSaveProfile(uid, data); s.hcp.profiles[uid] = { ...(s.hcp.profiles[uid] || {}), ...data }; },
+      await hdb().hcSaveProfile(uid, data); s.hcp.ver = (s.hcp.ver || 0) + 1; s.hcp.profiles[uid] = { ...(s.hcp.profiles[uid] || {}), ...data }; hcKeep(); },
     hcAdd: (uid, score) => hdb().hcAddScore(uid, score),   // the save alone (then hcRefresh), so Post can time the save as the live page does
     async hcDelete(uid, id) { await hdb().hcDelScore(uid, id); await api.hcRefresh(uid); },
-    async hcSaveProfile(uid, data) { await hdb().hcSaveProfile(uid, data); s.hcp.profiles[uid] = Live.hcProfiles({ [uid]: { ...(s.hcp.profiles[uid] || {}), ...data } })[uid]; },
-    async hcDeletePlayer(uid) { await hdb().hcDeleteProfile(uid); delete s.hcp.profiles[uid]; delete s.hcp.scores[uid]; },
-    async hcMove(from, to, extra) { await hdb().hcMove(from, to, extra); return api.hcLoad(); },
+    async hcSaveProfile(uid, data) { await hdb().hcSaveProfile(uid, data); s.hcp.ver = (s.hcp.ver || 0) + 1; s.hcp.profiles[uid] = Live.hcProfiles({ [uid]: { ...(s.hcp.profiles[uid] || {}), ...data } })[uid]; hcKeep(); },
+    async hcDeletePlayer(uid) { await hdb().hcDeleteProfile(uid); s.hcp.ver = (s.hcp.ver || 0) + 1; delete s.hcp.profiles[uid]; delete s.hcp.scores[uid]; },
+    async hcMove(from, to, extra) { await hdb().hcMove(from, to, extra); s.hcp.ver = (s.hcp.ver || 0) + 1; return api.hcLoad(); },
     async hcSaveCourse(c) { await hdb().hcSaveCourse(c); s.hcp.courses = Live.hcCourses(await hdb().hcCourses()); },
     hcChangePassword: pw => hdb().hcChangePassword(pw),
-    // the menu tile: this login's own record only (as the live app's hcMe)
-    async hcMine() { const uid = api.hcUid(); if (!uid) return; try { const p = await hdb().hcProfile(uid); if (p) { s.hcp.profiles[uid] = Live.hcProfiles({ [uid]: p })[uid]; later(); } } catch { } },
+    // the menu tile: this login's own record only (as the live app's hcMe). (10 Dec 2026) the creator: once the menu shows the number,
+    // Handicaps "shouldn't have to load again". The phone's last copy of this login's record, scores and the courses shows at once (the
+    // tile, then Mine); the record is read as before, and the scores (and courses, if none kept) again only when the record has changed
+    async hcMine() { const uid = api.hcUid(); if (!uid) return; const k = hcKept(uid);
+      if (k && !s.hcp.profiles[uid]) { s.hcp.profiles[uid] = k.p; if (!s.hcp.scores[uid]) s.hcp.scores[uid] = k.sc; if (!s.hcp.courses.length && Array.isArray(k.c)) s.hcp.courses = k.c; later(); }
+      try { const raw = await hdb().hcProfile(uid); if (uid !== api.hcUid()) return;
+        if (!raw) { if (k) { if (!s.hcp.loaded) { delete s.hcp.profiles[uid]; delete s.hcp.scores[uid]; } try { phoneStore().removeItem(HCK); } catch { } later(); } return; }
+        const p = Live.hcProfiles({ [uid]: raw })[uid]; s.hcp.profiles[uid] = p; later();
+        if (k && hcSig(k.p) === hcSig(p) && s.hcp.scores[uid]) return;
+        await api.hcScoresOf(uid, true); if (!s.hcp.courses.length) s.hcp.courses = Live.hcCourses(await hdb().hcCourses()); hcKeep(); later(); } catch { } },
   };
   return api;
 })();
@@ -4778,7 +4858,8 @@ const time12 = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number)
 const apartNames = () => Store.s.club.apart;
 const apartKey = x => String(x || '').trim().toLowerCase();   // as the engine compares them
 const breaksApart = names => { const nm = names.map(apartKey); return apartNames().find(([a, b]) => nm.includes(apartKey(a)) && nm.includes(apartKey(b))); };
-const hasScores = () => Object.values(Store.s.scores).some(sc => Object.keys(sc).some(k => sc[k] != null));   // a score or a group call, as the live app
+// a score or a group call, as the live app; (10 Dec 2026) on today's teams only: last week's score docs stay on the record after a new draw
+const hasScores = () => { const ids = new Set(Store.s.round.teams.map(t => t.id)); return Object.entries(Store.s.scores).some(([id, sc]) => ids.has(id) && Object.keys(sc || {}).some(k => sc[k] != null)); };
 const keepPairs = () => Engine.isSplit(Store.s.round) && hasScores();   // a round of fours split for match play, scores in: it stays in its pairs
 const gdayNowOf = () => Events.gdayOf(Store.s.round, Store.s.round.date);   // the one-day event this round is played for, if any
 
@@ -5646,17 +5727,22 @@ App.screen('hc', params => {
   if (!me.signedIn) return { scene: sc(), body: `<div class="empty">${Art.icon('lock', 'lg')}<h2 class="serif">Sign in to see handicaps</h2><p class="muted">The same username and password you use for scoring.</p><button class="btn" data-act="signin">Sign in</button></div>` };
   if (s.who === Live.SCORER) return { scene: sc(), body: `<div class="empty"><h2 class="serif">Use your own login</h2><p class="muted">This phone is signed in with the shared scorer PIN, which has no handicap record. Sign out, then sign in with your own username and password.</p><button class="btn" data-act="who">Sign out</button></div>` };
   hcEnsure();
-  if (!d.loaded) return { scene: sc(), body: `<div class="empty"><h2 class="serif">Loading…</h2></div>` };
-  if (d.err) return { scene: sc(), body: `<div class="card warn"><b>Couldn’t load the handicaps (${esc(d.err)})</b><p>Check your signal and try again.</p><button class="btn" data-act="hc-retry">Try again</button></div>` };
-  const mine = uidMe && d.profiles[uidMe], skip = sessionStorage.getItem('hc-skip-who') === (uidMe || s.who);
+  const mine = uidMe && d.profiles[uidMe], skip = sessionStorage.getItem('hc-skip-who') === (uidMe || s.who), pid = params.uid || null;
+  const tabs = (mine ? [['mine', 'Mine']] : []).concat([['players', 'Players'], ['courses', 'Courses']]), tab = tabs.some(([k]) => k === HC.tab) ? HC.tab : tabs[0][0];
+  // (10 Dec 2026) this login's own record and scores, already read for the menu (or kept from the last visit): Mine opens at once,
+  // and the rest (everyone's records, the courses) comes in behind it
+  const quick = !pid && tab === 'mine' && !!mine && !!d.scores[uidMe];
+  const seg = `<div class="seg">${tabs.map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="hc-tab" data-t="${k}">${n}</button>`).join('')}</div>`, segUp = mine && !pid ? seg : '';   // Mine stays one tap away
+  const again = !d.loaded && !!d.seen && (!pid || !!d.profiles[pid]);   // back in Handicaps: what was read before shows while it is read again
+  if (!d.loaded && !quick && !again) return { scene: sc(), body: segUp + `<div class="empty"><h2 class="serif">Loading…</h2></div>` };
+  if (d.err && !quick) return { scene: sc(), body: segUp + `<div class="card warn"><b>Couldn’t load the handicaps</b><p>Check your signal and try again.</p><button class="btn" data-act="hc-retry">Try again</button></div>` };
   // a login without a record yet: its name comes from the players list, never typed (the live Welcome)
   if (!mine && !(me.org && (!uidMe || skip))) return { scene: sc(), body: welcome(uidMe) };
-  const pid = params.uid || null;
   if (pid) return { scene: sc(d.profiles[pid] ? esc(d.profiles[pid].name) : ''), body: playerPage(pid), dock: isOrg() ? `<button class="btn" data-act="hc-post" data-u="${esc(pid)}">${Art.icon('plus')} Post a score for ${esc((d.profiles[pid] || {}).name || 'them')}</button>` : '' };
-  const tabs = (mine ? [['mine', 'Mine']] : []).concat([['players', 'Players'], ['courses', 'Courses']]), tab = tabs.some(([k]) => k === HC.tab) ? HC.tab : tabs[0][0];
-  let body = `<div class="seg">${tabs.map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="hc-tab" data-t="${k}">${n}</button>`).join('')}</div>`;
+  let body = seg;
   if (tab === 'mine') { hcScores(uidMe); HC.calcUid = uidMe; const r = recOf(uidMe);
     body += (relinks().some(x => x.to === uidMe) ? `<div class="card"><p class="hint">Your earlier rounds are on your old record. An organiser will move them across.</p></div>` : '')
+      + (d.err ? `<div class="card warn"><b>Couldn’t refresh</b><p>This is the copy saved on this phone.</p><button class="btn btn--sm" data-act="hc-retry">Try again</button></div>` : '')   // the copy kept on this phone shows meanwhile
       + indexCard(uidMe, mine.name, true) + (r ? calcCard(r.working, uidMe) : '') + `<div class="sec-h"><h2>My scores</h2></div>` + recordList(uidMe, true) + account(); }
   else if (tab === 'players') body += playersList();
   else body += coursesList();
@@ -5705,7 +5791,7 @@ function playersList() {
 }
 App.act('hc-addp', async () => { const n = $('#hc-newp').value.trim().slice(0, 40); if (!n) return;
   if (Object.values(hcd().profiles).some(p => (p.name || '').toLowerCase() === n.toLowerCase())) return toast('Already on the list');
-  await Store.hcSaveProfile('x-' + hcNewId(), { name: n, n: 0, hi: null, updated: Date.now() }); toast(`${esc(n)} added`, { icon: 'check' }); App.refresh(); });
+  const id = 'x-' + hcNewId(); await Store.hcSaveProfile(id, { name: n, n: 0, hi: null, updated: Date.now() }); hcd().scores[id] = []; toast(`${esc(n)} added`, { icon: 'check' }); App.refresh(); });
 App.act('hc-move', async el => { if (!armed(el, 'Tap again to move them')) return; const r = relinks().find(x => x.to === el.dataset.u); if (!r) return;   // data-u: each card its own "Tap again"
   el.disabled = true; el.textContent = 'Moving…'; const P = hcd().profiles, st = [r.to, ...r.from].map(k => P[k] && P[k].startHI).find(v => v != null);   // keep a starting Index the organiser gave them
   try { await Store.hcMove(r.from, r.to, st != null ? { startHI: st } : {});
@@ -6664,7 +6750,7 @@ Store.load();
 if (Store.s.setup.unlocked) { Store.s.setup.unlocked = false; Store.save(); }   // closing the app counts as leaving Setup
 Celebrate.reset();
 // leaving Setup lets its lock go, once the next screen is current; leaving Handicaps means it is read again next visit (as the live tracker page)
-App.leave = name => { if (name === 'setup') { LKS.was = null; LKS.entered = false; setTimeout(() => Store.lockRelease(), 0); } if (name === 'setup' && Store.s.setup.unlocked) { Store.s.setup.unlocked = false; Store.save(); } if (name === 'past') PAST.asked = false; if (name === 'day') GD.asked = false; if (name === 'hc') { const d = Store.hcData(); d.loaded = false; d.scores = {}; HC.every = false; } if (name === 'board') Crown.left(); if (name === 'score') { Score.hole = null; Score.more.clear(); } Celebrate.sweep(); };
+App.leave = name => { if (name === 'setup') { LKS.was = null; LKS.entered = false; setTimeout(() => Store.lockRelease(), 0); } if (name === 'setup' && Store.s.setup.unlocked) { Store.s.setup.unlocked = false; Store.save(); } if (name === 'past') PAST.asked = false; if (name === 'day') GD.asked = false; if (name === 'hc') { const d = Store.hcData(), u = Store.hcUid(); d.loaded = false; d.err = ''; d.scores = u && d.scores[u] ? { [u]: d.scores[u] } : {}; HC.every = false; /* read again next time; (10 Dec 2026) this login's own scores stay, so Mine opens at once */ } if (name === 'board') Crown.left(); if (name === 'score') { Score.hole = null; Score.more.clear(); } Celebrate.sweep(); };
 App.start();
 window.FG = { App, Store, Engine, Events, WHS, Sim, Celebrate };   // for the tests
 
