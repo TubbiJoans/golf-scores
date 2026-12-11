@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-K9IqAsHWP9kOUeckv3One3x6raQeqkjffq9h6CvKZVI=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-VbeOcfohEpAAJFKksjsSubuxSEqxfo5BPpy7YFQALuA=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -527,6 +527,8 @@ details.acct summary{cursor:pointer;display:flex;gap:8px;align-items:center;min-
    see #sky behind it: the frost is off then and eases back in afterwards (no pop) */
 .gbtn,.gpill,.hstrip button{transition:transform .15s var(--ease),-webkit-backdrop-filter .3s var(--ease),backdrop-filter .3s var(--ease)}
 .vt-on .gbtn,.vt-on .gpill,.vt-on .hstrip button{-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:none}
+/* (11 Dec 2026) a tag-along, just for fun: named with the group, quieter than its players */
+.tagw{font-weight:500;color:var(--ink3)}.tagx{display:block;font:600 13px/1.3 var(--sans);color:var(--ink3);padding:2px 4px}
 
 /* ---------- Christmas (9 Dec 2026): the Christmas Scramble's card and screen, and the app through its round (72-festive.js) ---------- */
 /* a hat on a letter */
@@ -1096,7 +1098,8 @@ const Engine = (() => {
       const s = slotOf(t);
       if (s < 0) { out.push(t); return; }
       if (!by.has(s)) { const j = { ...t, name: '', players: [] }; by.set(s, j); out.push(j); }
-      by.get(s).players.push(...playersOf(t));
+      const j = by.get(s); j.players.push(...playersOf(t));
+      if (Array.isArray(t.tag) && t.tag.length) j.tag = [...new Set([...(Array.isArray(j.tag) ? j.tag : []), ...t.tag])];   // (11 Dec 2026) a tag-along on either pair stays with the four
     });
     return out;
   }
@@ -2814,7 +2817,7 @@ const Seed = (() => {
   function build(scn = 'mid') {
     const list = players(), r = rng(20261211);
     const s = { v: V, today: TODAY, who: 'dana.k', scn,
-      club: { players: list, organisers: ['dana.k', 'felix.w'], apart: [['Ingrid', 'Sven']] },
+      club: { players: list, organisers: ['dana.k', 'felix.w'], apart: [['Ingrid', 'Sven']], tags: [] },
       round: null, scores: {}, claims: {}, feed: [], archivedAs: null, sharedAt: null,
       setup: { open: null, ticks: [], draft: null, size: 2, balance: false, hatOut: [], mode: 'single', rolled: null, teeDone: false, fmtDone: false, unlocked: false, last: [] },
       past: [], ecl: {}, b30: [], hc: {}, prefs: { board: {}, ecl: 'net', b30: 'board', seenB30: false, me9: null } };
@@ -2882,7 +2885,10 @@ const Seed = (() => {
 const Live = (() => {
   const DEF = { title: 'Friday Golf', course: 'Jebel Sifah · Front 9', par: [4, 4, 5, 4, 5, 3, 4, 3, 4], si: [13, 1, 5, 15, 9, 11, 3, 17, 7] };
   const APART = [['gerry', 'frans']];          // as the live app (index.html:1239): never in one team or on one tee
-  const APPV = 13;                              // 13 = rounds carry ev, the one-day event they are played for (9 Dec 2026; an older build drops it on save, the title stays), 12 = rounds carry rv: 12, the fairness figures for teams of three (8 Dec 2026; an older build reads them on the old figures), 11 = a team of three sits one score out in turn (8 Dec 2026; an older build reads three: 'turn' as best 2 of 3), 10 = Multiplier Stableford (an older build reads it as Pairs 3-3-3), 9 = team holds name the login (7 Dec 2026), 8 = the redesign, 7 = the old app: an organiser's phone writing it tells older phones to update
+  // (11 Dec 2026, the creator: "Saif always play with Bradley but Saif's scoring must not count… just tagging along") [who, with whom]:
+  // never drawn into a team, never scored or counted; named with the other's group (the record's pair.tag), or another group when they're not in
+  const TAGS = [['saif', 'bradley']];
+  const APPV = 14;                              // 14 = rounds carry pair.tag, who tags along just for fun (11 Dec 2026; an older build would draw and count Saif, and drops tag on save), 13 = rounds carry ev, the one-day event they are played for (9 Dec 2026; an older build drops it on save, the title stays), 12 = rounds carry rv: 12, the fairness figures for teams of three (8 Dec 2026; an older build reads them on the old figures), 11 = a team of three sits one score out in turn (8 Dec 2026; an older build reads three: 'turn' as best 2 of 3), 10 = Multiplier Stableford (an older build reads it as Pairs 3-3-3), 9 = team holds name the login (7 Dec 2026), 8 = the redesign, 7 = the old app: an organiser's phone writing it tells older phones to update
   const SCORER = 'scorer', ADMIN = 'admin';     // the two shared logins, by username
   const SLOTS = 'abcde';
 
@@ -2973,7 +2979,7 @@ const Live = (() => {
       const players = ks.map(k => { const name = String(p['p' + k] || ''), hit = findP(name, raw);
         return { pid: hit ? eclId(hit) : (name.trim() ? guestId(name) : null), name, raw: name, hcp: num(p['h' + k]), lady: p['w' + k] != null ? !!p['w' + k] : !!(hit && hit.w) }; });
       const tg = allTg ? p.tg : tgOf.get(p.id), has = p.p1 || p.p2;
-      return { id: String(p.id || 'T' + (i + 1)), name: String(p.name || ''), players, start: has && Number.isInteger(tg) ? tg % 9 + 1 : null, wave: has && Number.isInteger(tg) ? Math.floor(tg / 9) : 0, hand: !!p.th };
+      return { id: String(p.id || 'T' + (i + 1)), name: String(p.name || ''), players, start: has && Number.isInteger(tg) ? tg % 9 + 1 : null, wave: has && Number.isInteger(tg) ? Math.floor(tg / 9) : 0, hand: !!p.th, tag: tagsIn(p.tag) };
     });
     const fm = fmtOK(R.fmt) ? R.fmt : fmtOK(o.fallbackFmt) ? o.fallbackFmt : null;
     const hc = R.hc && typeof R.hc === 'object' ? R.hc : null;
@@ -2984,12 +2990,14 @@ const Live = (() => {
       teams, format: fm ? { ...Engine.makeFormat(fm), live: fm } : null, arch: R.arch && R.arch.id ? { id: R.arch.id, k: R.arch.k } : null,
       ev: typeof R.ev === 'string' && /^[a-z0-9-]{1,40}$/.test(R.ev) ? R.ev : null };   // (9 Dec 2026) the one-day event the round is played for (Events.GDAYS)
   }
+  const tagsIn = a => Array.isArray(a) ? [...new Set(a.filter(x => typeof x === 'string').map(x => x.trim().slice(0, 40)).filter(Boolean))].slice(0, 3) : [];   // who tags along with a team (TAGS)
   const nameFor = (pl, raw) => { const hit = pl.pid && raw.find(p => eclId(p) === pl.pid); if (pl.raw != null && (!hit || findP(pl.raw, raw) === hit)) return pl.raw; return hit ? sugName(hit, raw) : String(pl.name || ''); };
   function pairsTo(teams, raw, ladies) {
     return teams.map(t => {
       const o = { id: t.id, name: t.name || '' }, ps = (t.players || []).slice(0, 5);
       for (let k = 1; k <= Math.max(2, ps.length); k++) { const pl = ps[k - 1]; o['p' + k] = pl ? nameFor(pl, raw) : ''; o['h' + k] = pl ? num(pl.hcp) : 0; if (ladies && pl) o['w' + k] = pl.lady ? 1 : 0; }
       if (t.start >= 1 && t.start <= 9) o.tg = (t.start - 1) + 9 * (Math.floor(+t.wave || 0)); if (t.hand) o.tg != null ? (o.th = 1) : 0;
+      const tag = tagsIn(t.tag); if (tag.length) o.tag = tag;   // (11 Dec 2026) a build before it drops it on save: the tag-along is then just not named
       return o; });
   }
   // the format as the live app keeps it: unchanged formats keep their record (mode, time chosen) as it was
@@ -3094,7 +3102,7 @@ const Live = (() => {
   const mondayOf = d => { const t = new Date(d + 'T00:00:00Z'), w = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - w); return t.toISOString().slice(0, 10); };
 
   return { SIFAH_TEES, JEBEL, sifahNow, hcProfiles, hcCourse, hcCourses, hcScores,
-    DEF, APART, APPV, SCORER, ADMIN, B30, fold, eclId, newId, pairKey, archId, archNew, uname, acct, loginOf, sugName, findP, shortNames, fmtOK,
+    DEF, APART, TAGS, APPV, SCORER, ADMIN, B30, fold, eclId, newId, pairKey, archId, archNew, uname, acct, loginOf, sugName, findP, shortNames, fmtOK,
     rosterList, playersFrom, playersTo, organisersFrom, organisersTo, roundFrom, roundTo, pairsTo, fmtTo, scoresFrom, scorePatch, valIn, valOut,
     archiveFrom, archiveTo, eclecticFrom, eclecticPatch, b30From, mondayOf };
 })();
@@ -3366,7 +3374,7 @@ const Store = (() => {
   function loadLive() {
     let ph = {}; try { ph = JSON.parse(localStorage.getItem(PHONE)) || {}; } catch { }
     s = { v: Seed.V, today: iso(new Date()), who: '', scn: 'live',
-      club: { players: [], organisers: [], apart: Live.APART.map(a => a.map(n => n[0].toUpperCase() + n.slice(1))) },
+      club: { players: [], organisers: [], apart: Live.APART.map(a => a.map(n => n[0].toUpperCase() + n.slice(1))), tags: Live.TAGS.map(a => a.map(n => n[0].toUpperCase() + n.slice(1))) },
       round: Live.roundFrom(null, []), scores: {}, claims: {}, asks: {}, feed: Array.isArray(ph.feed) ? ph.feed : [], archivedAs: null, sharedAt: ph.sharedAt || null,
       setup: { ...blankSetup(), ...(ph.setup || {}) }, past: [], ecl: {}, b30: [], hc: {}, hcp: { profiles: {}, courses: [], scores: {}, loaded: false },
       prefs: { board: {}, ecl: 'net', b30: 'board', seenB30: false, me9: null, ...(ph.prefs || {}) } };
@@ -3759,7 +3767,8 @@ const Store = (() => {
       if (LIVE) { const ids = Object.keys(L.sh.scores).concat(Object.keys(L.sh.claims)); s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.round.arch = null;
         L.pend = {}; L.off = {}; L.carry = []; L.want = null; L.restored = []; keepHeld(); L.sh.scores = {}; L.sh.claims = {}; L.sh.round = canon(Live.roundTo(s.round, L.raw)); savePhone(); run(db.clearScores([...new Set(ids)])); cache = null; return; }
       s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; save(); },
-    newRound() { s.setup.last = s.round.teams.flatMap(t => t.players.map(p => p.pid));
+    newRound() { const one = n => { const ps = s.club.players.filter(p => Live.fold(p.first) === Live.fold(n)); return ps.length === 1 ? ps[0].id : null; };   // a tag-along too (11 Dec 2026), when the name is just one player's
+      s.setup.last = s.round.teams.flatMap(t => t.players.map(p => p.pid).concat((t.tag || []).map(one).filter(Boolean)));
       const ids = LIVE ? [...new Set(Object.keys(L.sh.scores).concat(Object.keys(L.sh.claims)))] : [];
       const g = Events.gdayOf(s.round, s.round.date), title = g && s.round.title === g.name ? Live.DEF.title : s.round.title;   // an event's round: the next one is a plain Friday
       s.round = { ...s.round, id: 'r-' + s.today + '-' + uid(), teams: [], format: null, teeTime: '', arch: null, ev: null, title }; s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null;
@@ -4504,6 +4513,8 @@ function scorecard(t, solo) {   // solo: a players-only format (Wolf, Bingo Bang
     ${solo ? '' : `<tr class="sc-tot"><th>${t.holes.some(h => h.entries.some(e => e.unit === 'pts')) ? 'Pts' : 'Net'}</th>${t.holes.map(h => `<td>${h.total == null ? '' : h.total}</td>`).join('')}<td>${esc(t.display)}</td></tr>`}</table></div>`;
 }
 
+// (11 Dec 2026, the creator) who tags along with a team, just for fun: named with the group, never scored or counted (Live.TAGS)
+const tagOf = id => { const t = Store.s.round.teams.find(x => x.id === id), g = (t && t.tag) || []; return g.length ? ` <span class="tagw">+ ${esc(g.join(' & '))}</span>` : ''; };
 function teamCard(t, r) {
   const solo = r.board === 'players';   // a players-only format: the gross scores alone, no team figures
   return `<div class="lb-card ${Board.fresh === t.id ? 'in' : ''}">
@@ -4533,7 +4544,7 @@ App.screen('board', () => {
       Board.track(r.players.map(p => ({ key: 'p' + p.team + p.slot, place: p.place, started: p.started })));
       body += `<div class="lb">${r.players.map(p => { const k = p.team + ':' + p.slot, t = Store.team(p.team);
         return `<div class="lbr ${p.place === 1 && p.started ? 'lead' : ''}" data-flip="${esc('p' + k)}"><span class="lb-pl serif num">${crown === k ? `<i class="crown" data-crown>${crownArt()}</i>` : ''}${esc(p.placeText)}${Board.arrow('p' + p.team + p.slot)}</span>
-          <span class="row-main"><span class="row-t">${esc(p.name)}</span><span class="row-s">${esc(t ? t.name : '')}${p.gross != null && r.kind === 'stroke' ? ' · gross ' + p.gross : ''}</span></span>
+          <span class="row-main"><span class="row-t">${esc(p.name)}</span><span class="row-s">${esc(t ? t.name : '')}${t ? tagOf(t.id) : ''}${p.gross != null && r.kind === 'stroke' ? ' · gross ' + p.gross : ''}</span></span>
           <span class="lb-st">${p.finished ? 'F' : p.started ? p.thru : ''}</span><span class="lb-tot serif num">${esc(p.display)}<small>${r.unit}</small></span></div>`; }).join('')}</div>`;
     } else {
       Board.track(r.teams.map(t => ({ key: t.id, place: t.place, started: t.started })));
@@ -4541,7 +4552,7 @@ App.screen('board', () => {
         const sub = st >= 3 ? `<span class="hot">${st} birdies in a row</span>` : t.finished ? (t.birdies ? plural(t.birdies, 'birdie') : 'Finished') : ev ? `<span class="hot">${['', 'Birdie', 'Eagle', 'Hole in one', 'Albatross'][ev.level]} on ${ev.hole}</span>` : t.players.map(p => `${esc(p.name)} ${showHcp(p.hcp)}`).join(' · ');
         return `<div class="lbx ${open ? 'open' : ''}" data-flip="${esc(t.id)}" data-team="${esc(t.id)}"><button class="lbr ${t.place === 1 && t.started ? 'lead' : ''} ${t.id === mine ? 'mine' : ''}" data-act="lb-open" data-id="${esc(t.id)}" aria-expanded="${open}">
           <span class="lb-pl serif num">${crown === t.id ? `<i class="crown" data-crown>${crownArt()}</i>` : ''}${esc(t.placeText)}${Board.arrow(t.id)}</span>
-          <span class="row-main"><span class="row-t">${esc(t.name)}</span><span class="row-s">${t.id === mine ? '<b class="you">You</b>' : ''}${sub}</span></span>
+          <span class="row-main"><span class="row-t">${esc(t.name)}${tagOf(t.id)}</span><span class="row-s">${t.id === mine ? '<b class="you">You</b>' : ''}${sub}</span></span>
           <span class="lb-st">${holeNums(t)}<small>${t.finished ? 'Finished' : !t.started ? 'Hole ' + t.start : r.kind === 'match' && t.holes.some(h => h.entered && !h.done) ? 'On ' + t.on : 'Thru ' + t.thru}</small></span>
           <span class="lb-tot serif num">${esc(t.display)}<small>${r.unit}</small></span></button>${open ? teamCard(t, r) : ''}</div>`; }).join('')}</div>`;
     }
@@ -4858,6 +4869,25 @@ const time12 = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number)
 const apartNames = () => Store.s.club.apart;
 const apartKey = x => String(x || '').trim().toLowerCase();   // as the engine compares them
 const breaksApart = names => { const nm = names.map(apartKey); return apartNames().find(([a, b]) => nm.includes(apartKey(a)) && nm.includes(apartKey(b))); };
+// (11 Dec 2026, the creator) a player who tags along just for fun (club.tags, from Live.TAGS: Saif with Bradley) is never drawn into a team,
+// scored or counted. They go out with the other player's group, one more on it, or with the group that has the fewest on its tee when that
+// player isn't in. Kept on the round's team as tag (first names), named in Setup, the message and on the leaderboard.
+const byFirst = n => { const ps = Store.s.club.players.filter(p => Live.fold(p.first) === Live.fold(n)); return ps.length === 1 ? ps[0] : null; };
+const tagRules = () => (Store.s.club.tags || []).map(([a, b]) => [byFirst(a), byFirst(b)]).filter(([a, b]) => a && b && a !== b);
+const funIds = () => new Set(tagRules().map(([a]) => a.id));
+const funToday = () => { const f = funIds(); return Store.s.setup.ticks.filter(id => f.has(id)).map(Store.player).filter(Boolean); };
+const drawnN = () => { const f = funIds(); return Store.s.setup.ticks.filter(id => !f.has(id)).length; };   // the ticked players the draw counts
+const tagNames = teams => [...new Set(teams.flatMap(t => t.tag || []))];
+const hostOf = (n, teams) => { const p = byFirst(n), r = p && tagRules().find(([a]) => a.id === p.id); return r ? teams.find(t => t.players.some(x => (x.pid || x.id) === r[1].id)) : null; };
+const fewest = teams => { const k = t => t.start + '/' + (t.wave || 0), on = t => sum(teams.filter(x => k(x) === k(t)).map(x => x.players.length + (x.tag || []).length));
+  return teams.slice().sort((a, b) => on(a) - on(b) || a.players.length - b.players.length)[0] || null; };
+// names: today's tag-alongs. With their player's team; else where they already are; else (a new arrival) pref, the team they came with; else fewest.
+function placeTags(teams, names, pref) {
+  const was = new Map(); teams.forEach(t => (t.tag || []).forEach(n => was.has(n) || was.set(n, t)));
+  teams.forEach(t => { t.tag = []; }); const live = teams.filter(t => t.players.length), ok = t => t && live.includes(t) ? t : null;
+  names.forEach(n => { const t = hostOf(n, live) || ok(was.get(n)) || ok(pref) || fewest(live); if (t && !t.tag.includes(n)) t.tag.push(n); });
+  return teams; }
+const tagText = t => t && t.tag && t.tag.length ? ' + ' + t.tag.join(' & ') : '';
 // a score or a group call, as the live app; (10 Dec 2026) on today's teams only: last week's score docs stay on the record after a new draw
 const hasScores = () => { const ids = new Set(Store.s.round.teams.map(t => t.id)); return Object.entries(Store.s.scores).some(([id, sc]) => ids.has(id) && Object.keys(sc || {}).some(k => sc[k] != null)); };
 const keepPairs = () => Engine.isSplit(Store.s.round) && hasScores();   // a round of fours split for match play, scores in: it stays in its pairs
@@ -4870,7 +4900,7 @@ function setupState() {
   const holes = [...new Set(rd.teams.map(t => t.start))].sort((a, b) => a - b);
   const suits = has && rd.format ? Engine.suits(rd.format, rd, keepPairs()) : '';
   const st = {
-    who: { done: has || !!su.draft, sum: plural(has ? sum(sizes) : su.ticks.length, 'player') },
+    who: { done: has || !!su.draft, sum: plural(has ? sum(sizes) : drawnN(), 'player') },
     teams: { done: has && !su.draft, sum: tsum },
     tee: { done: has && su.teeDone, sum: has ? `Hole${holes.length > 1 ? 's' : ''} ${holes.length > 2 && holes[holes.length - 1] - holes[0] === holes.length - 1 ? holes[0] + '–' + holes[holes.length - 1] : holes.join(', ')}${rd.teeTime ? ' · ' + time12(rd.teeTime) : ''}` : '' },
     game: { done: has && !!rd.format && su.fmtDone && !suits, sum: rd.format ? rd.format.name : '' },
@@ -4965,7 +4995,7 @@ function teamsMessage() {
   // each team keeps its number from the team list; a blank handicap has no brackets; a name of only *_~` is left out; blank teams skipped
   Engine.groups(rd).forEach(g => { const ts = g.teams.map(id => rd.teams.find(x => x.id === id)).filter(t => t && t.players.length); if (!ts.length) return; L.push('', `*Hole ${g.start}*${g.wave ? ' (2nd group)' : ''}`);
     ts.forEach(t => { const ps = t.players.map(p => p.hcp == null ? p.name : `${p.name} (${showHcp(p.hcp)})`), nm = String(t.name || '').replace(/[*_~`]/g, '').trim();
-      L.push(`${rd.teams.indexOf(t) + 1}. ${nm ? `*${nm}*: ` : ''}${ps.length > 2 ? ps.slice(0, -1).join(', ') + ' & ' + ps[ps.length - 1] : ps.join(' & ')}`);
+      L.push(`${rd.teams.indexOf(t) + 1}. ${nm ? `*${nm}*: ` : ''}${ps.length > 2 ? ps.slice(0, -1).join(', ') + ' & ' + ps[ps.length - 1] : ps.join(' & ')}${tagText(t) ? tagText(t) + ' (for fun)' : ''}`);
       if (sw && t.players.length === 3) L.push(`   ↳ Sitting out for the team: ${t.players.map((p, j) => `${p.name} ${sitHoles(f, rd, j).join(', ')}`).join(' · ')}`); }); });   // who sits out where, under each three
   L.push('', 'Live scores: ' + appLink('board'));
   return L.join('\n');
@@ -4978,19 +5008,20 @@ const partBody = {
       <div class="pgrid" id="pgrid">${list.filter(p => !q || (p.first + ' ' + p.last).toLowerCase().includes(q)).map(p => `<button class="pchip ${su.ticks.includes(p.id) ? 'on' : ''}" data-act="su-tick" data-id="${esc(p.id)}" aria-pressed="${su.ticks.includes(p.id)}"><i>${Art.icon('check', 'sm')}</i><span>${esc(p.first)} ${esc(p.last)}</span><small class="num">${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</small></button>`).join('')}</div>
       <div class="optrow"><div class="seg"><button class="${su.size === 2 ? 'on' : ''}" data-act="su-size" data-n="2">Pairs</button><button class="${su.size === 4 ? 'on' : ''}" data-act="su-size" data-n="4">Fours</button></div>
         <button class="chip ${su.balance ? 'on' : ''}" data-act="su-bal" aria-pressed="${su.balance}">${Art.icon('swap', 'sm')} Balance</button></div>
-      <button class="btn btn--block" data-act="su-draw" ${su.ticks.length < 2 ? 'disabled' : ''}>${Art.icon('shuffle')} Draw teams · ${su.ticks.length} playing</button>`; },
-  teams() { const s = Store.s, su = s.setup, draft = su.draft, teams = draft ? draft.map((ids, i) => ({ i, players: ids.map(Store.player).filter(Boolean) })) : s.round.teams.map((t, i) => ({ i, id: t.id, name: t.name || '', players: t.players.map(p => ({ id: p.pid, first: p.name, hcp: p.hcp, lady: p.lady })) }));
+      <button class="btn btn--block" data-act="su-draw" ${drawnN() < 2 ? 'disabled' : ''}>${Art.icon('shuffle')} Draw teams · ${drawnN()} playing</button>`; },
+  teams() { const s = Store.s, su = s.setup, draft = su.draft, teams = draft ? draft.map((ids, i) => ({ i, players: ids.map(Store.player).filter(Boolean) })) : s.round.teams.map((t, i) => ({ i, id: t.id, name: t.name || '', tag: t.tag || [], players: t.players.map(p => ({ id: p.pid, first: p.name, hcp: p.hcp, lady: p.lady })) }));
+    if (draft) funToday().forEach(p => { const t = hostOf(p.first, teams); if (t) (t.tag = t.tag || []).push(p.first); });   // the draft: with their player's team
     const n3 = su.size === 2 || teams.some(t => t.players.length === 2) ? teams.filter(t => t.players.length === 3).length : 0;   // a fours draw with a pair plays as pairs (su-use)
     return `<div class="tgrid">${teams.map(t => `<div class="tcard"><span class="label">${sizeWord(t.players.length)} ${t.i + 1}<em class="num">${showHcp(Math.round(sum(t.players.map(p => p.hcp || 0)) * 10) / 10)}</em></span>
         ${draft ? '' : `<input class="input tname" data-ch="su-tname" data-team="${esc(t.id)}" placeholder="Team name" value="${esc(t.name)}" maxlength="40" autocomplete="off" aria-label="Team ${t.i + 1} name">`}
-        ${t.players.map((p, k) => `<button class="tp ${SU.swap && SU.swap.t === t.i && SU.swap.k === k ? 'sel' : ''}" data-act="su-swap" data-t="${t.i}" data-k="${k}"><b>${esc(p.first)}</b><small class="num">${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</small></button>`).join('')}</div>`).join('')}</div>
+        ${t.players.map((p, k) => `<button class="tp ${SU.swap && SU.swap.t === t.i && SU.swap.k === k ? 'sel' : ''}" data-act="su-swap" data-t="${t.i}" data-k="${k}"><b>${esc(p.first)}</b><small class="num">${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</small></button>`).join('')}${tagText(t) ? `<span class="tagx">${esc(tagText(t))}</span>` : ''}</div>`).join('')}</div>
       <p class="hint">${SU.swap ? 'Now tap the player to swap with.' : 'Tap two players to swap them.'}${n3 ? ` ${['One team', 'Two teams', 'Three teams', 'Four teams'][n3 - 1] || n3 + ' teams'} of three${n3 > 1 ? ', so there’s no two-ball' : ''}.` : ''}</p>
       <div class="btnrow"><button class="btn btn--quiet" data-act="su-draw">${Art.icon('shuffle', 'sm')} Draw again</button>${draft ? `<button class="btn" data-act="su-use">Use these teams</button>` : `<button class="btn" data-act="su-next" data-to="tee">Next</button>`}</div>
       ${draft && s.round.teams.length ? `<button class="linkbtn" data-act="su-keep-teams">Keep the current teams</button>` : draft || !s.round.teams.length ? '' : `<button class="linkbtn tap44" data-act="su-late">Late arrival</button>`}`; },
   tee() { const s = Store.s, rd = s.round, per = h => rd.teams.filter(t => t.start === h);
     return `<div class="tees">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(h => { const ts = per(h), n = sum(ts.map(t => t.players.length));
         return `<button class="teebox ${ts.length ? 'has' : ''} ${SU.moving ? 'target' : ''}" data-act="su-tee" data-h="${h}"><span class="serif num">${h}</span><small>par ${rd.par[h - 1]}</small>
-          ${ts.map(t => `<span class="tb ${SU.moving === t.id ? 'sel' : ''}" data-team="${esc(t.id)}">${esc(t.players.map(p => p.name).join(' · '))}</span>`).join('')}${n ? `<em class="num">${n}</em>` : ''}</button>`; }).join('')}</div>
+          ${ts.map(t => `<span class="tb ${SU.moving === t.id ? 'sel' : ''}" data-team="${esc(t.id)}">${esc(t.players.map(p => p.name).join(' · ') + tagText(t))}</span>`).join('')}${n ? `<em class="num">${n}</em>` : ''}</button>`; }).join('')}</div>
       <p class="hint">${SU.moving ? 'Now tap the hole they start on.' : 'Tap a team, then a hole, to move it. Never more than four on a tee.'}</p>
       <div class="fcol"><label class="field"><span>Tee-off</span><input class="input" type="time" id="su-time" value="${esc(rd.teeTime)}" data-ch="su-time"></label>
         <div class="field"><span>Men’s tee</span><div class="chips">${Engine.MENS_TEES.map(k => `<button class="chip tee-${k} ${rd.tee === k ? 'on' : ''}" data-act="su-mtee" data-k="${k}">${esc(Engine.TEES[k].name)}</button>`).join('')}</div></div></div>
@@ -5057,7 +5088,7 @@ App.act('su-open', el => { if (suLocked()) return; const k = el.dataset.k, { ope
 App.act('su-next', el => { const s = Store.s; if (el.dataset.to === 'game') s.setup.teeDone = true; suGo(el.dataset.to); });
 App.act('su-unlock', el => { if (!armed(el, 'Tap again to unlock')) return; Store.s.setup.unlocked = true; Store.save(); toast('Setup unlocked until you leave it.', { icon: 'unlock' }); App.refresh(); });
 App.act('su-tick', el => { const su = Store.s.setup, id = el.dataset.id, i = su.ticks.indexOf(id); i >= 0 ? su.ticks.splice(i, 1) : su.ticks.push(id); Store.save(); el.classList.toggle('on', i < 0); el.setAttribute('aria-pressed', i < 0);
-  const b = $('[data-act="su-draw"]'); if (b) { b.disabled = su.ticks.length < 2; b.innerHTML = `${Art.icon('shuffle')} Draw teams · ${su.ticks.length} playing`; } });
+  const b = $('[data-act="su-draw"]'); if (b) { b.disabled = drawnN() < 2; b.innerHTML = `${Art.icon('shuffle')} Draw teams · ${drawnN()} playing`; } });
 App.act('su-search', el => { SU.search = el.value; const q = SU.search.toLowerCase(); $$('#pgrid .pchip').forEach(c => { c.hidden = !!q && !c.textContent.toLowerCase().includes(q); }); });
 App.act('su-all', () => { const su = Store.s.setup, q = SU.search.toLowerCase(); Store.s.club.players.forEach(p => { if ((!q || (p.first + ' ' + p.last).toLowerCase().includes(q)) && !su.ticks.includes(p.id)) su.ticks.push(p.id); }); Store.save(); App.refresh(); });
 App.act('su-none', () => { const su = Store.s.setup, q = SU.search.toLowerCase(); su.ticks = q ? su.ticks.filter(id => { const p = Store.player(id); return !(p.first + ' ' + p.last).toLowerCase().includes(q); }) : []; Store.save(); App.refresh(); });
@@ -5065,8 +5096,9 @@ App.act('su-last', () => { const su = Store.s.setup; su.ticks = su.last.filter(i
 App.act('su-size', el => { Store.s.setup.size = +el.dataset.n; Store.save(); App.refresh(); });
 App.act('su-bal', () => { Store.s.setup.balance = !Store.s.setup.balance; Store.save(); App.refresh(); });
 App.act('su-draw', () => { const s = Store.s, su = s.setup; if (suLocked()) return;
-  if (su.ticks.length < 2) return toast('Tick at least 2 players'); if (su.size === 4 && su.ticks.length < 5) return toast('Teams of four need at least 5 players');
-  const teams = Engine.draw(su.ticks.map(Store.player).filter(Boolean), { size: su.size, balance: su.balance, apart: apartNames() });
+  const fun = funIds(), ids = su.ticks.filter(id => !fun.has(id));   // a tag-along isn't drawn (11 Dec 2026)
+  if (ids.length < 2) return toast('Tick at least 2 players'); if (su.size === 4 && ids.length < 5) return toast('Teams of four need at least 5 players');
+  const teams = Engine.draw(ids.map(Store.player).filter(Boolean), { size: su.size, balance: su.balance, apart: apartNames() });
   su.draft = teams.map(t => t.map(p => p.id)); const bad = teams.map(t => breaksApart(t.map(p => p.first))).find(Boolean);
   if (bad) toast(`${bad[0]} and ${bad[1]} can’t be kept apart with so few players.`, { icon: 'info' });
   SU.swap = null; Store.save();
@@ -5081,14 +5113,16 @@ App.act('su-swap', el => { const s = Store.s, su = s.setup, t = +el.dataset.t, k
   else { const T = s.round.teams, x = T[a.t].players[a.k]; T[a.t].players[a.k] = T[t].players[k]; T[t].players[k] = x;
     const onTee = h => T.filter(x => x.start === h).flatMap(x => x.players.map(p => p.name));
     const bad = [T[a.t], T[t]].map(tm => breaksApart(tm.players.map(p => p.name)) || breaksApart(onTee(tm.start))).find(Boolean);
-    if (bad) { T[t].players[k] = T[a.t].players[a.k]; T[a.t].players[a.k] = x; toast(`${bad[0]} and ${bad[1]} can’t be in the same team or on the same tee. Swap undone.`, { icon: 'info' }); } else s.sharedAt = null; }
+    if (bad) { T[t].players[k] = T[a.t].players[a.k]; T[a.t].players[a.k] = x; toast(`${bad[0]} and ${bad[1]} can’t be in the same team or on the same tee. Swap undone.`, { icon: 'info' }); } else { s.sharedAt = null; placeTags(T, tagNames(T)); } }
   Store.save(); App.refresh(); });
 App.act('su-use', el => { const s = Store.s, su = s.setup; if (!suWriteOk()) return; if (hasScores() && !armed(el, 'Tap again')) { toast('This round already has scores. New teams start a new card.'); return; }
-  const teams = su.draft.map((ids, i) => ({ id: Store.live ? Live.newId() : 'ABCDEFGHIJKLMNOP'[i], name: '', start: null, wave: 0, players: ids.map(Store.player).filter(Boolean).map(p => ({ pid: p.id, name: p.first, hcp: p.hcp, lady: p.lady })) })).filter(t => t.players.length);
+  const fun = funIds(), old = su.draft.flat().map(Store.player).filter(p => p && fun.has(p.id));
+  if (old.length) { su.draft = null; Store.save(); toast(`Draw again: ${esc(old.map(p => p.first).join(' & '))} now tag${old.length === 1 ? 's' : ''} along.`, { icon: 'info' }); return suGo('who'); }
+  const teams = su.draft.map((ids, i) => ({ id: Store.live ? Live.newId() : 'ABCDEFGHIJKLMNOP'[i], name: '', start: null, wave: 0, players: ids.filter(id => !fun.has(id)).map(Store.player).filter(Boolean).map(p => ({ pid: p.id, name: p.first, hcp: p.hcp, lady: p.lady })) })).filter(t => t.players.length);
   // (8 Dec 2026, the fairness review) a draw of fours with a pair in it (5 players: a three and a pair) plays as pairs, so the three sits out in turn
   const size = su.size === 4 && teams.some(t => t.players.length === 2) ? 2 : su.size;
   const ev = gdayNowOf(); if (ev && (s.archivedAs || s.today > ev.date)) { s.round.ev = null; if (s.round.title === ev.name) s.round.title = Live.DEF.title; }   // (9 Dec 2026) the event's card keeps its own round
-  s.round.teams = Engine.assignStarts(teams, { apart: apartNames(), perTee: 4 }); s.round.tsize = size; s.round.three = size === 4 ? 'best2' : 'turn'; s.round.rv = 12; s.round.hcv = 4; s.round.date = s.today;
+  s.round.teams = placeTags(Engine.assignStarts(teams, { apart: apartNames(), perTee: 4 }), funToday().map(p => p.first)); s.round.tsize = size; s.round.three = size === 4 ? 'best2' : 'turn'; s.round.rv = 12; s.round.hcv = 4; s.round.date = s.today;
   s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null; su.draft = null; su.teeDone = false; su.fmtDone = false; su.rolled = null; Celebrate.reset(); Crown.reset();
   Store.save(); toast('Teams saved. Next, where they start.', { icon: 'check' }); suGo('tee'); });
 App.act('su-tee', (el, ev) => { const s = Store.s, rd = s.round, tb = ev.target.closest('.tb'), h = +el.dataset.h; if (suLocked()) return;
@@ -5126,7 +5160,7 @@ function useFormat(el, f) { if (!suWriteOk()) return; const s = Store.s, su = s.
   const same = s.round.format && s.round.format.key === f.key;   // kp on the same format (Keep): the pairs rules still score it again
   if (hasScores() && (!same || kp) && !armed(el, 'Tap again')) { toast(same ? 'Scores exist. Playing on as pairs scores the round again.' : 'Scores exist. Changing the format scores the round again the new way.'); return; }
   if (regroup) { const used = new Set(s.round.teams.map(t => t.id)), newId = () => Store.live ? Live.newId() : [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find(c => !used.has(c) && used.add(c));
-    s.round.teams = mp ? Engine.splitFours(s.round.teams, newId) : Engine.joinPairs(s.round.teams); s.claims = {}; }
+    const tg = tagNames(s.round.teams); s.round.teams = placeTags(mp ? Engine.splitFours(s.round.teams, newId) : Engine.joinPairs(s.round.teams), tg); s.claims = {}; }
   if (kp) { s.round.tsize = 2; s.round.three = 'turn'; }
   s.round.format = f; su.rolled = null; su.fmtDone = true; s.sharedAt = null; Store.save(); toast(`${esc(f.name)} it is.${regroup ? mp ? ' Each four plays as two pairs.' : ' The pairs join up as fours again.' : kp ? ' The pairs play on as pairs.' : ''} Every phone now scores this format.`, { icon: 'check' }); suGo('send'); }
 const suSent = () => { const s = Store.s; s.sharedAt = s.today + 'T06:45'; s.setup.open = 'none'; Store.save(); App.refresh(); };   // at once: a delayed redraw could swallow the next tap
@@ -5302,7 +5336,10 @@ App.act('wa-done', () => { closeSheet(); App.refresh(); });
 // four on its tee (or onto a kept-apart player) moves to the first free hole too. The message has to be sent again. ----
 const LATE = { ticks: [], q: '' };
 const lateP = p => ({ pid: p.id, name: p.first, hcp: p.hcp, lady: !!p.lady });
-const lateIn = () => new Set(Store.s.round.teams.flatMap(t => t.players.map(p => p.pid)));
+const lateIn = () => new Set(Store.s.round.teams.flatMap(t => t.players.map(p => p.pid).concat((t.tag || []).map(n => (byFirst(n) || {}).id))));   // a tag-along is in too
+const lateSplit = () => { const fun = funIds(), all = LATE.ticks.map(Store.player).filter(Boolean); return { add: all.filter(p => !fun.has(p.id)), tg: all.filter(p => fun.has(p.id)) }; };
+const lateTag = (rd, tg, pref) => { if (!tg.length && !tagNames(rd.teams).length) return ''; placeTags(rd.teams, [...tagNames(rd.teams), ...tg.map(p => p.first)], pref);
+  const i = tg.length ? rd.teams.findIndex(x => (x.tag || []).includes(tg[0].first)) : -1; return i < 0 ? '' : `${lateNames(tg)} tag${tg.length === 1 ? 's' : ''} along with team ${i + 1}.`; };
 function lateSheet() { const s = Store.s, rd = s.round, inR = lateIn(), q = LATE.q.toLowerCase();
   LATE.ticks = LATE.ticks.filter(id => Store.player(id) && !inR.has(id));
   const list = s.club.players.filter(p => !inR.has(p.id)).sort((a, b) => a.first.localeCompare(b.first));
@@ -5312,9 +5349,9 @@ function lateSheet() { const s = Store.s, rd = s.round, inR = lateIn(), q = LATE
     <div class="frow"><input class="input" placeholder="New player" data-nm autocomplete="off"><input class="input num" placeholder="Hcp" inputmode="decimal" data-hc><button class="btn btn--sm" data-act="la-add">Add</button></div>
     <span class="label">Join a team</span><div class="chips" id="la-teams">${rd.teams.map((t, i) => `<button class="chip" data-act="la-join" data-team="${esc(t.id)}">${i + 1} · ${esc(t.players.map(p => p.name).join(' & '))}</button>`).join('')}</div>
     <button class="btn btn--block" data-act="la-team">New team</button>`, { dirty: () => LATE.ticks.length > 0 || $$('#modal .frow input').some(i => i.value.trim()), onClose: () => { LATE.ticks = []; LATE.q = ''; }, after: lateButtons }); }
-function lateButtons() { const n = LATE.ticks.length, rd = Store.s.round;
-  $$('#la-teams [data-act="la-join"]').forEach(b => { const t = rd.teams.find(x => x.id === b.dataset.team); b.disabled = !n || !t || t.players.length + n > 5; });
-  const nt = $('[data-act="la-team"]'); if (nt) { nt.disabled = n < 2 || n > 4; nt.textContent = n >= 2 ? `New team · ${n}` : 'New team'; } }
+function lateButtons() { const n = LATE.ticks.length, m = lateSplit().add.length, rd = Store.s.round;   // m: without a tag-along
+  $$('#la-teams [data-act="la-join"]').forEach(b => { const t = rd.teams.find(x => x.id === b.dataset.team); b.disabled = !n || !t || t.players.length + m > 5; });
+  const nt = $('[data-act="la-team"]'); if (nt) { nt.disabled = m < 2 || m > 4; nt.textContent = m >= 2 ? `New team · ${m}` : 'New team'; } }
 App.act('su-late', () => { if (suLocked()) return; LATE.ticks = []; LATE.q = ''; lateSheet(); });
 App.act('la-q', el => { LATE.q = el.value; const q = LATE.q.toLowerCase(); $$('#la-grid .pchip').forEach(c => { c.hidden = !!q && !c.textContent.toLowerCase().includes(q); }); });
 App.act('la-tick', el => { const id = el.dataset.id, i = LATE.ticks.indexOf(id); i >= 0 ? LATE.ticks.splice(i, 1) : LATE.ticks.push(id); el.classList.toggle('on', i < 0); el.setAttribute('aria-pressed', i < 0); lateButtons(); });
@@ -5329,15 +5366,16 @@ function lateDone(msg) { const s = Store.s, su = s.setup; su.ticks = [...new Set
   suGo(why ? 'game' : 'send'); }
 const lateNames = ps => ps.map(p => esc(sugOf(p, Store.s.club.players))).join(' & ');
 const lateHole = (teams, skip) => { for (let h = 1; h <= 9; h++) if (!teams.some(x => x !== skip && x.players.length && +x.start === h && !(x.wave || 0))) return h; return 0; };   // the lowest hole nobody starts on, as the live app
-App.act('la-team', () => { if (suLocked() || !suWriteOk()) return; const s = Store.s, rd = s.round, add = LATE.ticks.map(Store.player).filter(Boolean);
+App.act('la-team', () => { if (suLocked() || !suWriteOk()) return; const s = Store.s, rd = s.round, { add, tg } = lateSplit();
   if (add.length < 2 || add.length > 4) return toast('A new team needs 2 to 4 players.');
   const bad = breaksApart(add.map(p => p.first)); if (bad) return toast(`${esc(bad[0])} and ${esc(bad[1])} can’t be in the same team.`, { icon: 'info' });
   const used = new Set(rd.teams.map(t => t.id)), id = Store.live ? Live.newId() : ([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find(c => !used.has(c)) || 'T' + uid());
   const nt = { id, name: '', start: null, wave: 0, players: add.map(lateP) }, h = lateHole(rd.teams);
   rd.teams = h ? [...rd.teams, { ...nt, start: h }] : Engine.assignStarts([...rd.teams, nt], { apart: apartNames(), perTee: 4, fixed: true });   // fixed: no team already out moves
-  const t = rd.teams.find(x => x.id === id); lateDone(`${lateNames(add)} start on hole ${t.start}${t.wave ? ' (2nd group)' : ''}.`); });
-App.act('la-join', el => { if (suLocked() || !suWriteOk()) return; const s = Store.s, rd = s.round, add = LATE.ticks.map(Store.player).filter(Boolean), t = rd.teams.find(x => x.id === el.dataset.team);
-  if (!t || !add.length) return; if (t.players.length + add.length > 5) return toast('At most five in a team.');
+  const t = rd.teams.find(x => x.id === id), tm = lateTag(rd, tg, t); lateDone(`${lateNames(add)} start on hole ${t.start}${t.wave ? ' (2nd group)' : ''}.${tm ? ' ' + tm : ''}`); });
+App.act('la-join', el => { if (suLocked() || !suWriteOk()) return; const s = Store.s, rd = s.round, { add, tg } = lateSplit(), t = rd.teams.find(x => x.id === el.dataset.team);
+  if (!t || !(add.length || tg.length)) return; if (t.players.length + add.length > 5) return toast('At most five in a team.');
+  if (!add.length) return lateDone(lateTag(rd, tg, t));   // only a tag-along: with their player's team, else this one
   if (t.players.length === 2 && add.length === 1 && (Engine.turnOn(rd) || +rd.tsize === 4) && Object.values(s.scores[t.id] || {}).some(v => v != null))   // tsize 4: a pair of fours split for match play
     return toast('This pair has scores in. Join a team that hasn’t started.', { icon: 'info', ms: 5000 });
   const bad = breaksApart([...t.players.map(p => p.name), ...add.map(p => p.first)]); if (bad) return toast(`${esc(bad[0])} and ${esc(bad[1])} can’t be in the same team.`, { icon: 'info' });
@@ -5347,7 +5385,7 @@ App.act('la-join', el => { if (suLocked() || !suWriteOk()) return; const s = Sto
       const was = t.start, ww = t.wave || 0, h = lateHole(rd.teams, t); t.wave = 0; t.hand = false;
       if (h) t.start = h; else { t.start = null; rd.teams = Engine.assignStarts(rd.teams, { apart: apartNames(), perTee: 4, fixed: true }); }
       const now = rd.teams.find(x => x.id === t.id); if (now.start !== was || (now.wave || 0) !== ww) moved = ` They now start on hole ${now.start}${now.wave ? ' (2nd group)' : ''}.`; } }
-  lateDone(`${lateNames(add)} join${add.length === 1 ? 's' : ''} team ${rd.teams.findIndex(x => x.id === t.id) + 1}.${moved}`); });
+  const tm = lateTag(rd, tg, rd.teams.find(x => x.id === t.id) || t); lateDone(`${lateNames(add)} join${add.length === 1 ? 's' : ''} team ${rd.teams.findIndex(x => x.id === t.id) + 1}.${moved}${tm ? ' ' + tm : ''}`); });
 App.act('su-keep-teams', () => { Store.s.setup.draft = null; SU.swap = null; Store.save(); App.refresh(); });
 
 // ---- the club: players, organisers, the card, finishing ----
