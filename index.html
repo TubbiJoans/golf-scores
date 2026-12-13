@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-VbeOcfohEpAAJFKksjsSubuxSEqxfo5BPpy7YFQALuA=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-o9MT3lq2ZaF9JWIk7j7ImWAKAnz6VWetQgUV5nysGyw=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4770,6 +4770,25 @@ App.screen('results', params => {
   };
 });
 
+// the picture's top: sky, hills, sea and green, then the panel from 600 down: the results' dark green, or panel (Break 30's blue, 13 Dec 2026)
+// a rounded box, or a square one on a phone without roundRect (Safari before 16, Chrome before 99: 13 Dec 2026, the review)
+const rbox = (g, x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
+function pictureBack(g, W, H, panel) {
+  const k = W / 390;
+  const sky = g.createLinearGradient(0, 0, 0, 182 * k); sky.addColorStop(0, '#58A9DE'); sky.addColorStop(.62, '#A6D5EE'); sky.addColorStop(1, '#E6F4F6'); g.fillStyle = sky; g.fillRect(0, 0, W, 182 * k);
+  g.save(); g.scale(k, k);
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(318, 80, 40, 0, 7); g.fill(); g.fillStyle = '#FFE7A0'; g.beginPath(); g.arc(318, 80, 18, 0, 7); g.fill();
+  const P = (d, f) => { g.fillStyle = f; g.fill(new Path2D(d)); };
+  P('M0 180V132l22-12 18 8 26-30 18 14 20-26 24 24 22-10 26 24 22-8 28 24 26-6 28 18 30 8 30 10 50 10z', '#9CB4C4');
+  const sea = g.createLinearGradient(0, 178, 0, 224); sea.addColorStop(0, '#3A9DB8'); sea.addColorStop(1, '#1E7C98'); g.fillStyle = sea; g.fillRect(0, 178, 390, 46);
+  P('M0 196V118l18-14 20 18 20-30 24 32 18-12 24 30 22-6 24 24 26 10 18 12 16 14z', '#C9A27F');
+  P('M58 92l24 32-10 30-22-16zM18 104l20 18-8 30-16-14zM100 112l24 30-10 28-18-20zM146 136l24 24-8 20-22-20z', '#987463');
+  P('M0 214c60-18 120-10 180-4 70 8 120-14 210-4v94H0z', '#3F9B64'); P('M0 246c70-20 150-8 220-14 70-6 120 6 170-4v72H0z', '#2B8653');
+  g.fillStyle = '#78CC8E'; g.beginPath(); g.ellipse(236, 229, 46, 9, 0, 0, 7); g.fill(); g.strokeStyle = '#F4F1E6'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(244, 229); g.lineTo(244, 186); g.stroke(); P('M244 187l22 6-22 7z', '#D4432E');
+  g.restore();
+  const sh = g.createLinearGradient(0, 0, 0, 330); sh.addColorStop(0, 'rgba(8,30,24,.5)'); sh.addColorStop(1, 'rgba(8,30,24,0)'); g.fillStyle = sh; g.fillRect(0, 0, W, 330);
+  g.fillStyle = panel || '#0B4A37'; g.fillRect(0, 600, W, H - 600);
+}
 // The results picture: 1080 wide, drawn on the phone. Winner large enough to read as a WhatsApp thumbnail.
 // A round with a players' board and a teams' board shows both, the format's own first, a little tighter, then the best team and the best
 // individual and the rest of the highlights, one a line (8 Dec 2026, the creator). Other rounds: the one board, eight rows, as before.
@@ -4785,20 +4804,8 @@ function drawPicture(r, rd) {
   const cut = [cp ? plural(cp, 'more player') : '', ct ? plural(ct, 'more team') : ''].filter(Boolean).join(' and ');
   const foot = (two ? [best('Best team', r.teams), best('Best individual', r.players), cut ? cut + ' in the app' : '', ...rest] : hl.slice(0, 2).map(h => `${h.label}: ${h.name}${h.text ? ' · ' + h.text : ''}`)).filter(Boolean).slice(0, 5);
   const H = 880 + boards.reduce((t, b) => t + (b[0] ? 64 : 0) + b[1].length * RH, 0) + foot.length * 44 + 140;
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), k = W / 390;
-  const sky = g.createLinearGradient(0, 0, 0, 182 * k); sky.addColorStop(0, '#58A9DE'); sky.addColorStop(.62, '#A6D5EE'); sky.addColorStop(1, '#E6F4F6'); g.fillStyle = sky; g.fillRect(0, 0, W, 182 * k);
-  g.save(); g.scale(k, k);
-  g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(318, 80, 40, 0, 7); g.fill(); g.fillStyle = '#FFE7A0'; g.beginPath(); g.arc(318, 80, 18, 0, 7); g.fill();
-  const P = (d, f) => { g.fillStyle = f; g.fill(new Path2D(d)); };
-  P('M0 180V132l22-12 18 8 26-30 18 14 20-26 24 24 22-10 26 24 22-8 28 24 26-6 28 18 30 8 30 10 50 10z', '#9CB4C4');
-  const sea = g.createLinearGradient(0, 178, 0, 224); sea.addColorStop(0, '#3A9DB8'); sea.addColorStop(1, '#1E7C98'); g.fillStyle = sea; g.fillRect(0, 178, 390, 46);
-  P('M0 196V118l18-14 20 18 20-30 24 32 18-12 24 30 22-6 24 24 26 10 18 12 16 14z', '#C9A27F');
-  P('M58 92l24 32-10 30-22-16zM18 104l20 18-8 30-16-14zM100 112l24 30-10 28-18-20zM146 136l24 24-8 20-22-20z', '#987463');
-  P('M0 214c60-18 120-10 180-4 70 8 120-14 210-4v94H0z', '#3F9B64'); P('M0 246c70-20 150-8 220-14 70-6 120 6 170-4v72H0z', '#2B8653');
-  g.fillStyle = '#78CC8E'; g.beginPath(); g.ellipse(236, 229, 46, 9, 0, 0, 7); g.fill(); g.strokeStyle = '#F4F1E6'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(244, 229); g.lineTo(244, 186); g.stroke(); P('M244 187l22 6-22 7z', '#D4432E');
-  g.restore();
-  const sh = g.createLinearGradient(0, 0, 0, 330); sh.addColorStop(0, 'rgba(8,30,24,.5)'); sh.addColorStop(1, 'rgba(8,30,24,0)'); g.fillStyle = sh; g.fillRect(0, 0, W, 330);
-  g.fillStyle = '#0B4A37'; g.fillRect(0, 600, W, H - 600);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  pictureBack(g, W, H);
   const serif = "'Instrument Serif',Georgia,serif", sans = "'Hanken Grotesk',system-ui,sans-serif";
   g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.font = `700 30px ${sans}`; g.fillText(`${niceDate(rd.date, true).toUpperCase()}  ·  ${r.fmt.name.toUpperCase()}`, 64, 96);
   g.font = `400 104px ${serif}`; g.fillText(pictureTitle(rd), 60, 200);
@@ -4811,7 +4818,7 @@ function drawPicture(r, rd) {
   const k2 = BH / 82;   // the tighter rows scale their type with them
   boards.forEach(([head, rows]) => {
     if (head) { g.fillStyle = '#E9C465'; g.font = `700 26px ${sans}`; g.fillText(head, 64, y + 42); y += 64; }
-    rows.forEach((x, i) => { g.fillStyle = i === 0 ? 'rgba(233,196,101,.16)' : 'rgba(255,255,255,.07)'; g.beginPath(); g.roundRect(48, y, W - 96, BH, 22 * k2); g.fill();
+    rows.forEach((x, i) => { g.fillStyle = i === 0 ? 'rgba(233,196,101,.16)' : 'rgba(255,255,255,.07)'; rbox(g, 48, y, W - 96, BH, 22 * k2); g.fill();
       g.fillStyle = i === 0 ? '#E9C465' : '#CFE3DA'; g.font = `400 ${Math.round(54 * k2)}px ${serif}`; g.fillText(x.placeText, 76, y + 58 * k2);
       g.fillStyle = '#fff'; g.font = `700 ${Math.round(36 * k2)}px ${sans}`; g.fillText(x.name, 170, y + 54 * k2, W - 170 - 290);
       g.font = `400 ${Math.round(58 * k2)}px ${serif}`; g.textAlign = 'right'; g.fillText(x.display + (r.unit ? ' ' : ''), W - 76 - (r.unit ? 60 : 0), y + 60 * k2); g.font = `600 24px ${sans}`; g.fillStyle = '#CFE3DA'; if (r.unit) g.fillText(r.unit, W - 76, y + 58 * k2); g.textAlign = 'left'; y += RH; });
@@ -5471,8 +5478,17 @@ App.act('cp-step', el => { const p = Pad.st; p.s[p.i] = Engine.step(p.s[p.i], p.
 App.act('cp-clr', () => { const p = Pad.st; p.s[p.i] = null; p.more = false; Pad.draw(); });
 App.act('cp-v', el => { const p = Pad.st; p.s[p.i] = +el.dataset.v; p.more = false; const nx = p.s.findIndex((v, i) => v == null && i > p.i); p.i = nx >= 0 ? nx : (p.s.findIndex(v => v == null) >= 0 ? p.s.findIndex(v => v == null) : Math.min(p.s.length - 1, p.i + 1)); Pad.draw(); });
 const playerOptions = (sel, skip) => Store.s.club.players.slice().sort((a, b) => a.first.localeCompare(b.first)).filter(p => p.id !== skip).map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.first)} ${esc(p.last)} · ${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</option>`).join('');
-function shareSheet(title, msg) { openSheet(`<h3>${title}</h3><div class="wa"><pre>${esc(msg).replace(/\*([^*\n]+)\*/g, '<b>$1</b>')}</pre></div>
-  <div class="btnrow"><a class="btn btn--wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${Art.icon('chat')} Share update on WhatsApp</a><button class="btn btn--quiet fit" data-act="msg-copy" aria-label="Copy">${Art.icon('copy')}</button></div>`); shareSheet.msg = msg; }
+// pic (optional, 13 Dec 2026): a picture's PNG, shared with the message as its caption; made before the sheet opens, so the tap shares at once
+function shareSheet(title, msg, pic) { if (shareSheet.url) URL.revokeObjectURL(shareSheet.url); shareSheet.url = pic ? URL.createObjectURL(pic) : '';
+  openSheet(`<h3>${title}</h3>${pic ? `<img class="pic" src="${shareSheet.url}" alt="${esc(title)}"><button class="btn btn--block btn--gold" data-act="msg-pic">${Art.icon('share')} Share picture and update</button>` : ''}<div class="wa"><pre>${esc(msg).replace(/\*([^*\n]+)\*/g, '<b>$1</b>')}</pre></div>
+  <div class="btnrow"><a class="btn btn--wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${Art.icon('chat')} Share update on WhatsApp</a><button class="btn btn--quiet fit" data-act="msg-copy" aria-label="Copy">${Art.icon('copy')}</button></div>`); shareSheet.msg = msg; shareSheet.pic = pic || null; }
+App.act('msg-pic', async () => { const b = shareSheet.pic, msg = shareSheet.msg; if (!b) return; const file = new File([b], 'break-30.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file], text: msg })) {
+    try { await navigator.share({ files: [file], title: 'Break 30', text: msg }); return; }   // sent: the sheet stays, so the update can still be copied if WhatsApp kept only the picture
+    catch (e) { if (e && e.name === 'AbortError') return; } }   // cancelled on the phone: stay; any other failure: save and copy instead
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'break-30.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  let copied = false; try { await navigator.clipboard.writeText(msg); copied = true; } catch { }
+  toast(copied ? 'Picture saved and the update copied. Send both in WhatsApp.' : 'Picture saved. Send it from your photos.', { icon: 'check' }); });
 App.act('msg-copy', async () => { try { await navigator.clipboard.writeText(shareSheet.msg); toast('Update copied. Paste it into the WhatsApp group.', { icon: 'check' }); } catch { toast('Could not copy. Use Share on WhatsApp instead.'); } });
 // a link to this app for messages: the plain address, as the live app (origin + path, no ?db=… or #…)
 const appLink = hash => (location.protocol === 'file:' ? location.href.split(/[?#]/)[0] : location.origin + location.pathname) + '#' + hash;
@@ -5596,7 +5612,45 @@ App.screen('b30', () => {
 App.act('b30-a', el => { B30.a = el.value || null; App.refresh(); });
 App.act('b30-b', el => { B30.b = el.value || null; App.refresh(); });
 App.act('b30-tab', el => { Store.s.prefs.b30 = el.dataset.t; Store.save(); App.refresh(); });
-App.act('b30-share', () => shareSheet('Break 30 update', Events.break30Message(Store.s.b30, Store.today(), appLink('b30'))));
+let b30Making = false;   // a second tap while the picture is made does nothing (one sheet, and no picture freed while it loads)
+App.act('b30-share', () => { if (b30Making) return; const t = Store.today(), msg = Events.break30Message(Store.s.b30, t, appLink('b30')); b30Making = true;
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { b30Making = false; let c = null; try { c = drawB30(Store.break30(), t); } catch { }
+    if (!c) return shareSheet('Break 30 update', msg);   // the picture failed to draw: the update as before
+    // the PNG made at once with toDataURL, as the results picture's preview: Chrome's toBlob waits for the page to be idle, a second or more (13 Dec 2026, the tester)
+    let b = null; try { const u = c.toDataURL('image/png'), s = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); if (a.length) b = new Blob([a], { type: 'image/png' }); } catch { }
+    shareSheet('Break 30 update', msg, b); }); });
+// (13 Dec 2026, the creator: "Add a shareable card with the WhatsApp message for the break 30") the Break 30 picture, 1080 wide, as the results
+// picture: the leader large, then the board as the app shows it (eight cards), the attempts, the address. Sent with the update as its caption.
+function drawB30(d, today) {
+  const all = d.ranked || d.board, rows = all.slice(0, 8), more = all.length - rows.length, L = d.leader, top = L ? L.rows[0] : rows[0], final = d.status === 'final';
+  const W = 1080, BH = 104, RH = 118, word = m => m < 0 ? 'under' : m > 0 ? 'over' : 'level';
+  const foot = [`${plural(d.broken.attempts, 'attempt')} · ${d.broken.times ? 'broken ' + plural(d.broken.times, 'time') : 'not broken yet'}`, more ? plural(more, 'more card') + ' in the app' : ''].filter(Boolean);
+  const H = 920 + rows.length * RH + foot.length * 44 + 140, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const serif = "'Instrument Serif',Georgia,serif", sans = "'Hanken Grotesk',system-ui,sans-serif";
+  // blue, as the Break 30 event card (13 Dec 2026, the creator), so it isn't taken for a Friday round's results picture (green)
+  const blue = g.createLinearGradient(0, 600, W * .7, H); blue.addColorStop(0, '#22688A'); blue.addColorStop(1, '#143E57'); pictureBack(g, W, H, blue);
+  g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.font = `700 30px ${sans}`; g.fillText(`${final ? 'FINAL RESULTS' : 'UPDATE ' + niceDate(today, true).toUpperCase()}  ·  2-BALL SCRAMBLE`, 64, 96);
+  g.font = `400 104px ${serif}`; g.fillText('Break 30', 60, 200);
+  if (top) {   // the leader, large: the pair, how far over or under, the card
+    g.fillStyle = '#F6EBCB'; g.font = `700 28px ${sans}`; g.fillText(`${final ? 'WINNER' : 'LEADER'}${L && L.tied ? 'S · TIED' : ''}`, 64, 690);
+    let w = L ? L.pairs.join(', ') : top.pair, fs = 112; g.fillStyle = '#fff'; g.font = `400 ${fs}px ${serif}`;
+    while (g.measureText(w).width > W - 330 && fs > 54) { fs -= 6; g.font = `400 ${fs}px ${serif}`; }
+    if (g.measureText(w).width > W - 330 && L) w = L.short; g.fillText(w, 60, 800, W - 330);
+    g.fillStyle = '#E9C465'; g.font = `400 150px ${serif}`; g.textAlign = 'right'; g.fillText(String(Math.abs(top.margin)), W - 64, 806);
+    g.font = `600 28px ${sans}`; g.fillText(word(top.margin), W - 64, 852); g.textAlign = 'left';
+    g.fillStyle = '#CFE2EE'; g.fillText(L && L.tied ? L.text : `${top.total} against Break ${top.number} · ${niceDate(top.date, true)}`, 64, 852, W - 300); }
+  let y = 900;
+  rows.forEach((x, i) => { g.fillStyle = i === 0 ? 'rgba(233,196,101,.16)' : 'rgba(255,255,255,.07)'; rbox(g, 48, y, W - 96, BH, 22); g.fill();
+    g.fillStyle = x.place === 1 ? '#E9C465' : '#CFE2EE'; g.font = `400 54px ${serif}`; g.fillText(x.placeText, 76, y + 68, 84);
+    g.fillStyle = '#fff'; g.font = `700 36px ${sans}`; g.fillText(x.pair, 170, y + 48, W - 170 - 260);
+    g.fillStyle = '#CFE2EE'; g.font = `600 24px ${sans}`; g.fillText(`${niceDate(x.date, true)} · ${x.total} v ${x.number}`, 170, y + 84, W - 170 - 260);
+    g.textAlign = 'right'; g.fillText(word(x.margin), W - 76, y + 66); g.fillStyle = x.broken ? '#E9C465' : '#fff'; g.font = `400 58px ${serif}`; g.fillText(String(Math.abs(x.margin)), W - 76 - 96, y + 70); g.textAlign = 'left';
+    y += RH; });
+  g.fillStyle = '#CFE2EE'; g.font = `600 26px ${sans}`; foot.forEach((line, i) => g.fillText(line, 64, y + 44 + i * 44, W - 128));
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText('Jebel Sifah', 64, H - 44, W / 2 - 80);
+  g.textAlign = 'right'; g.fillText('tubbijoans.github.io/golf-scores', W - 64, H - 44); g.textAlign = 'left';
+  return c;
+}
 const newAttempt = (a, b, state, sc) => { const pa = Store.player(a), pb = Store.player(b), nb = Events.b30Number(pa, pb), me = Store.me();
   return { id: Live.newId(), date: Store.today(), by: me.player ? me.player.id : pa.id, a: { pid: pa.id, name: pa.first, hcp: pa.hcp, lady: pa.lady }, b: { pid: pb.id, name: pb.first, hcp: pb.hcp, lady: pb.lady }, number: nb.number, team: nb.team, s: sc || Array(9).fill(0), state }; };
 App.act('b30-start', () => { const nb = Events.b30Number(Store.player(B30.a), Store.player(B30.b));
