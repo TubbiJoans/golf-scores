@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-o9MT3lq2ZaF9JWIk7j7ImWAKAnz6VWetQgUV5nysGyw=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-Mf7R+NPJaZe12kvvWs8dE5mp2ifaB0g8/XwkhKLiPz4=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -220,6 +220,10 @@ label.field>select.input{pointer-events:none}label.field:has(>select.input:not(:
 .hint{font:500 13px/1.4 var(--sans);color:var(--ink2)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .btnrow{display:flex;gap:10px}.btnrow>*{flex:1}.btnrow>.fit{flex:none;width:56px;padding:0}
+/* under 360 px a row's buttons (not the take-over and install cards', which stay equal) take their labels' widths and shrink, taking a
+   label onto two lines, only if the row won't fit, so it never runs past the phone's edge (Copy ran off the share sheet at 320 px, and
+   Setup's "Use these teams": 13 Dec 2026, the tester); short labels stay on one line, as before; wider phones are as before */
+@media (max-width:359px){.btnrow>*{flex:1 1 auto;min-width:0;padding:0 14px;white-space:normal;line-height:1.15;text-align:center}.btnrow>.fit{padding:0}}
 .btn-sub{font:500 13px var(--sans);opacity:.75;margin-left:2px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .frow{display:flex;gap:10px;align-items:flex-end}.frow>*{flex:1;min-width:0}.frow>.btn{flex:none}.frow>.input.num{flex:0 0 84px}
 .fcol{display:flex;flex-direction:column;gap:12px}
@@ -4773,6 +4777,9 @@ App.screen('results', params => {
 // the picture's top: sky, hills, sea and green, then the panel from 600 down: the results' dark green, or panel (Break 30's blue, 13 Dec 2026)
 // a rounded box, or a square one on a phone without roundRect (Safari before 16, Chrome before 99: 13 Dec 2026, the review)
 const rbox = (g, x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
+// a picture's PNG as a Blob, made at once from its data: address (toBlob waits for Chrome's idle time, a second or more, and a share
+// must start within a few seconds of the tap: 13 Dec 2026, the tester). u: its data: address if already made. null if it couldn't be encoded
+function pngBlob(c, u) { try { u = u || c.toDataURL('image/png'); const s = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.length ? new Blob([a], { type: 'image/png' }) : null; } catch { return null; } }
 function pictureBack(g, W, H, panel) {
   const k = W / 390;
   const sky = g.createLinearGradient(0, 0, 0, 182 * k); sky.addColorStop(0, '#58A9DE'); sky.addColorStop(.62, '#A6D5EE'); sky.addColorStop(1, '#E6F4F6'); g.fillStyle = sky; g.fillRect(0, 0, W, 182 * k);
@@ -4836,15 +4843,17 @@ App.act('pic', el => {
     const line = `${r.complete ? 'Final results' : 'Results so far'}: ` + top.map((x, i) => `${i + 1}. ${x.name} ${x.display}`).join(', ');
     openSheet(`<h3>The results picture</h3><img class="pic" src="${url}" alt="${esc(line)}"><p class="hint">${esc(line)}</p>
       <button class="btn btn--block ${past ? '' : 'btn--gold'}" data-act="pic-share" ${past ? 'data-past="1"' : ''}>${Art.icon('share')} ${past ? 'Share' : r.complete ? 'Share and archive the round' : 'Share'}</button>${!past && !r.complete ? '<p class="hint">The round is archived when it is shared after every team has finished.</p>' : ''}`);
-    App.pic = { c, line, live: !past };
+    App.pic = { c, line, live: !past, blob: pngBlob(c, url) };   // made now, so the tap on Share shares at once
   });
 });
 App.act('pic-share', async () => {
-  const { c, line, live } = App.pic || {}; if (!c) return;
+  const { c, line, live, blob: made } = App.pic || {}; if (!c) return;
   if (live && Store.result().complete) { const again = !!Store.s.archivedAs; Store.archive(); toast(archNote(again), { icon: 'archive' }); }
-  try { const blob = await new Promise(res => c.toBlob(res, 'image/png')), file = new File([blob], 'golf-results.png', { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Golf results', text: line }); closeSheet(); return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'golf-results.png'; a.click(); toast('Picture saved. Send it from your photos.', { icon: 'check' });
+  try { const blob = made || await new Promise(res => c.toBlob(res, 'image/png')), file = new File([blob], 'golf-results.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Golf results', text: line }); closeSheet(); return; }
+      catch (e) { if (e && (e.name === 'AbortError' || e.name === 'InvalidStateError')) throw e; } }   // cancelled, or a second tap while the first share is open: the sheet closes, as before; any other failure: the picture is saved instead
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'golf-results.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); toast('Picture saved. Send it from your photos.', { icon: 'check' });
   } catch { } closeSheet(); App.refresh();
 });
 
@@ -5485,7 +5494,7 @@ function shareSheet(title, msg, pic) { if (shareSheet.url) URL.revokeObjectURL(s
 App.act('msg-pic', async () => { const b = shareSheet.pic, msg = shareSheet.msg; if (!b) return; const file = new File([b], 'break-30.png', { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file], text: msg })) {
     try { await navigator.share({ files: [file], title: 'Break 30', text: msg }); return; }   // sent: the sheet stays, so the update can still be copied if WhatsApp kept only the picture
-    catch (e) { if (e && e.name === 'AbortError') return; } }   // cancelled on the phone: stay; any other failure: save and copy instead
+    catch (e) { if (e && (e.name === 'AbortError' || e.name === 'InvalidStateError')) return; } }   // cancelled, or a second tap while the first share is open: stay; any other failure: save and copy instead
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'break-30.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   let copied = false; try { await navigator.clipboard.writeText(msg); copied = true; } catch { }
   toast(copied ? 'Picture saved and the update copied. Send both in WhatsApp.' : 'Picture saved. Send it from your photos.', { icon: 'check' }); });
@@ -5616,9 +5625,7 @@ let b30Making = false;   // a second tap while the picture is made does nothing 
 App.act('b30-share', () => { if (b30Making) return; const t = Store.today(), msg = Events.break30Message(Store.s.b30, t, appLink('b30')); b30Making = true;
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { b30Making = false; let c = null; try { c = drawB30(Store.break30(), t); } catch { }
     if (!c) return shareSheet('Break 30 update', msg);   // the picture failed to draw: the update as before
-    // the PNG made at once with toDataURL, as the results picture's preview: Chrome's toBlob waits for the page to be idle, a second or more (13 Dec 2026, the tester)
-    let b = null; try { const u = c.toDataURL('image/png'), s = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); if (a.length) b = new Blob([a], { type: 'image/png' }); } catch { }
-    shareSheet('Break 30 update', msg, b); }); });
+    shareSheet('Break 30 update', msg, pngBlob(c)); }); });   // the PNG made at once (pngBlob, 63-results.js); null: the text update
 // (13 Dec 2026, the creator: "Add a shareable card with the WhatsApp message for the break 30") the Break 30 picture, 1080 wide, as the results
 // picture: the leader large, then the board as the app shows it (eight cards), the attempts, the address. Sent with the update as its caption.
 function drawB30(d, today) {
