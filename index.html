@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-Mf7R+NPJaZe12kvvWs8dE5mp2ifaB0g8/XwkhKLiPz4=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-dzxnT0rLd1cJzAQZpVRZP6AtNPBkEsRXwT0QuruWW6Q=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1748,7 +1748,6 @@ const Engine = (() => {
     .map(x => [String(x[0]).trim().toLowerCase(), String(x[1]).trim().toLowerCase()]);
   const clash = (ps, apart) => { const nm = ps.map(nameKey); return apart.some(pr => nm.indexOf(pr[0]) >= 0 && nm.indexOf(pr[1]) >= 0); };
   const hc = p => { const h = hcpOf(p); return h == null ? 0 : h; };
-  const byHcp = (list, rand) => shuffle(list, rand).sort((a, b) => hc(a) - hc(b));      // equal handicaps in random order
 
   // a four as two pairs for match play (8 Dec 2026): the split whose pair handicaps are closest (low and high against the middle two when level),
   // the lower handicap first in each pair, so the singles go low against low; both pairs get new ids (newId), so a phone that held the four
@@ -1769,27 +1768,42 @@ const Engine = (() => {
     if (s.length % 2) { if (out.length) pick(out, rand).push(s[s.length - 1]); else out.push([s[s.length - 1]]); }
     return out;
   }
-  // an A/B draw: one from the lower half with one from the higher half, pair totals as even as they go
-  function drawBalanced(list, rand, apart) {
-    const s = byHcp(list, rand);
-    let mid = null;
-    if (s.length % 2) mid = s.splice((s.length - 1) / 2, 1)[0];
-    const k = s.length / 2;
-    if (!k) return mid ? [[mid]] : [];
-    const A = s.slice(0, k), B = s.slice(k), idx = A.map((x, i) => i);
-    const spread = perm => { let lo = Infinity, hi = -Infinity; perm.forEach((b, i) => { const v = hc(A[i]) + hc(B[b]); if (v < lo) lo = v; if (v > hi) hi = v; }); return hi - lo; };
-    const fine = perm => !perm.some((b, i) => clash([A[i], B[b]], apart));
-    let cands = [idx.slice().reverse()];
-    for (let t = 0; t < 4000; t++) cands.push(shuffle(idx, rand));
-    if (apart.length) { const okc = cands.filter(fine); if (okc.length) cands = okc; }
-    const sp = cands.map(spread), best = Math.min.apply(null, sp);
-    const perm = pick(cands.filter((x, i) => sp[i] <= best + 2 + 1e-9), rand);
-    const out = A.map((a, i) => [a, B[perm[i]]]);
-    if (mid) {
-      const tot = t => sum(t.map(hc)), srt = out.slice().sort((a, b) => tot(b) - tot(a));
-      (srt.find(t => !clash(t.concat([mid]), apart)) || srt[0]).push(mid);
+  // (20 Dec 2026, the creator, after a Shamble where a 36 and a 28 played as a pair: "a team of 2 needs to have 1 high handicap and 1 low handicap…
+  // You can't have a 36 handicap and a 28 handicap together", and of the threes: "because the one person technically sits out on a hole, it should be
+  // calculated to only work with" the two who play.) A balanced draw of pairs and threes: the field in order of the handicap each plays off (val: the
+  // nine-hole value, ladies' tee included), split into lows and highs, one of each per team, a three's third from the middle; no team has two highs.
+  // Teams are judged on the two who play each hole: a pair's total; a three's three duos, their mean and its weakest duo (the two highest, who play
+  // the holes its low player sits out). Of 4000 deals, one within a stroke of the best, at random, so the same field doesn't always draw the same.
+  function drawBands(list, sizes, rand, apart, val, avoid) {
+    const T = sizes.length;
+    if (!T) return [];
+    if (T === 1 || sizes.some(z => z < 2)) return [shuffle(list, rand)];
+    const s = shuffle(list, rand).sort((a, b) => val(a) - val(b));
+    const lows = s.slice(0, T), highs = s.slice(s.length - T).reverse(), mids = s.slice(T, s.length - T);
+    const deal = (lo, hi, mi) => { let m = 0; return sizes.map((z, i) => z === 3 ? [lo[i], hi[i], mi[m++]] : [lo[i], hi[i]]); };
+    const duos = t => t.length === 2 ? [val(t[0]) + val(t[1])] : [[0, 1], [0, 2], [1, 2]].map(([a, b]) => val(t[a]) + val(t[b]));
+    const cost = ts => { const d = ts.map(duos), mean = d.map(x => sum(x) / x.length), worst = d.map(x => Math.max.apply(null, x));
+      const top = Math.max.apply(null, mean); return top - Math.min.apply(null, mean) + 0.5 * (Math.max.apply(null, worst) - top); };
+    const pairsFirst = sizes.map((z, i) => i).sort((a, b) => sizes[a] - sizes[b]);   // the starting deal: lowest with highest, in the pairs first
+    const order = (arr, ix) => { const out = []; ix.forEach((t, k) => { out[t] = arr[k]; }); return out; };
+    let cands = [deal(order(lows, pairsFirst), order(highs, pairsFirst), mids)];
+    for (let t = 0; t < 600; t++) cands.push(deal(shuffle(lows, rand), shuffle(highs, rand), shuffle(mids, rand)));
+    // kept-apart players in different teams first, then avoid (e.g. them in the only two pairs: split, in draw) where that can be had too
+    const inTeam = ts => apart.length && ts.some(x => clash(x, apart)), A = cands.some(ts => !inTeam(ts));
+    if (A) cands = cands.filter(ts => !inTeam(ts));
+    const V = avoid && cands.some(ts => !avoid(ts)); if (V) cands = cands.filter(ts => !avoid(ts));
+    const bad = ts => (A && inTeam(ts)) || (V && avoid(ts));
+    const c = cands.map(cost), best = Math.min.apply(null, c), lim = best + 1 + 1e-9;
+    // (20 Dec 2026, the review) on a big field only the first deal comes that close, so Draw again would give the same teams every time:
+    // from it, swap two lows, two highs or two mids between teams at random, keeping each swap that stays within a stroke of the best
+    let cur = pick(cands.filter((x, i) => c[i] <= lim), rand);
+    for (let k = 0; k < 400; k++) {
+      const b = Math.floor(rand() * 3), ix = cur.map((t, i) => i).filter(i => cur[i].length > b); if (ix.length < 2) continue;
+      const i = ix[Math.floor(rand() * ix.length)], j = ix[Math.floor(rand() * ix.length)]; if (i === j) continue;
+      const nx = cur.map(t => t.slice()); [nx[i][b], nx[j][b]] = [nx[j][b], nx[i][b]];
+      if (!bad(nx) && cost(nx) <= lim) cur = nx;
     }
-    return out;
+    return cur;
   }
   // (8 Dec 2026, the creator: "we don't like having one group by themselves playing 2 people") a tee group is two pairs or a team of three,
   // so a pair is never left out on its own: 10 players are 2 pairs and 2 threes, 9 are 3 threes. Only 5 players can't: a pair and a three.
@@ -1808,15 +1822,15 @@ const Engine = (() => {
     const q = Math.floor(N / 4), r = N % 4, f = n => Array(n).fill(4);
     return r === 0 ? f(q) : r === 3 ? f(q).concat([3]) : r === 1 ? f(q - 1).concat([5]) : f(q - 2).concat([5, 5]);
   }
-  function drawFours(list, balance, rand, apart) { return drawSized(list, fourSizes(list.length), balance, rand, apart); }
+  function drawFours(list, balance, rand, apart, val) { return drawSized(list, fourSizes(list.length), balance, rand, apart, val); }
   // teams of the given sizes: dealt round like cards (by handicap when balanced), then swaps that even out the teams' average handicaps
-  function drawSized(list, sizes, balance, rand, apart) {
-    const n = sizes.length;
-    const s = balance ? byHcp(list, rand) : shuffle(list, rand), teams = sizes.map(() => []);
+  function drawSized(list, sizes, balance, rand, apart, val) {
+    const n = sizes.length, v = val || hc;
+    const s = balance ? shuffle(list, rand).sort((a, b) => v(a) - v(b)) : shuffle(list, rand), teams = sizes.map(() => []);
     let ti = 0;
     s.forEach(p => { while (teams[ti].length >= sizes[ti]) ti = (ti + 1) % n; teams[ti].push(p); ti = (ti + 1) % n; });   // dealt round like cards
     if (balance && n > 1) {
-      const spread = () => { const av = teams.map(t => sum(t.map(hc)) / t.length); return Math.max.apply(null, av) - Math.min.apply(null, av); };
+      const spread = () => { const av = teams.map(t => sum(t.map(v)) / t.length); return Math.max.apply(null, av) - Math.min.apply(null, av); };
       const bad = () => teams.filter(t => clash(t, apart)).length;
       for (let k = 0; k < 4000; k++) {
         const a = Math.min(n - 1, Math.floor(rand() * n));
@@ -1835,14 +1849,18 @@ const Engine = (() => {
     opts = opts || {};
     const rand = rfn(opts.rand), apart = apartList(opts.apart);
     const list = (Array.isArray(players) ? players : []).filter(p => p && typeof p === 'object');
+    // the handicap a player is drawn on: the nine-hole value off their tee (opts.round), or a "plays like" handicap (opts.as, [name, handicap]:
+    // 20 Dec 2026, the creator: "Gerry is a 10 handicap but he plays like a 24"); scoring still uses the real one
+    const as = {}; (Array.isArray(opts.as) ? opts.as : []).forEach(x => { if (Array.isArray(x) && x[0] && isFinite(+x[1])) as[String(x[0]).trim().toLowerCase()] = +x[1]; });
+    const vc = new Map(), val = p => { if (!vc.has(p)) vc.set(p, nine(as[nameKey(p)] != null ? as[nameKey(p)] : hc(p), !!p.lady, opts.round || null)); return vc.get(p); };   // worked out once a player
     let teams = [], fair = null;
     const ps = pairSizes(list.length), threes = ps.filter(x => x === 3).length > 1;   // two or more threes: a pair would be left alone otherwise
     // kept-apart players in the only two pairs: those pairs can't share a tee, so each would go out as a two-ball (8 Dec 2026)
     const split = ts => { const twos = ts.filter(t => t.length === 2); return twos.length === 2 && clash(twos[0].concat(twos[1]), apart); };
     for (let k = 0; k < 60; k++) {                                                   // kept-apart players: redraw if they land together
-      teams = +opts.size === 4 ? drawFours(list, !!opts.balance, rand, apart) : threes ? drawSized(list, ps, !!opts.balance, rand, apart)
-        : opts.balance ? drawBalanced(list, rand, apart) : drawPairs(list, rand);
-      if (!apart.length) break;
+      teams = +opts.size === 4 ? drawFours(list, !!opts.balance, rand, apart, val) : opts.balance ? drawBands(list, ps, rand, apart, val, split)
+        : threes ? drawSized(list, ps, false, rand, apart) : drawPairs(list, rand);
+      if (!apart.length || (opts.balance && +opts.size !== 4)) break;   // the balanced pairs draw keeps them apart itself (and a two-ball split): no retries
       if (teams.some(t => clash(t, apart))) continue;
       fair = teams;                                                                  // apart in teams: good enough if nothing better turns up
       if (+opts.size === 4 || !split(teams)) break;
@@ -2791,7 +2809,7 @@ return { MAX_HI, STD_SLOPE, r1, r0, fmtHI, fmtCH, indexRule, roundSpec, courseHa
 // ---------- the demo's made-up world: players, today's round, past rounds, events, handicap scores ----------
 // Nobody here is real. The demo's "today" is pinned to a Friday so every screen has something to show.
 const Seed = (() => {
-  const V = 3, TODAY = '2026-12-11';
+  const V = 4, TODAY = '2026-12-11';
   const rng = seed => () => { let t = seed += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const P = [['Dana', 'K', 14.2, 0], ['Marco', 'R', 9.6, 0], ['Priya', 'S', 22.4, 1], ['Tomas', 'L', 18.0, 0], ['Noor', 'A', 27.3, 1], ['Felix', 'W', 6.1, 0],
     ['Ingrid', 'B', 31.5, 1], ['Omar', 'H', 12.8, 0], ['Keiko', 'T', 19.7, 1], ['Jonas', 'P', 24.9, 0], ['Leila', 'M', 16.3, 1], ['Rufus', 'D', -1.2, 0],
@@ -2823,7 +2841,7 @@ const Seed = (() => {
     const s = { v: V, today: TODAY, who: 'dana.k', scn,
       club: { players: list, organisers: ['dana.k', 'felix.w'], apart: [['Ingrid', 'Sven']], tags: [] },
       round: null, scores: {}, claims: {}, feed: [], archivedAs: null, sharedAt: null,
-      setup: { open: null, ticks: [], draft: null, size: 2, balance: false, hatOut: [], mode: 'single', rolled: null, teeDone: false, fmtDone: false, unlocked: false, last: [] },
+      setup: { open: null, ticks: [], draft: null, size: 2, even: true, hatOut: [], mode: 'single', rolled: null, teeDone: false, fmtDone: false, unlocked: false, last: [] },
       past: [], ecl: {}, b30: [], hc: {}, prefs: { board: {}, ecl: 'net', b30: 'board', seenB30: false, me9: null } };
 
     // ---- past Fridays ----
@@ -2892,6 +2910,8 @@ const Live = (() => {
   // (11 Dec 2026, the creator: "Saif always play with Bradley but Saif's scoring must not count… just tagging along") [who, with whom]:
   // never drawn into a team, never scored or counted; named with the other's group (the record's pair.tag), or another group when they're not in
   const TAGS = [['saif', 'bradley']];
+  // (20 Dec 2026, the creator: "Gerry is a 10 handicap but he plays like a 24") [who, handicap]: the draw's balancing counts them at this; scoring uses the real one
+  const PLAYS = [['gerry', 24]];
   const APPV = 14;                              // 14 = rounds carry pair.tag, who tags along just for fun (11 Dec 2026; an older build would draw and count Saif, and drops tag on save), 13 = rounds carry ev, the one-day event they are played for (9 Dec 2026; an older build drops it on save, the title stays), 12 = rounds carry rv: 12, the fairness figures for teams of three (8 Dec 2026; an older build reads them on the old figures), 11 = a team of three sits one score out in turn (8 Dec 2026; an older build reads three: 'turn' as best 2 of 3), 10 = Multiplier Stableford (an older build reads it as Pairs 3-3-3), 9 = team holds name the login (7 Dec 2026), 8 = the redesign, 7 = the old app: an organiser's phone writing it tells older phones to update
   const SCORER = 'scorer', ADMIN = 'admin';     // the two shared logins, by username
   const SLOTS = 'abcde';
@@ -3106,7 +3126,7 @@ const Live = (() => {
   const mondayOf = d => { const t = new Date(d + 'T00:00:00Z'), w = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - w); return t.toISOString().slice(0, 10); };
 
   return { SIFAH_TEES, JEBEL, sifahNow, hcProfiles, hcCourse, hcCourses, hcScores,
-    DEF, APART, TAGS, APPV, SCORER, ADMIN, B30, fold, eclId, newId, pairKey, archId, archNew, uname, acct, loginOf, sugName, findP, shortNames, fmtOK,
+    DEF, APART, TAGS, PLAYS, APPV, SCORER, ADMIN, B30, fold, eclId, newId, pairKey, archId, archNew, uname, acct, loginOf, sugName, findP, shortNames, fmtOK,
     rosterList, playersFrom, playersTo, organisersFrom, organisersTo, roundFrom, roundTo, pairsTo, fmtTo, scoresFrom, scorePatch, valIn, valOut,
     archiveFrom, archiveTo, eclecticFrom, eclecticPatch, b30From, mondayOf };
 })();
@@ -3373,7 +3393,7 @@ const Store = (() => {
     const x = hs.find(o => Live.fold(o.name) === f || (u && Live.uname(String(o.email || '').toLowerCase()) === u)), sh = x ? [] : hs.filter(o => shortHit(o.name, p));
     return x || (sh.length === 1 ? sh[0] : null);
   }
-  const blankSetup = () => ({ open: null, ticks: [], draft: null, size: 2, balance: false, hatOut: [], mode: 'single', rolled: null, teeDone: false, fmtDone: false, unlocked: false, last: [] });
+  const blankSetup = () => ({ open: null, ticks: [], draft: null, size: 2, even: true, hatOut: [], mode: 'single', rolled: null, teeDone: false, fmtDone: false, unlocked: false, last: [] });
   const phoneStore = () => MODE === 'local' ? sessionStorage : localStorage;
   function loadLive() {
     let ph = {}; try { ph = JSON.parse(localStorage.getItem(PHONE)) || {}; } catch { }
@@ -5023,7 +5043,7 @@ const partBody = {
       <div class="srow"><label class="sbox">${Art.icon('search', 'sm')}<input id="su-q" placeholder="Search" value="${esc(SU.search)}" data-in="su-search" autocomplete="off"></label><button class="chip" data-act="su-all">All</button><button class="chip" data-act="su-none">None</button></div>
       <div class="pgrid" id="pgrid">${list.filter(p => !q || (p.first + ' ' + p.last).toLowerCase().includes(q)).map(p => `<button class="pchip ${su.ticks.includes(p.id) ? 'on' : ''}" data-act="su-tick" data-id="${esc(p.id)}" aria-pressed="${su.ticks.includes(p.id)}"><i>${Art.icon('check', 'sm')}</i><span>${esc(p.first)} ${esc(p.last)}</span><small class="num">${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</small></button>`).join('')}</div>
       <div class="optrow"><div class="seg"><button class="${su.size === 2 ? 'on' : ''}" data-act="su-size" data-n="2">Pairs</button><button class="${su.size === 4 ? 'on' : ''}" data-act="su-size" data-n="4">Fours</button></div>
-        <button class="chip ${su.balance ? 'on' : ''}" data-act="su-bal" aria-pressed="${su.balance}">${Art.icon('swap', 'sm')} Balance</button></div>
+        <button class="chip ${su.even ? 'on' : ''}" data-act="su-bal" aria-pressed="${!!su.even}">${Art.icon('swap', 'sm')} Balance</button></div>
       <button class="btn btn--block" data-act="su-draw" ${drawnN() < 2 ? 'disabled' : ''}>${Art.icon('shuffle')} Draw teams · ${drawnN()} playing</button>`; },
   teams() { const s = Store.s, su = s.setup, draft = su.draft, teams = draft ? draft.map((ids, i) => ({ i, players: ids.map(Store.player).filter(Boolean) })) : s.round.teams.map((t, i) => ({ i, id: t.id, name: t.name || '', tag: t.tag || [], players: t.players.map(p => ({ id: p.pid, first: p.name, hcp: p.hcp, lady: p.lady })) }));
     if (draft) funToday().forEach(p => { const t = hostOf(p.first, teams); if (t) (t.tag = t.tag || []).push(p.first); });   // the draft: with their player's team
@@ -5110,11 +5130,11 @@ App.act('su-all', () => { const su = Store.s.setup, q = SU.search.toLowerCase();
 App.act('su-none', () => { const su = Store.s.setup, q = SU.search.toLowerCase(); su.ticks = q ? su.ticks.filter(id => { const p = Store.player(id); return !(p.first + ' ' + p.last).toLowerCase().includes(q); }) : []; Store.save(); App.refresh(); });
 App.act('su-last', () => { const su = Store.s.setup; su.ticks = su.last.filter(id => Store.player(id)); Store.save(); toast(`${su.ticks.length} ticked, as last week`, { icon: 'check' }); App.refresh(); });
 App.act('su-size', el => { Store.s.setup.size = +el.dataset.n; Store.save(); App.refresh(); });
-App.act('su-bal', () => { Store.s.setup.balance = !Store.s.setup.balance; Store.save(); App.refresh(); });
+App.act('su-bal', () => { Store.s.setup.even = !Store.s.setup.even; Store.save(); App.refresh(); });   // even: on unless turned off (20 Dec 2026; the old 'balance' started off)
 App.act('su-draw', () => { const s = Store.s, su = s.setup; if (suLocked()) return;
   const fun = funIds(), ids = su.ticks.filter(id => !fun.has(id));   // a tag-along isn't drawn (11 Dec 2026)
   if (ids.length < 2) return toast('Tick at least 2 players'); if (su.size === 4 && ids.length < 5) return toast('Teams of four need at least 5 players');
-  const teams = Engine.draw(ids.map(Store.player).filter(Boolean), { size: su.size, balance: su.balance, apart: apartNames() });
+  const teams = Engine.draw(ids.map(Store.player).filter(Boolean), { size: su.size, balance: !!su.even, apart: apartNames(), round: s.round, as: Live.PLAYS });
   su.draft = teams.map(t => t.map(p => p.id)); const bad = teams.map(t => breaksApart(t.map(p => p.first))).find(Boolean);
   if (bad) toast(`${bad[0]} and ${bad[1]} can’t be kept apart with so few players.`, { icon: 'info' });
   SU.swap = null; Store.save();
