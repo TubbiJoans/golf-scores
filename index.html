@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-dzxnT0rLd1cJzAQZpVRZP6AtNPBkEsRXwT0QuruWW6Q=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-r5l6ga+aObRKuve/WLDe3zRWGbfOV3jCymh2Vz3Q7Wg=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -219,7 +219,7 @@ label.field>select.input{pointer-events:none}label.field:has(>select.input:not(:
 /* ---- shared bits ---- */
 .hint{font:500 13px/1.4 var(--sans);color:var(--ink2)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.btnrow{display:flex;gap:10px}.btnrow>*{flex:1}.btnrow>.fit{flex:none;width:56px;padding:0}
+.btnrow{display:flex;gap:10px}.btnrow>*{flex:1}.btnrow.stack{flex-direction:column}.btnrow>.fit{flex:none;width:56px;padding:0}
 /* under 360 px a row's buttons (not the take-over and install cards', which stay equal) take their labels' widths and shrink, taking a
    label onto two lines, only if the row won't fit, so it never runs past the phone's edge (Copy ran off the share sheet at 320 px, and
    Setup's "Use these teams": 13 Dec 2026, the tester); short labels stay on one line, as before; wider phones are as before */
@@ -533,6 +533,13 @@ details.acct summary{cursor:pointer;display:flex;gap:8px;align-items:center;min-
 .vt-on .gbtn,.vt-on .gpill,.vt-on .hstrip button{-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:none}
 /* (11 Dec 2026) a tag-along, just for fun: named with the group, quieter than its players */
 .tagw{font-weight:500;color:var(--ink3)}.tagx{display:block;font:600 13px/1.3 var(--sans);color:var(--ink3);padding:2px 4px}
+/* (20 Dec 2026) the Christmas Scramble: power-ups, drives, prizes */
+.chip.pu{height:auto;min-height:44px;padding:7px 13px;white-space:normal;text-align:left;line-height:1.25;max-width:100%}
+.chip.pu.used{opacity:.62}.chip small{font-weight:500;opacity:.8;white-space:nowrap}.chip small.ok{opacity:1;color:inherit;font-weight:700}
+.evtools{margin:-4px 0 14px}.pu-row{gap:10px}.pu-row select{max-width:52%;flex:0 0 auto}
+.evx{margin:6px 0 0}.evx b.no{color:var(--ink2)}.hint.bad{color:var(--ink);font-weight:600}
+details.pux summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}details.pux summary::-webkit-details-marker{display:none}
+details.pux[open] summary{margin-bottom:8px}
 
 /* ---------- Christmas (9 Dec 2026): the Christmas Scramble's card and screen, and the app through its round (72-festive.js) ---------- */
 /* a hat on a letter */
@@ -541,12 +548,12 @@ details.acct summary{cursor:pointer;display:flex;gap:8px;align-items:center;min-
 .scene-h:has(.xh){padding-top:0}.scene-title:has(.xh){margin-top:5px}
 .scene-title .xh::before{top:-.24em;width:.66em;height:.56em}
 /* the card */
-.ev--day.xmas{position:relative;overflow:hidden;isolation:isolate;padding-top:46px;background:radial-gradient(120% 90% at 85% 0%,#C2403A 0%,rgba(194,64,58,0) 60%),linear-gradient(150deg,#A3322B,#5E1A17)}
+.ev--day.xmas{position:relative;overflow:hidden;isolation:isolate;padding-top:max(46px,calc(12% + 4px));background:radial-gradient(120% 90% at 85% 0%,#C2403A 0%,rgba(194,64,58,0) 60%),linear-gradient(150deg,#A3322B,#5E1A17)}
 .ev--day.xmas>*{position:relative;z-index:1}
 .ev--day.xmas .xgar,.ev--day.xmas .xsnow,.ev--day.xmas .xdeer{position:absolute;z-index:0}
-.xgar{left:0;top:0;width:100%;height:46px;pointer-events:none;will-change:transform}   /* its own layer: the lights' twinkle repaints the tinsel only */
+.xgar{left:0;top:0;width:100%;height:auto;aspect-ratio:340/46;overflow:visible;pointer-events:none;will-change:transform}   /* (20 Dec 2026, the creator) drawn whole at every width: a fixed height cut the hanging baubles off */   /* its own layer: the lights' twinkle repaints the tinsel only */
 .ev--day.xmas h2{padding-top:.18em}
-@media (max-width:359px){.ev--day.xmas .evt{display:block}.ev--day.xmas .evd{display:none}}   /* (10 Dec 2026) under 360 px the tee-off line ran into the reindeer: it takes its own line */
+@media (max-width:399px){.ev--day.xmas .evt{display:block}.ev--day.xmas .evd{display:none}}   /* (10 Dec 2026) under 360 px the tee-off line ran into the reindeer: it takes its own line */
 .ev--day.xmas .label{color:#fff}.ev--day.xmas .pill{background:rgba(74,14,11,.72)}
 .xdeer{right:14px;bottom:-14px;width:76px;height:72px;pointer-events:none;animation:xpeek 6s ease-in-out infinite}
 .xdeer .eye{transform-box:fill-box;transform-origin:center;animation:blink 3.4s infinite}
@@ -585,8 +592,8 @@ details.acct summary{cursor:pointer;display:flex;gap:8px;align-items:center;min-
 /* the app through the round: a hat on the Live pill, tinsel on the menu's round card, Santa's hat for the leader */
 #app.xmas #netbar .netpill{overflow:visible}
 #app.xmas #netbar .netpill::after{content:'';position:absolute;left:-9px;top:-12px;width:24px;height:20px;background:var(--xhat) no-repeat center/contain;transform:rotate(-20deg);pointer-events:none}
-.rc.xmas{position:relative;overflow:hidden;padding-top:30px}
-.rc.xmas>.xgar{position:absolute;height:40px;opacity:.95}
+.rc.xmas{position:relative;overflow:hidden;padding-top:max(30px,9%)}
+.rc.xmas>.xgar{position:absolute;opacity:.95}
 .rc.xmas>.rc-main{position:relative}
 .crown .xhat{width:22px;height:19px;display:block;transform:rotate(-14deg) translateY(-2px)}
 /* the celebrations' cast */
@@ -910,8 +917,17 @@ const Engine = (() => {
       sizes: [2, 3, 4, 5], entry: 'each', count: 'best2', kind: 'pts', mixable: true, board: 'teams-first', each: { 2: 95, 3: 85, 4: 85, 5: 80 },
       allow: { 2: al('95% each', O), 3: al('85% each', O), 4: al('85% each', R), 5: al('80% each', O) } }
   ];
+  // (20 Dec 2026) formats a one-day event plays (Events.GDAYS fmt): never in the hat or the by-hand list, so a Friday never gets one
+  const EVENTF = [
+    { id: 'scrmp', name: 'Scramble Match Play', short: 'Scramble match', how: 'A 2-ball scramble, pair against pair.',
+      rules: ['Both players tee off. Pick the best shot and both play from there, every shot until the ball is holed.',
+        'Your pair plays the other pair on your starting hole, as one match. The lower net score wins the hole and a level hole is halved.', MPEND, MPPT, 'The most points wins, then the most holes up, then the match won sooner.',
+        'A three against a three: all three play every hole. A three against a pair: one of the three sits out each hole in turn, so each side picks from two shots, and the three plays two of its three power-ups.'],
+      sizes: [2, 3], entry: 'ball', ball: 'Scramble ball', count: 'ball', kind: 'match', mixable: false, board: 'teams', match: 'scrm', event: true,
+      allow: { 2: al('35% low + 15% high; the higher pair gets the difference', R), 3: al('25% low + 15% middle + 5% high against a three; against a pair, the two who play each hole, as a pair', O) } }
+  ];
   const BY = {};
-  FORMATS.forEach(f => { BY[f.id] = f; if (f.ball == null) f.ball = ''; });
+  FORMATS.concat(EVENTF).forEach(f => { BY[f.id] = f; if (f.ball == null) f.ball = ''; });
   const FOURS = ['scr4', 'sh4', 'b1of4', 'b2of4'];
   const HOUSE = ['shamble', 'greensomes', 'scramble'];
   const format = id => (typeof id === 'string' && own(BY, id)) ? BY[id] : undefined;
@@ -1123,6 +1139,7 @@ const Engine = (() => {
     if (teams.some(t => n(t) < 2 || n(t) > 5)) return 'Every team needs 2 to 5 players';
     for (const id of ids) {
       const fd = BY[id];
+      if (fd.match === 'scrm') { if (!(teams.every(t => n(t) === 2 || n(t) === 3) && grps.every(g => g.teams.length === 2))) return 'Two teams on every starting hole'; continue; }   // the event's own groups
       if (fd.kind === 'match') {   // two pairs on every tee; Setup: a round of fours (Use splits it), or one already split for match play
         if (pick && isFours(round)) continue;
         if (pick && !isSplit(round)) return +round.tsize === 4 && allOf(teams, 2) ? MPNEED : M4NEED;   // split pairs moved to tees of their own: two pairs a tee is the need
@@ -1231,6 +1248,13 @@ const Engine = (() => {
     }
     if (fd.match === 'mp1') return { ph: vals.map((v, i) => (opp && opp[i] != null) ? Math.max(0, rnd(v) - rnd(opp[i])) : 0) };
     if (fd.match === 'mpf') { const d = opp ? sum(vals) - sum(opp) : 0; return { ball: d > 0 ? rnd(d / 2) : 0 }; }
+    if (fd.match === 'scrm') {   // each pair off 35% low + 15% high (the 2-ball scramble's allowance); the higher pair gets the difference
+      // (20 Dec 2026, the creator) a three: 25 / 15 / 5 against a three; against a pair one of the three sits out each hole in turn (sitter),
+      // so that hole is pair against pair, on the two who play it: the strokes can change from hole to hole (holes)
+      const side = v => rnd(v.slice().sort((a, b) => a - b).reduce((t, x, i) => t + x * ((v.length === 3 ? [25, 15, 5] : [35, 15])[i] || 0), 0) / 100);
+      const duo = (v, h) => v.length === 3 ? v.filter((x, i) => i !== sitter(h)) : v, pos = d => d > 0 ? d : 0;
+      if (opp && vals.length !== opp.length && (vals.length === 3 || opp.length === 3)) { const holes = NINE.map(h => pos(side(duo(vals, h)) - side(duo(opp, h)))); return { ball: holes[0], holes }; }
+      return { ball: pos(opp ? side(vals) - side(opp) : 0) }; }
     return fd.entry === 'ball' ? { ball: 0 } : { ph: vals.map(() => 0) };
   }
   const phText = x => x < 0 ? '+' + (-x) : String(x);
@@ -1270,7 +1294,7 @@ const Engine = (() => {
     c.T.forEach(t => {
       out[t.id] = c.fds.map((fd, k) => {
         const o = { seg: k, f: fd.id, short: fd.short };
-        if (fd.entry === 'ball') o.ball = t.phs[k].ball; else o.ph = t.phs[k].ph.slice();
+        if (fd.entry === 'ball') { o.ball = t.phs[k].ball; if (t.phs[k].holes) o.holes = t.phs[k].holes.slice(); } else o.ph = t.phs[k].ph.slice();
         return o;
       });
     });
@@ -1355,7 +1379,7 @@ const Engine = (() => {
     const single = fmt.mode === 'single', fd0 = fds[0];
     const kind = single ? fd0.kind : 'pts';
     const board = single ? fd0.board : 'teams';
-    const unit = kind === 'stroke' ? 'net' : kind === 'skins' ? 'skins' : kind === 'parbogey' ? '' : kind === 'match' ? (fd0.id === 'mp1' ? 'pts' : '') : 'pts';
+    const unit = kind === 'stroke' ? 'net' : kind === 'skins' ? 'skins' : kind === 'parbogey' ? '' : kind === 'match' ? (fd0.id === 'mp1' || fd0.match === 'scrm' ? 'pts' : '') : 'pts';
     const dir = kind === 'stroke' ? 1 : -1;                                           // stroke play: the lowest wins
     const idleLast = kind === 'stroke' || kind === 'mstab' || kind === 'parbogey';   // a team yet to start goes last
     const threeAll = round.three === 'all';
@@ -1377,12 +1401,12 @@ const Engine = (() => {
           else if (fd.kind !== 'bbb') { e.unit = 'net'; if (gross > 0) e.shown = String(e.net); }
           return e;
         };
-        const entries = fd.entry === 'ball' ? [mk(String(n), null, fd.ball, ph.ball)] : t.ps.map((pl, j) => mk(n + pl.slot, pl.slot, pl.name, ph.ph[j]));
+        const entries = fd.entry === 'ball' ? [mk(String(n), null, fd.ball, ph.holes ? ph.holes[i] : ph.ball)] : t.ps.map((pl, j) => mk(n + pl.slot, pl.slot, pl.name, ph.ph[j]));
         const turn3 = sitsOut(fd, round, entries.length);   // a three among pairs: this hole's sitter is scored, marked, and left out of the team's total
         if (turn3) { const so = entries[sitter(n)]; so.out = true; so.counts = false; }
         const inn = entries.filter(e => e.gross != null), play = inn.filter(e => !e.out);
         const all = entries.length > 0 && inn.length === entries.length;
-        const h = { n, par: p, si: c.siv[i], seg: k, f: fd.id, entries, total: null, done: all, note: '', entered: all, any: inn.length > 0, sits: turn3 ? entries[sitter(n)].label : '' };
+        const h = { n, par: p, si: c.siv[i], seg: k, f: fd.id, entries, total: null, done: all, note: '', entered: all, any: inn.length > 0, sits: turn3 ? entries[sitter(n)].label : fd.match === 'scrm' && t.ps.length === 3 && t.opp && t.opp.ps.length === 2 ? t.ps[sitter(n)].name : '' };
         if (fd.kind === 'pts' || fd.kind === 'mstab' || fd.kind === 'stroke') {
           if (fd.count === 'all') {
             if (!turn3 && entries.length === 3 && inn.length === 3 && !threeAll) {       // a team of three, old rule: best 2 of 3
@@ -1434,8 +1458,10 @@ const Engine = (() => {
             subs.push(s);
           }
         } else {
+          // (20 Dec 2026) the Christmas Chip-off power-up: the pair that wins the chip-off is given the hole (c<hole>: 1 won, -1 lost, on either pair's record)
+          const chip = n => { const a = +A.sc['c' + n] || 0, b = +B.sc['c' + n] || 0; return fd0.match !== 'scrm' ? 0 : a ? Math.sign(a) : b ? -Math.sign(b) : 0; };
           const s = playMatch(g.order, n => A.holes[n - 1].entered && B.holes[n - 1].entered,
-            n => cmpNet(bestNet(A.holes[n - 1].entries), bestNet(B.holes[n - 1].entries)));
+            n => chip(n) || cmpNet(bestNet(A.holes[n - 1].entries), bestNet(B.holes[n - 1].entries)));
           s.j = -1; s.aName = A.name; s.bName = B.name;
           subs.push(s);
         }
@@ -1444,8 +1470,9 @@ const Engine = (() => {
         const over = subs.length > 0 && subs.every(s => s.over), up = sum(subs.map(s => s.up));
         const played = subs.length ? Math.max.apply(null, subs.map(s => s.played)) : 0;
         const pa = pts(1), pb = pts(-1);
-        A.m = { pts: pa, up, over, opp: B.id, line: subs.map(s => s.words.a).join(' · ') };
-        B.m = { pts: pb, up: -up, over, opp: A.id, line: subs.map(s => s.words.b).join(' · ') };
+        const left = subs.length === 1 && subs[0].over ? subs[0].left : 0;   // a match won 3 & 2 beats one won 3 & 1 (the Christmas Scramble's ties)
+        A.m = { pts: pa, up, over, opp: B.id, line: subs.map(s => s.words.a).join(' · '), sooner: up > 0 ? left : up < 0 ? -left : 0 };
+        B.m = { pts: pb, up: -up, over, opp: A.id, line: subs.map(s => s.words.b).join(' · '), sooner: up < 0 ? left : up > 0 ? -left : 0 };
         // a hole is done once both teams have it in, so "thru" waits for the other team (as the old app)
         NINE.forEach((n, i) => { const both = A.holes[i].entered && B.holes[i].entered; A.holes[i].done = both; B.holes[i].done = both; });
         // what each hole did
@@ -1577,7 +1604,7 @@ const Engine = (() => {
       t.up = 0;
       if (kind === 'match') {
         t.total = t.m ? t.m.pts : 0;
-        t.up = t.m ? t.m.up : 0;
+        t.up = t.m ? t.m.up : 0; t.sooner = t.m ? t.m.sooner : 0;
         t.finished = t.m ? t.m.over : (t.ps.length > 0 && H.every(h => h.entered));
       } else {
         t.total = sum(H.map(h => h.total));
@@ -1585,14 +1612,15 @@ const Engine = (() => {
       }
       t.display = kind === 'stroke' ? (t.started ? sgn(t.total) : '–')
         : kind === 'parbogey' ? (t.total > 0 ? '+' + t.total : String(t.total))
-        : kind === 'match' ? (!t.m ? '–' : fd0.id === 'mp1' ? halves(t.total) : t.up > 0 ? t.up + ' UP' : t.up < 0 ? (-t.up) + ' DN' : 'A/S')
+        : kind === 'match' ? (!t.m ? '–' : fd0.id === 'mp1' || fd0.match === 'scrm' ? halves(t.total) : t.up > 0 ? t.up + ' UP' : t.up < 0 ? (-t.up) + ' DN' : 'A/S')
         : String(t.total);
       t.line = kind === 'match' ? (t.m ? t.m.line : 'No opponent')
         : kind === 'parbogey' ? (!t.started ? '' : t.total > 0 ? t.total + ' up on the course' : t.total < 0 ? (-t.total) + ' down on the course' : 'Level on the course') : '';
       t.thirds = [0, 1, 2].map(j => {
         const hs = H.slice(j * 3, j * 3 + 3), k = segOf[j * 3], ph = t.phs[k];
         return { label: single ? 'Holes ' + (j * 3 + 1) + '–' + (j * 3 + 3) : fds[k].short, total: hs.some(h => h.total != null) ? sum(hs.map(h => h.total)) : null,
-          gets: fds[k].entry === 'ball' ? phText(ph.ball) : ph.ph.map(phText).join(' / ') };
+          gets: fds[k].entry === 'ball' ? (ph.holes ? [0, 1, 2].map(i => phText(ph.holes[j * 3 + i])).join(' / ') : phText(ph.ball)) :   // a three against a pair: hole by hole (20 Dec 2026, the review)
+            ph.ph.map(phText).join(' / ') };
       });
       // the hole the team is on, and where Enter scores should open
       let last = -1;
@@ -1628,6 +1656,7 @@ const Engine = (() => {
       if (idleLast && a.started !== b.started) return a.started ? -1 : 1;
       if (a.total !== b.total) return (a.total - b.total) * dir;
       if (kind === 'match' && (a.up || 0) !== (b.up || 0)) return (b.up || 0) - (a.up || 0);   // match play: points, then holes up, then the countback
+      if (kind === 'match' && fd0.match === 'scrm' && (a.sooner || 0) !== (b.sooner || 0)) return (b.sooner || 0) - (a.sooner || 0);   // (20 Dec 2026) then how soon it was won
       if (complete) for (let k = 0; k < 3; k++) if (a.cb[k] !== b.cb[k]) return (a.cb[k] - b.cb[k]) * dir;
       return 0;
     };
@@ -1668,13 +1697,13 @@ const Engine = (() => {
     const top = list => list.filter(x => x.place === 1 && x.started);
     let winner = null;
     if (complete) {
-      if (kind === 'match') winner = { kind: 'none', names: [], text: 'All matches finished', sub: 'Tap Results for the scores', countback: false, display: '' };
+      if (kind === 'match' && fd0.match !== 'scrm') winner = { kind: 'none', names: [], text: 'All matches finished', sub: 'Tap Results for the scores', countback: false, display: '' };
       else {
         const byPlayer = (board === 'players-first' || board === 'players') && !!players, list = byPlayer ? players : sorted, w = top(list);
         if (w.length) {
           winner = { kind: byPlayer ? 'player' : 'team', names: w.map(x => x.name),
             text: w.length === 1 ? w[0].name + (byPlayer ? ' wins!' : ' win!') : w.length === 2 ? w[0].name + ' and ' + w[1].name + ' share first!' : w.length + (byPlayer ? ' players' : ' teams') + ' share first',
-            sub: '', countback: w.length === 1 && list.some(o => o !== w[0] && o.started && o.total === w[0].total), display: w[0].display };
+            sub: '', countback: w.length === 1 && list.some(o => o !== w[0] && o.started && o.total === w[0].total && (o.up || 0) === (w[0].up || 0) && (o.sooner || 0) === (w[0].sooner || 0)), display: w[0].display };
         }
       }
     }
@@ -1849,8 +1878,7 @@ const Engine = (() => {
     opts = opts || {};
     const rand = rfn(opts.rand), apart = apartList(opts.apart);
     const list = (Array.isArray(players) ? players : []).filter(p => p && typeof p === 'object');
-    // the handicap a player is drawn on: the nine-hole value off their tee (opts.round), or a "plays like" handicap (opts.as, [name, handicap]:
-    // 20 Dec 2026, the creator: "Gerry is a 10 handicap but he plays like a 24"); scoring still uses the real one
+    // the handicap a player is drawn on: the nine-hole value off their tee (opts.round), or the organiser's draw figure (opts.as, [name, handicap], 20 Dec 2026); scoring still uses the real one
     const as = {}; (Array.isArray(opts.as) ? opts.as : []).forEach(x => { if (Array.isArray(x) && x[0] && isFinite(+x[1])) as[String(x[0]).trim().toLowerCase()] = +x[1]; });
     const vc = new Map(), val = p => { if (!vc.has(p)) vc.set(p, nine(as[nameKey(p)] != null ? as[nameKey(p)] : hc(p), !!p.lady, opts.round || null)); return vc.get(p); };   // worked out once a player
     let teams = [], fair = null;
@@ -2287,8 +2315,44 @@ const Events = (() => {
   // fmt and size: what linking presets in Setup. A tee-off time goes in `time` once the creator gives one.
   // (10 Dec 2026) the creator, after trying it live: "pull it off for now… post it again around the 20th of December". The event waits in HELD;
   // to bring it back, move it into GDAYS (test_xmas, test_festive and test_demo expect it there).
-  const HELD = [{ id: 'xmas26', name: 'Christmas Scramble', short: 'Christmas', date: '2026-12-26', note: 'Boxing Day', how: '4-ball scramble', time: '13:00', fmt: 'scr4', size: 4, theme: 'xmas' }];   // theme: the Christmas dressing (72-festive.js)
-  const GDAYS = [];
+  // (20 Dec 2026) back, as the creator's messages of 20 Dec have it: a 2-ball scramble played as match play, pairs chosen by the players (own:
+  // the organiser pastes them, the app puts two pairs on each starting hole at random, no balancing), power-ups, and four prizes. Meet 12:45 at the
+  // club; shotgun at 2 pm (time). Plan: reviews/2026-12-20_christmas-v2/PLAN.md
+  const HELD = [];
+  const GDAYS = [{ id: 'boxing26', name: 'Christmas Scramble', short: 'Christmas', date: '2026-12-26', note: 'Boxing Day', how: 'Scramble match play', time: '14:00', meet: '12:45',
+    fmt: 'scrmp', size: 2, own: true, theme: 'xmas', power: true, drives: 3, prizeText: '1st and 2nd, nearest the pin on 6 and 8, longest drive on 3 (men) and 5 (ladies)', placed: true,   // 1st and 2nd: from the final board (20 Dec 2026, the creator)
+    prizes: [{ k: 'n6', t: 'Nearest the pin', h: 6 }, { k: 'n8', t: 'Nearest the pin', h: 8 }, { k: 'ldm', t: 'Longest drive, men', h: 3, men: true }, { k: 'ldl', t: 'Longest drive, ladies', h: 5, ladies: true }],
+    // (20 Dec 2026, the creator) the WhatsApp message about the day (65-events: x-day): the programme, the play in short, and the thanks
+    // [when or where, the message's line, the picture's shorter line]
+    day: [['12:45', 'At the club, ready in the buggies by 1:00. Come early to decorate your buggy, Christmas theme', 'At the club, buggies away by 1:00'],
+      ['Hole 1', 'Mulled wine at Chantal’s by hole 1', 'Mulled wine at Chantal’s'], ['Hole 1', 'Group photos and closest to the Christmas tree chipping on hole 1', 'Photos, then chip to the Christmas tree'],
+      ['2:00', 'Shotgun start from your group’s tee', 'Shotgun start from your tee'], ['Hole 5', 'Refreshments in Fred’s garden by the hole 5 tees', 'Refreshments in Fred’s garden'], ['6:00', 'Dinner and prizes at the Yacht', 'Dinner and prizes at the Yacht']],
+    play: ['A 2-ball scramble over 9 holes, your pair against the other pair on your tee, as match play.', 'Both tee off. Pick the best shot and both play from there, every shot.',
+      'Use at least 3 drives from each player.', 'Pick and place within a club length, same lie, no nearer the hole.', 'The lower net score wins the hole. A match won is 1 point, a half ½.',
+      'Score in the app: one phone per pair, and tick whose drive you used.'],
+    thanks: 'A big thank you to everyone who has put so much into the day, especially Fi (the Yacht, the prizes and so much behind the scenes), Vanessa and Chantal.' }];
+  // the power-ups (the event's organisers' list, 20 Dec 2026): each player draws one before tee-off and uses it once. opp: aimed at the other pair
+  // (the pair using it picks the opponent); chip: the chip-off, which decides the hole (Engine: c<hole>)
+  const POWERUPS = [
+    { id: 'rmull', n: 'Reverse Mulligan', d: 'An opponent replays one shot and must take the second.', opp: true },
+    { id: 'fire', n: 'Fire in the Hole', d: 'Throw the ball out of one bunker, left-handed.' },
+    { id: 'whatob', n: 'What OB?', d: 'A free drop after going out of bounds: no penalty stroke.' },
+    { id: 'breath', n: 'One Last Breath', d: 'Move one putt 6 feet in any direction.' },
+    { id: 'tee2', n: 'Tee for Two', d: 'Both of you hit two tee shots on one hole: four drives to choose from.' },
+    { id: 'gold', n: 'Golden Chip', d: 'Replay one chip or pitch from within 30 yards.' },
+    { id: 'unscr', n: 'The Unscramble', d: 'The other pair plays their next shot with one player only: you choose who.', opp: true },
+    { id: 'tele', n: 'The Teleporter', d: 'Play your next shot from the other pair’s drive.' },
+    { id: 'wrong', n: 'The Wrong Tool', d: 'The other pair plays one shot on the green with anything but a putter.', opp: true },
+    { id: 'straw', n: 'Short Straw', d: 'The other pair must use the worse of their two shots on one hole.', opp: true },
+    { id: 'barred', n: 'You’re Barred', d: 'Ban one club (not driver or putter) for the other pair for a whole hole.', opp: true },
+    { id: 'ladies', n: 'Ladies Night', d: 'Tee off from the ladies’ tee for one hole.' },
+    { id: 'stevie', n: 'Stevie Wonder', d: 'An opponent takes one putt with their eyes closed.', opp: true },
+    { id: 'lie', n: 'Perfect Lie', d: 'Tee up your ball for one shot.' },
+    { id: 'pga', n: 'PGA Brofessional', d: 'An opponent hits their tee shot from the back tee on one hole.', opp: true },
+    { id: 'rehearse', n: 'Dress Rehearsal', d: 'One free practice shot from the same spot first.' },
+    { id: 'chipoff', n: 'Chip-off the Old Cock', d: 'Challenge the other pair to a chip-off: the winner takes the hole.', opp: true, chip: true },
+    { id: 'tail', n: 'Tailwind', d: 'Move your ball 20 yards closer to the hole for one shot (not on the green).' }];
+  const powerup = id => POWERUPS.find(x => x.id === id) || null;
   const gday = id => GDAYS.find(g => g.id === id) || null;
   // the event a round belongs to: its link, or (a round saved by an older build, which drops the link but keeps the title) the event's name on its day
   const gdayOf = (rd, date) => !rd || typeof rd !== 'object' ? null : rd.ev ? gday(rd.ev) : GDAYS.find(g => { if (String(rd.title || '').trim() !== g.name) return false; const n = (utc(day(date || rd.date)) - utc(g.date)) / 864e5; return n >= -2 && n <= 1; }) || null;
@@ -2297,7 +2361,7 @@ const Events = (() => {
   const gdayNear = today => GDAYS.find(g => { const n = (utc(g.date) - utc(today)) / 864e5; return n >= 0 && n <= 2; }) || null;
 
   return { ECL, B30, PAR, SI, season, seasonOf, eclectic, eclecticMessage,
-    b30Status, b30Number, weekOf, break30, canStart, weekUsed, break30Message, b30View, marginText, GDAYS, HELD, gday, gdayOf, gdayNear, gdayPut };
+    b30Status, b30Number, weekOf, break30, canStart, weekUsed, break30Message, b30View, marginText, GDAYS, HELD, POWERUPS, powerup, gday, gdayOf, gdayNear, gdayPut };
 })();
 
 // ---- 12-whs.js ----
@@ -2910,9 +2974,9 @@ const Live = (() => {
   // (11 Dec 2026, the creator: "Saif always play with Bradley but Saif's scoring must not count… just tagging along") [who, with whom]:
   // never drawn into a team, never scored or counted; named with the other's group (the record's pair.tag), or another group when they're not in
   const TAGS = [['saif', 'bradley']];
-  // (20 Dec 2026, the creator: "Gerry is a 10 handicap but he plays like a 24") [who, handicap]: the draw's balancing counts them at this; scoring uses the real one
+  // (20 Dec 2026, the creator) [who, handicap]: a figure the draw's balancing uses for a player; scoring uses the real one
   const PLAYS = [['gerry', 24]];
-  const APPV = 14;                              // 14 = rounds carry pair.tag, who tags along just for fun (11 Dec 2026; an older build would draw and count Saif, and drops tag on save), 13 = rounds carry ev, the one-day event they are played for (9 Dec 2026; an older build drops it on save, the title stays), 12 = rounds carry rv: 12, the fairness figures for teams of three (8 Dec 2026; an older build reads them on the old figures), 11 = a team of three sits one score out in turn (8 Dec 2026; an older build reads three: 'turn' as best 2 of 3), 10 = Multiplier Stableford (an older build reads it as Pairs 3-3-3), 9 = team holds name the login (7 Dec 2026), 8 = the redesign, 7 = the old app: an organiser's phone writing it tells older phones to update
+  const APPV = 15;                              // 15 = rounds carry pu and prz, the Christmas power-ups and prizes (20 Dec 2026; an older build drops them on save), 14 = rounds carry pair.tag, who tags along just for fun (11 Dec 2026; an older build would draw and count Saif, and drops tag on save), 13 = rounds carry ev, the one-day event they are played for (9 Dec 2026; an older build drops it on save, the title stays), 12 = rounds carry rv: 12, the fairness figures for teams of three (8 Dec 2026; an older build reads them on the old figures), 11 = a team of three sits one score out in turn (8 Dec 2026; an older build reads three: 'turn' as best 2 of 3), 10 = Multiplier Stableford (an older build reads it as Pairs 3-3-3), 9 = team holds name the login (7 Dec 2026), 8 = the redesign, 7 = the old app: an organiser's phone writing it tells older phones to update
   const SCORER = 'scorer', ADMIN = 'admin';     // the two shared logins, by username
   const SLOTS = 'abcde';
 
@@ -3012,8 +3076,11 @@ const Live = (() => {
       tee: hc && hc.tee && hc.tee !== 'red' ? hc.tee : 'white', hcv: hc ? (+hc.v || 0) : 0, tsize: R.tsize === 4 ? 4 : 2, three: R.three === 'all' || R.three === 'turn' ? R.three : 'best2',
       rv: Number.isInteger(R.rv) && R.rv > 0 ? R.rv : 0,
       teams, format: fm ? { ...Engine.makeFormat(fm), live: fm } : null, arch: R.arch && R.arch.id ? { id: R.arch.id, k: R.arch.k } : null,
-      ev: typeof R.ev === 'string' && /^[a-z0-9-]{1,40}$/.test(R.ev) ? R.ev : null };   // (9 Dec 2026) the one-day event the round is played for (Events.GDAYS)
+      ev: typeof R.ev === 'string' && /^[a-z0-9-]{1,40}$/.test(R.ev) ? R.ev : null,   // (9 Dec 2026) the one-day event the round is played for (Events.GDAYS)
+      pu: smap(R.pu, /^[^./]{1,60}$/, /^[a-z0-9]{1,12}$/), prz: smap(R.prz, /^[a-z0-9]{1,8}$/, /^.{1,40}$/) };   // (20 Dec 2026) power-ups given (player id -> Events.POWERUPS id) and prize winners (prize key -> name)
   }
+  const smap = (o, kre, vre) => { const out = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in o) if (kre.test(k) && typeof o[k] === 'string' && vre.test(o[k])) out[k] = o[k]; return out; };
+  const evBits = (rd, doc) => { if (rd.pu && Object.keys(rd.pu).length) doc.pu = { ...rd.pu }; if (rd.prz && Object.keys(rd.prz).length) doc.prz = { ...rd.prz }; return doc; };
   const tagsIn = a => Array.isArray(a) ? [...new Set(a.filter(x => typeof x === 'string').map(x => x.trim().slice(0, 40)).filter(Boolean))].slice(0, 3) : [];   // who tags along with a team (TAGS)
   const nameFor = (pl, raw) => { const hit = pl.pid && raw.find(p => eclId(p) === pl.pid); if (pl.raw != null && (!hit || findP(pl.raw, raw) === hit)) return pl.raw; return hit ? sugName(hit, raw) : String(pl.name || ''); };
   function pairsTo(teams, raw, ladies) {
@@ -3035,7 +3102,7 @@ const Live = (() => {
     if (rd.hcv >= 2) doc.hc = { v: rd.hcv, tee: rd.tee || 'white' };
     if (f) doc.fmt = f; if (rd.three === 'all' || rd.three === 'turn') doc.three = rd.three; if (rd.tsize === 4) doc.tsize = 4; if (rd.rv > 0) doc.rv = rd.rv; if (rd.ev) doc.ev = rd.ev;
     if (rd.arch && rd.arch.k === pairKey(pairs)) doc.arch = { id: rd.arch.id, k: rd.arch.k };
-    return doc;
+    return evBits(rd, doc);
   }
 
   // ---- scores and who holds each team (scores/<teamId>) ----
@@ -3097,6 +3164,7 @@ const Live = (() => {
     if (rd.hcv >= 2) doc.hc = { v: rd.hcv, tee: rd.tee || 'white' }; const f = fmtTo(rd.format); if (f) doc.fmt = f; if (rd.three === 'all' || rd.three === 'turn') doc.three = rd.three;
     if (rd.tsize === 4) doc.tsize = 4; if (rd.rv > 0) doc.rv = rd.rv;   // a past round of fours keeps its size and its rules
     if (rd.ev) doc.ev = rd.ev;   // and the event it was played for (its results show on the event's card)
+    evBits(rd, doc);
     doc.scores = {}; for (const t of rd.teams) { const m = {}; for (const k in (scores[t.id] || {})) m[k] = valOut(scores[t.id][k]); doc.scores[t.id] = m; }
     return doc;
   }
@@ -3326,7 +3394,8 @@ const FireDB = (cfg, opt = {}) => {
 // in the live app's shapes (Live), so the old app and this one can run side by side.
 const Store = (() => {
   const KEY = 'fg-new-demo', PHONE = 'fg-next-phone';
-  const MODE = (() => { try { if (new URLSearchParams(location.search).get('db') === 'local') return 'local'; } catch { } return window.FG_CFG ? 'cloud' : 'demo'; })();
+  // ?db=local, the test switch: only on this computer or a .test host (the tests), never on the live site (security audit, 20 Dec 2026)
+  const MODE = (() => { try { if (new URLSearchParams(location.search).get('db') === 'local' && (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\]|.+\.test)$/.test(location.hostname))) return 'local'; } catch { } return window.FG_CFG ? 'cloud' : 'demo'; })();
   const LIVE = MODE !== 'demo';
   const db = MODE === 'local' ? LocalDB : MODE === 'cloud' ? FireDB(window.FG_CFG, { readOnly: !!window.FG_RO }) : null;
   let s = null, cache = null;
@@ -3517,7 +3586,16 @@ const Store = (() => {
       const line = { id: teamId + key, at: Date.now(), team: t.name, text: `${e.slot ? e.label + ' ' : ''}${Engine.word(v, h.par)} on ${hole}${e.pts != null ? ', ' + plural(e.pts, 'pt') : ''}`, level: Engine.level(v, h.par) };
       s.feed = [line, ...s.feed.filter(f => f.id !== line.id)].slice(0, 12);
     }
+    puLine(teamId, key, v, t);
     const ch = { teamId, key, v, was, before, after, team: t, hole, entry: e, by: 'other' }; listeners.forEach(f => f(ch));
+  }
+  // (20 Dec 2026) a Christmas power-up used (u1 / u2: the hole) goes in the feed: "Fred used Reverse Mulligan on 4"
+  function puLine(teamId, key, v, t) {
+    if (!/^u[1-3]$/.test(key)) return; if (v == null) { s.feed = s.feed.filter(f => f.id !== teamId + key); return; }   // not used after all
+    if (typeof v !== 'number' || !t) return;
+    const rt = s.round.teams.find(x => x.id === teamId), p = rt && rt.players[+key[1] - 1], x = p && s.round.pu ? Events.powerup(s.round.pu[p.pid]) : null; if (!x) return;
+    const line = { id: teamId + key, at: Date.now(), team: t.name, text: `⚡ ${p.name} used ${x.n} on ${v}`, level: 0 };
+    s.feed = [line, ...s.feed.filter(f => f.id !== line.id)].slice(0, 12);
   }
   const netText = () => ({ connecting: 'Connecting…', live: 'Live', sync: 'Saving…', off: 'Offline · will sync' }[L.net] || '');
 
@@ -3765,6 +3843,7 @@ const Store = (() => {
         const line = { id: teamId + key, at: Date.now(), team: t.name, text: `${who}${word} on ${hole}${e.pts != null ? ', ' + plural(e.pts, 'pt') : ''}`, level: Engine.level(v, h.par) };
         s.feed = [line, ...s.feed.filter(f => f.id !== line.id)].slice(0, 12);
       }
+      puLine(teamId, key, v, t);
       save();
       const ch = { teamId, key, v, was, before, after, team: t, hole, entry: e, by: o.by || 'me' };
       listeners.forEach(f => f(ch)); return ch;
@@ -3795,9 +3874,10 @@ const Store = (() => {
       s.setup.last = s.round.teams.flatMap(t => t.players.map(p => p.pid).concat((t.tag || []).map(one).filter(Boolean)));
       const ids = LIVE ? [...new Set(Object.keys(L.sh.scores).concat(Object.keys(L.sh.claims)))] : [];
       const g = Events.gdayOf(s.round, s.round.date), title = g && s.round.title === g.name ? Live.DEF.title : s.round.title;   // an event's round: the next one is a plain Friday
-      s.round = { ...s.round, id: 'r-' + s.today + '-' + uid(), teams: [], format: null, teeTime: '', arch: null, ev: null, title }; s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null;
+      s.round = { ...s.round, id: 'r-' + s.today + '-' + uid(), teams: [], format: null, teeTime: '', arch: null, ev: null, pu: {}, prz: {}, title }; s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null;
       s.setup = { ...s.setup, open: 'who', ticks: [], draft: null, rolled: null, teeDone: false, fmtDone: false, unlocked: false, ...(g && s.setup.size === g.size ? { size: 2 } : {}) };
-      if (LIVE) { const doc = { ...(L.roundDoc || Live.roundTo(s.round, L.raw)), pairs: [], title }; delete doc.tsize; delete doc.ev; if (g && g.time && doc.time === g.time) doc.time = ''; if (!Live.fmtOK(doc.fmt) && L.fmtDoc && Live.fmtOK(L.fmtDoc.fmt)) doc.fmt = L.fmtDoc.fmt;
+      if (LIVE) { const doc = { ...(L.roundDoc || Live.roundTo(s.round, L.raw)), pairs: [], title }; delete doc.tsize; delete doc.ev; delete doc.pu; delete doc.prz; if (g && g.time && doc.time === g.time) doc.time = ''; const evf = f => !!(f && f.segs && f.segs.some(x => (Engine.format(x.f) || {}).event)); if (evf(doc.fmt)) delete doc.fmt;   // (20 Dec 2026, review) an event's own format stays with the event
+        if (!Live.fmtOK(doc.fmt) && L.fmtDoc && Live.fmtOK(L.fmtDoc.fmt) && !evf(L.fmtDoc.fmt)) doc.fmt = L.fmtDoc.fmt;
         L.pend = {}; L.off = {}; L.carry = []; L.want = null; L.restored = []; keepHeld(); L.sh.scores = {}; L.sh.claims = {}; L.roundDoc = doc; setRound(); savePhone(); run(db.removeAllPairs(doc, ids)); cache = null; return; }
       save(); },
     // usernames for players added on this phone, as the live app makes them (first.initial, more letters on a clash, accents folded)
@@ -4109,7 +4189,7 @@ const App = {
   },
 
   go(name, params = {}, nav = 'in', opts = {}) {
-    if (!this.screens[name]) name = 'home';
+    if (!Object.prototype.hasOwnProperty.call(this.screens, name)) name = 'home';
     closeSheet(true, 'nav');
     // the leaderboard and scoring are one step: flipping between them never stacks up Back presses
     const pair = ['board', 'score'];
@@ -4154,7 +4234,7 @@ const App = {
       closeSheet(true, 'pop'); if (!st.n || (st.n === this.stack.length && st.name === this.cur.name)) return;   // no state: a followed #link, its hashchange goes on
     } else if (st.sheet && !(st.n === this.stack.length && st.name === this.cur.name)) { SH.back = true; try { history.back(); } catch { SH.back = false; } }   // a panel's step with no panel (a link was followed from it): step over it
     const n = Math.max(1, st.n || 1), was = this.stack.length;
-    let name = st.name || (n === 1 ? 'home' : (location.hash || '').replace('#', '')); if (!this.screens[name]) name = 'home';
+    let name = st.name || (n === 1 ? 'home' : (location.hash || '').replace('#', '')); if (!Object.prototype.hasOwnProperty.call(this.screens, name)) name = 'home';
     if (n === was && name === this.cur.name) return;
     if (this.leave) this.leave(this.cur.name);
     const keep = this.stack[n - 1], y = n < was && keep && keep.name === name ? keep.y || 0 : 0;   // back where you were on that page
@@ -4183,7 +4263,7 @@ const App = {
     addEventListener('wheel', () => { this.moved = Date.now(); }, { passive: true });
     addEventListener('scroll', () => { if (this.touching || Date.now() - this.touchEnd < 2500) this.moved = Date.now(); }, { passive: true });   // a flick keeps going after the finger lifts
     // a link from outside, also while the app is open: the live app's names (#hist is Past rounds), and the restore link (#addplayers=…)
-    const linkTo = h => { h = String(h || '').replace(/^#/, ''); if (/^addplayers=/.test(h)) { restoreTake(h); return 'setup'; } h = h === 'hist' ? 'past' : h; return this.screens[h] && h !== 'home' ? h : null; };
+    const linkTo = h => { h = String(h || '').replace(/^#/, ''); if (/^addplayers=/.test(h)) { restoreTake(h); return 'setup'; } h = h === 'hist' ? 'past' : h; return Object.prototype.hasOwnProperty.call(this.screens, h) && h !== 'home' ? h : null; };
     window.addEventListener('hashchange', () => { const st = history.state; if (st && st.n) return;   // our own steps carry a state; a followed link does not
       const h = linkTo(location.hash); if (!h) return;
       if (Gate.at) { Gate.at = false; try { history.replaceState({ n: 1, name: 'home', params: {} }, '', '#home'); } catch { } this.go(h); return; }   // followed from the gate (the exit question showing): the menu's step goes back under the link's screen
@@ -4422,7 +4502,7 @@ App.screen('home', () => {
         <div class="rc-lead"><span class="serif">${head}</span>${r.started && (!pl || lv.length) ? `<b class="serif num">${esc(lead.display)}<small>${r.unit}</small></b>` : ''}</div>
         <div class="rc-teams">${r.teams.map(t => `<span class="rc-t ${t.id === mine ? 'me' : ''}">${holeNums(t)}</span>`).join('')}</div>
       </button>
-      ${mt && !mt.finished ? `<button class="btn btn--block" data-go="score">${Art.icon('pencil')} Score hole ${mt.next} <span class="btn-sub">${esc(mt.name)}</span></button>` : ''}
+      ${mt && !mt.finished ? `<button class="btn btn--block" data-go="score">${Art.icon('pencil')} Score hole ${mt.next} <span class="btn-sub">${esc(mt.name)}</span></button>` : `<button class="btn btn--quiet btn--block" data-go="board">${Art.icon('board')} Leaderboard</button>`}
     </div>`;
   }
   const liveB30 = Store.break30().live || [], myLive = me.player && s.b30.find(a => Events.b30View(a, s.today).kind === 'live' && (a.a.pid === me.player.id || a.b.pid === me.player.id));   // in play = started today and not posted (an older one left open is unfinished)
@@ -4539,12 +4619,23 @@ function scorecard(t, solo) {   // solo: a players-only format (Wolf, Bingo Bang
 
 // (11 Dec 2026, the creator) who tags along with a team, just for fun: named with the group, never scored or counted (Live.TAGS)
 const tagOf = id => { const t = Store.s.round.teams.find(x => x.id === id), g = (t && t.tag) || []; return g.length ? ` <span class="tagw">+ ${esc(g.join(' & '))}</span>` : ''; };
-function teamCard(t, r) {
+// (20 Dec 2026) the Christmas Scramble's extras for a team: each player's drives used, and the power-ups played (hole, and on whom)
+function evFacts(rd, scores, teamId) {
+  const g = Events.gdayOf(rd), rt = (rd.teams || []).find(x => x.id === teamId); if (!g || !rt) return null;
+  const sc = (scores || {})[teamId] || {}, grp = Engine.groups(rd).find(q => q.teams.includes(teamId)), oid = grp && grp.teams.find(x => x !== teamId), ot = oid && rd.teams.find(x => x.id === oid);
+  const drives = g.drives ? rt.players.map((p, j) => ({ name: p.name, c: [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(k => +sc['d' + k] === j + 1).length })) : [];
+  const pus = g.power ? rt.players.map((p, j) => { const x = rd.pu ? Events.powerup(rd.pu[p.pid]) : null, at = +sc['u' + (j + 1)] || 0, on = +sc['v' + (j + 1)] || 0;
+    return x ? { name: p.name, x, at, on: on && ot && ot.players[on - 1] ? ot.players[on - 1].name : '' } : null; }).filter(Boolean) : [];
+  const capped = rt.players.length === 3 && ot && ot.players.length === 2 && [1, 2, 3].filter(j => +sc['u' + j]).length >= 2;   // a three against a pair plays two (20 Dec 2026)
+  return { g, drives, pus, need: g.drives || 0, capped };
+}
+const evHtml = f => !f ? '' : `${f.drives.length ? `<p class="hint evx">Drives: ${f.drives.map(d => `${esc(d.name)} <b class="${d.c < f.need ? 'no' : ''}">${d.c}</b>`).join(' · ')}</p>` : ''}${f.pus.map(u => `<p class="hint evx">⚡ ${esc(u.name)}: ${esc(u.x.n)}${u.at ? `, hole ${u.at}${u.on ? ' on ' + esc(u.on) : ''}` : f.capped ? ' · not played' : ' · not used yet'}</p>`).join('')}`;
+function teamCard(t, r, rd = Store.s.round, scores = Store.s.scores) {
   const solo = r.board === 'players';   // a players-only format: the gross scores alone, no team figures
   return `<div class="lb-card ${Board.fresh === t.id ? 'in' : ''}">
     ${solo ? '' : `<div class="thirds">${t.thirds.map(x => `<div><span class="label">${esc(x.label)}</span><b class="serif num">${x.total == null ? '–' : x.total}</b>${x.gets ? `<small>gets ${esc(x.gets)}</small>` : ''}</div>`).join('')}</div>`}
     ${scorecard(t, solo)}
-    ${t.proj != null && !solo ? `<p class="hint">On pace for about ${t.proj} ${r.unit} after 9 holes.</p>` : ''}
+    ${t.proj != null && !solo ? `<p class="hint">On pace for about ${t.proj} ${r.unit} after 9 holes.</p>` : ''}${evHtml(evFacts(rd, scores, t.id))}
   </div>`;
 }
 
@@ -4556,7 +4647,7 @@ App.screen('board', () => {
   else {
     const live = s.b30.filter(a => a.state === 'live');
     if (live.length) body += `<button class="strip" data-go="b30">${Art.icon('target', 'sm')}<span><b>Break 30</b> · ${live.length === 1 ? esc(live[0].a.name + ' & ' + live[0].b.name) : live.length + ' pairs'} on the course</span>${Art.icon('next', 'sm')}</button>`;
-    if (r.paused) body += `<div class="card warn"><b>Scoring is paused</b><p>${esc(r.fmt.name)}: ${esc(r.paused)}. The organiser needs to choose another format.</p></div>`;
+    if (r.paused) body += `<div class="card warn"><b>Scoring is paused</b><p>${esc(r.fmt.name)}: ${esc(r.paused)}. ${(Engine.format((r.fmt.segs[0] || {}).f) || {}).event ? 'The organiser needs to fix the groups in Setup.' : 'The organiser needs to choose another format.'}</p></div>`;
     if (r.complete && r.winner) body += `<div class="winner"><div><span class="label">${r.winner.kind === 'none' ? 'Round complete' : 'Winner'}${r.winner.countback ? ' · on countback' : ''}</span><h2 class="serif">${esc(r.winner.text)}</h2>${r.second ? `<p>${esc(r.second.label)}: ${esc(r.second.names.join(', '))} · ${esc(r.second.display)}</p>` : ''}</div>${Art.icon('crown', 'lg')}</div>`;
     const f = s.feed[0];
     const newFeed = f && Board.feedSeen !== f.id + f.at; if (f) Board.feedSeen = f.id + f.at;
@@ -4608,9 +4699,9 @@ function rulesSheet(fmt, round) {
       ${sizes.map(n => { const a = Engine.allowFor(f.id, n, rd); return a ? `<div class="alw"><span>${n === 2 ? 'Pairs' : 'Teams of ' + ['', '', '', 'three', 'four', 'five'][n]}</span><b>${esc(a.text)}</b><em>${esc(a.badge || '')}</em></div>` : ''; }).join('')}</div>`).join('')}
     ${sw ? `<div class="card rule"><b>Teams of three</b><p>${esc(sitRule(fm, sw))}</p>
       ${rd.teams.filter(t => t.players.length === 3).map(t => `<p class="num">${t.players.map((p, j) => `${esc(p.name)} ${sitHoles(fm, rd, j).join(', ')}`).join(' · ')}</p>`).join('')}</div>` : ''}
-    ${rd.teams.length ? `<div class="card rule"><b>Today’s playing handicaps</b>${rd.teams.map(t => `<div class="alw"><span>${esc(Engine.teamName(t))}</span><b>${(ph[t.id] || []).map(x => (parts.length > 1 ? (Engine.format(x.f) || {}).short + ' ' : '') + (x.ball != null ? 'ball ' + showHcp(x.ball) : (x.ph || []).map(showHcp).join(' / '))).join(' · ')}</b></div>`).join('')}
+    ${rd.teams.length ? `<div class="card rule"><b>Today’s playing handicaps</b>${rd.teams.map(t => `<div class="alw"><span>${esc(Engine.teamName(t))}</span><b>${(ph[t.id] || []).map(x => (parts.length > 1 ? (Engine.format(x.f) || {}).short + ' ' : '') + (x.holes ? 'ball ' + x.holes.slice(0, 3).map(showHcp).join(' / ') + ' (holes 1–3, then again)' : x.ball != null ? 'ball ' + showHcp(x.ball) : (x.ph || []).map(showHcp).join(' / '))).join(' · ')}</b></div>`).join('')}
       <p class="hint">9-hole course handicap from the tee ratings, then the format’s allowance. Strokes go on the hardest holes first, by stroke index (a plus handicap gives them back on the easiest).</p></div>` : ''}
-    <div class="card rule"><b>Marks</b><div class="legend">${[[-2, 'Eagle'], [-1, 'Birdie'], [1, 'Bogey'], [2, 'Double']].map(([k, n]) => `<span class="r${k}"><i>${Art.mark(k)}</i>${n}</span>`).join('')}</div></div>`);
+    <div class="card rule"><b>Marks</b><div class="legend">${[[-2, 'Eagle'], [-1, 'Birdie'], [1, 'Bogey'], [2, 'Double']].map(([k, n]) => `<span class="r${k}"><i>${Art.mark(k)}</i>${n}</span>`).join('')}</div></div>${(g => g ? dayExtras(g) : '')(Events.gdayOf(rd))}`);
 }
 App.act('rules', () => rulesSheet());
 
@@ -4657,7 +4748,8 @@ App.screen('score', () => {
   const askCard = !asked ? '' : asked.state === 'no' ? `<div class="card warn"><b>They said no to your request</b><p>${esc(at ? at.name : '')} stays on the other phone.</p><div class="btnrow"><button class="btn btn--ghost btn--sm" data-act="ask-cancel">Cancel</button><button class="btn btn--sm" data-act="ask-again">Ask again</button></div></div>`
     : `<div class="card"><span class="label">Waiting for the other phone</span><p>You asked to take over ${esc(at ? at.name : 'a team')}. They need to tap <b>Accept</b>.</p><button class="btn btn--ghost btn--sm" data-act="ask-cancel">Cancel request</button></div>`;
   if (!mine) return { scene: head('Your team', 'One phone scores each team'), body: askCard + `<div class="list">${r.teams.slice().sort((a, b) => a.id.localeCompare(b.id)).map(t => { const by = s.claims[t.id] === 'free' ? null : s.claims[t.id];
-    return `<button class="row" data-act="claim" data-id="${esc(t.id)}"><span class="tile-ic">${Art.icon(by ? 'lock' : 'people')}</span><span class="row-main"><span class="row-t">${esc(t.name)}</span><span class="row-s">${by ? 'On another phone' : 'Hole ' + t.start + ' start'}</span></span>${Art.icon('next', 'sm faint')}</button>`; }).join('')}</div>` };
+    return `<button class="row" data-act="claim" data-id="${esc(t.id)}"><span class="tile-ic">${Art.icon(by ? 'lock' : 'people')}</span><span class="row-main"><span class="row-t">${esc(t.name)}</span><span class="row-s">${by ? 'On another phone' : 'Hole ' + t.start + ' start'}</span></span>${Art.icon('next', 'sm faint')}</button>`; }).join('')}</div>`,
+    dock: `<button class="btn btn--quiet" data-go="board" data-nav="out">${Art.icon('board')} Leaderboard</button>` };   // (20 Dec 2026, the creator) a teammate's phone scoring: the board is still a tap away
   const t = Store.team(mine);
   if (s.claims[mine] !== Store.holder()) Store.claim(mine);
   if (Score.team !== mine || Score.hole == null) { Score.team = mine; Score.hole = t.next || t.start; Score.more.clear(); }
@@ -4671,6 +4763,7 @@ App.screen('score', () => {
     extra += `<div class="card grp"><span class="label">Wolf · ${esc(wolf.name || '')}</span><div class="chips">${names.filter(x => x.k !== wh.wolf).map(x => `<button class="chip ${wh.choice === x.k ? 'on' : ''}" data-act="grp" data-t="${gKey}" data-k="${n}x" data-v="${x.k}">${esc(x.name)}</button>`).join('')}<button class="chip ${wh.choice === 'lone' ? 'on' : ''}" data-act="grp" data-t="${gKey}" data-k="${n}x" data-v="lone">Lone wolf</button></div></div>`; }
   if (r.kind === 'bbb') { const sc = s.scores[gKey] || {};
     extra += `<div class="card grp">${[['p1', 'Bingo', 'first on the green'], ['p2', 'Bango', 'closest to the pin'], ['p3', 'Bongo', 'first in the hole']].map(([k, a, b]) => `<span class="label">${a} · ${b}</span><div class="chips">${names.map(x => `<button class="chip ${sc[n + k] === x.k ? 'on' : ''}" data-act="grp" data-t="${gKey}" data-k="${n}${k}" data-v="${x.k}">${esc(x.name)}</button>`).join('')}</div>`).join('')}</div>`; }
+  extra += evScore(t, n, mine, gFirst);
   const body = `
     <div class="sc-top"><button class="chip team-chip" data-act="team-sheet">${Art.icon('people', 'sm')}<span class="tc-n">${esc(t.name)}</span>${Art.icon('down', 'sm')}</button>
       <button class="sc-pos" data-go="board" data-nav="out" aria-label="Leaderboard">${solo ? Art.icon('board') : `<b class="serif num">${esc(t.display)}</b><small>${r.unit}${pos ? ' · ' + pos : ''}</small>`}</button></div>
@@ -4750,6 +4843,45 @@ App.act('sc-step', el => { const key = el.dataset.k, t = Store.team(Score.team),
 App.act('sc-clear', el => { Score.more.delete(el.dataset.k); tapScore(el.dataset.k, null); });
 App.act('grp', el => { Store.setChoice(el.dataset.t, el.dataset.k, el.dataset.v); App.refresh(); });
 
+// ---- (20 Dec 2026) the Christmas Scramble on the score screen: whose drive was used (each player needs 3), and the power-ups ----
+// kept on the team's own scores record: d<hole> = 1, 2 or 3 (the player whose drive), u1..u3 = the hole a player's power-up was used on,
+// v1..v3 = the opponent it was used on (1 to 3), c<hole> = the chip-off (1 won, -1 lost: the hole goes to the winner, Engine)
+const evNow = () => Events.gdayOf(Store.s.round, Store.s.round.date);
+const puOf = (teamId, j) => { const rd = Store.s.round, t = rd.teams.find(x => x.id === teamId), p = t && t.players[j]; return p && rd.pu ? Events.powerup(rd.pu[p.pid]) : null; };
+const oppOf = (g, mine) => { const id = g && g.teams.find(x => x !== mine); return id ? Store.team(id) : null; };
+function evScore(t, n, mine, g) {
+  const ev = evNow(); if (!ev || (!ev.drives && !ev.power)) return '';
+  const sc = Store.s.scores[mine] || {}, out = [];
+  if (ev.drives) { const cnt = j => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(k => +sc['d' + k] === j + 1).length;
+    const rt = Store.s.round.teams.find(x => x.id === mine), sit = Store.result().teams.find(x => x.id === mine), so = sit && sit.holes && sit.holes[n - 1] ? sit.holes[n - 1].sits : '';   // a three against a pair: the one sitting out has no drive
+    out.push(`<div class="card grp"><span class="label">Drive used</span><div class="chips">${t.players.map((p, j) => { const c = cnt(j); if (so && rt && rt.players[j] && rt.players[j].name === so && +sc['d' + n] !== j + 1) return '';
+      return `<button class="chip ${+sc['d' + n] === j + 1 ? 'on' : ''}" data-act="drv" data-v="${j + 1}" aria-pressed="${+sc['d' + n] === j + 1}">${esc(p.name)} <small class="num ${c >= ev.drives ? 'ok' : ''}">${c}/${ev.drives}</small></button>`; }).join('')}</div></div>`); }
+  if (ev.power) { const pw = t.players.map((p, j) => ({ p, j, x: puOf(mine, j), at: +sc['u' + (j + 1)] || 0 })).filter(o => o.x);
+    const left = puLeft(mine); if (pw.length) out.push(`<div class="card grp"><span class="label">Power-ups${left <= 0 && pw.some(o => !o.at) ? ' · two played' : ''}</span><div class="chips">${pw.map(o => `<button class="chip pu ${o.at ? 'used' : left <= 0 ? 'used' : ''}" data-act="pw" data-j="${o.j}">⚡ ${esc(o.p.name)}: ${esc(o.x.n)}${o.at ? ` <small>hole ${o.at}</small>` : ''}</button>`).join('')}</div></div>`); }
+  return out.join('');
+}
+// (20 Dec 2026, the creator) a three playing a pair plays two of its three power-ups: the first two used count
+const puLeft = mine => { const t = Store.team(mine), sc = Store.s.scores[mine] || {}, g = Engine.groups(Store.s.round).find(q => q.teams.includes(mine)), o = g && oppOf(g, mine);
+  const cap = t && t.players.length === 3 && o && o.players.length === 2 ? 2 : 9; return cap - [1, 2, 3].filter(j => +sc['u' + j]).length; };
+App.act('drv', el => { const mine = Store.myTeam(), n = Score.hole; if (!mine || !n) return; const sc = Store.s.scores[mine] || {}, v = +el.dataset.v;
+  Store.setScore(mine, 'd' + n, +sc['d' + n] === v ? null : v); App.refresh(); });
+App.act('pw', el => { const mine = Store.myTeam(), j = +el.dataset.j, x = puOf(mine, j), t = Store.team(mine); if (!x || !t) return;
+  const sc = Store.s.scores[mine] || {}, at = +sc['u' + (j + 1)] || 0, g = Engine.groups(Store.s.round).find(q => q.teams.includes(mine)), o = oppOf(g, mine), on = +sc['v' + (j + 1)] || 0;
+  const who = o && on ? (o.players[on - 1] || {}).name : '';
+  openSheet(`<h3>⚡ ${esc(x.n)}</h3><p class="muted">${esc(t.players[j].name)} · ${esc(x.d)}</p>
+    ${at ? `<p><b>Used on hole ${at}${who ? ', on ' + esc(who) : ''}.</b></p><button class="btn btn--quiet btn--block" data-act="pw-undo" data-j="${j}">Not used after all</button>`
+      : puLeft(mine) <= 0 ? `<p><b>A three against a pair plays two power-ups, and both are played.</b></p>`
+      : x.chip ? `<p class="hint">Who won the chip-off? The winner takes hole ${Score.hole}.</p><div class="btnrow"><button class="btn" data-act="pw-use" data-j="${j}" data-c="1">We did</button><button class="btn btn--quiet" data-act="pw-use" data-j="${j}" data-c="-1">They did</button></div>`
+      : x.opp && o ? `<p class="hint">Used on hole ${Score.hole}, on</p><div class="btnrow">${o.players.map((p, k) => `<button class="btn btn--quiet" data-act="pw-use" data-j="${j}" data-o="${k + 1}">${esc(p.name)}</button>`).join('')}</div>`
+      : `<button class="btn btn--block" data-act="pw-use" data-j="${j}">Use it on hole ${Score.hole}</button>`}`); });
+App.act('pw-use', el => { const mine = Store.myTeam(), j = +el.dataset.j, n = Score.hole; if (!mine || !n || puLeft(mine) <= 0) return;
+  if (el.dataset.c) Store.setScore(mine, 'c' + n, +el.dataset.c);
+  if (el.dataset.o) Store.setScore(mine, 'v' + (j + 1), +el.dataset.o);
+  Store.setScore(mine, 'u' + (j + 1), n); closeSheet(); toast('Power-up used. ⚡', { icon: 'check' }); App.refresh(); });
+App.act('pw-undo', el => { const mine = Store.myTeam(), j = +el.dataset.j; if (!mine || !armed(el, 'Tap again')) return; const sc = Store.s.scores[mine] || {}, at = +sc['u' + (j + 1)] || 0;
+  if (at && puOf(mine, j) && puOf(mine, j).chip) Store.setScore(mine, 'c' + at, null);
+  Store.setScore(mine, 'v' + (j + 1), null); Store.setScore(mine, 'u' + (j + 1), null); closeSheet(); App.refresh(); });
+
 // ---- 63-results.js ----
 // ---------- results, the results picture, past rounds ----------
 function resultsFor(params) {
@@ -4789,10 +4921,31 @@ App.screen('results', params => {
       <div class="list">${rows(r.teams, false)}</div>`}
       ${!playersFirst && r.players ? `<div class="sec-h"><h2>Players</h2></div><div class="list">${rows(r.players, true)}</div>` : ''}
       ${hi.length ? `<div class="awards">${hi.map(h => `<div class="card"><span class="label">${esc(h.label)}</span><b class="serif">${esc(h.name)}</b><small>${esc(h.text)}</small></div>`).join('')}</div>` : ''}
+      ${me.org ? evRes(r, rd, past) : ''}
       ${putG ? `<button class="btn btn--quiet btn--block" data-act="res-put" data-past="${esc(past.id)}" data-ev="${esc(putG.id)}">${Art.icon('events', 'sm')} Put on the ${esc(putG.short || putG.name)} card</button>` : ''}`,
     dock: me.org ? `<button class="btn ${r.complete ? 'btn--gold' : ''}" data-act="pic" ${past ? `data-past="${esc(past.id)}"` : ''}>${Art.icon('share')} Share results</button>` : '',
   };
 });
+
+// (20 Dec 2026) the Christmas Scramble's results for WhatsApp: the board, the matches, the prizes and the power-ups played. Prizes are
+// entered here at the end (or under the event's card in Setup); a past round's prizes stay as they were saved
+function evText(r, rd, scores) {
+  const g = Events.gdayOf(rd); if (!g) return '';
+  const L = [`🎄 *${g.name}* · ${g.note}`, '', `🏆 *${r.complete ? 'Final results' : 'Results so far'}*`];
+  r.teams.forEach(t => L.push(`${t.started ? (t.tied ? 'T' : '') + t.place : '–'}. ${t.name}: ${t.display}${r.unit === 'pts' ? (t.display === '1' ? ' pt' : ' pts') : r.unit ? ' ' + r.unit : ''}${t.line ? ' · ' + t.line : ''}`));
+  if (r.matches && r.matches.length) { L.push('', '*The matches*'); r.matches.forEach(m => L.push(`Hole ${m.start}${m.wave ? ' (2nd group)' : ''}: ${m.aName} v ${m.bName}, ${m.state}`)); }
+  const prz = rd.prz || {}, at = n => r.complete && g.placed ? r.teams.filter(t => t.started && t.place === n).map(t => t.name) : [], p1 = at(1), p2 = at(2);   // 1st and 2nd prizes, once the round is complete
+  if (p1.length || (g.prizes && g.prizes.some(z => prz[z.k]))) { L.push('', '*Prizes*'); if (p1.length) L.push(`🥇 1st: *${p1.join(', ')}*`); if (p2.length) L.push(`🥈 2nd: *${p2.join(', ')}*`); (g.prizes || []).forEach(z => { if (prz[z.k]) L.push(`${z.k[0] === 'n' ? '📍' : '🏌️'} ${z.t}, hole ${z.h}: *${prz[z.k]}*`); }); }
+  const pus = rd.teams.flatMap(t => { const f = evFacts(rd, scores, t.id); return f ? f.pus.filter(u => u.at) : []; }).sort((a, b) => a.at - b.at);
+  if (pus.length) { L.push('', '*Power-ups played*'); pus.forEach(u => L.push(`⚡ ${u.name}: ${u.x.n}, hole ${u.at}${u.on ? ' on ' + u.on : ''}`)); }
+  L.push('', 'Scores: ' + appLink('board'));
+  return L.join('\n');
+}
+function evRes(r, rd, past) {
+  const g = Events.gdayOf(rd); if (!g || !g.prizes) return '';
+  const msg = evText(r, rd, past ? past.scores : Store.s.scores), won = g.prizes.filter(z => rd.prz && rd.prz[z.k]).length;
+  return `<div class="btnrow stack">${past ? '' : `<button class="btn btn--quiet" data-act="pz-open">${Art.icon('medal', 'sm')} Prizes · ${won}/${g.prizes.length}</button>`}<a class="btn btn--wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${Art.icon('chat')} Results to WhatsApp</a></div>`;
+}
 
 // the picture's top: sky, hills, sea and green, then the panel from 600 down: the results' dark green, or panel (Break 30's blue, 13 Dec 2026)
 // a rounded box, or a square one on a phone without roundRect (Safari before 16, Chrome before 99: 13 Dec 2026, the review)
@@ -4888,8 +5041,8 @@ App.screen('past', () => {
         ${mine ? '<span class="pill">You</span>' : ''}${me.org ? `<button class="ibtn" data-act="past-del" data-id="${esc(p.id)}" aria-label="Delete this round">${Art.icon('trash', 'sm')}</button>` : Art.icon('next', 'sm faint')}</div>`; }).join('')}</div>`
       : `<div class="empty"><h2 class="serif">No past rounds yet</h2><p class="muted">A round lands here when its results are shared.</p></div>` };
 });
-App.act('res-card', el => { const { r } = resultsFor(el.dataset.past ? { past: el.dataset.past } : {}), t = r.teams.find(x => x.id === el.dataset.team); if (!t) return;
-  openSheet(`<h3>${esc(t.name)}</h3><p class="muted">${r.board === 'players' ? '' : esc(t.display) + ' ' + r.unit + ' · '}${esc(t.status)}</p>${teamCard(t, r)}`, { cls: 'card-sheet' }); });
+App.act('res-card', el => { const { r, rd, past } = resultsFor(el.dataset.past ? { past: el.dataset.past } : {}), t = r.teams.find(x => x.id === el.dataset.team); if (!t) return;
+  openSheet(`<h3>${esc(t.name)}</h3><p class="muted">${r.board === 'players' ? '' : esc(t.display) + ' ' + r.unit + ' · '}${esc(t.status)}</p>${teamCard(t, r, rd, past ? past.scores : Store.s.scores)}`, { cls: 'card-sheet' }); });
 App.act('res-put', el => { const g = Events.gday(el.dataset.ev); if (!g || !suWriteOk() || !armed(el, 'Tap again to put it on the card')) return;
   const id = el.dataset.past; el.disabled = true;   // while it saves; a failed save redraws the screen
   if (!Store.linkPast(id, g.id, () => { toast(`Saved to the ${esc(g.name)} card`, { icon: 'check' }); if (App.cur && App.cur.name === 'results' && App.cur.params && App.cur.params.past === id) App.go('day', { id: g.id }); })) el.disabled = false; });
@@ -4939,7 +5092,8 @@ function setupState() {
     who: { done: has || !!su.draft, sum: plural(has ? sum(sizes) : drawnN(), 'player') },
     teams: { done: has && !su.draft, sum: tsum },
     tee: { done: has && su.teeDone, sum: has ? `Hole${holes.length > 1 ? 's' : ''} ${holes.length > 2 && holes[holes.length - 1] - holes[0] === holes.length - 1 ? holes[0] + '–' + holes[holes.length - 1] : holes.join(', ')}${rd.teeTime ? ' · ' + time12(rd.teeTime) : ''}` : '' },
-    game: { done: has && !!rd.format && su.fmtDone && !suits, sum: rd.format ? rd.format.name : '' },
+    game: { done: has && !!rd.format && (su.fmtDone || !!ownDay()) && !suits,   // (20 Dec 2026, review) the event's format is fixed: no Keep to tap on another phone
+      sum: rd.format ? ((f => f && f.event ? f.short : '')(rd.format.segs && rd.format.segs.length === 1 && Engine.format(rd.format.segs[0].f)) || rd.format.name) : '' },   // an event's long name fits at 320 px as its short one (20 Dec 2026)
     send: { done: has && !!s.sharedAt, sum: 'Sent to the group' },
   };
   const first = PARTS.map(p => p[0]).find(k => !st[k].done) || null, held = suHeld();
@@ -5039,6 +5193,7 @@ function teamsMessage() {
 
 const partBody = {
   who() { const s = Store.s, su = s.setup, q = SU.search.toLowerCase(), list = s.club.players.slice().sort((a, b) => a.first.localeCompare(b.first));
+    if (ownDay()) return `<button class="btn btn--block" data-act="pp-open">${Art.icon('paste')} Paste the pairs</button>`;   // (20 Dec 2026) the players chose their partners
     return `<div class="chips"><button class="chip" data-act="su-paste">${Art.icon('paste', 'sm')} Paste the WhatsApp list</button>${su.last.length ? `<button class="chip" data-act="su-last">${Art.icon('undo', 'sm')} Same as last week · ${su.last.length}</button>` : ''}</div>
       <div class="srow"><label class="sbox">${Art.icon('search', 'sm')}<input id="su-q" placeholder="Search" value="${esc(SU.search)}" data-in="su-search" autocomplete="off"></label><button class="chip" data-act="su-all">All</button><button class="chip" data-act="su-none">None</button></div>
       <div class="pgrid" id="pgrid">${list.filter(p => !q || (p.first + ' ' + p.last).toLowerCase().includes(q)).map(p => `<button class="pchip ${su.ticks.includes(p.id) ? 'on' : ''}" data-act="su-tick" data-id="${esc(p.id)}" aria-pressed="${su.ticks.includes(p.id)}"><i>${Art.icon('check', 'sm')}</i><span>${esc(p.first)} ${esc(p.last)}</span><small class="num">${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</small></button>`).join('')}</div>
@@ -5050,19 +5205,21 @@ const partBody = {
     const n3 = su.size === 2 || teams.some(t => t.players.length === 2) ? teams.filter(t => t.players.length === 3).length : 0;   // a fours draw with a pair plays as pairs (su-use)
     return `<div class="tgrid">${teams.map(t => `<div class="tcard"><span class="label">${sizeWord(t.players.length)} ${t.i + 1}<em class="num">${showHcp(Math.round(sum(t.players.map(p => p.hcp || 0)) * 10) / 10)}</em></span>
         ${draft ? '' : `<input class="input tname" data-ch="su-tname" data-team="${esc(t.id)}" placeholder="Team name" value="${esc(t.name)}" maxlength="40" autocomplete="off" aria-label="Team ${t.i + 1} name">`}
-        ${t.players.map((p, k) => `<button class="tp ${SU.swap && SU.swap.t === t.i && SU.swap.k === k ? 'sel' : ''}" data-act="su-swap" data-t="${t.i}" data-k="${k}"><b>${esc(p.first)}</b><small class="num">${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</small></button>`).join('')}${tagText(t) ? `<span class="tagx">${esc(tagText(t))}</span>` : ''}</div>`).join('')}</div>
-      <p class="hint">${SU.swap ? 'Now tap the player to swap with.' : 'Tap two players to swap them.'}${n3 ? ` ${['One team', 'Two teams', 'Three teams', 'Four teams'][n3 - 1] || n3 + ' teams'} of three${n3 > 1 ? ', so there’s no two-ball' : ''}.` : ''}</p>
-      <div class="btnrow"><button class="btn btn--quiet" data-act="su-draw">${Art.icon('shuffle', 'sm')} Draw again</button>${draft ? `<button class="btn" data-act="su-use">Use these teams</button>` : `<button class="btn" data-act="su-next" data-to="tee">Next</button>`}</div>
+        ${t.players.map((p, k) => `<button class="tp ${SU.swap && SU.swap.t === t.i && SU.swap.k === k ? 'sel' : ''}" data-act="su-swap" data-t="${t.i}" data-k="${k}"><b>${esc(p.first)}</b><small class="num">${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</small></button>`).join('')}${tagText(t) ? `<span class="tagx">${esc(tagText(t))}</span>` : ''}${canMove(t) ? `<button class="linkbtn tap44" data-act="pp-move" data-t="${t.i}">Move here</button>` : ''}</div>`).join('')}</div>
+      <p class="hint">${SU.swap ? (draft && ownDay() && (draft[SU.swap.t] || []).length === 3 ? 'Now tap the player to swap with, or Move here.' : 'Now tap the player to swap with.') : 'Tap two players to swap them.'}${n3 ? ` ${['One team', 'Two teams', 'Three teams', 'Four teams'][n3 - 1] || n3 + ' teams'} of three${n3 > 1 ? ', so there’s no two-ball' : ''}.` : ''}</p>
+      <div class="btnrow">${ownDay() ? `<button class="btn btn--quiet" data-act="pp-open">${Art.icon('paste', 'sm')} Paste again</button>` : `<button class="btn btn--quiet" data-act="su-draw">${Art.icon('shuffle', 'sm')} Draw again</button>`}${draft ? `<button class="btn" data-act="su-use">Use these teams</button>` : `<button class="btn" data-act="su-next" data-to="tee">Next</button>`}</div>
       ${draft && s.round.teams.length ? `<button class="linkbtn" data-act="su-keep-teams">Keep the current teams</button>` : draft || !s.round.teams.length ? '' : `<button class="linkbtn tap44" data-act="su-late">Late arrival</button>`}`; },
   tee() { const s = Store.s, rd = s.round, per = h => rd.teams.filter(t => t.start === h);
     return `<div class="tees">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(h => { const ts = per(h), n = sum(ts.map(t => t.players.length));
         return `<button class="teebox ${ts.length ? 'has' : ''} ${SU.moving ? 'target' : ''}" data-act="su-tee" data-h="${h}"><span class="serif num">${h}</span><small>par ${rd.par[h - 1]}</small>
           ${ts.map(t => `<span class="tb ${SU.moving === t.id ? 'sel' : ''}" data-team="${esc(t.id)}">${esc(t.players.map(p => p.name).join(' · ') + tagText(t))}</span>`).join('')}${n ? `<em class="num">${n}</em>` : ''}</button>`; }).join('')}</div>
-      <p class="hint">${SU.moving ? 'Now tap the hole they start on.' : 'Tap a team, then a hole, to move it. Never more than four on a tee.'}</p>
+      <p class="hint">${ownDay() ? (SU.moving ? 'Now tap the pair to swap with.' : 'Tap a pair, then another pair to swap them.') : SU.moving ? 'Now tap the hole they start on.' : 'Tap a team, then a hole, to move it. Never more than four on a tee.'}</p>
+      ${ownDay() && !hasScores() ? `<button class="linkbtn tap44" data-act="pp-mix">${Art.icon('shuffle', 'sm')} Mix the groups again</button>` : ''}
       <div class="fcol"><label class="field"><span>Tee-off</span><input class="input" type="time" id="su-time" value="${esc(rd.teeTime)}" data-ch="su-time"></label>
         <div class="field"><span>Men’s tee</span><div class="chips">${Engine.MENS_TEES.map(k => `<button class="chip tee-${k} ${rd.tee === k ? 'on' : ''}" data-act="su-mtee" data-k="${k}">${esc(Engine.TEES[k].name)}</button>`).join('')}</div></div></div>
       <button class="btn btn--block" data-act="su-next" data-to="game">Next: the game</button>`; },
-  game() { const s = Store.s, su = s.setup, rd = s.round, kp = keepPairs(), cur = rd.format, suits = cur ? Engine.suits(cur, rd, kp) : '', hat = Engine.hat(su.mode === 'mix' ? 'mix' : 'single', rd, su.hatOut, kp), inHat = hat.filter(h => h.ok && !h.out), R = su.rolled;
+  game() { if (ownDay()) { const f = Store.s.round.format, why = f && Engine.suits(f, Store.s.round, keepPairs()); return f ? `${why ? `<p class="hint bad">${esc(why)}.</p>` : ''}<div class="fmt-now"><div><span class="label">The day’s format</span><b class="serif">${esc(f.name)}</b><small>${esc(fmtLine(f))}</small></div><button class="chip" data-act="su-rules">Rules</button></div>` : ''; }
+    const s = Store.s, su = s.setup, rd = s.round, kp = keepPairs(), cur = rd.format, suits = cur ? Engine.suits(cur, rd, kp) : '', hat = Engine.hat(su.mode === 'mix' ? 'mix' : 'single', rd, su.hatOut, kp), inHat = hat.filter(h => h.ok && !h.out), R = su.rolled;
     const last = Store.lastFormat();
     let pick = '';
     if (su.mode === 'hand') { const mix = Engine.FORMATS.filter(f => f.mixable && !Engine.suits(f.id, rd, kp));
@@ -5074,7 +5231,7 @@ const partBody = {
       ${SU.hatOpen ? `<div class="chips hat">${hat.map(h => `<button class="chip ${h.ok && !h.out ? 'on' : ''}" data-act="su-hat-t" data-f="${esc(h.id)}" ${h.ok ? '' : 'disabled'} title="${esc(h.why || '')}">${esc((Engine.format(h.id) || {}).short || h.name)}</button>`).join('')}</div>${last ? `<p class="hint">Last time was ${esc(last.name)}, so it sits this one out when there is a choice.</p>` : ''}` : ''}`;
     return `${cur && !R ? `<div class="fmt-now ${suits ? 'bad' : ''}"><div><span class="label">${suits ? 'Doesn’t suit today’s teams' : 'Now'}</span><b class="serif">${esc(cur.name)}</b><small>${esc(suits || fmtLine(cur))}</small></div><button class="chip" data-act="su-rules">Rules</button></div>` : ''}
       ${R ? `<div class="fmt-now rolled ${SU.rolledSeen !== R.key ? 'in' : ''}"><div><span class="label">Rolled</span><b class="serif">${esc(R.name)}</b><small>${esc(fmtLine(R))}</small></div><button class="chip" data-act="su-rules" data-r="1">Rules</button></div>
-        <button class="btn btn--block" data-act="su-fmt-use">${Art.icon('lock', 'sm')} Use this format</button>` : cur && !suits ? `<button class="btn btn--quiet btn--block" data-act="su-keep">Keep ${esc(cur.name)}</button>` : ''}
+        <button class="btn btn--block" data-act="su-fmt-use">${Art.icon('lock', 'sm')} Use this format</button>` : cur && !suits && !evOnly(cur) ? `<button class="btn btn--quiet btn--block" data-act="su-keep">Keep ${esc(cur.name)}</button>` : ''}
       <div class="seg">${[['single', 'One format'], ['mix', '3-3-3 mix'], ['hand', 'By hand']].map(([k, n]) => `<button class="${su.mode === k ? 'on' : ''}" data-act="su-mode" data-m="${k}">${n}</button>`).join('')}</div>${pick}`; },
   send() { const st0 = setupState().st; if (!st0.teams.done || !st0.game.done) return `<p class="hint">${!st0.teams.done ? 'Draw the teams first.' : 'Choose the game first.'} The message is ready once both are saved.</p>`; const msg = teamsMessage();
     return `<div class="wa"><pre>${esc(msg).replace(/\*([^*\n]+)\*/g, '<b>$1</b>')}</pre></div>
@@ -5139,6 +5296,11 @@ App.act('su-draw', () => { const s = Store.s, su = s.setup; if (suLocked()) retu
   if (bad) toast(`${bad[0]} and ${bad[1]} can’t be kept apart with so few players.`, { icon: 'info' });
   SU.swap = null; Store.save();
   if ($('#part-teams.open')) App.refresh(); else suGo('teams'); });   // drawing again leaves the page where it is
+// (20 Dec 2026, the creator) the event's day: a player from a three moves to a pair (Move here), so the organiser chooses who plays as a three
+const canMove = t => { const su = Store.s.setup, a = SU.swap; return !!(su.draft && ownDay() && a && a.t !== t.i && t.players.length === 2 && (su.draft[a.t] || []).length === 3); };
+App.act('pp-move', el => { const su = Store.s.setup, a = SU.swap, t = +el.dataset.t; SU.swap = null; if (!su.draft || !a || !su.draft[a.t] || !su.draft[t]) return App.refresh();
+  const id = su.draft[a.t][a.k], to = su.draft[t].concat(id), bad = breaksApart(to.map(x => Store.player(x).first)); if (bad) { toast(`${bad[0]} and ${bad[1]} can’t be in the same team.`, { icon: 'info' }); return App.refresh(); }
+  su.draft[a.t].splice(a.k, 1); su.draft[t] = to; Store.save(); toast(`${esc(Store.player(id).first)} now plays with ${esc(su.draft[t].slice(0, 2).map(x => Store.player(x).first).join(' & '))}.`, { icon: 'check' }); App.refresh(); });
 App.act('su-swap', el => { const s = Store.s, su = s.setup, t = +el.dataset.t, k = +el.dataset.k; if (suLocked()) return;
   if (!su.draft && hasScores() && !su.unlocked) return toast('Scores are in. Draw again to change the teams.', { icon: 'info' });
   if (!SU.swap) { SU.swap = { t, k }; return App.refresh(); }
@@ -5158,12 +5320,20 @@ App.act('su-use', el => { const s = Store.s, su = s.setup; if (!suWriteOk()) ret
   // (8 Dec 2026, the fairness review) a draw of fours with a pair in it (5 players: a three and a pair) plays as pairs, so the three sits out in turn
   const size = su.size === 4 && teams.some(t => t.players.length === 2) ? 2 : su.size;
   const ev = gdayNowOf(); if (ev && (s.archivedAs || s.today > ev.date)) { s.round.ev = null; if (s.round.title === ev.name) s.round.title = Live.DEF.title; }   // (9 Dec 2026) the event's card keeps its own round
-  s.round.teams = placeTags(Engine.assignStarts(teams, { apart: apartNames(), perTee: 4 }), funToday().map(p => p.first)); s.round.tsize = size; s.round.three = size === 4 ? 'best2' : 'turn'; s.round.rv = 12; s.round.hcv = 4; s.round.date = s.today;
+  const own = ownDay(), lone = own && teams.find(t => t.players.length < 2); if (lone) return toast(`${esc(lone.players[0].name)} has no partner: paste again with them on a pair’s line, three names on a line.`, { icon: 'info', ms: 6000 });   // (20 Dec 2026, the tester) a team of one would pause the round
+  if (own && teams.length % 2) return toast(`${plural(teams.length, 'team')}: one would have no match. Paste again with a pair’s two players put with two other pairs, three names on a line.`, { icon: 'info', ms: 6000 });
+  s.round.teams = placeTags(own ? pairGroups(teams) : Engine.assignStarts(teams, { apart: apartNames(), perTee: 4 }), funToday().map(p => p.first)); s.round.tsize = size; s.round.three = size === 4 ? 'best2' : 'turn'; s.round.rv = 12; s.round.hcv = 4; s.round.date = s.today;
   s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null; su.draft = null; su.teeDone = false; su.fmtDone = false; su.rolled = null; Celebrate.reset(); Crown.reset();
-  Store.save(); toast('Teams saved. Next, where they start.', { icon: 'check' }); suGo('tee'); });
+  if (own) { s.round.format = Engine.makeFormat(own.fmt); su.fmtDone = true; }   // the event's own format: nothing to roll
+  Store.save(); toast(own ? 'Pairs saved, two to a hole. Next, where they start.' : 'Teams saved. Next, where they start.', { icon: 'check' }); suGo('tee'); });
 App.act('su-tee', (el, ev) => { const s = Store.s, rd = s.round, tb = ev.target.closest('.tb'), h = +el.dataset.h; if (suLocked()) return;
   if (tb && !SU.moving) { if (hasScores() && !s.setup.unlocked) return toast('Once anyone has scored, starting holes stay put.', { icon: 'info' }); SU.moving = tb.dataset.team; return App.refresh(); }
   if (!SU.moving) return; const t = rd.teams.find(x => x.id === SU.moving); SU.moving = null; if (!t || t.start === h) return App.refresh();
+  const o = tb && ownDay() && rd.teams.find(x => x.id === tb.dataset.team);   // (20 Dec 2026) the Christmas pairs: one pair swaps places with another
+  if (ownDay() && !o) { toast('Tap the pair to swap with: every hole keeps two pairs.', { icon: 'info' }); return App.refresh(); }
+  if (o && o !== t) { const tw = rd.teams.filter(x => x.start === o.start && x.id !== o.id).flatMap(x => x.players.map(p => p.name)), ow = rd.teams.filter(x => x.start === t.start && x.id !== t.id).flatMap(x => x.players.map(p => p.name)),
+      bad = breaksApart([...tw, ...t.players.map(p => p.name)]) || breaksApart([...ow, ...o.players.map(p => p.name)]); if (bad) { toast(`${bad[0]} and ${bad[1]} can’t start on the same tee.`, { icon: 'info' }); return App.refresh(); }
+    [t.start, o.start] = [o.start, t.start]; [t.wave, o.wave] = [o.wave, t.wave]; s.sharedAt = null; Store.save(); toast(`${esc(Engine.teamName(t))} and ${esc(Engine.teamName(o))} swapped.`, { icon: 'check' }); return App.refresh(); }
   const there = rd.teams.filter(x => x.start === h && x.id !== t.id), n = sum(there.map(x => x.players.length)) + t.players.length;
   if (there.length && n > 4) { toast('Never more than four players on a tee.', { icon: 'info' }); return App.refresh(); }
   const bad = breaksApart([...there.flatMap(x => x.players.map(p => p.name)), ...t.players.map(p => p.name)]); if (bad) { toast(`${bad[0]} and ${bad[1]} can’t start on the same tee.`, { icon: 'info' }); return App.refresh(); }
@@ -5206,7 +5376,7 @@ App.act('su-copy', async () => { try { await navigator.clipboard.writeText(teams
 // and results show on the event's card instead of Past rounds. Linked from the event's card (organisers) or the link card here, around the day.
 function dayCard() {
   const s = Store.s, g = gdayNowOf();
-  if (g) return `<div class="card status evlink on"><div><span class="label">${niceDate(g.date, true)} · ${esc(g.note)}</span><b class="serif">${esc(g.name)}</b></div>${s.archivedAs ? '' : '<button class="chip" data-act="su-unday">Unlink</button>'}</div>`;
+  if (g) return `<div class="card status evlink on"><div><span class="label">${niceDate(g.date, true)} · ${esc(g.note)}</span><b class="serif">${esc(g.name)}</b></div>${s.archivedAs ? '' : '<button class="chip" data-act="su-unday">Unlink</button>'}</div>${evTools(g)}`;
   const n = Events.gdayNear(s.today);
   return n && !s.past.some(p => Events.gdayOf(p.round) === n) ? `<div class="card status evlink"><div><span class="label">${niceDate(n.date, true)} · ${esc(n.note)}</span><b class="serif">${esc(n.name)}</b></div><button class="btn btn--sm" data-act="su-day" data-id="${esc(n.id)}">Link</button></div>` : '';
 }
@@ -5226,11 +5396,13 @@ function gdayLink(el, id) {
   rd.ev = g.id; rd.title = g.name; s.sharedAt = null;
   let redraw = false;
   if (fresh) { const f = Engine.makeFormat(g.fmt); s.setup.size = g.size; s.setup.evSized = g.id; if (g.time) rd.teeTime = g.time; s.setup.rolled = null; s.setup.fmtDone = false; if (!rd.teams.length || !Engine.suits(f, rd, keepPairs())) rd.format = f; else redraw = true; }
-  Store.save(); toast(`Linked to the ${esc(g.name)}.${fresh && g.time ? ' Tee-off ' + esc(time12(g.time)) + '.' : ''}${fresh && (!rd.teams.length || redraw) ? ' Draw the teams as fours.' : ''}`, { icon: 'check' }); return true;
+  Store.save(); toast(`Linked to the ${esc(g.name)}.${fresh && g.time ? ' Tee-off ' + esc(time12(g.time)) + '.' : ''}${fresh && (!rd.teams.length || redraw) ? (g.own ? ' Paste the pairs.' : ' Draw the teams as fours.') : ''}`, { icon: 'check' }); return true;
 }
 App.act('su-day', el => { if (gdayLink(el, el.dataset.id)) App.refresh(); });
+const evOnly = f => !!(f && f.segs && f.segs.some(x => (Engine.format(x.f) || {}).event)) && !ownDay();   // an event-only format on a day that isn't the event's
 App.act('su-unday', el => { const s = Store.s, g = gdayNowOf(); if (!g || s.archivedAs || !suWriteOk() || !armed(el, 'Tap again to unlink')) return;
-  s.round.ev = null; if (s.round.title === g.name) s.round.title = Live.DEF.title; if (s.setup.size === g.size && !s.round.teams.length) s.setup.size = 2; if (g.time && s.round.teeTime === g.time && !hasScores()) s.round.teeTime = ''; s.sharedAt = null; Store.save(); toast(`No longer linked to the ${esc(g.name)}.`, { icon: 'check' }); App.refresh(); });
+  s.round.ev = null; if (s.round.title === g.name) s.round.title = Live.DEF.title; if (s.setup.size === g.size && !s.round.teams.length) s.setup.size = 2; if (g.time && s.round.teeTime === g.time && !hasScores()) s.round.teeTime = ''; if (!hasScores() && evOnly(s.round.format)) { s.round.format = null; s.setup.fmtDone = false; }   // (20 Dec 2026, the tester) an event's own format stays with the event
+  s.sharedAt = null; Store.save(); toast(`No longer linked to the ${esc(g.name)}.`, { icon: 'check' }); App.refresh(); });
 App.act('su-new', el => { if (!suWriteOk()) return; if (!armed(el, 'Tap again to start a new round')) return; if (!suWriteOk()) return; closeSheet(true); Store.newRound(); Celebrate.reset(); Crown.reset(); toast('New round. Who’s in?', { icon: 'check' }); suGo('who'); });
 
 // ---- paste the WhatsApp "who's playing" list ----
@@ -5398,8 +5570,8 @@ App.act('la-add', el => { if (!suWriteOk()) return; const c = el.closest('.frow'
   const p = addPlayer(nm, h); if (!p) return; Store.save(); LATE.ticks.push(p.id); lateSheet(); toast(`${esc(p.first)} added to the players list`, { icon: 'check' }); });
 function lateDone(msg) { const s = Store.s, su = s.setup; su.ticks = [...new Set([...su.ticks, ...LATE.ticks])]; LATE.ticks = []; s.sharedAt = null; Store.save(); closeSheet(true);
   const f = s.round.format, why = f && Engine.suits(f, s.round, keepPairs());
-  toast(`${msg}${why ? ` ${esc(f.name)} doesn’t suit the teams now: choose another game.` : ' Send the teams again.'}`, { icon: 'check', ms: 5000 });
-  suGo(why ? 'game' : 'send'); }
+  const own = ownDay(); toast(`${msg}${why ? (own ? ' Every hole needs two pairs: paste the pairs again.' : ` ${esc(f.name)} doesn’t suit the teams now: choose another game.`) : ' Send the teams again.'}`, { icon: 'check', ms: 5000 });
+  suGo(why ? (own ? 'who' : 'game') : 'send'); }
 const lateNames = ps => ps.map(p => esc(sugOf(p, Store.s.club.players))).join(' & ');
 const lateHole = (teams, skip) => { for (let h = 1; h <= 9; h++) if (!teams.some(x => x !== skip && x.players.length && +x.start === h && !(x.wave || 0))) return h; return 0; };   // the lowest hole nobody starts on, as the live app
 App.act('la-team', () => { if (suLocked() || !suWriteOk()) return; const s = Store.s, rd = s.round, { add, tg } = lateSplit();
@@ -5485,6 +5657,77 @@ App.act('fin-arch', el => { if (!suWriteOk()) return; if (!armed(el, 'Tap again 
   const again = !!Store.s.archivedAs; Store.archive(); closeSheet(); toast(archNote(again), { icon: 'archive' }); App.refresh(); });
 App.act('fin-clear', el => { if (!suWriteOk()) return; if (!armed(el, 'Tap again to clear every score')) return; if (!suWriteOk()) return; Store.clearScores(); Celebrate.reset(); Crown.reset(); closeSheet(); toast('Scores cleared'); App.refresh(); });
 
+// ---- (20 Dec 2026) the Christmas Scramble: the players chose their partners, power-ups drawn from a hat, four prizes ----
+// own: the organiser pastes the pairs from WhatsApp (one pair a line) and the app puts two pairs on each starting hole, at random:
+// no draw, no balancing. A pair swaps with another on Tee off; Mix the groups again draws the groups afresh while nothing is scored.
+const ownDay = () => { const g = gdayNowOf(); return g && g.own ? g : null; };
+const mixUp = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// two pairs to a group, the groups spread over the nine tees for the shotgun (a tenth group and on: second groups); Gerry and Frans apart when it can be
+function pairGroups(teams) {   // (20 Dec 2026) threes play threes: they come first, two by two, so at most one three meets a pair
+  let best = null; const by3 = m => m.filter(t => t.players.length === 3).concat(m.filter(t => t.players.length !== 3));
+  for (let k = 0; k < 60; k++) { const m = by3(mixUp(teams)), bad = [...Array(Math.floor(m.length / 2)).keys()].some(i => breaksApart([m[2 * i], m[2 * i + 1]].flatMap(t => t.players.map(p => p.name))));
+    best = m; if (!bad) break; }
+  const G = Math.ceil(best.length / 2), ord = mixUp([...Array(G).keys()]);   // the groups' starting holes at random, so the threes aren't always on 1
+  return best.map((t, i) => { const g = ord[Math.floor(i / 2)]; return { ...t, start: G <= 9 ? Math.floor(g * 9 / G) + 1 : g % 9 + 1, wave: G <= 9 ? 0 : Math.floor(g / 9) }; });
+}
+App.act('pp-mix', el => { const s = Store.s; if (suLocked() || !suWriteOk()) return; if (hasScores()) return toast('Scores are in, so the groups stay.', { icon: 'info' });
+  if (!armed(el, 'Tap again to mix the groups')) return;
+  const tg = tagNames(s.round.teams); s.round.teams = placeTags(pairGroups(s.round.teams.filter(t => t.players.length)), tg); s.sharedAt = null; Store.save(); toast('New groups drawn.', { icon: 'check' }); App.refresh(); });
+App.act('pp-open', () => openSheet(`<h3>Paste the pairs</h3><p class="muted">One pair a line, like Bradley &amp; Chantal. A name on its own gets a partner at random.</p>
+  <textarea class="input" id="wa-in" rows="8" placeholder="Bradley &amp; Chantal&#10;Fred &amp; Emma&#10;…"></textarea><div id="wa-out"></div>
+  <div class="btnrow"><button class="btn btn--quiet" data-act="wa-paste">${Art.icon('paste', 'sm')} Paste</button><button class="btn" data-act="pp-go">Use these pairs</button></div>`));
+// a line's names: "Bradley & Chantal", "1. Bradley and Chantal (18)", "Bradley / Chantal", "Bradley, Chantal"; WhatsApp's "[date] Name:" and *bold* dropped
+function pairLines(txt) {
+  return String(txt || '').split(/\r\n|\r|\n|\u2028|\u2029/).map(l => l.replace(/^\s*\[[^\]]{4,40}\]\s*[^:]{1,40}:\s*/, '').replace(/[*_~`]/g, '').replace(/\(\s*[\d.+-]*\s*\)/g, ' ')
+    .replace(/^\s*(?:\d{1,2}\s*[.):\-–]|[-•·▪◦]|\p{Extended_Pictographic}|\uFE0F)+\s*/u, '').replace(/\s+/g, ' ').trim())
+    .filter(Boolean).map(l => l.split(new RegExp(WSPLIT.source + '|\\s*,\\s*|\\s+with\\s+', 'iu')).map(x => x.replace(/\s+[+-]?\d+(?:\.\d)?$/, '').trim()).filter(Boolean));   // "Bradley 19": the handicap dropped
+}
+App.act('pp-go', () => { const su = Store.s.setup, out = $('#wa-out'), fun = funIds(), say = m => { if (out) out.innerHTML = `<p class="hint bad">${m}</p>`; };
+  const pairs = [], singles = [], seen = new Set(), probs = [];
+  for (const parts of pairLines($('#wa-in') && $('#wa-in').value)) {
+    const got = parts.map(n => ({ n, m: matchName(n) })); if (!got.some(x => x.m)) { if (parts.length > 1) probs.push(`“${esc(parts.join(' & '))}” aren’t on the players list`); continue; }   // a heading ("Christmas pairs:") matches nobody: skipped; a pair of strangers is said
+    const ids = [];
+    for (const { n, m } of got) {
+      if (!m) { probs.push(`“${esc(n)}” isn’t on the players list`); continue; }
+      if (!m.p) { probs.push(m.maybe ? `“${esc(n)}”: is it ${esc(pkeyOf(m.c[0]))}? Write the full name` : `“${esc(n)}” could be ${esc(m.c.map(pkeyOf).join(' or '))}`); continue; }
+      if (seen.has(m.p.id)) { probs.push(`${esc(m.p.first)} is on the list twice`); continue; }
+      seen.add(m.p.id); if (!fun.has(m.p.id)) ids.push(m.p.id); }
+    if (ids.length > 3) probs.push(`${esc(ids.map(id => Store.player(id).first).join(', '))}: two or three to a team`); else if (ids.length >= 2) pairs.push(ids); else if (ids.length === 1) singles.push(ids[0]);   // three names on a line: a three (20 Dec 2026)
+  }
+  if (probs.length) return say(probs.join('<br>'));
+  const sg = mixUp(singles), odd = sg.length % 2 ? sg.pop() : null, all = pairs.concat(sg.reduce((a, id, i) => (i % 2 ? a[a.length - 1].push(id) : a.push([id]), a), []));
+  // (20 Dec 2026, the creator) a player left over joins a pair at random, making a three; the organiser can move them (Move here, Teams)
+  let joined = null; if (odd) { const twos = all.filter(x => x.length === 2), ok = twos.filter(x => !breaksApart(x.concat(odd).map(id => Store.player(id).first))); joined = (ok.length ? ok : twos)[Math.floor(Math.random() * (ok.length ? ok : twos).length)]; if (joined) joined.push(odd); else return say(`${esc(Store.player(odd).first)} has no pair to join: put them on a pair’s line, three names on a line.`); }
+  if (!all.length) return say('No pairs found in that text.');
+  tagRules().forEach(([a, b]) => { if (seen.has(b.id)) seen.add(a.id); });   // Saif comes with Bradley's group whether or not the paste names him
+  su.ticks = [...seen]; su.size = 2; su.draft = all; SU.swap = null; Store.save(); closeSheet(true);
+  const n3 = all.filter(x => x.length === 3).length; toast(`${plural(all.length, 'team')}${n3 ? ` (${n3} of three)` : ''}${sg.length ? `, ${sg.length / 2} paired at random` : ''}.${joined ? ` ${esc(Store.player(odd).first)} joins ${esc(joined.slice(0, 2).map(id => Store.player(id).first).join(' & '))}: tap ${esc(Store.player(odd).first)}, then Move here, to change it.` : ''}${all.length % 2 ? ' One team has no match: put a pair’s two players with two other pairs, three names on a line.' : ''}`, { icon: 'check', ms: 4000 }); suGo('teams'); });
+
+// the event's tools under its card in Setup: power-ups given after the hat draw, and the prize winners
+function evTools(g) {
+  const rd = Store.s.round, ps = rd.teams.flatMap(t => t.players); if (!ps.length || (!g.power && !g.prizes)) return '';
+  const given = ps.filter(p => rd.pu && rd.pu[p.pid]).length, won = (g.prizes || []).filter(z => rd.prz && rd.prz[z.k]).length;
+  return `<div class="btnrow evtools">${g.power ? `<button class="btn btn--quiet btn--sm" data-act="pu-open">⚡ Power-ups · ${given}/${ps.length}</button>` : ''}${g.prizes ? `<button class="btn btn--quiet btn--sm" data-act="pz-open">${Art.icon('medal', 'sm')} Prizes · ${won}/${g.prizes.length}</button>` : ''}</div>`;
+}
+const puSheet = () => { const rd = Store.s.round, pu = rd.pu || {};
+  return `<h3>Power-ups</h3><p class="muted">As drawn from the hat. Each is used once.</p><div class="list pulist">${rd.teams.filter(t => t.players.length).map(t => t.players.map(p => `<label class="row pu-row"><span class="row-main"><span class="row-t">${esc(p.name)}</span><span class="row-s">${esc(Engine.teamName(t))}</span></span>
+    <select class="input" data-ch="pu-set" data-pid="${esc(p.pid)}" aria-label="${esc(p.name)}’s power-up"><option value="">–</option>${Events.POWERUPS.map(x => `<option value="${esc(x.id)}" ${pu[p.pid] === x.id ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>`).join('')).join('')}</div>
+    <button class="btn btn--quiet btn--block" data-act="pu-deal">${Art.icon('shuffle', 'sm')} Fill the rest at random</button>`; };
+App.act('pu-open', () => openSheet(puSheet()));
+App.act('pu-set', el => { const rd = Store.s.round; if (!suWriteOk()) return; rd.pu = { ...(rd.pu || {}) }; if (el.value) rd.pu[el.dataset.pid] = el.value; else delete rd.pu[el.dataset.pid]; Store.save(); App.refresh(); });
+App.act('pu-deal', () => { const rd = Store.s.round; if (!suWriteOk()) return; const pu = { ...(rd.pu || {}) }, ps = rd.teams.flatMap(t => t.players).filter(p => p.pid && !pu[p.pid]);
+  if (!ps.length) return toast('Everyone has one.', { icon: 'info' });
+  // (20 Dec 2026, the creator) the hat holds two of each (36 pieces): the ones still in it, less any given by hand; a bigger field, a fresh hat
+  const ids = Events.POWERUPS.map(x => x.id), given = Object.values(pu), hat = () => mixUp(ids.flatMap(id => [id, id]));
+  let bag = mixUp(ids.flatMap(id => Array(Math.max(0, 2 - given.filter(g => g === id).length)).fill(id)));
+  ps.forEach(p => { if (!bag.length) bag = hat(); pu[p.pid] = bag.pop(); });
+  rd.pu = pu; Store.save(); openSheet(puSheet()); toast(`${plural(ps.length, 'power-up')} given.`, { icon: 'check' }); App.refresh(); });
+// prizes: nearest the pin and longest drive (men, ladies), as the organiser enters them at the end; they go in the results message
+const przSheet = g => { const rd = Store.s.round, ps = rd.teams.flatMap(t => t.players), prz = rd.prz || {};
+  return `<h3>Prizes</h3><div class="fcol">${g.prizes.map(z => `<label class="field"><span>${esc(z.t)} · hole ${z.h}</span><select class="input" data-ch="pz-set" data-k="${z.k}"><option value="">–</option>${ps.filter(p => z.men ? !p.lady : z.ladies ? p.lady : true).map(p => `<option ${prz[z.k] === p.name ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>`).join('')}</div>`; };
+App.act('pz-open', () => { const g = Events.gdayOf(Store.s.round, Store.s.round.date); if (g && g.prizes) openSheet(przSheet(g)); });
+App.act('pz-set', el => { const rd = Store.s.round; if (!suWriteOk()) return; rd.prz = { ...(rd.prz || {}) }; if (el.value) rd.prz[el.dataset.k] = el.value.slice(0, 40); else delete rd.prz[el.dataset.k]; Store.save(); if (Store.s.archivedAs) Store.archive(); App.refresh(); });   // already on the card: the card gets them too
+
 // ---- 65-events.js ----
 // ---------- the score pad for a whole card: tap a score and it moves to the next hole ----------
 // Used wherever nine scores are entered at once: an Eclectic card, a Break 30 paper card, a handicap round.
@@ -5508,14 +5751,14 @@ App.act('cp-clr', () => { const p = Pad.st; p.s[p.i] = null; p.more = false; Pad
 App.act('cp-v', el => { const p = Pad.st; p.s[p.i] = +el.dataset.v; p.more = false; const nx = p.s.findIndex((v, i) => v == null && i > p.i); p.i = nx >= 0 ? nx : (p.s.findIndex(v => v == null) >= 0 ? p.s.findIndex(v => v == null) : Math.min(p.s.length - 1, p.i + 1)); Pad.draw(); });
 const playerOptions = (sel, skip) => Store.s.club.players.slice().sort((a, b) => a.first.localeCompare(b.first)).filter(p => p.id !== skip).map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.first)} ${esc(p.last)} · ${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</option>`).join('');
 // pic (optional, 13 Dec 2026): a picture's PNG, shared with the message as its caption; made before the sheet opens, so the tap shares at once
-function shareSheet(title, msg, pic) { if (shareSheet.url) URL.revokeObjectURL(shareSheet.url); shareSheet.url = pic ? URL.createObjectURL(pic) : '';
+function shareSheet(title, msg, pic, file = 'break-30') { if (shareSheet.url) URL.revokeObjectURL(shareSheet.url); shareSheet.url = pic ? URL.createObjectURL(pic) : '';
   openSheet(`<h3>${title}</h3>${pic ? `<img class="pic" src="${shareSheet.url}" alt="${esc(title)}"><button class="btn btn--block btn--gold" data-act="msg-pic">${Art.icon('share')} Share picture and update</button>` : ''}<div class="wa"><pre>${esc(msg).replace(/\*([^*\n]+)\*/g, '<b>$1</b>')}</pre></div>
-  <div class="btnrow"><a class="btn btn--wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${Art.icon('chat')} Share update on WhatsApp</a><button class="btn btn--quiet fit" data-act="msg-copy" aria-label="Copy">${Art.icon('copy')}</button></div>`); shareSheet.msg = msg; shareSheet.pic = pic || null; }
-App.act('msg-pic', async () => { const b = shareSheet.pic, msg = shareSheet.msg; if (!b) return; const file = new File([b], 'break-30.png', { type: 'image/png' });
+  <div class="btnrow"><a class="btn btn--wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${Art.icon('chat')} Share update on WhatsApp</a><button class="btn btn--quiet fit" data-act="msg-copy" aria-label="Copy">${Art.icon('copy')}</button></div>`); shareSheet.msg = msg; shareSheet.pic = pic || null; shareSheet.file = file; shareSheet.title = title; }
+App.act('msg-pic', async () => { const b = shareSheet.pic, msg = shareSheet.msg; if (!b) return; const name = (shareSheet.file || 'break-30') + '.png', file = new File([b], name, { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file], text: msg })) {
-    try { await navigator.share({ files: [file], title: 'Break 30', text: msg }); return; }   // sent: the sheet stays, so the update can still be copied if WhatsApp kept only the picture
+    try { await navigator.share({ files: [file], title: shareSheet.file === 'break-30' ? 'Break 30' : shareSheet.title, text: msg }); return; }   // sent: the sheet stays, so the update can still be copied if WhatsApp kept only the picture
     catch (e) { if (e && (e.name === 'AbortError' || e.name === 'InvalidStateError')) return; } }   // cancelled, or a second tap while the first share is open: stay; any other failure: save and copy instead
-  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'break-30.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   let copied = false; try { await navigator.clipboard.writeText(msg); copied = true; } catch { }
   toast(copied ? 'Picture saved and the update copied. Send both in WhatsApp.' : 'Picture saved. Send it from your photos.', { icon: 'check' }); });
 App.act('msg-copy', async () => { try { await navigator.clipboard.writeText(shareSheet.msg); toast('Update copied. Paste it into the WhatsApp group.', { icon: 'check' }); } catch { toast('Could not copy. Use Share on WhatsApp instead.'); } });
@@ -5548,8 +5791,8 @@ const gdayLead = r => { const pl = r.board === 'players' && !!r.players, l = (pl
 function gdayCard(g) {
   const n = gdayNow(g), r = n.r, w = r && r.winner, pill = { soon: 'Coming up', today: 'Today', drawn: Store.s.today === g.date ? 'Today' : 'Teams drawn', live: '<i class="dot-live"></i> Live', final: 'Final', over: '' }[n.kind];
   const x = Xmas.isX(g), room = !(n.kind === 'final' && w) && n.kind !== 'live';   // dressed for Christmas; the reindeer looks in while the bottom is free
-  return `<button class="ev ev--day ${x ? 'xmas' : ''}" data-go="day" data-p='${esc(JSON.stringify({ id: g.id }))}'>${x ? Xmas.card(room) : ''}<div class="ev-top"><span class="label">${niceDate(g.date, true)} · ${esc(g.note)}</span>${pill ? `<span class="pill">${pill}</span>` : ''}</div><h2 class="serif">${x ? Xmas.hats(g.name) : esc(g.name)}</h2><p>${esc(g.how)}${g.time ? `<span class="evt"><span class="evd"> · </span>tee-off ${esc(time12(g.time))}</span>` : ''}</p>
-    ${n.kind === 'final' && w ? `<div class="ev-two"><div><span class="label">Winners</span><b>${esc(winName(w))}</b></div><div><span class="label">Score</span><b>${esc(w.display || r.teams[0].display)} ${r.unit}</b></div></div>`
+  return `<button class="ev ev--day ${x ? 'xmas' : ''}" data-go="day" data-p='${esc(JSON.stringify({ id: g.id }))}'>${x ? Xmas.card(room) : ''}<div class="ev-top"><span class="label">${niceDate(g.date, true)} · ${esc(g.note)}</span>${pill ? `<span class="pill">${pill}</span>` : ''}</div><h2 class="serif">${x ? Xmas.hats(g.name) : esc(g.name)}</h2><p>${esc(g.how)}${g.time ? `<span class="evt"><span class="evd"> · </span>${g.meet ? 'shotgun' : 'tee-off'} ${esc(time12(g.time))}</span>` : ''}</p>
+    ${n.kind === 'final' && w ? `<div class="ev-two"><div><span class="label">Winners</span><b>${esc(winName(w))}</b></div><div><span class="label">Score</span><b>${esc(w.display || r.teams[0].display)} ${r.unit === 'pts' && String(w.display || r.teams[0].display) === '1' ? 'pt' : r.unit}</b></div></div>`
       : n.kind === 'live' ? `<div class="ev-two"><div><span class="label">Leader</span><b>${esc(gdayLead(r))}</b></div><div><span class="label">In</span><b>${r.teams.filter(t => t.finished).length} of ${r.teams.length}</b></div></div>` : ''}</button>`;
 }
 const GD = { asked: false };
@@ -5562,14 +5805,84 @@ App.screen('day', params => {
   const four = { ...s.round, tsize: g.size, three: 'best2', rv: 12, teams: [], format: Engine.makeFormat(g.fmt) };   // the rules as they read for a round of fours
   const done = r ? r.teams.filter(t => t.finished).length : 0, res = n.past ? ` data-p='${esc(JSON.stringify({ past: n.past.id }))}'` : '';
   const top = n.kind === 'live' || n.kind === 'drawn' ? `<div class="card status"><div><span class="label">${n.kind === 'live' ? '<i class="dot-live"></i> Live' : 'Teams drawn'}</span><b class="serif">${n.kind === 'live' ? esc(gdayLead(r)) : plural(r.teams.length, 'team')}</b><small>${done} of ${r.teams.length} teams in</small></div><button class="btn btn--sm" data-go="board">Leaderboard</button></div>`
-    : n.kind === 'final' ? `<div class="card status won"><div><span class="label">${r.winner ? 'Winners' : 'Final'}</span><b class="serif">${esc(r.winner ? winName(r.winner) : '')}</b><small>${r.winner ? esc(r.winner.display || r.teams[0].display) + ' ' + r.unit + ' · ' : ''}${plural(r.teams.length, 'team')}</small></div><button class="btn btn--sm btn--gold" data-go="results"${res}>Results</button></div>` : '';
+    : n.kind === 'final' ? `<div class="card status won"><div><span class="label">${r.winner ? 'Winners' : 'Final'}</span><b class="serif">${esc(r.winner ? winName(r.winner) : '')}</b><small>${r.winner ? esc(r.winner.display || r.teams[0].display) + ' ' + (r.unit === 'pts' && String(r.winner.display || r.teams[0].display) === '1' ? 'pt' : r.unit) + ' · ' : ''}${plural(r.teams.length, 'team')}</small></div><button class="btn btn--sm btn--gold" data-go="results"${res}>Results</button></div>` : '';
   const rules = `<div class="card rule"><span class="label">How it’s played</span><b>${esc(f.name)}</b><p>${esc(f.how)}</p><ul>${Engine.rulesFor(g.fmt, four, false).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-    ${[4, 3].map(k => { const a = Engine.allowFor(g.fmt, k, four); return a ? `<div class="alw"><span>Teams of ${k === 4 ? 'four' : 'three'}</span><b>${esc(a.text)}</b><em></em></div>` : ''; }).join('')}</div>`;
+    ${[g.size === 2 ? 2 : 4, 3].map(k => { const a = Engine.allowFor(g.fmt, k, four); return a ? `<div class="alw"><span>${k === 2 ? 'Pairs' : k === 4 ? 'Teams of four' : 'Teams of three'}</span><b>${esc(a.text)}</b><em></em></div>` : ''; }).join('')}</div>
+    ${dayExtras(g)}`;
   const set = me.org && (linked || Events.gdayNear(s.today) === g) && n.kind !== 'final' && n.kind !== 'over', off = me.org && n.kind === 'final' && n.past;
-  return { scene: { size: 'low', kicker: `${longDate(fromIso(g.date))} · ${esc(g.note)}`, title: Xmas.isX(g) ? Xmas.hats(g.name) : esc(g.name), sub: esc(g.how) + (g.time ? ' · tee-off ' + esc(time12(g.time)) : '') },
-    body: top + rules + (Xmas.isX(g) ? teeBox() : ''),
+  return { scene: { size: 'low', kicker: `${longDate(fromIso(g.date))} · ${esc(g.note)}`, title: Xmas.isX(g) ? Xmas.hats(g.name) : esc(g.name), sub: esc(g.how) + (g.time ? (g.meet ? ' · shotgun ' : ' · tee-off ') + esc(time12(g.time)) : '') },
+    body: top + (me.org && (g.day || g.thanks) && n.kind !== 'final' && n.kind !== 'over' ? `<div class="card"><span class="label">Share on WhatsApp</span><div class="btnrow"><button class="btn btn--wa" data-act="x-day">${Art.icon('chat')} The day</button>${linked && s.round.teams.length ? `<button class="btn btn--wa" data-act="x-teeoff">${Art.icon('chat')} Tee-off</button>` : ''}</div></div>` : '') + rules + (Xmas.isX(g) ? teeBox() : ''),   // (20 Dec 2026) the two shares
     dock: off ? `<button class="btn btn--quiet" data-act="day-off" data-id="${esc(n.past.id)}">Move to Past rounds</button>` : !set ? '' : linked ? `<button class="btn" data-go="setup">${Art.icon('setup')} Open Setup</button>` : `<button class="btn" data-act="day-setup" data-id="${esc(g.id)}">${Art.icon('setup')} Set up the round</button>` };
 });
+// (20 Dec 2026) the Christmas Scramble's day: when to be there, the drives each, the prizes and the power-ups (folded: the hat decides)
+const dayExtras = g => [g.meet || g.drives ? `<div class="card rule"><span class="label">On the day</span><ul>${g.meet ? `<li>Be at the club by ${esc(time12(g.meet))}, shotgun at ${esc(time12(g.time))}.</li>` : ''}${g.drives ? `<li>Use at least ${g.drives} drives from each player.</li>` : ''}
+    ${g.prizeText ? `<li>Prizes: ${esc(g.prizeText)}.</li>` : ''}</ul></div>` : '',
+  g.power ? `<details class="card rule pux"><summary><span class="label">Power-ups</span><b>Two of each in the hat · one each, used once</b></summary><ul>${Events.POWERUPS.map(x => `<li><b>${esc(x.n)}</b>: ${esc(x.d)}</li>`).join('')}</ul></details>` : ''].join('');
+// (20 Dec 2026, the creator) two WhatsApp shares on the event's screen for organisers, each a picture with its message: the day (the programme,
+// how it's played, power-ups, prizes and the thanks), and, once the teams are in, the tee-off (who plays who, from which hole)
+const xTime = t => t ? time12(t) : '';
+function xDayText(g) {
+  const L = [`🎄 *${g.name}* · ${g.note}, ${niceDate(g.date, true)}`];
+  if (g.day) { L.push('', '*The day*'); g.day.forEach(([t, x]) => L.push(`• ${/:/.test(t) ? `*${t}* ` : ''}${x}`)); }
+  if (g.play) { L.push('', '*How it’s played*'); g.play.forEach(x => L.push(`• ${x}`)); }
+  if (g.power) L.push('', '*Power-ups* ⚡', 'Everyone draws one from the hat before we tee off. Use it once: say so before the shot, then tap it in the app.');
+  if (g.prizeText) L.push('', '*Prizes* 🏆', g.prizeText.charAt(0).toUpperCase() + g.prizeText.slice(1) + '.');
+  if (g.thanks) L.push('', '🙏 ' + g.thanks);
+  L.push('', 'The app: ' + appLink('events'));
+  return L.join('\n');
+}
+function xTeeGroups(rd) {
+  return Engine.groups(rd).map(q => ({ hole: q.start, wave: q.wave, teams: q.teams.map(id => rd.teams.find(t => t.id === id)).filter(Boolean) })).filter(q => q.teams.length)
+    .sort((a, b) => a.hole - b.hole || a.wave - b.wave);
+}
+const xTeam = t => Engine.teamName(t) + ((t.tag || []).length ? ' + ' + t.tag.join(' & ') : '');
+function xTeeText(g, rd) {
+  const L = [`🎄 *${g.name}* · tee-off`, `Shotgun at ${xTime(rd.teeTime || g.time)}${g.meet ? `. Be at the club by ${xTime(g.meet)}` : ''}.`, ''];
+  xTeeGroups(rd).forEach(q => L.push(`⛳ *Hole ${q.hole}*${q.wave ? ' (2nd group)' : ''}: ${q.teams.map(xTeam).join(' v ')}`));
+  L.push('', 'Score and follow it live: ' + appLink('board'));
+  return L.join('\n');
+}
+// the picture: the Christmas card's red, its garland drawn on the canvas, the title, then rows (1080 wide)
+function xGarland(c, W) {
+  const k = W / 340, q = x => { const i = Math.floor(x / 85), u = (x - i * 85) / 85; return 5 + 68 * u * (1 - u); };
+  c.save(); c.scale(k, k);
+  for (let i = 0; i < 4; i++) { const x = i * 85 + 42.5, col = ['#E23B32', '#E9C465', '#D9DEE2', '#3F86D6'][i];
+    c.strokeStyle = '#E9C465'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, 22); c.lineTo(x, 27); c.stroke(); c.fillStyle = '#E9C465'; c.fillRect(x - 2.4, 25.6, 4.8, 3);
+    c.fillStyle = col; c.beginPath(); c.arc(x, 34, 6.6, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(x - 2.2, 31.8, 1.8, 0, 7); c.fill(); }
+  const d = new Path2D('M0 5' + [0, 1, 2, 3].map(i => ` Q${i * 85 + 42.5} 39 ${(i + 1) * 85} 5`).join(''));
+  c.lineCap = 'round'; c.strokeStyle = '#1F6B45'; c.lineWidth = 7; c.stroke(d); c.strokeStyle = '#2F8F5B'; c.lineWidth = 3.4; c.setLineDash([1, 3.4]); c.stroke(d); c.setLineDash([]);
+  const cols = ['#FF5A4F', '#FFD460', '#5BE38F', '#62B5FF'];
+  for (let i = 0; i < 16; i++) { const x = 11 + i * 21.2, y = q(x); c.fillStyle = '#1D4E34'; c.fillRect(x - 1.9, y + .4, 3.8, 3.6); c.fillStyle = cols[i % 4]; c.beginPath(); c.ellipse(x, y + 8.3, 3.2, 4.6, 0, 0, 7); c.fill(); }
+  [1, 2, 3].forEach(i => { const x = i * 85; c.fillStyle = '#D63A31'; c.fill(new Path2D(`M${x} 5c-3.4-5.4-10.4-5.8-10.4-1 0 4.6 6.4 4.2 10.4 1zM${x} 5c3.4-5.4 10.4-5.8 10.4-1 0 4.6-6.4 4.2-10.4 1z`)); c.fillStyle = '#E9C465'; c.beginPath(); c.arc(x, 5, 2.4, 0, 7); c.fill(); });
+  c.restore();
+}
+function xPicture(g, kicker, title, rows) {
+  const W = 1080, serif = "'Instrument Serif',Georgia,serif", sans = "'Hanken Grotesk',system-ui,sans-serif", RH = 104, H = 560 + rows.length * RH + 120;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  const bg = c.createLinearGradient(0, 0, W * .6, H); bg.addColorStop(0, '#A3322B'); bg.addColorStop(1, '#5E1A17'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  const glow = c.createRadialGradient(W * .85, 0, 0, W * .85, 0, W * .9); glow.addColorStop(0, 'rgba(194,64,58,.9)'); glow.addColorStop(1, 'rgba(194,64,58,0)'); c.fillStyle = glow; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 70; i++) { const x = (i * 397) % W, y = 170 + (i * 233) % (H - 200), r = 1.5 + (i % 3); c.globalAlpha = .25 + (i % 4) * .12; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } c.globalAlpha = 1;
+  xGarland(c, W);
+  c.fillStyle = '#fff'; c.textBaseline = 'alphabetic'; c.font = `700 30px ${sans}`; c.fillText(kicker.toUpperCase(), 64, 250);
+  let fs = 112; c.font = `400 ${fs}px ${serif}`; while (c.measureText(title).width > W - 128 && fs > 60) { fs -= 6; c.font = `400 ${fs}px ${serif}`; } c.fillText(title, 60, 370);
+  let y = 440;
+  rows.forEach(([a, b]) => { c.fillStyle = 'rgba(255,255,255,.1)'; rbox(c, 48, y, W - 96, RH - 16, 22); c.fill();
+    c.fillStyle = '#F6D98A'; c.font = `700 30px ${sans}`; c.fillText(a, 76, y + 56, 200);
+    c.fillStyle = '#fff'; let f2 = 36; c.font = `600 ${f2}px ${sans}`; while (c.measureText(b).width > W - 320 && f2 > 22) { f2 -= 2; c.font = `600 ${f2}px ${sans}`; } c.fillText(b, 272, y + 56, W - 344); y += RH; });
+  c.fillStyle = 'rgba(255,255,255,.6)'; c.font = `600 26px ${sans}`; c.fillText('Jebel Sifah', 64, H - 50); c.textAlign = 'right'; c.fillText('tubbijoans.github.io/golf-scores', W - 64, H - 50); c.textAlign = 'left';
+  return cv;
+}
+let xMaking = false;
+App.act('x-day', () => { const g = Events.GDAYS.find(x => x.id === (App.cur && App.cur.params && App.cur.params.id)) || Events.GDAYS[0]; if (!g || xMaking) return; xMaking = true;
+  const msg = xDayText(g), rows = (g.day || []).map(([t, x, p]) => [t, p || x]);
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { xMaking = false; let c = null;
+    try { c = xPicture(g, `${niceDate(g.date, true)} · ${g.note}`, g.name, rows); } catch { }
+    shareSheet('The day on WhatsApp', msg, c ? pngBlob(c) : null, 'christmas-scramble'); }); });
+App.act('x-teeoff', () => { const g = Events.gdayOf(Store.s.round, Store.s.round.date); if (!g || xMaking || !Store.s.round.teams.length) return; xMaking = true;
+  const rd = Store.s.round, msg = xTeeText(g, rd), rows = xTeeGroups(rd).map(q => [`Hole ${q.hole}${q.wave ? ' · 2nd' : ''}`, q.teams.map(xTeam).join(' v ')]);
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { xMaking = false; let c = null;
+    try { c = xPicture(g, `Tee-off · shotgun ${xTime(rd.teeTime || g.time)}`, g.name, rows); } catch { }
+    shareSheet('The tee-off on WhatsApp', msg, c ? pngBlob(c) : null, 'tee-off'); }); });
 App.act('day-setup', el => { if (gdayLink(el, el.dataset.id)) App.go('setup'); });
 App.act('day-off', el => { if (!suWriteOk() || !armed(el, 'Tap again to move it to Past rounds')) return; el.disabled = true; if (!Store.unlinkPast(el.dataset.id, () => { toast('Moved to Past rounds', { icon: 'check' }); if (App.cur && App.cur.name === 'day') App.refresh(); })) el.disabled = false; });
 
