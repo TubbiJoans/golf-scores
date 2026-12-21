@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-+9EzI45TNnj7mSaPIkR8NWT/zuwd2ZmOE8diVW+y7vc=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-cYAgKU2rR0xaXn6Y6EgMsYq8lKgHFOUkW2nnehiRIsI=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5844,7 +5844,7 @@ App.screen('day', params => {
 // (20 Dec 2026) the Christmas Scramble's day: when to be there, the drives each, the prizes and the power-ups (folded: the hat decides)
 const dayExtras = g => [g.meet || g.drives ? `<div class="card rule"><span class="label">On the day</span><ul>${g.meet ? `<li>Be at the club by ${esc(time12(g.meet))}, shotgun at ${esc(time12(g.time))}.</li>` : ''}${g.drives ? `<li>Use at least ${g.drives} drives from each player.</li>` : ''}
     ${g.prizeText ? `<li>Prizes: ${esc(g.prizeText)}.</li>` : ''}</ul></div>` : '',
-  g.power ? `<details class="card rule pux"><summary><span class="label">Power-ups</span><b>Two of each in the hat · one each, used once</b></summary><ul>${Events.POWERUPS.map(x => `<li><b>${esc(x.n)}</b>: ${esc(x.d)}</li>`).join('')}</ul></details>` : ''].join('');
+  g.power ? `<details class="card rule pux"><summary><span class="label">Power-ups</span><b>Drawn on the day · put in the app for you</b></summary><ul>${Events.POWERUPS.map(x => `<li><b>${esc(x.n)}</b>: ${esc(x.d)}</li>`).join('')}</ul></details>` : ''].join('');
 // (20 Dec 2026, the creator) two WhatsApp shares on the event's screen for organisers, each a picture with its message: the day (the programme,
 // how it's played, power-ups, prizes and the thanks), and, once the teams are in, the tee-off (who plays who, from which hole)
 const xTime = t => t ? time12(t) : '';
@@ -5852,7 +5852,7 @@ function xDayText(g) {
   const L = [`🎄 *${g.name}* · ${g.note}, ${niceDate(g.date, true)}`];
   if (g.day) { L.push('', '*The day*'); g.day.forEach(([t, x]) => L.push(`• ${/:/.test(t) ? `*${t}* ` : ''}${x}`)); }
   if (g.play) { L.push('', '*How it’s played*'); g.play.forEach(x => L.push(`• ${x}`)); }
-  if (g.power) L.push('', '*Power-ups* ⚡', 'Everyone draws one from the hat before we tee off. Use it once: say so before the shot, then tap it in the app.');
+  if (g.power) L.push('', '*Power-ups* ⚡', 'Everyone draws one from the hat on the day, and it’s put in the app for you: nothing to set up. Use it once: say so before the shot, then tap it in the app.');
   if (g.prizeText) L.push('', '*Prizes* 🏆', g.prizeText.charAt(0).toUpperCase() + g.prizeText.slice(1) + '.');
   if (g.thanks) L.push('', '🙏 ' + g.thanks);
   L.push('', 'The app: ' + appLink('events'));
