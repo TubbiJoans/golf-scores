@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-cYAgKU2rR0xaXn6Y6EgMsYq8lKgHFOUkW2nnehiRIsI=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-CjbW0b1HAdzr5lKMgvjp7Y9TY7KqyK+QXo0cxDR+sos=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -538,7 +538,7 @@ details.acct summary{cursor:pointer;display:flex;gap:8px;align-items:center;min-
 .tagw{font-weight:500;color:var(--ink3)}.tagx{display:block;font:600 13px/1.3 var(--sans);color:var(--ink3);padding:2px 4px}
 /* (20 Dec 2026) the Christmas Scramble: power-ups, drives, prizes */
 .chip.pu{height:auto;min-height:44px;padding:7px 13px;white-space:normal;text-align:left;line-height:1.25;max-width:100%}
-.chip.pu.used{opacity:.62}.chip small{font-weight:500;opacity:.8;white-space:nowrap}.chip small.ok{opacity:1;color:inherit;font-weight:700}
+.chip.pu.off{opacity:.38}.chip small{font-weight:500;opacity:.8;white-space:nowrap}.chip small.ok{opacity:1;color:inherit;font-weight:700}
 .evtools{margin:-4px 0 14px}.pu-row{gap:10px}.pu-row select{max-width:52%;flex:0 0 auto}
 .evx{margin:6px 0 0}.evx b.no{color:var(--ink2)}.hint.bad{color:var(--ink);font-weight:600}
 details.pux summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}details.pux summary::-webkit-details-marker{display:none}
@@ -4877,10 +4877,11 @@ function evScore(t, n, mine, g) {
     out.push(`<div class="card grp"><span class="label">Drive used</span><div class="chips">${t.players.map((p, j) => { const c = cnt(j); if (so && sj === j && +sc['d' + n] !== j + 1) return `<span class="chip sit">${esc(p.name)} <small>sits out</small></span>`;   // (21 Dec 2026, the creator: "have it where their name pops up that you're sitting out on this hole")
       return `<button class="chip ${+sc['d' + n] === j + 1 ? 'on' : ''}" data-act="drv" data-v="${j + 1}" aria-pressed="${+sc['d' + n] === j + 1}">${esc(p.name)} <small class="num ${c >= ev.drives ? 'ok' : ''}">${c}/${ev.drives}</small></button>`; }).join('')}</div></div>`); }
   if (ev.power) { const pw = t.players.map((p, j) => ({ p, j, x: puOf(mine, j), at: +sc['u' + (j + 1)] || 0 })).filter(o => o.x);
-    const left = puLeft(mine); if (pw.length) out.push(`<div class="card grp"><span class="label">Power-ups${left <= 0 && pw.some(o => !o.at) ? ' · two played' : ''}</span><div class="chips">${pw.map(o => `<button class="chip pu ${o.at ? 'used' : left <= 0 ? 'used' : ''}" data-act="pw" data-j="${o.j}">⚡ ${esc(o.p.name)}: ${esc(o.x.n)}${o.at ? ` <small>hole ${o.at}</small>` : ''}</button>`).join('')}</div></div>`); }
+    const left = puLeft(mine); if (pw.length) out.push(`<div class="card grp"><span class="label">Power-ups${left <= 0 && pw.some(o => !o.at) ? ' · two played' : ''}</span><div class="chips">${pw.map(o => `<button class="chip pu ${o.at ? 'used' : left <= 0 ? 'off' : ''}" data-act="pw" data-j="${o.j}">⚡ ${esc(o.p.name)}: ${esc(o.x.n)}${o.at ? ` <small>✓ hole ${o.at}</small>` : ''}</button>`).join('')}</div></div>`); }
   return out.join('');
 }
 // (20 Dec 2026, the creator) a three playing a pair plays two of its three power-ups: the first two used count
+// (21 Dec 2026, the creator) a played power-up keeps its colour with "✓ hole N"; only the one a three can no longer play greys out (.chip.pu.off)
 const puLeft = mine => { const t = Store.team(mine), sc = Store.s.scores[mine] || {}, g = Engine.groups(Store.s.round).find(q => q.teams.includes(mine)), o = g && oppOf(g, mine);
   const cap = t && t.players.length === 3 && o && o.players.length === 2 ? 2 : 9; return cap - [1, 2, 3].filter(j => +sc['u' + j]).length; };
 App.act('drv', el => { const mine = Store.myTeam(), n = Score.hole; if (!mine || !n) return; const sc = Store.s.scores[mine] || {}, v = +el.dataset.v;
