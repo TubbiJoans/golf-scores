@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-CjbW0b1HAdzr5lKMgvjp7Y9TY7KqyK+QXo0cxDR+sos=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-7Zn2AwtYCc7G8lQ+wtaS9ifixTWQTjGfIiKLq1GJTIE=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1483,6 +1483,8 @@ const Engine = (() => {
             n => chip(n) || cmpNet(bestNet(A.holes[n - 1].entries), bestNet(B.holes[n - 1].entries)));
           s.j = -1; s.aName = A.name; s.bName = B.name;
           subs.push(s);
+          // (21 Dec 2026, the creator) a hole given away in a chip-off raises no birdie alert or "Birdie on n" for the pair that lost it
+          NINE.forEach((n, i) => { const c = chip(n); A.holes[i].chipLost = c < 0; B.holes[i].chipLost = c > 0; });
         }
         subs.forEach(s => { s.words = matchWords(s, s.aName, s.bName); });
         const pts = sgnOf => sum(subs.map(s => { const u = s.up * sgnOf; return u > 0 ? 1 : (u === 0 && s.played) ? 0.5 : 0; }));
@@ -1664,7 +1666,7 @@ const Engine = (() => {
         });
         t.proj = rnd(p);
       }
-      t.birdies = sum(H.map(h => h.entries.filter(e => e.gross != null && (e.counts || e.out) && e.level > 0).length));
+      t.birdies = sum(H.map(h => h.chipLost ? 0 : h.entries.filter(e => e.gross != null && (e.counts || e.out) && e.level > 0).length));   // not a hole lost in a chip-off
       t.cb = cbKeys(H.map(h => h.total || 0));
     });
 
@@ -1767,7 +1769,7 @@ const Engine = (() => {
     }
     const events = [];
     T.forEach(t => t.holes.forEach(h => h.entries.forEach(e => {
-      if (e.gross == null || e.level < 1) return;
+      if (e.gross == null || e.level < 1 || h.chipLost) return;
       let who = e.slot ? e.label : t.name;
       if (!e.slot && e.gross === 1) {                       // a team-ball hole in one: whose tee shot it was
         const w = t.sc[h.n + 'w'], p = t.ps[typeof w === 'string' && SLOTS.indexOf(w) >= 0 && w.length === 1 ? SLOTS.indexOf(w) : (+w - 1)];
@@ -3603,7 +3605,8 @@ const Store = (() => {
     if (!before || L.pend[teamId] && key in L.pend[teamId]) return;
     const t = after.teams.find(x => x.id === teamId), hole = parseInt(key), h = t && t.holes[hole - 1], e = h && h.entries.find(x => x.key === key);
     if (e && typeof v === 'number' && !/[xwp]/.test(key.slice(1))) {
-      const line = { id: teamId + key, at: Date.now(), team: t.name, text: `${e.slot ? e.label + ' ' : ''}${Engine.word(v, h.par)} on ${hole}${e.pts != null ? ', ' + plural(e.pts, 'pt') : ''}`, level: Engine.level(v, h.par) };
+      const cl = h.chipLost;   // (21 Dec 2026) a hole lost in a chip-off: the plain score, no "Birdie"
+      const line = { id: teamId + key, at: Date.now(), team: t.name, text: `${e.slot ? e.label + ' ' : ''}${cl && v > 0 ? v : Engine.word(v, h.par)} on ${hole}${e.pts != null ? ', ' + plural(e.pts, 'pt') : ''}`, level: cl ? 0 : Engine.level(v, h.par) };
       s.feed = [line, ...s.feed.filter(f => f.id !== line.id)].slice(0, 12);
     }
     puLine(teamId, key, v, t);
@@ -3859,8 +3862,8 @@ const Store = (() => {
       cache = null; const after = result(), t = after.teams.find(x => x.id === teamId);
       const hole = parseInt(key), h = t && t.holes[hole - 1], e = h && h.entries.find(x => x.key === key);
       if (e && typeof v === 'number' && !/[xwp]/.test(key.slice(1))) {
-        const word = Engine.word(v, h.par), who = e.slot ? e.label + ' ' : '';
-        const line = { id: teamId + key, at: Date.now(), team: t.name, text: `${who}${word} on ${hole}${e.pts != null ? ', ' + plural(e.pts, 'pt') : ''}`, level: Engine.level(v, h.par) };
+        const cl = h.chipLost, word = cl && v > 0 ? v : Engine.word(v, h.par), who = e.slot ? e.label + ' ' : '';   // a hole lost in a chip-off: the plain score, no "Birdie" (21 Dec 2026)
+        const line = { id: teamId + key, at: Date.now(), team: t.name, text: `${who}${word} on ${hole}${e.pts != null ? ', ' + plural(e.pts, 'pt') : ''}`, level: cl ? 0 : Engine.level(v, h.par) };
         s.feed = [line, ...s.feed.filter(f => f.id !== line.id)].slice(0, 12);
       }
       puLine(teamId, key, v, t);
@@ -4619,7 +4622,7 @@ const Board = {
   open: new Set(), last: new Map(), moves: new Map(),
   view(r) { if (r.board === 'teams') return 'teams'; if (r.board === 'players') return 'players'; const k = r.board, p = Store.s.prefs.board[k]; return p || (k === 'players-first' ? 'players' : 'teams'); },
   // a run of holes, in the team's own order, each with a birdie or better, still alive at the last hole played
-  streak(t) { let run = 0, best = 0; for (const h of t.order) { const ho = t.holes[h - 1]; if (!ho.entries.some(e => e.gross != null)) break; if (ho.entries.some(e => e.level > 0)) run++; else run = 0; best = run; } return best; },
+  streak(t) { let run = 0, best = 0; for (const h of t.order) { const ho = t.holes[h - 1]; if (!ho.entries.some(e => e.gross != null)) break; if (!ho.chipLost && ho.entries.some(e => e.level > 0)) run++; else run = 0; best = run; } return best; },
   // note the places this phone last drew, so a move can show an arrow for two minutes
   track(rows) { const now = Date.now(); rows.forEach(x => { const was = this.last.get(x.key); if (was != null && was !== x.place && x.started) this.moves.set(x.key, { d: was - x.place, at: now }); this.last.set(x.key, x.place); });
     for (const [k, m] of this.moves) if (now - m.at > 120000) this.moves.delete(k); },
@@ -6963,7 +6966,7 @@ const Celebrate = (() => {
 
   // what to play for a score, once the tapping has stopped
   function play(teamId, key, mine) {
-    const t = Store.team(teamId); if (!t || document.hidden) return; const hole = parseInt(key), h = t.holes[hole - 1], e = h && h.entries.find(x => x.key === key); if (!e || e.gross == null) return;
+    const t = Store.team(teamId); if (!t || document.hidden) return; const hole = parseInt(key), h = t.holes[hole - 1], e = h && h.entries.find(x => x.key === key); if (!e || e.gross == null || h.chipLost) return;   // a hole lost in a chip-off: no birdie alert (Engine)
     const id = teamId + key + ':' + e.gross; if (seen.has(id)) return; seen.add(id);
     const lv = e.level, over = e.gross - h.par;
     if (lv === 3) { const sc = Store.s.scores[teamId] || {}, w = sc[hole + 'w']; run('ace', teamId, key, { team: t.name, teamId, hole, par: h.par, who: e.slot ? e.label : (w ? t.players[w - 1].name : ''), ask: mine && !e.slot && !w, players: t.players.map(p => p.name) }); }
