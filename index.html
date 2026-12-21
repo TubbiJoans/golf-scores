@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-r5l6ga+aObRKuve/WLDe3zRWGbfOV3jCymh2Vz3Q7Wg=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-Q7VAfJC4fYvlGIeRm4UBZxcKV6vTMPlqCHL42zKK3EE=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -224,6 +224,8 @@ label.field>select.input{pointer-events:none}label.field:has(>select.input:not(:
    label onto two lines, only if the row won't fit, so it never runs past the phone's edge (Copy ran off the share sheet at 320 px, and
    Setup's "Use these teams": 13 Dec 2026, the tester); short labels stay on one line, as before; wider phones are as before */
 @media (max-width:359px){.btnrow>*{flex:1 1 auto;min-width:0;padding:0 14px;white-space:normal;line-height:1.15;text-align:center}.btnrow>.fit{padding:0}}
+/* (21 Dec 2026) the share row with a Save picture button: three across, so the label wraps under 390 px rather than push Copy off a 360 px screen */
+@media (max-width:389px){.btnrow.three>*{flex:1 1 auto;min-width:0;padding:0 14px;white-space:normal;line-height:1.15;text-align:center}.btnrow.three>.fit{padding:0;flex:none}}
 .btn-sub{font:500 13px var(--sans);opacity:.75;margin-left:2px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .frow{display:flex;gap:10px;align-items:flex-end}.frow>*{flex:1;min-width:0}.frow>.btn{flex:none}.frow>.input.num{flex:0 0 84px}
 .fcol{display:flex;flex-direction:column;gap:12px}
@@ -249,6 +251,7 @@ label.field>select.input{pointer-events:none}label.field:has(>select.input:not(:
 .chip[class*=" tee-"].on{outline:2.5px solid var(--green);outline-offset:2.5px;font-weight:800}.chip[class*=" tee-"].on::before{content:"✓";font-weight:800}
 /* Break 30's ladies' tee: the yellow markers, moved onto the fairway (mowing stripes). Not a tee-* class: a handicap tee's
    name makes its chip's tee-* class, and one named "Fairway" must stay a plain chip */
+.chip.sit{opacity:.72;min-height:40px;display:inline-flex;align-items:center;box-shadow:inset 0 0 0 1.5px var(--line, rgba(0,0,0,.12))}.chip.sit small{font-weight:500}
 .chip.b30-fw{background:repeating-linear-gradient(90deg,#2A7348 0 16px,#2F7D4F 16px 32px);color:#fff;box-shadow:none;text-shadow:0 1px 0 rgba(0,0,0,.18)}
 /* the two markers drawn alike (the creator, 8 Dec 2026: the copied one was flat): ::after moves in front of the words */
 .chip.b30-fw::before,.chip.b30-fw::after{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#F2CB55;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
@@ -357,7 +360,7 @@ table.sc{border-collapse:collapse;width:100%;font:600 13px var(--sans)}
 /* ---- results ---- */
 .podium{display:grid;grid-template-columns:1fr 1.14fr 1fr;gap:8px;align-items:end}
 .pd{background:var(--card);border-radius:18px 18px 8px 8px;padding:12px 6px 14px;text-align:center;display:flex;flex-direction:column;gap:3px;box-shadow:var(--sh1);min-width:0}
-.pd b{font-size:38px;line-height:1}.pd span{font:700 12.5px/1.25 var(--sans);text-wrap:balance}.pd i{font-size:22px;font-style:normal;color:var(--ink3);line-height:1}
+.pd b{font-size:38px;line-height:1}.pd b small{display:block;margin-top:2px;font:600 12px/1.2 var(--sans);color:var(--ink3)}.pd span{font:700 12.5px/1.25 var(--sans);text-wrap:balance}.pd i{font-size:22px;font-style:normal;color:var(--ink3);line-height:1}
 .pd.p1{padding-bottom:40px;background:linear-gradient(180deg,var(--gold-soft),var(--card))}.pd.p1 b{font-size:50px;color:var(--gold)}.pd.p1 i{color:var(--gold)}.pd.p2{padding-bottom:24px}
 .medal{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:400 19px var(--serif);box-shadow:inset 0 0 0 1.6px var(--line2);position:relative}.medal small{position:absolute;left:-7px;top:-4px;font:800 9px var(--sans)}
 .medal.m1{background:var(--gold-fill);color:var(--on-gold);box-shadow:none}.medal.m2{background:#CBD3D0;color:#1b2622;box-shadow:none}.medal.m3{background:#D9A77A;color:#2b1a08;box-shadow:none}
@@ -688,6 +691,9 @@ function flipPlay(snap, sel, root = document) {
     if (Math.abs(dy) > 1) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
 }
 
+// (21 Dec 2026) the small word under a team's figure: its own (the Christmas Scramble's won / up / level ...) or the round's unit
+const unitOf = (x, r) => x && x.unit != null ? x.unit : r.unit;
+
 // ---- 10-engine.js ----
 // ---------- the scoring engine ----------
 // Rules: reviews/2026-12-05_redesign/work/brief-a-scoring.md (and brief C section 6 for starting holes).
@@ -921,7 +927,7 @@ const Engine = (() => {
   const EVENTF = [
     { id: 'scrmp', name: 'Scramble Match Play', short: 'Scramble match', how: 'A 2-ball scramble, pair against pair.',
       rules: ['Both players tee off. Pick the best shot and both play from there, every shot until the ball is holed.',
-        'Your pair plays the other pair on your starting hole, as one match. The lower net score wins the hole and a level hole is halved.', MPEND, MPPT, 'The most points wins, then the most holes up, then the match won sooner.',
+        'Your pair plays the other pair on your starting hole, as one match. The lower net score wins the hole and a level hole is halved.', MPEND, 'The board shows each pair’s margin (2 up, won 3&2). Match winners rank first, then the biggest margin, then the match won sooner; a halved match ranks above a loss.',
         'A three against a three: all three play every hole. A three against a pair: one of the three sits out each hole in turn, so each side picks from two shots, and the three plays two of its three power-ups.'],
       sizes: [2, 3], entry: 'ball', ball: 'Scramble ball', count: 'ball', kind: 'match', mixable: false, board: 'teams', match: 'scrm', event: true,
       allow: { 2: al('35% low + 15% high; the higher pair gets the difference', R), 3: al('25% low + 15% middle + 5% high against a three; against a pair, the two who play each hole, as a pair', O) } }
@@ -1371,6 +1377,17 @@ const Engine = (() => {
     return { short: n + ' up', state: lead + ' ' + n + ' up', a: m.up > 0 ? n + ' up' : n + ' down', b: m.up > 0 ? n + ' down' : n + ' up' };
   }
 
+  // (21 Dec 2026) a Christmas Scramble pair's margin, as the board shows it: the big figure and the small word under it.
+  // Playing: 2 / up, 1 / down, AS / level. Decided: 3&2 / won (or lost), 1 / won on the last hole, AS / halved. Not started: –
+  function margin(t) {
+    const m = t.m, sub = m && m.sub;
+    if (!m || !sub || !sub.played) return { big: '–', small: '' };
+    const n = Math.abs(m.up);
+    if (!m.over) return !n ? { big: 'AS', small: 'level' } : { big: String(n), small: m.up > 0 ? 'up' : 'down' };
+    if (!n) return { big: 'AS', small: 'halved' };
+    return { big: sub.left > 0 ? n + '&' + sub.left : String(n), small: m.up > 0 ? 'won' : 'lost' };
+  }
+
   function score(round, scores) {
     const c = prepare(round);
     round = c.round;
@@ -1379,7 +1396,8 @@ const Engine = (() => {
     const single = fmt.mode === 'single', fd0 = fds[0];
     const kind = single ? fd0.kind : 'pts';
     const board = single ? fd0.board : 'teams';
-    const unit = kind === 'stroke' ? 'net' : kind === 'skins' ? 'skins' : kind === 'parbogey' ? '' : kind === 'match' ? (fd0.id === 'mp1' || fd0.match === 'scrm' ? 'pts' : '') : 'pts';
+    const scrm = kind === 'match' && fd0.match === 'scrm';   // (21 Dec 2026) the Christmas Scramble shows each pair's margin, not points: one match each, so nearly every pair has 1 or 0 (the creator)
+    const unit = kind === 'stroke' ? 'net' : kind === 'skins' ? 'skins' : kind === 'parbogey' ? '' : kind === 'match' ? (fd0.id === 'mp1' ? 'pts' : '') : 'pts';
     const dir = kind === 'stroke' ? 1 : -1;                                           // stroke play: the lowest wins
     const idleLast = kind === 'stroke' || kind === 'mstab' || kind === 'parbogey';   // a team yet to start goes last
     const threeAll = round.three === 'all';
@@ -1407,6 +1425,7 @@ const Engine = (() => {
         const inn = entries.filter(e => e.gross != null), play = inn.filter(e => !e.out);
         const all = entries.length > 0 && inn.length === entries.length;
         const h = { n, par: p, si: c.siv[i], seg: k, f: fd.id, entries, total: null, done: all, note: '', entered: all, any: inn.length > 0, sits: turn3 ? entries[sitter(n)].label : fd.match === 'scrm' && t.ps.length === 3 && t.opp && t.opp.ps.length === 2 ? t.ps[sitter(n)].name : '' };
+        if (h.sits) h.sitJ = sitter(n);   // (21 Dec 2026) the one sitting out by place, so two players of the same first name can't both sit out
         if (fd.kind === 'pts' || fd.kind === 'mstab' || fd.kind === 'stroke') {
           if (fd.count === 'all') {
             if (!turn3 && entries.length === 3 && inn.length === 3 && !threeAll) {       // a team of three, old rule: best 2 of 3
@@ -1471,8 +1490,8 @@ const Engine = (() => {
         const played = subs.length ? Math.max.apply(null, subs.map(s => s.played)) : 0;
         const pa = pts(1), pb = pts(-1);
         const left = subs.length === 1 && subs[0].over ? subs[0].left : 0;   // a match won 3 & 2 beats one won 3 & 1 (the Christmas Scramble's ties)
-        A.m = { pts: pa, up, over, opp: B.id, line: subs.map(s => s.words.a).join(' · '), sooner: up > 0 ? left : up < 0 ? -left : 0 };
-        B.m = { pts: pb, up: -up, over, opp: A.id, line: subs.map(s => s.words.b).join(' · '), sooner: up < 0 ? left : up > 0 ? -left : 0 };
+        A.m = { pts: pa, up, over, opp: B.id, line: subs.map(s => s.words.a).join(' · '), sooner: up > 0 ? left : up < 0 ? -left : 0, sub: subs[0] };
+        B.m = { pts: pb, up: -up, over, opp: A.id, line: subs.map(s => s.words.b).join(' · '), sooner: up < 0 ? left : up > 0 ? -left : 0, sub: subs[0] };
         // a hole is done once both teams have it in, so "thru" waits for the other team (as the old app)
         NINE.forEach((n, i) => { const both = A.holes[i].entered && B.holes[i].entered; A.holes[i].done = both; B.holes[i].done = both; });
         // what each hole did
@@ -1612,7 +1631,8 @@ const Engine = (() => {
       }
       t.display = kind === 'stroke' ? (t.started ? sgn(t.total) : '–')
         : kind === 'parbogey' ? (t.total > 0 ? '+' + t.total : String(t.total))
-        : kind === 'match' ? (!t.m ? '–' : fd0.id === 'mp1' || fd0.match === 'scrm' ? halves(t.total) : t.up > 0 ? t.up + ' UP' : t.up < 0 ? (-t.up) + ' DN' : 'A/S')
+        : scrm ? margin(t).big
+        : kind === 'match' ? (!t.m ? '–' : fd0.id === 'mp1' ? halves(t.total) : t.up > 0 ? t.up + ' UP' : t.up < 0 ? (-t.up) + ' DN' : 'A/S')
         : String(t.total);
       t.line = kind === 'match' ? (t.m ? t.m.line : 'No opponent')
         : kind === 'parbogey' ? (!t.started ? '' : t.total > 0 ? t.total + ' up on the course' : t.total < 0 ? (-t.total) + ' down on the course' : 'Level on the course') : '';
@@ -1703,7 +1723,7 @@ const Engine = (() => {
         if (w.length) {
           winner = { kind: byPlayer ? 'player' : 'team', names: w.map(x => x.name),
             text: w.length === 1 ? w[0].name + (byPlayer ? ' wins!' : ' win!') : w.length === 2 ? w[0].name + ' and ' + w[1].name + ' share first!' : w.length + (byPlayer ? ' players' : ' teams') + ' share first',
-            sub: '', countback: w.length === 1 && list.some(o => o !== w[0] && o.started && o.total === w[0].total && (o.up || 0) === (w[0].up || 0) && (o.sooner || 0) === (w[0].sooner || 0)), display: w[0].display };
+            sub: '', countback: w.length === 1 && list.some(o => o !== w[0] && o.started && o.total === w[0].total && (o.up || 0) === (w[0].up || 0) && (o.sooner || 0) === (w[0].sooner || 0)), display: w[0].display, ...(scrm ? { unit: margin(w[0]).small } : {}) };
         }
       }
     }
@@ -1763,7 +1783,7 @@ const Engine = (() => {
         players: t.ps.map(p => ({ slot: p.slot, name: p.name, hcp: p.hcp, lady: p.lady })),
         holes: t.holes, thirds: t.thirds, total: t.total, display: t.display, started: t.started, finished: t.finished, thru: t.thru, on: t.on, next: t.next,
         status: t.status, proj: t.proj, birdies: t.birdies, place: t.place, tied: t.tied, placeText: t.placeText,
-        line: t.line, up: t.up, opp: t.m ? t.m.opp : null
+        line: t.line, up: t.up, opp: t.m ? t.m.opp : null, ...(scrm ? { unit: margin(t).small } : {})
       })),
       players: players ? players.map(p => ({ team: p.team, slot: p.slot, name: p.name, total: p.total, display: p.display, gross: p.gross, started: p.started,
         finished: p.finished, thru: p.thru, place: p.place, tied: p.tied, placeText: p.placeText, status: !p.started ? 'Not started' : p.finished ? 'Finished' : 'Thru ' + p.thru })) : null,
@@ -2326,11 +2346,11 @@ const Events = (() => {
     // [when or where, the message's line, the picture's shorter line]
     day: [['12:45', 'At the club, ready in the buggies by 1:00. Come early to decorate your buggy, Christmas theme', 'At the club, buggies away by 1:00'],
       ['Hole 1', 'Mulled wine at Chantal’s by hole 1', 'Mulled wine at Chantal’s'], ['Hole 1', 'Group photos and closest to the Christmas tree chipping on hole 1', 'Photos, then chip to the Christmas tree'],
-      ['2:00', 'Shotgun start from your group’s tee', 'Shotgun start from your tee'], ['Hole 5', 'Refreshments in Fred’s garden by the hole 5 tees', 'Refreshments in Fred’s garden'], ['6:00', 'Dinner and prizes at the Yacht', 'Dinner and prizes at the Yacht']],
+      ['2:00', 'Shotgun start from your group’s tee', 'Shotgun start from your tee'], ['Hole 5', 'Refreshments in Fred’s garden by the hole 5 tees', 'Refreshments in Fred’s garden'], ['6:00', 'Dinner and prizes at the Yacht Club', 'Dinner and prizes at the Yacht Club']],
     play: ['A 2-ball scramble over 9 holes, your pair against the other pair on your tee, as match play.', 'Both tee off. Pick the best shot and both play from there, every shot.',
-      'Use at least 3 drives from each player.', 'Pick and place within a club length, same lie, no nearer the hole.', 'The lower net score wins the hole. A match won is 1 point, a half ½.',
+      'Use at least 3 drives from each player.', 'Pick and place within a club length, same lie, no nearer the hole.', 'The lower net score wins the hole. Pairs rank by their result, then the winning margin: 1st and 2nd go to the biggest wins.',
       'Score in the app: one phone per pair, and tick whose drive you used.'],
-    thanks: 'A big thank you to everyone who has put so much into the day, especially Fi (the Yacht, the prizes and so much behind the scenes), Vanessa and Chantal.' }];
+    thanks: 'A big thank you to everyone who has put so much into the day, especially Fi (the Yacht Club, the prizes and so much behind the scenes), Vanessa and Chantal.' }];
   // the power-ups (the event's organisers' list, 20 Dec 2026): each player draws one before tee-off and uses it once. opp: aimed at the other pair
   // (the pair using it picks the opponent); chip: the chip-off, which decides the hole (Engine: c<hole>)
   const POWERUPS = [
@@ -4005,7 +4025,7 @@ const Art = (() => {
     past: '<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4 4.5v3.2h3.2"/><path d="M12 8v4.2l2.8 1.8"/>',
     setup: '<rect x="5" y="4.5" width="14" height="16" rx="3"/><path d="M9 4.5v-1h6v1"/><path d="M8.5 10.5l1.4 1.4 2.6-2.8M8.5 15.8h7M14.5 10.6h1"/>',
     pencil: '<path d="M5 19l1-4L16.5 4.5a1.8 1.8 0 0 1 2.6 0l.4.4a1.8 1.8 0 0 1 0 2.6L9 18z"/><path d="M14.5 6.5l3 3"/>',
-    share: '<path d="M12 4v11M8 7.5L12 4l4 3.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
+    share: '<path d="M12 4v11M8 7.5L12 4l4 3.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>', save: '<path d="M12 4v11M8 11.5l4 3.5 4-3.5"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>',
     chat: '<path d="M5 18.5l.9-3.3A7.5 7.5 0 1 1 9 18.3z"/><path d="M9.5 11.5l2 2 3.5-4"/>',
     crown: '<path d="M4 17.5l-1-9 5 4 4-7 4 7 5-4-1 9z"/><path d="M5 20.5h14"/>',
     flag: '<path d="M7 21V4"/><path d="M7 4.5l11 3.5-11 4"/>',
@@ -4499,7 +4519,7 @@ App.screen('home', () => {
     roundCard = `<div class="rc ${r.started && !r.complete ? 'live' : ''} ${xm ? 'xmas' : ''}">${xm ? Xmas.garland() : ''}
       <button class="rc-main" data-go="board" aria-label="Leaderboard and scores">
         <div class="rc-top"><span class="label">${r.started && !r.complete ? '<i class="dot-live"></i> Live' : r.complete ? 'Final' : 'Today'} · ${esc((Events.gdayOf(s.round, s.round.date) || r.fmt).name)}</span><span class="rc-n">${done} of ${r.teams.length} in</span></div>
-        <div class="rc-lead"><span class="serif">${head}</span>${r.started && (!pl || lv.length) ? `<b class="serif num">${esc(lead.display)}<small>${r.unit}</small></b>` : ''}</div>
+        <div class="rc-lead"><span class="serif">${head}</span>${r.started && (!pl || lv.length) ? `<b class="serif num">${esc(lead.display)}<small>${unitOf(lead, r)}</small></b>` : ''}</div>
         <div class="rc-teams">${r.teams.map(t => `<span class="rc-t ${t.id === mine ? 'me' : ''}">${holeNums(t)}</span>`).join('')}</div>
       </button>
       ${mt && !mt.finished ? `<button class="btn btn--block" data-go="score">${Art.icon('pencil')} Score hole ${mt.next} <span class="btn-sub">${esc(mt.name)}</span></button>` : `<button class="btn btn--quiet btn--block" data-go="board">${Art.icon('board')} Leaderboard</button>`}
@@ -4669,7 +4689,7 @@ App.screen('board', () => {
           <span class="lb-pl serif num">${crown === t.id ? `<i class="crown" data-crown>${crownArt()}</i>` : ''}${esc(t.placeText)}${Board.arrow(t.id)}</span>
           <span class="row-main"><span class="row-t">${esc(t.name)}${tagOf(t.id)}</span><span class="row-s">${t.id === mine ? '<b class="you">You</b>' : ''}${sub}</span></span>
           <span class="lb-st">${holeNums(t)}<small>${t.finished ? 'Finished' : !t.started ? 'Hole ' + t.start : r.kind === 'match' && t.holes.some(h => h.entered && !h.done) ? 'On ' + t.on : 'Thru ' + t.thru}</small></span>
-          <span class="lb-tot serif num">${esc(t.display)}<small>${r.unit}</small></span></button>${open ? teamCard(t, r) : ''}</div>`; }).join('')}</div>`;
+          <span class="lb-tot serif num">${esc(t.display)}<small>${unitOf(t, r)}</small></span></button>${open ? teamCard(t, r) : ''}</div>`; }).join('')}</div>`;
     }
     const g = Events.gdayOf(Store.s.round, Store.s.round.date);   // an event's round: its card, not Past rounds (9 Dec 2026)
     body += `<div class="btnrow"><button class="btn btn--quiet" data-go="results">${Art.icon('medal', 'sm')} Results</button>${g ? `<button class="btn btn--quiet" data-go="day" data-p='${esc(JSON.stringify({ id: g.id }))}'>${Art.icon('events', 'sm')} ${esc(g.short || g.name)}</button>` : `<button class="btn btn--quiet" data-go="past">${Art.icon('past', 'sm')} Past rounds</button>`}</div>`;
@@ -4766,13 +4786,13 @@ App.screen('score', () => {
   extra += evScore(t, n, mine, gFirst);
   const body = `
     <div class="sc-top"><button class="chip team-chip" data-act="team-sheet">${Art.icon('people', 'sm')}<span class="tc-n">${esc(t.name)}</span>${Art.icon('down', 'sm')}</button>
-      <button class="sc-pos" data-go="board" data-nav="out" aria-label="Leaderboard">${solo ? Art.icon('board') : `<b class="serif num">${esc(t.display)}</b><small>${r.unit}${pos ? ' · ' + pos : ''}</small>`}</button></div>
+      <button class="sc-pos" data-go="board" data-nav="out" aria-label="Leaderboard">${solo ? Art.icon('board') : `<b class="serif num">${esc(t.display)}</b><small>${[unitOf(t, r), pos].filter(Boolean).join(' · ')}</small>`}</button></div>
     <div class="ents">${h.entries.map(e => `<div class="ent ${e.counts === false ? 'nc' : ''} ${e.out ? 'out' : ''}" data-e="${esc(e.key)}">
       <div class="ent-h"><div><b class="ent-n">${esc(e.label)}</b>${f.kind === 'bbb' ? '<span class="shots">no handicap strokes</span>' : shotsLine(e)}</div>
         <div class="ent-pts">${e.out ? `<b class="serif num" data-v="${e.shown === '' ? '' : e.shown}">${e.shown === '' ? '–' : e.shown}</b><small>sits out</small>` : e.counts === false ? '<small>not counted</small>' : `<b class="serif num" data-v="${e.shown === '' ? '' : e.shown}">${e.shown === '' ? '–' : e.shown}</b><small>${e.unit}</small>`}</div></div>
       ${padButtons(e, h.par)}</div>`).join('')}</div>
     ${extra}${h.note ? `<p class="hole-note">${esc(h.note)}</p>` : ''}
-    ${t.finished ? `<div class="fin ${Score.finSeen === mine ? '' : 'in'}"><span class="label">Card complete</span>${solo ? '' : `<b class="serif num">${esc(t.display)}<small>${r.unit}</small></b>`}<p>${[solo ? '' : ordinal(t.place), r.complete ? 'all cards in' : `${plural(r.teams.filter(x => !x.finished).length, 'team')} still out`].filter(Boolean).join(' · ')}</p></div>` : ''}`;
+    ${t.finished ? `<div class="fin ${Score.finSeen === mine ? '' : 'in'}"><span class="label">Card complete</span>${solo ? '' : `<b class="serif num">${esc(t.display)}<small>${unitOf(t, r)}</small></b>`}<p>${[solo ? '' : ordinal(t.place), r.complete ? 'all cards in' : `${plural(r.teams.filter(x => !x.finished).length, 'team')} still out`].filter(Boolean).join(' · ')}</p></div>` : ''}`;
   // (8 Dec 2026, the creator: "have a button when you're in scoring to be able to go back to leaderboard") always in the dock, beside Next hole
   const lb = `<button class="btn btn--quiet lbtn ${nx ? 'fit' : ''}" data-go="board" data-nav="out" aria-label="Leaderboard">${Art.icon('board')}<span class="lb-t">Leaderboard</span></button>`;   // beside Next hole: tighter, and just the icon on a phone under 356 px
   const dock = t.finished ? `<button class="btn ${r.complete ? 'btn--gold' : ''}" data-go="${r.complete ? 'results' : 'board'}" data-nav="out">${r.complete ? Art.icon('medal') + ' Results' : Art.icon('board') + ' Leaderboard'}</button>`
@@ -4853,8 +4873,8 @@ function evScore(t, n, mine, g) {
   const ev = evNow(); if (!ev || (!ev.drives && !ev.power)) return '';
   const sc = Store.s.scores[mine] || {}, out = [];
   if (ev.drives) { const cnt = j => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(k => +sc['d' + k] === j + 1).length;
-    const rt = Store.s.round.teams.find(x => x.id === mine), sit = Store.result().teams.find(x => x.id === mine), so = sit && sit.holes && sit.holes[n - 1] ? sit.holes[n - 1].sits : '';   // a three against a pair: the one sitting out has no drive
-    out.push(`<div class="card grp"><span class="label">Drive used</span><div class="chips">${t.players.map((p, j) => { const c = cnt(j); if (so && rt && rt.players[j] && rt.players[j].name === so && +sc['d' + n] !== j + 1) return '';
+    const rt = Store.s.round.teams.find(x => x.id === mine), sit = Store.result().teams.find(x => x.id === mine), so = sit && sit.holes && sit.holes[n - 1] ? sit.holes[n - 1].sits : '', sj = so ? sit.holes[n - 1].sitJ : -1;   // set only on a hole someone sits out   // a three against a pair: the one sitting out has no drive
+    out.push(`<div class="card grp"><span class="label">Drive used</span><div class="chips">${t.players.map((p, j) => { const c = cnt(j); if (so && sj === j && +sc['d' + n] !== j + 1) return `<span class="chip sit">${esc(p.name)} <small>sits out</small></span>`;   // (21 Dec 2026, the creator: "have it where their name pops up that you're sitting out on this hole")
       return `<button class="chip ${+sc['d' + n] === j + 1 ? 'on' : ''}" data-act="drv" data-v="${j + 1}" aria-pressed="${+sc['d' + n] === j + 1}">${esc(p.name)} <small class="num ${c >= ev.drives ? 'ok' : ''}">${c}/${ev.drives}</small></button>`; }).join('')}</div></div>`); }
   if (ev.power) { const pw = t.players.map((p, j) => ({ p, j, x: puOf(mine, j), at: +sc['u' + (j + 1)] || 0 })).filter(o => o.x);
     const left = puLeft(mine); if (pw.length) out.push(`<div class="card grp"><span class="label">Power-ups${left <= 0 && pw.some(o => !o.at) ? ' · two played' : ''}</span><div class="chips">${pw.map(o => `<button class="chip pu ${o.at ? 'used' : left <= 0 ? 'used' : ''}" data-act="pw" data-j="${o.j}">⚡ ${esc(o.p.name)}: ${esc(o.x.n)}${o.at ? ` <small>hole ${o.at}</small>` : ''}</button>`).join('')}</div></div>`); }
@@ -4910,13 +4930,13 @@ App.screen('results', params => {
   const pod = top.filter(x => x.place <= 3 && x.started).slice(0, 3);
   const rows = (list, isP) => list.map(x => `<div class="row res" data-act="res-card" data-team="${esc(isP ? x.team : x.id)}" ${past ? `data-past="${esc(past.id)}"` : ''} role="button" tabindex="0"><span>${x.started ? medal(x.place, x.tied) : '<span class="medal m0">–</span>'}</span><span class="row-main"><span class="row-t">${esc(x.name)}</span>
     <span class="row-s">${isP ? esc((r.teams.find(t => t.id === x.team) || {}).name || '') + (x.gross != null && r.kind === 'stroke' ? ' · gross ' + x.gross : '') : x.thirds.map(t => `${esc(t.label)} ${t.total == null ? '<b class="no">–</b>' : `<b>${t.total}</b>`}`).concat(x.finished ? [] : ['thru ' + x.thru]).map(v => `<span class="th3">${v}</span>`).join(' ')}${isP && !x.finished ? ' · thru ' + x.thru : ''}</span></span>
-    <b class="lb-tot serif num">${esc(x.display)}<small>${r.unit}</small></b></div>`).join('');
+    <b class="lb-tot serif num">${esc(x.display)}<small>${unitOf(x, r)}</small></b></div>`).join('');
   // the second line (Top pair / Top individual) in Results' own words; the engine's highlights start with it too, so that copy is skipped
   const hi = [...(r.second ? [{ label: r.second.label, name: r.second.names.join(', ') + (r.second.tied ? ' (tied)' : ''), text: r.second.display }] : []), ...(r.highlights || []).slice(r.second ? 1 : 0)];
   return {
     scene: { size: 'mid', kicker: `${niceDate(rd.date, true)} · ${esc(roundName(rd, r))}`, title: r.complete ? (r.winner && r.winner.kind !== 'none' ? esc(r.winner.text) : 'Final results') : 'Results so far', sub: r.complete && r.winner && r.winner.countback ? 'On countback: last 3 holes, then last 6, then the 9th' : esc(rd.course), plain: 'Results', p: r.complete ? 1 : undefined },
     body: `
-      <div class="podium">${[1, 0, 2].map(i => pod[i] ? `<div class="pd p${pod[i].place}"><b class="serif num">${esc(pod[i].display)}</b><span>${esc(pod[i].name)}</span><i class="serif">${pod[i].tied ? 'T' : ''}${pod[i].place}</i></div>` : '<div></div>').join('')}</div>
+      <div class="podium">${[1, 0, 2].map(i => pod[i] ? `<div class="pd p${pod[i].place}"><b class="serif num">${esc(pod[i].display)}${pod[i].unit ? `<small>${esc(pod[i].unit)}</small>` : ''}</b><span>${esc(pod[i].name)}</span><i class="serif">${pod[i].tied ? 'T' : ''}${pod[i].place}</i></div>` : '<div></div>').join('')}</div>
       ${r.board === 'players' && r.players ? `<div class="list">${rows(r.players, true)}</div>` : `${playersFirst ? `<div class="sec-h"><h2>Players</h2></div><div class="list">${rows(r.players, true)}</div><div class="sec-h"><h2>Teams</h2></div>` : ''}
       <div class="list">${rows(r.teams, false)}</div>`}
       ${!playersFirst && r.players ? `<div class="sec-h"><h2>Players</h2></div><div class="list">${rows(r.players, true)}</div>` : ''}
@@ -4932,7 +4952,7 @@ App.screen('results', params => {
 function evText(r, rd, scores) {
   const g = Events.gdayOf(rd); if (!g) return '';
   const L = [`🎄 *${g.name}* · ${g.note}`, '', `🏆 *${r.complete ? 'Final results' : 'Results so far'}*`];
-  r.teams.forEach(t => L.push(`${t.started ? (t.tied ? 'T' : '') + t.place : '–'}. ${t.name}: ${t.display}${r.unit === 'pts' ? (t.display === '1' ? ' pt' : ' pts') : r.unit ? ' ' + r.unit : ''}${t.line ? ' · ' + t.line : ''}`));
+  r.teams.forEach(t => L.push(`${t.started ? (t.tied ? 'T' : '') + t.place : '–'}. ${t.name}: ${t.unit != null ? t.line : t.display + (r.unit === 'pts' ? (t.display === '1' ? ' pt' : ' pts') : r.unit ? ' ' + r.unit : '') + (t.line ? ' · ' + t.line : '')}`));   // the Christmas Scramble: the margin in words (won 3 & 2, 2 up ...)
   if (r.matches && r.matches.length) { L.push('', '*The matches*'); r.matches.forEach(m => L.push(`Hole ${m.start}${m.wave ? ' (2nd group)' : ''}: ${m.aName} v ${m.bName}, ${m.state}`)); }
   const prz = rd.prz || {}, at = n => r.complete && g.placed ? r.teams.filter(t => t.started && t.place === n).map(t => t.name) : [], p1 = at(1), p2 = at(2);   // 1st and 2nd prizes, once the round is complete
   if (p1.length || (g.prizes && g.prizes.some(z => prz[z.k]))) { L.push('', '*Prizes*'); if (p1.length) L.push(`🥇 1st: *${p1.join(', ')}*`); if (p2.length) L.push(`🥈 2nd: *${p2.join(', ')}*`); (g.prizes || []).forEach(z => { if (prz[z.k]) L.push(`${z.k[0] === 'n' ? '📍' : '🏌️'} ${z.t}, hole ${z.h}: *${prz[z.k]}*`); }); }
@@ -5001,7 +5021,8 @@ function drawPicture(r, rd) {
     rows.forEach((x, i) => { g.fillStyle = i === 0 ? 'rgba(233,196,101,.16)' : 'rgba(255,255,255,.07)'; rbox(g, 48, y, W - 96, BH, 22 * k2); g.fill();
       g.fillStyle = i === 0 ? '#E9C465' : '#CFE3DA'; g.font = `400 ${Math.round(54 * k2)}px ${serif}`; g.fillText(x.placeText, 76, y + 58 * k2);
       g.fillStyle = '#fff'; g.font = `700 ${Math.round(36 * k2)}px ${sans}`; g.fillText(x.name, 170, y + 54 * k2, W - 170 - 290);
-      g.font = `400 ${Math.round(58 * k2)}px ${serif}`; g.textAlign = 'right'; g.fillText(x.display + (r.unit ? ' ' : ''), W - 76 - (r.unit ? 60 : 0), y + 60 * k2); g.font = `600 24px ${sans}`; g.fillStyle = '#CFE3DA'; if (r.unit) g.fillText(r.unit, W - 76, y + 58 * k2); g.textAlign = 'left'; y += RH; });
+      g.font = `400 ${Math.round(58 * k2)}px ${serif}`; g.textAlign = 'right'; const xu = unitOf(x, r), sf = g.font; g.font = `600 24px ${sans}`; const uw = !xu ? 0 : xu === r.unit ? 60 : Math.max(60, g.measureText(xu).width + 14); g.font = sf;   // room for the word as wide as it is (the Christmas Scramble's "halved"); pts, net and skins keep their 60
+      g.fillText(x.display + (xu ? ' ' : ''), W - 76 - uw, y + 60 * k2); g.font = `600 24px ${sans}`; g.fillStyle = '#CFE3DA'; if (xu) g.fillText(xu, W - 76, y + 58 * k2); g.textAlign = 'left'; y += RH; });
   });
   g.fillStyle = '#CFE3DA'; g.font = `600 26px ${sans}`;
   foot.forEach((line, i) => g.fillText(line, 64, y + 44 + i * 44, W - 128));
@@ -5013,7 +5034,7 @@ App.act('pic', el => {
   const { r, rd, past } = resultsFor(el.dataset.past ? { past: el.dataset.past } : {});
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => {
     const c = drawPicture(r, rd), url = c.toDataURL('image/png'), top = ((r.board === 'players-first' || r.board === 'players') && r.players ? r.players : r.teams).slice(0, 3);
-    const line = `${r.complete ? 'Final results' : 'Results so far'}: ` + top.map((x, i) => `${i + 1}. ${x.name} ${x.display}`).join(', ');
+    const line = `${r.complete ? 'Final results' : 'Results so far'}: ` + top.map((x, i) => `${i + 1}. ${x.name} ${x.unit != null ? x.line : x.display}`).join(', ');
     openSheet(`<h3>The results picture</h3><img class="pic" src="${url}" alt="${esc(line)}"><p class="hint">${esc(line)}</p>
       <button class="btn btn--block ${past ? '' : 'btn--gold'}" data-act="pic-share" ${past ? 'data-past="1"' : ''}>${Art.icon('share')} ${past ? 'Share' : r.complete ? 'Share and archive the round' : 'Share'}</button>${!past && !r.complete ? '<p class="hint">The round is archived when it is shared after every team has finished.</p>' : ''}`);
     App.pic = { c, line, live: !past, blob: pngBlob(c, url) };   // made now, so the tap on Share shares at once
@@ -5037,12 +5058,12 @@ App.screen('past', () => {
   return { scene: { size: 'low', title: 'Past rounds', sub: plural(list.length, 'Friday') },
     body: list.length ? `<div class="list">${list.map(p => { const r = Engine.score(p.round, p.scores), mine = me.player && p.round.teams.some(t => t.players.some(x => x.pid === me.player.id));
       return `<div class="row past"><button class="row-main" data-go="results" data-p='${esc(JSON.stringify({ past: p.id }))}'><span class="row-t">${niceDate(p.round.date, true)} · ${esc(roundName(p.round, r))}</span>
-        <span class="row-s">${r.winner ? esc(winName(r.winner)) + ' · ' + esc(r.winner.display || r.teams[0].display) + ' ' + r.unit : ''}${r.second ? ' · ' + esc(r.second.label.toLowerCase()) + ' ' + esc(r.second.names.join(', ')) : ''} · ${plural(r.teams.length, 'team')}</span></button>
+        <span class="row-s">${r.winner ? esc(winName(r.winner)) + ' · ' + (r.winner.unit != null ? esc(r.teams[0].line) : esc(r.winner.display || r.teams[0].display) + ' ' + r.unit) : ''}${r.second ? ' · ' + esc(r.second.label.toLowerCase()) + ' ' + esc(r.second.names.join(', ')) : ''} · ${plural(r.teams.length, 'team')}</span></button>
         ${mine ? '<span class="pill">You</span>' : ''}${me.org ? `<button class="ibtn" data-act="past-del" data-id="${esc(p.id)}" aria-label="Delete this round">${Art.icon('trash', 'sm')}</button>` : Art.icon('next', 'sm faint')}</div>`; }).join('')}</div>`
       : `<div class="empty"><h2 class="serif">No past rounds yet</h2><p class="muted">A round lands here when its results are shared.</p></div>` };
 });
 App.act('res-card', el => { const { r, rd, past } = resultsFor(el.dataset.past ? { past: el.dataset.past } : {}), t = r.teams.find(x => x.id === el.dataset.team); if (!t) return;
-  openSheet(`<h3>${esc(t.name)}</h3><p class="muted">${r.board === 'players' ? '' : esc(t.display) + ' ' + r.unit + ' · '}${esc(t.status)}</p>${teamCard(t, r, rd, past ? past.scores : Store.s.scores)}`, { cls: 'card-sheet' }); });
+  openSheet(`<h3>${esc(t.name)}</h3><p class="muted">${r.board === 'players' ? '' : esc(t.display) + ' ' + unitOf(t, r) + ' · '}${esc(t.status)}</p>${teamCard(t, r, rd, past ? past.scores : Store.s.scores)}`, { cls: 'card-sheet' }); });
 App.act('res-put', el => { const g = Events.gday(el.dataset.ev); if (!g || !suWriteOk() || !armed(el, 'Tap again to put it on the card')) return;
   const id = el.dataset.past; el.disabled = true;   // while it saves; a failed save redraws the screen
   if (!Store.linkPast(id, g.id, () => { toast(`Saved to the ${esc(g.name)} card`, { icon: 'check' }); if (App.cur && App.cur.name === 'results' && App.cur.params && App.cur.params.past === id) App.go('day', { id: g.id }); })) el.disabled = false; });
@@ -5752,8 +5773,14 @@ App.act('cp-v', el => { const p = Pad.st; p.s[p.i] = +el.dataset.v; p.more = fal
 const playerOptions = (sel, skip) => Store.s.club.players.slice().sort((a, b) => a.first.localeCompare(b.first)).filter(p => p.id !== skip).map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.first)} ${esc(p.last)} · ${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</option>`).join('');
 // pic (optional, 13 Dec 2026): a picture's PNG, shared with the message as its caption; made before the sheet opens, so the tap shares at once
 function shareSheet(title, msg, pic, file = 'break-30') { if (shareSheet.url) URL.revokeObjectURL(shareSheet.url); shareSheet.url = pic ? URL.createObjectURL(pic) : '';
-  openSheet(`<h3>${title}</h3>${pic ? `<img class="pic" src="${shareSheet.url}" alt="${esc(title)}"><button class="btn btn--block btn--gold" data-act="msg-pic">${Art.icon('share')} Share picture and update</button>` : ''}<div class="wa"><pre>${esc(msg).replace(/\*([^*\n]+)\*/g, '<b>$1</b>')}</pre></div>
-  <div class="btnrow"><a class="btn btn--wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${Art.icon('chat')} Share update on WhatsApp</a><button class="btn btn--quiet fit" data-act="msg-copy" aria-label="Copy">${Art.icon('copy')}</button></div>`); shareSheet.msg = msg; shareSheet.pic = pic || null; shareSheet.file = file; shareSheet.title = title; }
+  // (21 Dec 2026, the creator: "Can there not just be one button to share the picture and the WhatsApp message at the same time? There's no need
+  // for two.") one button: the picture and the update together where the phone can share files, else the update by the WhatsApp link; Copy stays
+  // beside it, for when WhatsApp keeps only the picture; where files can't be shared, a save button keeps the picture (msg-pic saves it and copies the update)
+  let both = false; try { both = !!(pic && navigator.canShare && navigator.canShare({ files: [new File([pic], 'x.png', { type: 'image/png' })], text: msg })); } catch { }
+  const share = both ? `<button class="btn btn--wa" data-act="msg-pic">${Art.icon('chat')} Share on WhatsApp</button>`
+    : `<a class="btn btn--wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${Art.icon('chat')} Share on WhatsApp</a>`;
+  openSheet(`<h3>${title}</h3>${pic ? `<img class="pic" src="${shareSheet.url}" alt="${esc(title)}">` : ''}<div class="wa"><pre>${esc(msg).replace(/\*([^*\n]+)\*/g, '<b>$1</b>')}</pre></div>
+  <div class="btnrow${pic && !both ? ' three' : ''}">${share}${pic && !both ? `<button class="btn btn--quiet fit" data-act="msg-pic" aria-label="Save picture">${Art.icon('save')}</button>` : ''}<button class="btn btn--quiet fit" data-act="msg-copy" aria-label="Copy">${Art.icon('copy')}</button></div>`); shareSheet.msg = msg; shareSheet.pic = pic || null; shareSheet.file = file; shareSheet.title = title; }
 App.act('msg-pic', async () => { const b = shareSheet.pic, msg = shareSheet.msg; if (!b) return; const name = (shareSheet.file || 'break-30') + '.png', file = new File([b], name, { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file], text: msg })) {
     try { await navigator.share({ files: [file], title: shareSheet.file === 'break-30' ? 'Break 30' : shareSheet.title, text: msg }); return; }   // sent: the sheet stays, so the update can still be copied if WhatsApp kept only the picture
@@ -5792,7 +5819,7 @@ function gdayCard(g) {
   const n = gdayNow(g), r = n.r, w = r && r.winner, pill = { soon: 'Coming up', today: 'Today', drawn: Store.s.today === g.date ? 'Today' : 'Teams drawn', live: '<i class="dot-live"></i> Live', final: 'Final', over: '' }[n.kind];
   const x = Xmas.isX(g), room = !(n.kind === 'final' && w) && n.kind !== 'live';   // dressed for Christmas; the reindeer looks in while the bottom is free
   return `<button class="ev ev--day ${x ? 'xmas' : ''}" data-go="day" data-p='${esc(JSON.stringify({ id: g.id }))}'>${x ? Xmas.card(room) : ''}<div class="ev-top"><span class="label">${niceDate(g.date, true)} · ${esc(g.note)}</span>${pill ? `<span class="pill">${pill}</span>` : ''}</div><h2 class="serif">${x ? Xmas.hats(g.name) : esc(g.name)}</h2><p>${esc(g.how)}${g.time ? `<span class="evt"><span class="evd"> · </span>${g.meet ? 'shotgun' : 'tee-off'} ${esc(time12(g.time))}</span>` : ''}</p>
-    ${n.kind === 'final' && w ? `<div class="ev-two"><div><span class="label">Winners</span><b>${esc(winName(w))}</b></div><div><span class="label">Score</span><b>${esc(w.display || r.teams[0].display)} ${r.unit === 'pts' && String(w.display || r.teams[0].display) === '1' ? 'pt' : r.unit}</b></div></div>`
+    ${n.kind === 'final' && w ? `<div class="ev-two"><div><span class="label">Winners</span><b>${esc(winName(w))}</b></div><div><span class="label">Score</span><b>${w.unit != null ? esc(r.teams[0].line) : `${esc(w.display || r.teams[0].display)} ${r.unit === 'pts' && String(w.display || r.teams[0].display) === '1' ? 'pt' : unitOf(w, r)}`}</b></div></div>`
       : n.kind === 'live' ? `<div class="ev-two"><div><span class="label">Leader</span><b>${esc(gdayLead(r))}</b></div><div><span class="label">In</span><b>${r.teams.filter(t => t.finished).length} of ${r.teams.length}</b></div></div>` : ''}</button>`;
 }
 const GD = { asked: false };
@@ -5805,7 +5832,7 @@ App.screen('day', params => {
   const four = { ...s.round, tsize: g.size, three: 'best2', rv: 12, teams: [], format: Engine.makeFormat(g.fmt) };   // the rules as they read for a round of fours
   const done = r ? r.teams.filter(t => t.finished).length : 0, res = n.past ? ` data-p='${esc(JSON.stringify({ past: n.past.id }))}'` : '';
   const top = n.kind === 'live' || n.kind === 'drawn' ? `<div class="card status"><div><span class="label">${n.kind === 'live' ? '<i class="dot-live"></i> Live' : 'Teams drawn'}</span><b class="serif">${n.kind === 'live' ? esc(gdayLead(r)) : plural(r.teams.length, 'team')}</b><small>${done} of ${r.teams.length} teams in</small></div><button class="btn btn--sm" data-go="board">Leaderboard</button></div>`
-    : n.kind === 'final' ? `<div class="card status won"><div><span class="label">${r.winner ? 'Winners' : 'Final'}</span><b class="serif">${esc(r.winner ? winName(r.winner) : '')}</b><small>${r.winner ? esc(r.winner.display || r.teams[0].display) + ' ' + (r.unit === 'pts' && String(r.winner.display || r.teams[0].display) === '1' ? 'pt' : r.unit) + ' · ' : ''}${plural(r.teams.length, 'team')}</small></div><button class="btn btn--sm btn--gold" data-go="results"${res}>Results</button></div>` : '';
+    : n.kind === 'final' ? `<div class="card status won"><div><span class="label">${r.winner ? 'Winners' : 'Final'}</span><b class="serif">${esc(r.winner ? winName(r.winner) : '')}</b><small>${r.winner ? (r.winner.unit != null ? esc(r.teams[0].line) : esc(r.winner.display || r.teams[0].display) + ' ' + (r.unit === 'pts' && String(r.winner.display || r.teams[0].display) === '1' ? 'pt' : unitOf(r.winner, r))) + ' · ' : ''}${plural(r.teams.length, 'team')}</small></div><button class="btn btn--sm btn--gold" data-go="results"${res}>Results</button></div>` : '';
   const rules = `<div class="card rule"><span class="label">How it’s played</span><b>${esc(f.name)}</b><p>${esc(f.how)}</p><ul>${Engine.rulesFor(g.fmt, four, false).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     ${[g.size === 2 ? 2 : 4, 3].map(k => { const a = Engine.allowFor(g.fmt, k, four); return a ? `<div class="alw"><span>${k === 2 ? 'Pairs' : k === 4 ? 'Teams of four' : 'Teams of three'}</span><b>${esc(a.text)}</b><em></em></div>` : ''; }).join('')}</div>
     ${dayExtras(g)}`;
@@ -5856,8 +5883,8 @@ function xGarland(c, W) {
   [1, 2, 3].forEach(i => { const x = i * 85; c.fillStyle = '#D63A31'; c.fill(new Path2D(`M${x} 5c-3.4-5.4-10.4-5.8-10.4-1 0 4.6 6.4 4.2 10.4 1zM${x} 5c3.4-5.4 10.4-5.8 10.4-1 0 4.6-6.4 4.2-10.4 1z`)); c.fillStyle = '#E9C465'; c.beginPath(); c.arc(x, 5, 2.4, 0, 7); c.fill(); });
   c.restore();
 }
-function xPicture(g, kicker, title, rows) {
-  const W = 1080, serif = "'Instrument Serif',Georgia,serif", sans = "'Hanken Grotesk',system-ui,sans-serif", RH = 104, H = 560 + rows.length * RH + 120;
+function xPicture(g, kicker, title, rows, art) {
+  const W = 1080, serif = "'Instrument Serif',Georgia,serif", sans = "'Hanken Grotesk',system-ui,sans-serif", RH = 104, AH = art ? 470 : 0, H = 560 + rows.length * RH + 120 + AH;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
   const bg = c.createLinearGradient(0, 0, W * .6, H); bg.addColorStop(0, '#A3322B'); bg.addColorStop(1, '#5E1A17'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
   const glow = c.createRadialGradient(W * .85, 0, 0, W * .85, 0, W * .9); glow.addColorStop(0, 'rgba(194,64,58,.9)'); glow.addColorStop(1, 'rgba(194,64,58,0)'); c.fillStyle = glow; c.fillRect(0, 0, W, H);
@@ -5869,14 +5896,21 @@ function xPicture(g, kicker, title, rows) {
   rows.forEach(([a, b]) => { c.fillStyle = 'rgba(255,255,255,.1)'; rbox(c, 48, y, W - 96, RH - 16, 22); c.fill();
     c.fillStyle = '#F6D98A'; c.font = `700 30px ${sans}`; c.fillText(a, 76, y + 56, 200);
     c.fillStyle = '#fff'; let f2 = 36; c.font = `600 ${f2}px ${sans}`; while (c.measureText(b).width > W - 320 && f2 > 22) { f2 -= 2; c.font = `600 ${f2}px ${sans}`; } c.fillText(b, 272, y + 56, W - 344); y += RH; });
+  if (art) c.drawImage(art, (W - art.width) / 2, y + 10);
   c.fillStyle = 'rgba(255,255,255,.6)'; c.font = `600 26px ${sans}`; c.fillText('Jebel Sifah', 64, H - 50); c.textAlign = 'right'; c.fillText('tubbijoans.github.io/golf-scores', W - 64, H - 50); c.textAlign = 'left';
   return cv;
 }
+// (21 Dec 2026) the day's picture carries the tipsy Santa (Xmas.tipsy); it comes back as a canvas, or null if it can't be drawn cleanly
+function xArt(w = 860) { return new Promise(done => { let over = false; const end = v => { if (!over) { over = true; done(v); } };
+  try { const im = new Image(); im.onload = () => { try { const cv = document.createElement('canvas'); cv.width = w; cv.height = Math.round(w * .6);
+      const c = cv.getContext('2d'); c.drawImage(im, 0, 0, cv.width, cv.height); c.getImageData(0, 0, 1, 1); end(cv); } catch { end(null); } };
+    im.onerror = () => end(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Xmas.tipsy(w)); } catch { end(null); }
+  setTimeout(() => end(null), 2500); }); }
 let xMaking = false;
 App.act('x-day', () => { const g = Events.GDAYS.find(x => x.id === (App.cur && App.cur.params && App.cur.params.id)) || Events.GDAYS[0]; if (!g || xMaking) return; xMaking = true;
   const msg = xDayText(g), rows = (g.day || []).map(([t, x, p]) => [t, p || x]);
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { xMaking = false; let c = null;
-    try { c = xPicture(g, `${niceDate(g.date, true)} · ${g.note}`, g.name, rows); } catch { }
+  Promise.all([document.fonts && document.fonts.ready ? document.fonts.ready : null, Xmas.isX(g) ? xArt() : null]).then(([, art]) => { xMaking = false; let c = null;
+    try { c = xPicture(g, `${niceDate(g.date, true)} · ${g.note}`, g.name, rows, art); } catch { }
     shareSheet('The day on WhatsApp', msg, c ? pngBlob(c) : null, 'christmas-scramble'); }); });
 App.act('x-teeoff', () => { const g = Events.gdayOf(Store.s.round, Store.s.round.date); if (!g || xMaking || !Store.s.round.teams.length) return; xMaking = true;
   const rd = Store.s.round, msg = xTeeText(g, rd), rows = xTeeGroups(rd).map(q => [`Hole ${q.hole}${q.wave ? ' · 2nd' : ''}`, q.teams.map(xTeam).join(' v ')]);
@@ -6807,7 +6841,7 @@ const Celebrate = (() => {
       route(el, [{ x: x0, y: y + 6 }, { x: (x0 + x1) / 2, y: y - 6 }, { x: x1, y }], { ms: 2600, delay, bob: 5, beat: 150, tilt: .25, face: 1 }).onfinish = () => el.remove(); } }
   // the eagle's cracker at C: two reindeer gallop in, one on each end, and pull. BANG! They tumble over and run off, and the paper
   // crown flies out onto Santa's head (if he's gone, it just pops)
-  function crackerPull(C, key, sa, delay, S = 1) { const W = innerWidth, c = Math.min(S, 1.3), s = Math.round(56 * c), k = s / 72, h = s * 52 / 72, cw = Math.round(110 * c), end = C.x - cw / 2 + 5 * cw / 120, mx = 65 * k, my = 22 * k;
+  function crackerPull(C, key, sa, delay, S = 1) { const W = innerWidth, c = Math.min(S, 1.3), s = Math.round(56 * c), k = s / 72, h = s * 52 / 72, cw = Math.round(110 * c), end = C.x - cw / 2 + 5 * cw / 120, mx = 65 * k, my = 18 * k;
     const ck = piece(Xmas.cracker(cw), C.x - cw / 2, C.y - cw / 6, key), L = reindeer(s, key), R = reindeer(s, key);
     ck.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: delay + 300, fill: 'backwards' });
     const pl = { x: end - mx + s / 2, y: C.y - my + h / 2 }, pr = { x: 2 * C.x - end + mx - s / 2, y: pl.y }, t1 = delay + 780, tb = t1 + 760;
@@ -7033,10 +7067,18 @@ const Xmas = (() => {
 <path d="M44 21c-1-8-7-13-15-12-6 1-11 6-12 13-1 4 0 7 2 9 1-4 2-7 5-9 0 2 0 4 1 5z" fill="${RED}"/><rect x="25" y="17.6" width="22" height="6" rx="3" fill="${FUR}" transform="rotate(-8 36 20.6)"/><circle cx="18.6" cy="31.4" r="3.6" fill="${FUR}"/>
 <g class="xg-sw"><path d="M33 40c3 8 6 13 9 18" stroke="${RED}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M42 58l13 20" stroke="#9AA4A8" stroke-width="2.2" stroke-linecap="round"/><path d="M52.5 77.5c2 1.6 5 1.6 7 .4" stroke="#3B4246" stroke-width="3.4" stroke-linecap="round"/><circle cx="42" cy="58.5" r="4.4" fill="${GREEN}"/></g>
 <circle cx="61" cy="80.4" r="2.6" fill="#fff" stroke="#C9CED0" stroke-width=".8"/></svg>`;
-  // a reindeer side on, galloping to the right (.xd-lb, .xd-lf: the legs)
-  const deerG = (x = 0, y = 0, lag = 0) => `<g transform="translate(${x} ${y})"><g class="xd-lb" style="animation-delay:${lag}s"><path d="M19 30l-6 14M24 31l-2 14" stroke="#6E4528" stroke-width="3.2" stroke-linecap="round"/></g><g class="xd-lf" style="animation-delay:${lag}s"><path d="M45 31l6 13M49 30l8 11" stroke="#6E4528" stroke-width="3.2" stroke-linecap="round"/></g>
-<path d="M16 22c-4-3-6 1-3 4z" fill="#F2E6D6"/><ellipse cx="33" cy="26" rx="18" ry="9" fill="${DEER}"/><ellipse cx="34" cy="30.5" rx="12" ry="3.6" fill="#C79A6E"/><path d="M46 23c3-6 6-10 10-12l4 4c-3 2-6 6-9 11z" fill="${DEER}"/><ellipse cx="59" cy="11" rx="6.6" ry="4.6" fill="${DEER}" transform="rotate(15 59 11)"/><ellipse cx="64" cy="13.4" rx="3.2" ry="2.6" fill="#A06E46"/><circle cx="66.6" cy="13" r="1.8" fill="#2A1A14"/><circle cx="59.4" cy="9.6" r="1.05" fill="#1A120D"/><path d="M55 7l-5-3 3 5z" fill="${DEER}"/>
-<path d="M57 6c-2-5-5-7-8-8M53.6 2.2l-3.4-.4M57.4 6c2-5 5-7 7-9M61.2 1.4l2.4-3" stroke="#D4B486" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M48.5 18l4 6.5" stroke="${RED}" stroke-width="2.8"/><circle cx="52.4" cy="25.4" r="1.8" fill="${GOLD}"/></g>`;
+  // (21 Dec 2026, the creator: "check the proportions on the reindeer … not so fat and wide with really long legs … look a little bit more like a
+  // reindeer than just an oblong circle") a reindeer side on, facing right, in the 72 x 52 frame (viewBox 0 -6 72 52): a deer's torso (chest, back, rump), a neck, a long head with a
+  // snout, jointed legs; o.nod turns the neck and head down about the withers, o.ko: out cold (X eyes, tongue out), o.still: no galloping legs
+  const deerG = (x = 0, y = 0, lag = 0, o = {}) => { const L = '#6E4528', H = '#2A1A14', cl = c => o.still ? '' : ` class="${c}" style="animation-delay:${lag}s"`;
+  return `<g transform="translate(${x} ${y})"><g${cl('xd-lb')}><path d="M21 28l-2.6 7.4 2.6 7.6M26 29l1.6 6.6-.4 7.4" stroke="${L}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.6 43.4h2.8M25.6 43.4h2.8" stroke="${H}" stroke-width="2.4" stroke-linecap="round"/></g>
+<g${cl('xd-lf')}><path d="M41 29l.8 7-1 7M45.6 28l1.6 7.4-.6 7.6" stroke="${L}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M39.4 43.4h2.8M45.2 43.4h2.8" stroke="${H}" stroke-width="2.4" stroke-linecap="round"/></g>
+<path d="M18.4 21.4c-3.4-1.6-5.4.6-4 2.6 1 1.4 3 .8 4.4-.4z" fill="#F2E6D6"/>
+<path d="M17.6 23.4C17.4 19.4 20.6 17.2 25 17.6c5 .5 9.4 1.4 14.4-.4 5.4-1.8 10 1.2 10.4 6.2.3 3.4-1.2 6.6-4.6 7.6-3.4.9-5-.9-8.4-1H27c-3.2 0-5 1.8-7.4.4-1.8-1.1-2.2-4-2-7z" fill="${DEER}"/><path d="M45 29.6c2.6-1 4.4-3.6 4.6-6.6l-2.6.6c-.4 2.4-1.2 4.4-2.4 6z" fill="#C79A6E" opacity=".8"/>
+<g transform="rotate(${o.nod || 0} 45 20)"><path d="M43 21c1.6-5 4.6-9.6 8.6-12.4l5.4 2.6c-3 2.6-5.4 6.6-6.2 11.6z" fill="${DEER}"/><path d="M45.2 17.6l5.6 3.4" stroke="${RED}" stroke-width="2.6"/><circle cx="48.6" cy="21.4" r="1.7" fill="${GOLD}"/>
+<path d="M51 7.6c1.6-3 5.6-4 8.6-2.4l6.6 3.6c1.6.9 1.6 3.4-.2 4l-6.4 1.6c-3.4.8-7.2-.6-8.4-3.4-.4-1.2-.4-2.4-.2-3.4z" fill="${DEER}"/><path d="M53.4 6.2l-5-3 2.6 4.6z" fill="${DEER}"/><circle cx="66.4" cy="10.4" r="1.6" fill="${H}"/>
+${o.ko ? `<path d="M56.6 6.4l2.4 2.4M59 6.4l-2.4 2.4" stroke="#1A120D" stroke-width="1.2" stroke-linecap="round"/><path d="M62.6 13.4c.4 2.6 2 3.6 3 2.2" fill="#F07A8A" stroke="#C85A6A" stroke-width=".5"/>` : `<circle cx="58" cy="7.6" r="1.05" fill="#1A120D"/>`}
+<path d="M55.4 4.6c-1-3.6-3.6-5.6-6.6-6.4M51.6 0l-2.6-.4M52.6 1.6l-.2-2.6M57.6 4.4c1.4-3.6 4-5.4 6.6-6M61.4-.6l1.4-2.4M59.8 1.8l2.6-.6" stroke="#D4B486" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></g>`; };
   // the sleigh, Santa in it or not, with a sack of presents
   const sleighG = (who) => `<g><path d="M4 44h56c8 0 12-6 10-12" stroke="${GOLD}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M16 40v4M46 40v4" stroke="${GOLD}" stroke-width="2.4"/>
 ${who ? `<ellipse cx="34" cy="24" rx="10" ry="7.5" fill="${RED}"/><circle cx="34" cy="13" r="6.6" fill="${SKIN}"/><path d="M27 13c0 8 3.5 12 7 12s7-4 7-12c-2 2.6-4.4 3.6-7 3.6S29 15.6 27 13z" fill="${FUR}"/><circle class="eye" cx="36.6" cy="11.4" r="1" fill="#2A1A14"/><path d="M27.6 9c1-5 5-8 9.4-7.6 4 .4 6.6 3.4 6.6 7.4-1-2-2.8-3.2-5-3.2 1 1.4 1.6 2.6 1.6 3.4z" fill="${RED}"/><rect x="26.4" y="7.6" width="16" height="4.2" rx="2.1" fill="${FUR}"/><circle cx="43.8" cy="9.4" r="2.6" fill="${FUR}"/><path d="M42 22c6 0 12 1 18 3" stroke="#6E4528" stroke-width="1.4" fill="none"/><circle cx="42" cy="22.4" r="2.6" fill="${GREEN}"/>` : ''}
@@ -7046,6 +7088,35 @@ ${who ? `<ellipse cx="34" cy="24" rx="10" ry="7.5" fill="${RED}"/><circle cx="34
   const team = (who = true, s = 150) => `<svg class="xteam" width="${s}" height="${Math.round(s * 56 / 214)}" viewBox="0 -8 214 56">${sleighG(who)}<path d="M60 26C90 30 110 24 136 25M60 26c40 6 70 2 98-1" stroke="#6E4528" stroke-width="1.2" fill="none"/>${deerG(78, 2, 0)}${deerG(140, -2, -.14)}</svg>`;
   // a present (.xg-lid pops off)
   const gift = (s = 30, c = GREEN, r = GOLD) => `<svg class="xgift" width="${s}" height="${s}" viewBox="0 0 40 40"><rect x="5" y="17" width="30" height="21" rx="2" fill="${c}"/><rect x="18" y="17" width="4" height="21" fill="${r}"/><g class="xg-lid"><rect x="3" y="11" width="34" height="8" rx="2" fill="${c}"/><rect x="3" y="11" width="34" height="8" rx="2" fill="#fff" opacity=".14"/><rect x="18" y="11" width="4" height="8" fill="${r}"/><path d="M20 11c-6-9-12-5-8-1 2 2 6 1 8 1 2 0 6 1 8-1 4-4-2-8-8 1z" fill="${r}"/></g></svg>`;
+  // (21 Dec 2026, the creator: "put a drunken Santa on it somewhere", then "have him actually sitting down, leaning up against his golf bag … the drink
+  // placed next to him with Santa passed out with his head tilting, and have the straw, and then have one of the reindeers sucking on it. And then
+  // have like 1 or 2 reindeers passed out in the back") the day's WhatsApp picture; tipsy() is a whole SVG document (300 x 180), drawn onto the
+  // share picture's canvas (65-events.js)
+  // a reindeer out cold on its back, legs up; (x, y) is the middle of its back
+  const flat = (x, y, k, flip) => `<g transform="translate(${x} ${y}) rotate(180) scale(${flip ? -k : k} ${k}) translate(-34 -18)">${deerG(0, 0, 0, { still: true, ko: true, nod: 55 })}</g>`;
+  const bottle = (x, y, r, c = '#2E6B4A') => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-5" y="-12" width="10" height="20" rx="3.4" fill="${c}"/><rect x="-2.2" y="-19" width="4.4" height="8" rx="1.4" fill="${c}"/><rect x="-5" y="-5" width="10" height="6.4" fill="${GOLD}" opacity=".85"/><rect x="-2.6" y="-20.6" width="5.2" height="2.6" rx="1" fill="${GOLD}"/></g>`;
+  const tipsy = (w = 600) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${Math.round(w * .6)}" viewBox="0 0 300 180">
+<path d="M134 104C150 86 190 80 232 82c34 2 56 6 62 16 4 8 2 22-6 34H134z" fill="#E8EEF3"/><path d="M134 104C150 86 190 80 232 82c34 2 56 6 62 16 4 8 2 22-6 34" stroke="#D5E3EE" stroke-width="1.4" fill="none"/>
+${flat(194, 88, .9, false)}${bottle(226, 92, 80, '#5A3A22')}${flat(252, 92, .85, true)}
+<g font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="9" fill="#fff" opacity=".85"><text x="150" y="70">z</text><text x="284" y="68">z</text></g>
+<path d="M16 172C0 150 30 128 80 126c50-2 90 4 140 0 44-3 74 10 72 36-1 10-8 16-20 17H36c-10 0-16-3-20-7z" fill="#F4F7FA"/><path d="M16 172C0 150 30 128 80 126c50-2 90 4 140 0 44-3 74 10 72 36-1 10-8 16-20 17H36c-10 0-16-3-20-7z" stroke="#D5E3EE" stroke-width="1.6" fill="none"/>
+<g transform="rotate(-8 50 150)"><path d="M38 70h6l-2-22M48 70l4-24M54 72l9-20" stroke="#9AA4A8" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M38 48c-3-3-1-7 4-6M50 46c0-4 4-5 6-3M61 52c1-4 6-4 7 0" stroke="#3B4246" stroke-width="4" stroke-linecap="round" fill="none"/>
+<rect x="32" y="68" width="34" height="88" rx="12" fill="${GREEN}"/><rect x="32" y="68" width="34" height="10" rx="5" fill="#1F5C3A"/><rect x="32" y="106" width="34" height="7" fill="${GOLD}"/><rect x="38" y="86" width="10" height="50" rx="5" fill="#fff" opacity=".12"/></g>
+<path d="M96 150l-16 14M118 150l18 12" stroke="${RED2}" stroke-width="15" stroke-linecap="round"/><path d="M74 156l10 10M140 154l-8 12" stroke="${FUR}" stroke-width="5" stroke-linecap="round"/>
+<g transform="rotate(-40 76 170)"><ellipse cx="76" cy="170" rx="8" ry="12" fill="${BOOT}"/></g><g transform="rotate(40 142 168)"><ellipse cx="142" cy="168" rx="8" ry="12" fill="${BOOT}"/></g>
+<g transform="rotate(-16 106 150)"><path d="M82 112c-10 10-14 22-14 34" stroke="${RED}" stroke-width="11" stroke-linecap="round" fill="none"/>
+<ellipse cx="106" cy="126" rx="33" ry="30" fill="${RED}"/><rect x="102" y="96" width="8" height="56" fill="${FUR}"/><path d="M73 123h66v9H73z" fill="${BOOT}"/><rect x="98.5" y="121" width="15" height="13" rx="2" fill="none" stroke="${GOLD}" stroke-width="2.6"/>
+<path d="M75 144c18 12 44 12 62 0l1.4 6c-20 13-44 13-64.8 0z" fill="${FUR}"/></g>
+<path d="M128 108c8 10 12 24 12 38" stroke="${RED}" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M134 146h13" stroke="${FUR}" stroke-width="4" stroke-linecap="round"/><ellipse cx="141" cy="152" rx="7" ry="5.6" fill="${GREEN}"/>
+<path d="M60 145h13" stroke="${FUR}" stroke-width="4" stroke-linecap="round" transform="rotate(-20 66 145)"/><ellipse cx="62" cy="151" rx="7" ry="5.6" fill="${GREEN}"/>
+<g transform="rotate(-38 88 100)"><circle cx="88" cy="80" r="18.5" fill="${SKIN}"/><circle cx="75" cy="85" r="4.6" fill="#F0786A" opacity=".8"/><circle cx="101" cy="85" r="4.6" fill="#F0786A" opacity=".8"/>
+<path d="M69 80c0 22 9 34 19 34s19-12 19-34c-5 7-11 10-19 10s-14-3-19-10z" fill="${FUR}"/><ellipse cx="88" cy="97" rx="4" ry="5" fill="#5A2A22"/><path d="M77 90c5-4 9-3.4 11-1 2-2.4 6-3 11 1-4.6 3.4-8.6 3-11 1-2.4 2-6.4 2.4-11-1z" fill="#fff"/>
+<circle cx="88" cy="86" r="5.6" fill="#E0463E"/><circle cx="86.4" cy="84.2" r="1.6" fill="#fff" opacity=".7"/><path d="M75 78q4.6 3 9.2 0M92 78q4.6 3 9.2 0" stroke="#2A1A14" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+<path d="M67 70C68 51 86 42 101 48c12 5 20 16 19 34-4-12-10-20-16-22 2 2 4 5 4 8z" fill="${RED}"/><rect x="65" y="64" width="46" height="10" rx="5" fill="${FUR}" transform="rotate(8 88 69)"/><circle cx="120" cy="86" r="6" fill="${FUR}"/></g>
+<g font-family="Georgia,serif" font-style="italic" font-weight="700" fill="#fff"><text x="104" y="52" font-size="13">z</text><text x="114" y="38" font-size="17">Z</text><text x="128" y="22" font-size="21">Z</text></g>
+${bottle(203, 168, 84)}<path d="M150 140h22l-2.2 20q-.5 4-4.4 4h-8.8q-3.9 0-4.4-4z" fill="#fff" opacity=".3"/><path d="M151 146h20l-1.5 13.6q-.5 3.4-4 3.4h-9q-3.5 0-4-3.4z" fill="#8E1B2A"/><path d="M150 140h22l-2.2 20q-.5 4-4.4 4h-8.8q-3.9 0-4.4-4z" stroke="#fff" stroke-width="1.6" fill="none"/><circle cx="152" cy="141" r="5.4" fill="#F2A03A"/><circle cx="152" cy="141" r="3.6" fill="#FFD08A"/>
+<path d="M165 152V137q0-5 5-5h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M165 152V137q0-5 5-5h10" stroke="${RED}" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="2.6 2.6" fill="none"/>
+<g transform="translate(310 83) scale(-1.9 1.9)">${deerG(0, 0, 0, { still: true, nod: 40 })}</g></svg>`;
   // ---- the celebrations' props (9 Dec 2026, the creator: "Santa … do a putt on a green … falls in the hole if you get a birdie", "work on the
   // coal side", "reindeer are cool, play around with them") ----
   const uid = () => 'x' + Math.random().toString(36).slice(2, 8);
@@ -7059,7 +7130,7 @@ ${who ? `<ellipse cx="34" cy="24" rx="10" ry="7.5" fill="${RED}"/><circle cx="34
 <g class="xpg-flag"><path d="M128.6 16l23 7.5-23 7.5z" fill="${RED}"/><path d="M128.6 16l23 7.5-23 7.5z" fill="#fff" opacity=".12"/><circle cx="151.6" cy="23.5" r="2.6" fill="${FUR}"/></g></g></svg>`; };
   // a little snowdrift for Santa to stand in
   const drift = (w = 84) => `<svg class="xdrift" width="${w}" height="${Math.round(w * 24 / 84)}" viewBox="0 0 84 24" aria-hidden="true"><path d="M2 22c2-9 10-12 17-9 3-8 15-10 21-3 6-6 17-5 21 3 8-3 18 1 21 9z" fill="#F4F7FA"/><path d="M2 22c2-9 10-12 17-9 3-8 15-10 21-3 6-6 17-5 21 3 8-3 18 1 21 9" stroke="#D5E3EE" stroke-width="1.4" fill="none"/><path d="M14 22h58" stroke="#D5E3EE" stroke-width="2" stroke-linecap="round"/></svg>`;
-  // a reindeer side on, facing right, galloping on the spot (its legs: .xd-lb, .xd-lf); its mouth is at (65, 16) of 72 x 52
+  // a reindeer side on, facing right, galloping on the spot (its legs: .xd-lb, .xd-lf); its mouth is at (65, 12) of 72 x 52
   const deer = (s = 60) => `<svg class="xrd" width="${s}" height="${Math.round(s * 52 / 72)}" viewBox="0 -6 72 52" aria-hidden="true">${deerG(0, 0, -Math.random() * .3)}</svg>`;
   // a Christmas cracker, 120 x 40: .xk-l and .xk-r pull apart with a bang
   const cracker = (s = 110) => { const half = `<path d="M30 11h30v18H30z" fill="${RED}"/><path d="M30 11L22 15.5v9L30 29z" fill="${RED2}"/><path d="M22 15.5L8 9l-4 3.4 3.4 2.6-4 2.6 4 2.4-4 2.6 4 2.4-3.4 2.6L8 31l14-6.5z" fill="${RED}"/><path d="M8 9v22" stroke="${GOLD}" stroke-width="1.6"/>
@@ -7123,7 +7194,7 @@ ${who ? `<ellipse cx="34" cy="24" rx="10" ry="7.5" fill="${RED}"/><circle cx="34
   // the hat as a picture, for the Live pill and the title's first letter (CSS), so the title's text stays whole
   try { document.documentElement.style.setProperty('--xhat', `url("data:image/svg+xml,${encodeURIComponent(hat().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}")`); } catch { }
 
-  return { on, isX, hat, hats, santa, golfer, team, gift, coal, deerHead, garland, snow, card, sky, green, drift, deer, cracker, crown, stocking, splat };
+  return { on, isX, hat, hats, santa, tipsy, golfer, team, gift, coal, deerHead, garland, snow, card, sky, green, drift, deer, cracker, crown, stocking, splat };
 })();
 
 // ---- the event's screen: a little tee at the bottom. Tap it and Santa has a swing (now and then it goes in) ----
