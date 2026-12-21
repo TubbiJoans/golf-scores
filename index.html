@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-7Zn2AwtYCc7G8lQ+wtaS9ifixTWQTjGfIiKLq1GJTIE=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-m7d/w1oGXtzRE08d7HYgKNCp2DjbXkpmdDrWbzfX+VU=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3606,12 +3606,15 @@ const Store = (() => {
     const t = after.teams.find(x => x.id === teamId), hole = parseInt(key), h = t && t.holes[hole - 1], e = h && h.entries.find(x => x.key === key);
     if (e && typeof v === 'number' && !/[xwp]/.test(key.slice(1))) {
       const cl = h.chipLost;   // (21 Dec 2026) a hole lost in a chip-off: the plain score, no "Birdie"
-      const line = { id: teamId + key, at: Date.now(), team: t.name, text: `${e.slot ? e.label + ' ' : ''}${cl && v > 0 ? v : Engine.word(v, h.par)} on ${hole}${e.pts != null ? ', ' + plural(e.pts, 'pt') : ''}`, level: cl ? 0 : Engine.level(v, h.par) };
+      const tail = ` on ${hole}${e.pts != null ? ', ' + plural(e.pts, 'pt') : ''}`, who = e.slot ? e.label + ' ' : '';
+      const line = { id: teamId + key, at: Date.now(), team: t.name, text: `${who}${cl && v > 0 ? v : Engine.word(v, h.par)}${tail}`, level: cl ? 0 : Engine.level(v, h.par), tid: teamId, hole, plain: v > 0 ? `${who}${v}${tail}` : '' };
       s.feed = [line, ...s.feed.filter(f => f.id !== line.id)].slice(0, 12);
     }
-    puLine(teamId, key, v, t);
+    puLine(teamId, key, v, t); chipFeed(after);
     const ch = { teamId, key, v, was, before, after, team: t, hole, entry: e, by: 'other' }; listeners.forEach(f => f(ch));
   }
+  // (21 Dec 2026) a Chip-off recorded after a birdie went in: that feed line becomes the plain score ("3 on 4", no "Birdie")
+  function chipFeed(r) { for (const f of s.feed) { if (!(f.level > 0 && f.tid && f.plain)) continue; const t = r.teams.find(x => x.id === f.tid), h = t && t.holes[f.hole - 1]; if (h && h.chipLost) { f.text = f.plain; f.level = 0; } } }
   // (20 Dec 2026) a Christmas power-up used (u1 / u2: the hole) goes in the feed: "Fred used Reverse Mulligan on 4"
   function puLine(teamId, key, v, t) {
     if (!/^u[1-3]$/.test(key)) return; if (v == null) { s.feed = s.feed.filter(f => f.id !== teamId + key); return; }   // not used after all
@@ -3863,10 +3866,11 @@ const Store = (() => {
       const hole = parseInt(key), h = t && t.holes[hole - 1], e = h && h.entries.find(x => x.key === key);
       if (e && typeof v === 'number' && !/[xwp]/.test(key.slice(1))) {
         const cl = h.chipLost, word = cl && v > 0 ? v : Engine.word(v, h.par), who = e.slot ? e.label + ' ' : '';   // a hole lost in a chip-off: the plain score, no "Birdie" (21 Dec 2026)
-        const line = { id: teamId + key, at: Date.now(), team: t.name, text: `${who}${word} on ${hole}${e.pts != null ? ', ' + plural(e.pts, 'pt') : ''}`, level: cl ? 0 : Engine.level(v, h.par) };
+        const tail = ` on ${hole}${e.pts != null ? ', ' + plural(e.pts, 'pt') : ''}`;
+        const line = { id: teamId + key, at: Date.now(), team: t.name, text: `${who}${word}${tail}`, level: cl ? 0 : Engine.level(v, h.par), tid: teamId, hole, plain: v > 0 ? `${who}${v}${tail}` : '' };
         s.feed = [line, ...s.feed.filter(f => f.id !== line.id)].slice(0, 12);
       }
-      puLine(teamId, key, v, t);
+      puLine(teamId, key, v, t); chipFeed(after);
       save();
       const ch = { teamId, key, v, was, before, after, team: t, hole, entry: e, by: o.by || 'me' };
       listeners.forEach(f => f(ch)); return ch;
@@ -5742,9 +5746,10 @@ App.act('pu-open', () => openSheet(puSheet()));
 App.act('pu-set', el => { const rd = Store.s.round; if (!suWriteOk()) return; rd.pu = { ...(rd.pu || {}) }; if (el.value) rd.pu[el.dataset.pid] = el.value; else delete rd.pu[el.dataset.pid]; Store.save(); App.refresh(); });
 App.act('pu-deal', () => { const rd = Store.s.round; if (!suWriteOk()) return; const pu = { ...(rd.pu || {}) }, ps = rd.teams.flatMap(t => t.players).filter(p => p.pid && !pu[p.pid]);
   if (!ps.length) return toast('Everyone has one.', { icon: 'info' });
-  // (20 Dec 2026, the creator) the hat holds two of each (36 pieces): the ones still in it, less any given by hand; a bigger field, a fresh hat
-  const ids = Events.POWERUPS.map(x => x.id), given = Object.values(pu), hat = () => mixUp(ids.flatMap(id => [id, id]));
-  let bag = mixUp(ids.flatMap(id => Array(Math.max(0, 2 - given.filter(g => g === id).length)).fill(id)));
+  // (21 Dec 2026, the creator) the hat holds 30 pieces: all 18 once and numbers 1 to 12 of the list a second time (so one Chip-off):
+  // the ones still in it, less any given by hand; a bigger field, a fresh hat
+  const ids = Events.POWERUPS.map(x => x.id), given = Object.values(pu), copies = i => i < 12 ? 2 : 1, hat = () => mixUp(ids.flatMap((id, i) => Array(copies(i)).fill(id)));
+  let bag = mixUp(ids.flatMap((id, i) => Array(Math.max(0, copies(i) - given.filter(g => g === id).length)).fill(id)));
   ps.forEach(p => { if (!bag.length) bag = hat(); pu[p.pid] = bag.pop(); });
   rd.pu = pu; Store.save(); openSheet(puSheet()); toast(`${plural(ps.length, 'power-up')} given.`, { icon: 'check' }); App.refresh(); });
 // prizes: nearest the pin and longest drive (men, ladies), as the organiser enters them at the end; they go in the results message
@@ -6988,11 +6993,24 @@ const Celebrate = (() => {
     // our card done: on our own tap, or on another phone's (match play, Wolf, Bingo Bango Bongo) while we are on the scoring screen
     if ((mine || App.cur.name === 'score') && mt && mt.finished && !doneCards.has(my)) { doneCards.add(my); confetti(); vib([40, 60, 40]); cardDone(my, tb); }
   }
+  // (21 Dec 2026, the creator) the Christmas Scramble: in a tee group that still has a Chip-off to play, another phone's score waits
+  // until both pairs have the hole in and then 30 s more, so a chip-off recorded just after the scores is known before a birdie is
+  // shown (play() skips a hole lost in the chip-off). A group with no Chip-off left plays at once, as before.
+  const held = new Map(), GRACE = 30000;
+  function chipOpen(t) { const rd = Store.s.round, g = rd && rd.pu && Engine.groups(rd).find(q => q.teams.includes(t.id)); if (!g) return false;
+    return g.teams.some(id => { const rt = rd.teams.find(x => x.id === id), sc = Store.s.scores[id] || {}; if (!rt) return false;
+      const ot = rd.teams.find(x => x.id !== id && g.teams.includes(x.id)), capped = rt.players.length === 3 && ot && ot.players.length === 2 && [1, 2, 3].filter(n => sc['u' + n]).length >= 2;   // a three facing a pair has played its two
+      return !capped && rt.players.some((p, j) => { const x = Events.powerup(rd.pu[p.pid]); return !!(x && x.chip) && !sc['u' + (j + 1)]; }); }); }
+  function waits(k, teamId, key) { const t = Store.team(teamId), h = t && t.holes[parseInt(key) - 1], f = h && Engine.format(h.f);
+    if (!(f && f.match === 'scrm' && t.opp && chipOpen(t))) return false;
+    if (!h.done) { held.set(k, 0); return true; }
+    const at = held.get(k) || Date.now(), left = GRACE - (Date.now() - at); held.set(k, at); if (left > 0) { setTimeout(later, left + 50); return true; } return false; }
+  function later() { for (const k of [...held.keys()]) { const [t, key] = k.split('|'); if (!waits(k, t, key) && !document.hidden) { held.delete(k); play(t, key, false); } } }   // a phone in a pocket keeps them until it is opened
   Store.onScore(ch => {
     $$(`#fx [data-for="${CSS.escape(String(ch.teamId) + ch.key)}"]`).forEach(el => el.remove());   // a change takes back whatever was flying for that score
     if (ch.by === 'me') { lastTap = Date.now(); if (!pend.size) batchBefore = ch.before; pend.set(ch.teamId + '|' + ch.key, 1); clearTimeout(timer);
-      timer = setTimeout(() => { const keys = [...pend.keys()], b = batchBefore, tb = lastTap; pend.clear(); batchBefore = null; keys.forEach(k => { const [t, key] = k.split('|'); play(t, key, true); }); setTimeout(() => finishChecks(true, b, tb), 800); Crown.poke(); }, 1100); }
-    else setTimeout(() => { play(ch.teamId, ch.key, false); finishChecks(false, ch.before); }, Math.max(2500, 1100 - (Date.now() - lastTap)));
+      timer = setTimeout(() => { const keys = [...pend.keys()], b = batchBefore, tb = lastTap; pend.clear(); batchBefore = null; keys.forEach(k => { const [t, key] = k.split('|'); play(t, key, true); }); later(); setTimeout(() => finishChecks(true, b, tb), 800); Crown.poke(); }, 1100); }
+    else setTimeout(() => { const k = ch.teamId + '|' + ch.key; if (!waits(k, ch.teamId, ch.key) && !document.hidden) { held.delete(k); play(ch.teamId, ch.key, false); } later(); finishChecks(false, ch.before); }, Math.max(2500, 1100 - (Date.now() - lastTap)));
     Crown.poke();
   });
   // Break 30's simpler set: the scorer's phone only
@@ -7003,10 +7021,10 @@ const Celebrate = (() => {
     if (kind === 'confetti') return confetti(); if (kind === 'trio') return pick('birdie')(a, 'demo', true); if (kind === 'booger') return pick('booger')({ ...a, kind: 'score' }, 'demo', 2);
     if (kind === 'bogey' || kind === 'triple') return pick('booger')({ ...a, kind: 'score' }, 'demo', kind === 'bogey' ? 1 : 3); if (kind === 'banner') return xbanner();
     if (kind === 'ace') return acts.ace(a, 'demo', { team: 'Dana & Marco', who: 'Marco', hole: 6, par: 3 }); pick(kind)(a, 'demo'); }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) sweep(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) sweep(); else later(); });   // held Christmas scores wait for the phone to be opened
   function sweep() { const f = fx(); if (f) f.innerHTML = ''; pets.clear(); }
   const drop = key => $$(`#fx [data-for="${CSS.escape(String(key))}"]`).forEach(el => el.remove());
-  return { sweep, drop, confetti, tag, sparks, anchor, play, simple, demo, reset() { seen.clear(); runs.clear(); doneCards.clear(); const r = Store.result(); roundDone = r.complete; r.teams.forEach(t => { if (t.finished) doneCards.add(t.id); }); }, mark(r) { roundDone = r.complete; } };
+  return { sweep, drop, confetti, tag, sparks, anchor, play, simple, demo, reset() { seen.clear(); runs.clear(); doneCards.clear(); held.clear(); const r = Store.result(); roundDone = r.complete; r.teams.forEach(t => { if (t.finished) doneCards.add(t.id); }); }, mark(r) { roundDone = r.complete; } };
 })();
 App.act('ace-who', el => { const sc = Store.s.scores[el.dataset.t]; if (sc) { sc[el.dataset.h + 'w'] = +el.dataset.w; Store.save(); } const l = $('[data-aceline]'); if (l) l.innerHTML = `<b>${esc(el.dataset.n)}</b> · ${esc((Store.team(el.dataset.t) || {}).name || '')} · Hole ${el.dataset.h}`; el.closest('.fxp').remove(); });
 
