@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-m7d/w1oGXtzRE08d7HYgKNCp2DjbXkpmdDrWbzfX+VU=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-Z28c+4dtzEjnixvBj5eA66HnvcyTeYwGf3fSe57q+8Q=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,9 +14,12 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <title>Golf Scores</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<script>
+(() => { try { const d = document.documentElement, t = localStorage.getItem('gs-theme'); d.dataset.theme = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; if (localStorage.getItem('gs-eve')) d.dataset.eve = ''; } catch { } })();
+</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/hankengrotesk/v12/ieVn2YZDLWuGJpnzaiwFXS9tYtpd59A.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2" crossorigin>
 <style>
 /* Friday Golf, December 2026 redesign.
    Layout idea: every screen is a drawn Jebel Sifah morning with a white sheet rising over it.
@@ -57,6 +60,15 @@
   --sand:#6C684E; --palm:#04100C; --flag:#FF7561; --pole:#C9D2CC; --glint:#F3ECD4;
 }
 
+/* The two fonts (22 Dec 2026): Google Fonts' own rules for Hanken Grotesk 400-800 (one variable file) and Instrument Serif, latin and
+   latin-ext, written into the page so the first screen waits for no stylesheet. The files stay on fonts.gstatic.com; sw.js keeps them. */
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:400 800;font-display:swap;src:url(https://fonts.gstatic.com/s/hankengrotesk/v12/ieVn2YZDLWuGJpnzaiwFXS9tYtpT59CjCQ.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:400 800;font-display:swap;src:url(https://fonts.gstatic.com/s/hankengrotesk/v12/ieVn2YZDLWuGJpnzaiwFXS9tYtpd59A.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/instrumentserif/v5/jizHRFtNs2ka5fXjeivQ4LroWlx-6zAjgn7MsNo.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/instrumentserif/v5/jizHRFtNs2ka5fXjeivQ4LroWlx-6zAjjH7M.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zsTjmbI.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;height:100%}
 body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font:500 15px/1.4 var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
@@ -74,7 +86,11 @@ h1,h2,h3,p{margin:0}
 .ic.sm{width:18px;height:18px}.ic.lg{width:30px;height:30px}
 
 /* ---- the scene header ---- */
-.scene{position:relative;height:var(--scene-h,132px);overflow:hidden;color:var(--on-scene);isolation:isolate}
+/* --sat: the status bar over the page (an iPhone's installed app; 0 elsewhere). It pushes the header's words down, so the header grows by what its
+   screen has no room for (App.sky moves the picture as much): the menu has room, a mid header has 20 px of it, a low one none (22 Dec 2026) */
+:root{--sat:env(safe-area-inset-top,0px)}
+.screen--mid{--sat-add:max(0px,var(--sat) - 20px)}.screen--low{--sat-add:var(--sat)}
+.scene{position:relative;height:calc(var(--scene-h,132px) + var(--sat-add,0px));overflow:hidden;color:var(--on-scene);isolation:isolate}
 /* the picture: drawn once behind every screen, never redrawn; it slides to each header height (--sky-y, set by App.sky) */
 #sky{position:absolute;left:0;right:0;top:0;height:300px;overflow:hidden;pointer-events:none}
 #view{position:relative}
@@ -111,7 +127,7 @@ h1,h2,h3,p{margin:0}
 .scene-grow{flex:1;min-width:0}
 
 /* ---- the sheet ---- */
-.sheet{position:relative;margin-top:-26px;background:var(--paper);border-radius:28px 28px 0 0;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px));min-height:calc(100svh - var(--scene-h,132px) + 26px);display:flex;flex-direction:column;gap:14px}
+.sheet{position:relative;margin-top:-26px;background:var(--paper);border-radius:28px 28px 0 0;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px));min-height:calc(100svh - var(--scene-h,132px) - var(--sat-add,0px) + 26px);display:flex;flex-direction:column;gap:14px}
 .sheet::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:var(--line2);opacity:.7}
 .card{background:var(--card);border-radius:var(--r-card);box-shadow:var(--sh1);padding:16px}
 .list{background:var(--card);border-radius:var(--r-card);box-shadow:var(--sh1);overflow:hidden}
@@ -307,8 +323,12 @@ table.sc{border-collapse:collapse;width:100%;font:600 13px var(--sans)}
 .sc .mk-ring{position:absolute;inset:0;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4}
 .sc td.r-2{color:var(--gold)}.sc td.r-1{color:var(--red)}.sc td.r1,.sc td.r2{color:var(--ink2)}.sc td.nc{opacity:.4}.sc td.pu{color:var(--ink3)}
 .sc.cc input{width:100%;height:36px;border-radius:8px;border:1.5px solid var(--line2);background:var(--card);text-align:center;font:700 14px var(--sans);padding:0}
-.skins b,.match .mrow b{font-weight:700}.sk{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:8px}.sk span{background:var(--card2);border-radius:8px;padding:4px 0;text-align:center;font:600 10px var(--sans);overflow:hidden}.sk i{display:block;font:400 16px var(--serif);font-style:normal}.sk .won{background:var(--gold-soft)}
-.mrow{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:6px 0 2px}.mrow b:last-child{text-align:right}.mrow span{font:700 13px var(--sans);background:var(--mint);color:var(--mint-ink);border-radius:99px;padding:4px 10px}.mrow .ld{color:var(--green)}
+.skins b{font-weight:700}.sk{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:8px}.sk span{background:var(--card2);border-radius:8px;padding:4px 0;text-align:center;font:600 10px var(--sans);overflow:hidden}.sk i{display:block;font:400 16px var(--serif);font-style:normal}.sk .won{background:var(--gold-soft)}
+.matches{padding:5px 16px}.match{padding:11px 0;position:relative}.match+.match{border-top:1px solid var(--line)}
+.mrow{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font:500 14.5px/1.2 var(--sans)}.mrow b{min-width:0;overflow-wrap:anywhere;font-weight:650}.mrow:has(.ld) b:not(.ld){color:var(--ink2);font-weight:550}.mrow b:last-child{text-align:right}.mrow b.ld{font-weight:800;color:var(--ink)}
+.mg{position:relative;font:700 12px var(--sans);min-width:62px;text-align:center;border-radius:99px;padding:5px 10px;background:var(--card2);color:var(--ink2);white-space:nowrap}.mg.l{background:var(--green);color:var(--on-green)}.mg.r{background:var(--gold-fill);color:var(--on-gold)}
+.mg.l::before,.mg.r::before{content:'';position:absolute;top:50%;margin-top:-5px;border:5px solid transparent}.mg.l::before{right:calc(100% - 2px);border-right-color:var(--green)}.mg.r::before{left:calc(100% - 2px);border-left-color:var(--gold-fill)}
+.mh{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:8px}.mh i{font:700 10px/17px var(--sans);font-style:normal;text-align:center;border-radius:5px;background:var(--card2);color:var(--ink3)}.mh i.a{background:var(--green);color:var(--on-green)}.mh i.b{background:var(--gold-fill);color:var(--on-gold)}.mh i.h{background:var(--line2);color:var(--ink)}
 .rule{display:flex;flex-direction:column;gap:6px}.rule ul{margin:0;padding-left:18px;font-size:14px;color:var(--ink2);display:grid;gap:4px}.rule p{font-size:14px}
 .alw{display:grid;grid-template-columns:fit-content(45%) minmax(0,1fr);gap:2px 10px;padding-top:8px;border-top:1px solid var(--line);font-size:14px}.alw b{text-align:right}.alw em{grid-column:1/-1;font:600 11px var(--sans);font-style:normal;color:var(--ink3);text-align:right}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font:600 13px var(--sans)}.legend span{display:flex;align-items:center;gap:6px}.legend i{position:relative;width:22px;height:22px}.legend .mk-ring{position:absolute;inset:0;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6}.legend .r-2{color:var(--gold)}.legend .r-1{color:var(--red)}
@@ -446,6 +466,7 @@ table.sc{border-collapse:collapse;width:100%;font:600 13px var(--sans)}
 
 /* ---- celebrations ---- */
 #fx{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+#fx:has(~#modal:not([hidden])){z-index:49}   /* a hole in one still playing goes behind a panel opened over it (22 Dec 2026) */
 .fxp{position:absolute;left:0;top:0;will-change:transform,opacity}.fxp.live{pointer-events:auto}.fxp svg{display:block}
 .fxtag{display:inline-block;padding:7px 15px;border-radius:99px;font:800 17px var(--sans);color:#fff;white-space:nowrap;box-shadow:0 10px 24px -8px rgba(0,0,0,.45)}
 .fxtag.red{background:#D4432E}.fxtag.gold{background:#E9C465;color:#2B2006}.fxtag.blue{background:#2A6DA4}.fxtag.lime{background:#9BC53D;color:#1D2B05}
@@ -504,7 +525,7 @@ button.gpill{position:relative;height:36px}button.gpill::after{content:"";positi
 .treq{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:70;max-width:480px;margin:0 auto;box-shadow:0 18px 40px -12px rgba(13,31,25,.45)}.treq b{display:block;font-size:16px;line-height:1.3}.treq p{font-size:14px;color:var(--ink2);margin:6px 0 12px}.treq .btnrow{display:flex;gap:10px}.treq .btnrow .btn{flex:1}
 .tcard .tname{min-height:44px;padding:8px 10px;font-size:16px;margin:4px 0 2px}
 /* the New event note (menu) and About & privacy */
-.tile.newev{box-shadow:inset 0 0 0 1.5px var(--gold)}.pill.gold{background:var(--gold);color:#3a2900;margin-right:6px}.linkbtn.tap44{min-height:44px}
+.tile.newev{position:relative}.tile.newev::after{content:'';position:absolute;inset:4px;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--gold);pointer-events:none}.pill.gold{background:var(--gold);color:#3a2900;margin-right:6px}.linkbtn.tap44{min-height:44px}
 .foot-about{min-height:44px}ul.plain{margin:6px 0 12px 18px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 /* add to the home screen (the live app's install card) and the "app has been updated" notice */
 .inst{display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 0 1.5px var(--gold),var(--sh1,0 1px 2px rgba(0,0,0,.08))}
@@ -554,24 +575,18 @@ details.pux[open] summary{margin-bottom:8px}
 .ev--day.xmas{position:relative;overflow:hidden;isolation:isolate;padding-top:max(46px,calc(12% + 4px));background:radial-gradient(120% 90% at 85% 0%,#C2403A 0%,rgba(194,64,58,0) 60%),linear-gradient(150deg,#A3322B,#5E1A17)}
 .ev--day.xmas>*{position:relative;z-index:1}
 .ev--day.xmas .xgar,.ev--day.xmas .xsnow,.ev--day.xmas .xdeer{position:absolute;z-index:0}
-.xgar{left:0;top:0;width:100%;height:auto;aspect-ratio:340/46;overflow:visible;pointer-events:none;will-change:transform}   /* (20 Dec 2026, the creator) drawn whole at every width: a fixed height cut the hanging baubles off */   /* its own layer: the lights' twinkle repaints the tinsel only */
+.xgar{left:0;top:0;width:100%;height:auto;aspect-ratio:340/46;overflow:visible;pointer-events:none}   /* (20 Dec 2026, the creator) drawn whole at every width: a fixed height cut the hanging baubles off */
 .ev--day.xmas h2{padding-top:.18em}
 @media (max-width:399px){.ev--day.xmas .evt{display:block}.ev--day.xmas .evd{display:none}}   /* (10 Dec 2026) under 360 px the tee-off line ran into the reindeer: it takes its own line */
 .ev--day.xmas .label{color:#fff}.ev--day.xmas .pill{background:rgba(74,14,11,.72)}
 .xdeer{right:14px;bottom:-14px;width:76px;height:72px;pointer-events:none;animation:xpeek 6s ease-in-out infinite}
 .xdeer .eye{transform-box:fill-box;transform-origin:center;animation:blink 3.4s infinite}
 @keyframes xpeek{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-3px) rotate(-4deg)}60%{transform:translateY(-1px) rotate(3deg)}}
-/* fairy lights twinkle; baubles swing */
-.xlit{animation:xtw 1.6s ease-in-out infinite}
-@keyframes xtw{0%,100%{opacity:1}50%{opacity:.55}}
-/* the lights' glow: a sparkle that runs along the string (each bulb flares in turn), the tinsel's shimmer, and a glint on each bauble */
-.xhalo{transform-box:fill-box;transform-origin:center;animation:xhl 2.4s ease-in-out infinite}
-@keyframes xhl{0%,100%{opacity:.45;transform:scale(.8)}10%{opacity:1;transform:scale(1.45)}26%{opacity:.45;transform:scale(.8)}}
-.xshim{animation:xshim 2.2s linear 3}.rc.xmas .xshim{animation:none}   /* (10 Dec 2026) 3 passes, not endless (a main-thread repaint each frame); none on the menu card, redrawn on every score */
-@keyframes xshim{to{stroke-dashoffset:-97}}
-.xglint{transform-box:fill-box;transform-origin:center;opacity:0;animation:xgl 3.6s ease-in-out infinite}
-@keyframes xgl{0%,72%,100%{opacity:0;transform:scale(.2) rotate(0)}82%{opacity:1;transform:scale(1.2) rotate(45deg)}92%{opacity:0;transform:scale(.3) rotate(90deg)}}
-.xbal{transform-box:view-box;animation:xsw 2.4s ease-in-out infinite alternate}
+/* fairy lights: the string is a still picture; each colour's glow is a layer that only fades, one after the other, and each bauble one that only swings */
+.xgar>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.xlit{opacity:.3;animation:xtw 2.4s ease-in-out infinite;will-change:opacity}
+@keyframes xtw{0%,62%,100%{opacity:.3}26%{opacity:1}}
+.xbal{animation:xsw 2.4s ease-in-out infinite alternate;will-change:transform}
 @keyframes xsw{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 /* snow: two layers falling at their own speed (moved, never repainted) */
 .xsnow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -592,6 +607,15 @@ details.pux[open] summary{margin-bottom:8px}
 .xd-lb,.xd-lf{transform-box:fill-box;animation:xgal .32s ease-in-out infinite alternate}
 .xd-lb{transform-origin:40% 0}.xd-lf{transform-origin:20% 0;animation-direction:alternate-reverse}
 @keyframes xgal{from{transform:rotate(-22deg)}to{transform:rotate(18deg)}}
+/* (22 Dec 2026, the creator picked it) Christmas Eve: deep blue to a rose dusk, snow-lit peaks, stars and a full moon. Only while the picture
+   is dressed (data-eve, 72-festive.js); light and dark alike. Every other round keeps the morning picture */
+:root[data-eve] #sky{--sky1a:#0A1640;--sky1b:#101F52;--sky2a:#37306F;--sky2b:#4A3A80;--sky3a:#C9748A;--sky3b:#E79A86;--suna:#FFF4D6;--sunb:#FFF8E4;--sea1a:#4B4A86;--sea1b:#565694;--sea2a:#1C2B5C;--sea2b:#223468;
+  --mfa:#4B4A84;--mfb:#575692;--mna:#33336B;--mnb:#3B3B78;--msa:#23244F;--msb:#292A5A;--f1a:#1F5B52;--f1b:#256A5C;--f2a:#123F3B;--f2b:#174B44;--gra:#4FA77A;--grb:#58B383;--sand:#B9A98A;--palm:#071F24;--glint:#FFE9B8}
+:root[data-eve] #sky .s-stars{opacity:.95}:root[data-eve] #sky .s-sun{transform:translateY(calc((1 - var(--p,0))*8px))}:root[data-eve] #sky .xcaps{opacity:.95}
+:root[data-eve]{--scene-shade:rgba(6,10,44,.3)}
+/* a glitter trail behind the sleigh */
+.xglit{position:absolute;right:calc(100% - 8px);top:15px;width:140px;height:9px;-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000);
+  background:radial-gradient(circle at 12% 50%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 34% 20%,#FFE08A 0 1.2px,transparent 1.9px),radial-gradient(circle at 52% 75%,#fff 0 1.1px,transparent 1.7px),radial-gradient(circle at 70% 35%,#FFE08A 0 1.5px,transparent 2.2px),radial-gradient(circle at 88% 60%,#fff 0 1.6px,transparent 2.3px)}
 /* the app through the round: a hat on the Live pill, tinsel on the menu's round card, Santa's hat for the leader */
 #app.xmas #netbar .netpill{overflow:visible}
 #app.xmas #netbar .netpill::after{content:'';position:absolute;left:-9px;top:-12px;width:24px;height:20px;background:var(--xhat) no-repeat center/contain;transform:rotate(-20deg);pointer-events:none}
@@ -623,6 +647,19 @@ details.pux[open] summary{margin-bottom:8px}
 .fxtag.bang{background:#FFD460;color:#B8281F;font-size:20px;letter-spacing:.04em;box-shadow:0 0 0 2.5px #fff inset,0 10px 24px -8px rgba(0,0,0,.45)}
 .fxp .xcoal{display:block;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.6)) drop-shadow(0 3px 3px rgba(0,0,0,.35))}
 .fxtag.xred{background:linear-gradient(135deg,#D63A31,#A3241C);box-shadow:0 0 0 2px #fff inset,0 10px 24px -8px rgba(0,0,0,.45)}
+/* Santa's stage: a birdie on the scorer's phone (22 Dec 2026) */
+.xstg{position:relative;overflow:hidden;border-radius:24px;box-shadow:0 22px 44px -20px rgba(10,20,60,.7)}
+.xstg>*{position:absolute}.xs-bg{inset:0;width:100%;height:100%}
+.xs-moon{right:7%;top:16px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fff 0,#FFF3CF 60%,#F4DFA6 100%);box-shadow:0 0 34px 12px rgba(255,240,200,.38),0 0 90px 34px rgba(255,220,180,.16)}
+.xs-fly{left:0;top:31%;transform:translateX(-140px)}.xs-fly svg{display:block}
+.xs-word{top:14px;text-align:center;line-height:1;color:#FFE3A0;text-shadow:0 2px 18px rgba(255,200,110,.55),0 1px 0 rgba(0,0,0,.25);white-space:nowrap}.xs-word i{display:inline-block;font-style:normal;opacity:0}
+.fxp .xs-green .xpg-pin{transform-origin:133px 28.8px}
+.fxball.xpb.xtr{background:#FFF0C0;box-shadow:none}
+/* and its sleigh along the team's row on the leaderboard */
+.xtrail{display:block;height:5px;border-radius:5px;background:linear-gradient(90deg,rgba(170,200,225,0),#C4DAEB 30%,#fff);box-shadow:0 0 0 .6px rgba(140,175,205,.35)}
+.xsl{position:relative;transform-origin:30% 100%}.xsl .xsled{display:block;overflow:visible}
+.xpuff{position:absolute;right:calc(100% - 12px);bottom:0;width:30px;height:16px;transform-origin:100% 100%;background:radial-gradient(circle at 80% 78%,#fff 0 3px,transparent 4px),radial-gradient(circle at 55% 55%,#E4EEF6 0 2.4px,transparent 3.4px),radial-gradient(circle at 34% 80%,#fff 0 2px,transparent 3px),radial-gradient(circle at 16% 40%,#DCEAF4 0 1.5px,transparent 2.4px);animation:xpuff .28s ease-out infinite}.there .xpuff{display:none}
+@keyframes xpuff{from{transform:scale(.4);opacity:1}to{transform:scale(1.15);opacity:0}}
 /* the little tee on the event's screen */
 .xtee{position:relative;display:block;width:100%;height:132px;margin-top:4px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#1E3F5C 0%,#2D5E80 62%,#E9EFF2 62.5%,#F7FAFB 100%);box-shadow:var(--sh1);-webkit-tap-highlight-color:transparent}
 .xtee .xgolf{position:absolute;left:18px;bottom:6px}
@@ -632,10 +669,13 @@ details.pux[open] summary{margin-bottom:8px}
 .xtee-ball{position:absolute;left:83px;bottom:9px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 .8px #C9CED0}
 .xtee .xgolf>circle:last-child{display:none}
 /* paused while screens change, as the flag is */
-.vt-on .xsnow::before,.vt-on .sky-sleigh,.vt-on .xlit,.vt-on .xhalo,.vt-on .xshim,.vt-on .xglint,.vt-on .xbal,.vt-on .xdeer,.vt-on .xd-lb,.vt-on .xd-lf,.vt-on .sky-sleigh svg,.vt-on .xdeer .eye,.vt-on .xtee-flag path{animation-play-state:paused}
+.vt-on .xsnow::before,.vt-on .sky-sleigh,.vt-on .xlit,.vt-on .xbal,.vt-on .xpuff,.vt-on .xdeer,.vt-on .xd-lb,.vt-on .xd-lf,.vt-on .sky-sleigh svg,.vt-on .xdeer .eye,.vt-on .xtee-flag path{animation-play-state:paused}
 .fxp .xhat.fly{width:26px;height:22px}
 
 </style>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin>
 <script>window.FG_CFG = {
   apiKey: "AIzaSyAOCfd-NKd23WN2pGkvGzN1Ot-u5eAVbpI",
   authDomain: "golf-scores-sifah.firebaseapp.com",
@@ -646,7 +686,28 @@ details.pux[open] summary{margin-bottom:8px}
 };</script>
 </head>
 <body>
-<div id="app"><div id="sky" aria-hidden="true"></div><div id="netbar"></div><div id="view"></div></div>
+<div id="app"><div id="sky" aria-hidden="true"><div class="sky-art" style="--p:0"><svg viewBox="0 0 390 300" aria-hidden="true">
+<defs><linearGradient id="s0a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s-sky1"/><stop offset=".62" class="s-sky2"/><stop offset="1" class="s-sky3"/></linearGradient>
+<linearGradient id="s0b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s-sea1"/><stop offset="1" class="s-sea2"/></linearGradient>
+<radialGradient id="s0c"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<rect x="-200" y="-300" width="790" height="482" fill="url(#s0a)"/>
+<g class="s-stars" fill="#fff"><circle cx="40" cy="30" r="1"/><circle cx="96" cy="58" r=".8"/><circle cx="150" cy="22" r="1.1"/><circle cx="214" cy="46" r=".8"/><circle cx="262" cy="18" r="1"/><circle cx="350" cy="40" r=".9"/><circle cx="186" cy="78" r=".7"/><circle cx="20" cy="74" r=".7"/></g>
+<g class="s-sun"><circle cx="318" cy="80" r="54" fill="url(#s0c)"/><circle cx="318" cy="80" r="18"/></g>
+<path class="s-mf" d="M-200 180V140l200-8 22-12 18 8 26-30 18 14 20-26 24 24 22-10 26 24 22-8 28 24 26-6 28 18 30 8 30 10 250 10z"/>
+<rect x="-200" y="178" width="790" height="46" fill="url(#s0b)"/>
+<g class="s-glint" stroke-linecap="round" stroke-width="2"><path d="M296 186h44M304 193h28M311 200h14"/></g>
+<path class="s-mn" d="M-200 196V130l200-12 18-14 20 18 20-30 24 32 18-12 24 30 22-6 24 24 26 10 18 12 16 14z"/>
+<path class="s-ms" d="M58 92l24 32-10 30-22-16zM18 104l20 18-8 30-16-14zM100 112l24 30-10 28-18-20zM146 136l24 24-8 20-22-20z"/>
+<path class="s-f1" d="M-200 214h200c60-18 120-10 180-4 70 8 120-14 210-4h200v94h-790z"/>
+<path class="s-f2" d="M-200 246h200c70-20 150-8 220-14 70-6 120 6 170-4h200v72h-790z"/>
+<path d="M96 300c40-40 96-60 150-68h28c-56 12-112 32-142 68z" fill="#fff" opacity=".09"/>
+<ellipse class="s-gr" cx="236" cy="229" rx="46" ry="9"/>
+<path d="M300 244c10-8 34-8 44 0-6 7-38 7-44 0z" fill="var(--sand)"/>
+<ellipse cx="244" cy="229" rx="3.2" ry="1.2" fill="#0b2a1e"/>
+<path d="M244 229V186" stroke="var(--pole)" stroke-width="1.6" stroke-linecap="round"/>
+<g fill="none" stroke="var(--palm)" stroke-width="2.2" stroke-linecap="round"><path d="M44 240c1-12-1-24 2-36"/><path d="M46 204c-6-6-14-6-19-1M46 204c-4-10-12-13-17-12M46 204c1-10 7-14 13-14M46 204c6-6 14-6 19-1M46 204c4-4 10-1 14 5M46 204c-5-3-11 1-13 7"/>
+<g transform="translate(34 60) scale(.8)"><path d="M44 240c1-12-1-24 2-36"/><path d="M46 204c-6-6-14-6-19-1M46 204c-4-10-12-13-17-12M46 204c1-10 7-14 13-14M46 204c6-6 14-6 19-1M46 204c4-4 10-1 14 5M46 204c-5-3-11 1-13 7"/></g></g>
+</svg><svg class="sky-flag" viewBox="0 0 22 13" aria-hidden="true"><path d="M0 0l22 6-22 7z"/></svg></div></div><div id="netbar"></div><div id="view"><section class="screen screen--tall"><header class="scene scene--tall"><div class="scene-top" style="height:56px"></div><div class="scene-h"><div class="scene-kicker">&nbsp;</div><h1 class="scene-title">Friday <i>Golf</i></h1></div></header><main class="sheet"></main></section></div></div>
 <div id="dock"></div>
 <div id="fx" aria-hidden="true"></div>
 <div id="toasts" role="status" aria-live="polite"></div>
@@ -3775,7 +3836,7 @@ const Store = (() => {
     try { phoneStore().setItem(HCK, JSON.stringify({ uid, p, sc, c: s.hcp.courses })); } catch { } }
   function hcKept(uid) { if (!LIVE) return null; try { const k = JSON.parse(phoneStore().getItem(HCK) || 'null'); return k && k.uid === uid && k.p && Array.isArray(k.sc) ? k : null; } catch { return null; } }
   const api = {
-    get s() { return s; }, mode: MODE, live: LIVE, db, load, save, result, player, byUser, holder, netText, get net() { return L.net; },
+    get s() { return s; }, mode: MODE, live: LIVE, get arrived() { return !LIVE || L.got.round; }, db, load, save, result, player, byUser, holder, netText, get net() { return L.net; },
     reset(scn) { if (LIVE) return; const who = s ? s.who : 'dana.k'; s = Seed.build(scn); s.who = scn ? who : 'dana.k'; hcDemoReady(); saveDemo(); },
     today: () => (LIVE ? (s.today = iso(new Date())) : s.today),
     rosterVer: () => L.rosterVer, rosterFresh: () => !LIVE || L.rosterSrv, scoresFresh: () => !LIVE || L.scoresSrv, b30Fresh: () => !LIVE || L.b30Srv,
@@ -3933,7 +3994,7 @@ const Store = (() => {
     season() { return Events.season(s.today); },
     eclectic(year) { const se = year ? { ...Events.season((year + 1) + '-03-15'), } : Events.season(s.today); const y = year || se.year;
       const players = LIVE ? s.club.players.concat(Object.entries(L.eclNames[y] || {}).filter(([id]) => !player(id)).map(([id, n]) => ({ id, first: n.first, last: n.last, hcp: num0(n.hcp) }))) : s.club.players;
-      return { season: se, data: Events.eclectic(s.ecl[y] || [], players, se), cards: s.ecl[y] || [] }; },
+      return { season: se, data: Events.eclectic(s.ecl[y] || [], players, se), cards: s.ecl[y] || [], players }; },   // players: with those who have a card but are off the list
     break30() { return Events.break30(s.b30, s.today); },
     // a players-list entry's handicap from the records (the menu tile, Setup's "Use it"): { index, count } or null
     handicap(pid) { const p = player(pid); if (!p) return null; const o = hcFor(p); return o ? { index: o.hi, count: o.n || 0 } : null; },
@@ -4121,7 +4182,8 @@ const App = {
   // the picture behind the headers: drawn once, then only moved to this screen's header height (and the sun to p)
   sky(p, scr, size) {
     const sky = $('#sky'); if (!sky || !scr) return;
-    const h = parseFloat(getComputedStyle(scr).getPropertyValue('--scene-h')) || 158, y = (h + ({ tall: 0, mid: 22 }[size] ?? 46) - 300) + 'px';
+    const h = parseFloat(getComputedStyle(scr).getPropertyValue('--scene-h')) || 158, sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0,
+      add = { tall: 0, mid: Math.max(0, sat - 20) }[size] ?? sat, y = (h + add + ({ tall: 0, mid: 22 }[size] ?? 46) - 300) + 'px';   // add: --sat-add (10-base.css)
     if (!sky.firstElementChild) sky.innerHTML = Art.scene(p);   // set before it is first styled, so it starts in place
     const art = sky.firstElementChild; sky.dataset.size = size;
     if (this.sw && !this.sw.shown) this.sw.skyY = y; else this.skyTo(y);   // in a screen change it glides with the new screen's rise (App.swap)
@@ -4497,7 +4559,7 @@ const Theme = {
   get() { try { const v = localStorage.getItem('gs-theme'); return v === 'light' || v === 'dark' ? v : 'auto'; } catch { return 'auto'; } },
   apply() { const t = this.get(), dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    const m = $('meta[name=theme-color]'); if (m) m.content = dark ? '#06121E' : '#6C97C2'; },
+    const m = $('meta[name=theme-color]'); if (m) m.content = 'eve' in document.documentElement.dataset ? '#0A1640' : dark ? '#06121E' : '#6C97C2'; },
   set(t) { try { if (t === 'light' || t === 'dark') localStorage.setItem('gs-theme', t); else localStorage.removeItem('gs-theme'); } catch { } this.apply(); },
 };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => Theme.apply());
@@ -4666,6 +4728,12 @@ function teamCard(t, r, rd = Store.s.round, scores = Store.s.scores) {
   </div>`;
 }
 
+// a match on one line (22 Dec 2026, the creator picked it): pair, margin, pair, and under them the nine holes in the order they are played,
+// each in the colour of the pair that won it (left green, right gold, halved grey). The margin points at the pair ahead; its words are read out
+function matchLine(m) { const A = Store.team(m.a), Z = Store.team(m.b), side = m.lead === m.a ? 'l' : m.lead === m.b ? 'r' : '', nm = t => esc((t || {}).name || '–');
+  const holes = (A ? A.order : []).map(n => { const h = A.holes[n - 1], v = !h || !h.done || h.total == null ? '' : h.total > 0 ? 'a' : h.total < 0 ? 'b' : 'h'; return `<i class="${v}">${n}</i>`; }).join('');
+  return `<div class="match" data-l="${esc(m.a)}" data-r="${esc(m.b)}"><div class="mrow"><b class="${side === 'l' ? 'ld' : ''}">${nm(A)}</b><span class="mg ${side}" aria-hidden="true">${esc(m.short)}</span><span class="sr">${esc(m.state)}, ${m.final ? 'final' : 'thru ' + m.thru}</span><b class="${side === 'r' ? 'ld' : ''}">${nm(Z)}</b></div><div class="mh num" aria-hidden="true">${holes}</div></div>`; }
+
 App.screen('board', () => {
   const s = Store.s, r = Store.result(), me = Store.me(), mine = Store.myTeam(), mt = mine && Store.team(mine);
   const view = Board.view(r), crown = Crown.holder(r, view);
@@ -4680,7 +4748,7 @@ App.screen('board', () => {
     const newFeed = f && Board.feedSeen !== f.id + f.at; if (f) Board.feedSeen = f.id + f.at;
     if (f && r.started) body += `<button class="strip feed ${newFeed ? 'in' : ''}" data-act="feed"><i class="dot-live"></i><span><b>${esc(f.team)}</b> ${esc(f.text)}</span>${Art.icon('down', 'sm')}</button>`;
     if (r.skins) body += `<div class="card skins"><b>${esc(r.skins.headline)}</b><div class="sk">${r.skins.holes.map(h => `<span class="${h.state}"><i>${h.n}</i>${h.state === 'won' ? esc((Store.team(h.team) || {}).name || '').split(' ')[0] + (h.worth > 1 ? ' ×' + h.worth : '') : h.state === 'tied' ? 'tied' : '…'}</span>`).join('')}</div></div>`;
-    if (r.matches) body += r.matches.map(m => `<div class="card match"><span class="label">Match ${m.n} · starts on hole ${m.start}</span><div class="mrow"><b class="${m.lead === m.a ? 'ld' : ''}">${esc((Store.team(m.a) || {}).name || '')}</b><span>${esc(m.state)}</span><b class="${m.lead === m.b ? 'ld' : ''}">${esc((Store.team(m.b) || {}).name || '–')}</b></div><small class="muted">${m.final ? 'final' : 'thru ' + m.thru}</small></div>`).join('');
+    if (r.matches && r.matches.length) body += `<div class="card matches">${r.matches.map(matchLine).join('')}</div>`;
     if (r.board === 'players-first' || r.board === 'teams-first') body += `<div class="seg">${(r.board === 'players-first' ? ['players', 'teams'] : ['teams', 'players']).map(v => `<button class="${view === v ? 'on' : ''}" data-act="lb-view" data-v="${v}">${v === 'players' ? 'Players' : 'Teams'}</button>`).join('')}</div>`;
     if (view === 'players' && r.players) {
       Board.track(r.players.map(p => ({ key: 'p' + p.team + p.slot, place: p.place, started: p.started })));
@@ -4800,13 +4868,14 @@ App.screen('score', () => {
       ${padButtons(e, h.par)}</div>`).join('')}</div>
     ${extra}${h.note ? `<p class="hole-note">${esc(h.note)}</p>` : ''}
     ${t.finished ? `<div class="fin ${Score.finSeen === mine ? '' : 'in'}"><span class="label">Card complete</span>${solo ? '' : `<b class="serif num">${esc(t.display)}<small>${unitOf(t, r)}</small></b>`}<p>${[solo ? '' : ordinal(t.place), r.complete ? 'all cards in' : `${plural(r.teams.filter(x => !x.finished).length, 'team')} still out`].filter(Boolean).join(' · ')}</p></div>` : ''}`;
+  const kick = h.sits && /^Holes /.test(seg.label) ? '' : seg.label || f.short || '';   // (22 Dec 2026, the creator) just "Marco sits out": after "Holes 1–3" it read as all three holes. A game's own name ("Shamble") stays
   // (8 Dec 2026, the creator: "have a button when you're in scoring to be able to go back to leaderboard") always in the dock, beside Next hole
   const lb = `<button class="btn btn--quiet lbtn ${nx ? 'fit' : ''}" data-go="board" data-nav="out" aria-label="Leaderboard">${Art.icon('board')}<span class="lb-t">Leaderboard</span></button>`;   // beside Next hole: tighter, and just the icon on a phone under 356 px
   const dock = t.finished ? `<button class="btn ${r.complete ? 'btn--gold' : ''}" data-go="${r.complete ? 'results' : 'board'}" data-nav="out">${r.complete ? Art.icon('medal') + ' Results' : Art.icon('board') + ' Leaderboard'}</button>`
     : nx ? `<button class="btn" data-act="hole" data-n="${nx}">Next hole · ${nx} ${Art.icon('next')}</button>${lb}` : lb;
   if (t.finished) setTimeout(() => { Score.finSeen = mine; }, 0); else if (Score.finSeen === mine) Score.finSeen = null;
   return {
-    scene: { size: 'mid', plain: 'Hole ' + n, top: '', extra: `<div class="hole-head"><div><div class="scene-kicker">${esc(seg.label || f.short || '')}${h.sits ? ' · ' + esc(h.sits) + ' sits out' : t.players.length === 3 && ((f.count === 'all' && s.round.three !== 'all' && ['pts', 'mstab', 'stroke'].includes(f.kind)) || f.count === 'mult') ? ' · best 2 of 3' : ''}</div>
+    scene: { size: 'mid', plain: 'Hole ' + n, top: '', extra: `<div class="hole-head"><div><div class="scene-kicker">${esc(kick)}${h.sits ? (kick ? ' · ' : '') + esc(h.sits) + ' sits out' : t.players.length === 3 && ((f.count === 'all' && s.round.three !== 'all' && ['pts', 'mstab', 'stroke'].includes(f.kind)) || f.count === 'mult') ? ' · best 2 of 3' : ''}</div>
         <div class="hole-n serif"><small>Hole</small><b>${n}</b></div><div class="scene-sub">Par ${h.par} · Index ${h.si}</div></div></div>
       <div class="hstrip" role="tablist" aria-label="Holes">${t.order.map(k => `<button class="${k === n ? 'on' : ''} ${Score.fin(r, t.holes[k - 1]) ? 'd' : ''}" data-act="hole" data-n="${k}" role="tab" aria-selected="${k === n}">${k}</button>`).join('')}</div>` },
     body, dock,
@@ -4846,7 +4915,7 @@ App.act('req-yes', () => { const q = Store.answer(true); $('#treq').hidden = tru
   Score.team = null; Score.hole = null; toast(`You handed ${esc(t ? t.name : 'the team')} over to the other phone.`, { icon: 'check', ms: 4500 }); App.refresh(); });
 App.act('req-no', () => { const q = Store.answer(false); $('#treq').hidden = true; if (q) toast('Declined. They’ve been told.'); });
 App.act('free', el => { if (!armed(el, 'Tap again to free the team')) return; const t = Store.team(el.dataset.id); Store.free(el.dataset.id); closeSheet(); toast(`${esc(t ? t.name : 'The team')} is free. The new scorer can pick it now.`); App.refresh(); });
-App.act('team-sheet', () => { const r = Store.result(), mine = Store.myTeam();
+App.act('team-sheet', () => { const r = Store.result(), mine = Store.myTeam(); Celebrate.clear();
   openSheet(`<h3>Scoring for</h3><div class="list">${r.teams.slice().sort((a, b) => a.id.localeCompare(b.id)).map(t => { const by = Store.s.claims[t.id] === 'free' ? null : Store.s.claims[t.id];
     return `<button class="row" data-act="claim" data-id="${esc(t.id)}"><span class="row-main"><span class="row-t">${esc(t.name)}</span><span class="row-s">${t.id === mine ? 'This phone' : by ? 'On another phone' : 'Free'}</span></span>${t.id === mine ? Art.icon('check') : ''}</button>`; }).join('')}</div>`); });
 App.act('hole', el => { const t = Store.team(Score.team), to = +el.dataset.n; if (!t || to === Score.hole) return; const d = Score.dir(t, Score.hole, to); Score.hole = to; Score.more.clear(); Celebrate.sweep(); App.refresh(d).then(() => window.scrollTo({ top: 0 })); });
@@ -4895,7 +4964,7 @@ App.act('drv', el => { const mine = Store.myTeam(), n = Score.hole; if (!mine ||
   Store.setScore(mine, 'd' + n, +sc['d' + n] === v ? null : v); App.refresh(); });
 App.act('pw', el => { const mine = Store.myTeam(), j = +el.dataset.j, x = puOf(mine, j), t = Store.team(mine); if (!x || !t) return;
   const sc = Store.s.scores[mine] || {}, at = +sc['u' + (j + 1)] || 0, g = Engine.groups(Store.s.round).find(q => q.teams.includes(mine)), o = oppOf(g, mine), on = +sc['v' + (j + 1)] || 0;
-  const who = o && on ? (o.players[on - 1] || {}).name : '';
+  const who = o && on ? (o.players[on - 1] || {}).name : ''; Celebrate.clear();   // Santa's stage would lie over the panel
   openSheet(`<h3>⚡ ${esc(x.n)}</h3><p class="muted">${esc(t.players[j].name)} · ${esc(x.d)}</p>
     ${at ? `<p><b>Used on hole ${at}${who ? ', on ' + esc(who) : ''}.</b></p><button class="btn btn--quiet btn--block" data-act="pw-undo" data-j="${j}">Not used after all</button>`
       : puLeft(mine) <= 0 ? `<p><b>A three against a pair plays two power-ups, and both are played.</b></p>`
@@ -5950,7 +6019,41 @@ App.screen('ecl', params => {
 App.act('ecl-tab', el => { Store.s.prefs.ecl = el.dataset.t; Store.save(); App.refresh(); });
 App.act('ecl-open', el => { Ecl.open = Ecl.open === el.dataset.id ? null : el.dataset.id; App.refresh(); });
 App.act('ecl-seasons', () => { const s = Store.s, cur = Store.season(); openSheet(`<h3>Seasons</h3><div class="list">${Object.keys(s.ecl).sort().reverse().map(y => `<button class="row" data-go="ecl" data-nav="none" data-p='${esc(JSON.stringify(+y === cur.year ? {} : { year: +y }))}'><span class="row-main"><span class="row-t">${y}/${String(+y + 1).slice(2)}</span><span class="row-s">${+y === cur.year ? 'This season' : 'Final'} · ${plural(s.ecl[y].length, 'card')}</span></span>${Art.icon('next', 'sm faint')}</button>`).join('')}</div>`); });
-App.act('ecl-share', el => { const y = +el.dataset.y, e = Store.eclectic(y === Store.season().year ? null : y); shareSheet('Eclectic update', Events.eclecticMessage(e.cards, Store.s.club.players, e.season, Store.today(), appLink('ecl'))); });
+let eclMaking = false;   // as b30Making
+App.act('ecl-share', el => { if (eclMaking) return; const y = +el.dataset.y, t = Store.today(), e = Store.eclectic(y === Store.season().year ? null : y), msg = Events.eclecticMessage(e.cards, e.players, e.season, t, appLink('ecl')); eclMaking = true;
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { eclMaking = false; let c = null; try { c = drawEcl(e.data, e.season, t); } catch { }
+    shareSheet('Eclectic update', msg, c ? pngBlob(c) : null, 'eclectic'); }); });   // no full card yet, or the picture failed to draw: the update as before
+// (22 Dec 2026, the creator: "add a shareable events card that goes with the WhatsApp message for the Eclectic as well") the Eclectic's picture,
+// 1080 wide, as Break 30's: the net and gross leaders large, then both tables side by side (eight each, as the app ranks them)
+function drawEcl(d, season, today) {
+  const T = [['net', d.net], ['gross', d.gross]].map(([k, rows]) => ({ k, L: d.leaders[k], all: rows.filter(r => r.placed) })); if (!T[0].all.length) return null;
+  const W = 1080, M = 48, GAP = 24, CW = (W - 2 * M - GAP) / 2, RH = 84, BH = 74, final = d.final, n = Math.min(8, T[0].all.length), more = T[0].all.length - n, val = (r, k) => String(k === 'net' ? r.net : r.gross);
+  const foot = `${plural(d.players, 'player')} · ${plural(d.cards, 'card')}${more ? ` · ${more} more in the app` : ''}`;
+  const H = 1034 + n * RH + 150, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const serif = "'Instrument Serif',Georgia,serif", sans = "'Hanken Grotesk',system-ui,sans-serif", soft = '#DCCDE8', gold = '#E9C465';
+  // plum: the Friday results picture is green and Break 30's blue
+  const plum = g.createLinearGradient(0, 600, W * .7, H); plum.addColorStop(0, '#5E3C78'); plum.addColorStop(1, '#321C47'); pictureBack(g, W, H, plum);
+  g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.font = `700 30px ${sans}`; g.fillText(`${final ? 'FINAL RESULTS' : 'UPDATE ' + niceDate(today, true).toUpperCase()}  ·  BEST SCORE ON EACH HOLE`, 64, 96);
+  g.font = `400 104px ${serif}`; g.fillText('Eclectic ' + season.label, 60, 200);
+  T.forEach(({ k, L, all }, i) => { const x = M + i * (CW + GAP), IN = 26, w = CW - 2 * IN;
+    // the leader: the name, the score in gold
+    rbox(g, x, 652, CW, 290, 28); g.fillStyle = 'rgba(233,196,101,.16)'; g.fill();
+    g.fillStyle = '#F6EBCB'; g.font = `700 26px ${sans}`; g.fillText(`${k.toUpperCase()} ${final ? 'WINNER' : 'LEADER'}${L.names.length > 1 ? 'S · TIED' : ''}`, x + IN, 704, w);
+    let who = L.who, fs = 76; g.fillStyle = '#fff'; g.font = `400 ${fs}px ${serif}`; while (g.measureText(who).width > w && fs > 46) { fs -= 5; g.font = `400 ${fs}px ${serif}`; }
+    if (g.measureText(who).width > w && L.names.length > 1) who = L.short; g.fillText(who, x + IN - 2, 786, w);
+    const v = val(all[0], k); g.fillStyle = gold; g.font = `400 128px ${serif}`; g.fillText(v, x + IN - 4, 912, w - 110); const vw = Math.min(g.measureText(v).width, w - 110);
+    g.font = `600 28px ${sans}`; g.fillText(k, x + IN + vw + 10, 912);
+    // the table
+    g.fillStyle = soft; g.font = `700 26px ${sans}`; g.fillText(k === 'net' ? 'NET' : 'GROSS', x + IN, 1004);
+    all.slice(0, n).forEach((r, j) => { const y = 1026 + j * RH; rbox(g, x, y, CW, BH, 20); g.fillStyle = r.place === 1 ? 'rgba(233,196,101,.16)' : 'rgba(255,255,255,.07)'; g.fill();
+      g.fillStyle = r.place === 1 ? gold : soft; g.font = `400 42px ${serif}`; g.fillText(r.placeText, x + 22, y + 51, 58);
+      g.textAlign = 'right'; g.fillStyle = r.place === 1 ? gold : '#fff'; g.font = `400 48px ${serif}`; g.fillText(val(r, k), x + CW - 22, y + 53, 120); g.textAlign = 'left';
+      g.fillStyle = '#fff'; g.font = `700 32px ${sans}`; g.fillText(r.name, x + 90, y + 49, CW - 90 - 22 - 120 - 14); }); });
+  const y = 1026 + n * RH; g.fillStyle = soft; g.font = `600 26px ${sans}`; g.fillText(foot, 64, y + 40, W - 128);
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText('Jebel Sifah', 64, H - 44, W / 2 - 80);
+  g.textAlign = 'right'; g.fillText('tubbijoans.github.io/golf-scores', W - 64, H - 44); g.textAlign = 'left';
+  return c;
+}
 function eclForm(year, card) { const se = Store.eclectic(year === Store.season().year ? null : year).season, last = Store.today() < se.to ? Store.today() : se.to; Ecl.form = { year, id: card ? card.id : null, from: se.from, to: last };
   openSheet(`<h3>${card ? 'Change a card' : 'Add a card'}</h3><div class="frow"><label class="field"><span>Player</span><select class="input" id="ec-p" ${card ? 'disabled' : ''}><option value="">Choose</option>${playerOptions(card && card.pid)}</select></label><label class="field"><span>Date played</span><input class="input" type="date" id="ec-d" value="${card ? card.date : last}" min="${se.from}" max="${last}"></label></div>
     ${Pad.open({ s: card ? card.s.slice() : null })}
@@ -6504,7 +6607,7 @@ const Shell = (() => {
   }
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-inst]'); if (!b) return; const k = b.dataset.inst;
-    if (k === 'reload') return location.reload();
+    if (k === 'reload') { try { if (!location.search) history.replaceState(history.state, '', location.pathname + '?new' + location.hash); } catch { } return location.reload(); }   // ?new: sw.js waits longer for the newest page (90-boot.js takes it off)
     if (k === 'install') {
       if (evt) { const ev = evt; ev.prompt().catch(() => { }); const r = await ev.userChoice.catch(() => null); evt = null; if (r && r.outcome === 'accepted') put('gs-inst-done', 1); else steps = true; }
       else steps = true;   // no install prompt from this browser: the menu steps instead
@@ -6539,7 +6642,8 @@ const Celebrate = (() => {
   const fx = () => $('#fx'), vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch { } };
   const xm = () => typeof Xmas !== 'undefined' && Xmas.on();   // the Christmas Scramble's round (the Christmas cast, below)
   function piece(html, x, y, key, cls = '') { const el = document.createElement('div'); el.className = 'fxp ' + cls; el.innerHTML = html; el.style.left = x + 'px'; el.style.top = y + 'px'; if (key) el.dataset.for = key; fx().append(el); return el; }
-  function fly(el, frames, o) { const a = el.animate(frames, { fill: 'forwards', easing: 'cubic-bezier(.3,.6,.3,1)', ...o }); a.onfinish = () => el.remove(); return a; }
+  // fill both: a piece with a delay waits at its first frame (22 Dec 2026: an albatross's presents sat in the screen's corner until they fell)
+  function fly(el, frames, o) { const a = el.animate(frames, { fill: 'both', easing: 'cubic-bezier(.3,.6,.3,1)', ...o }); a.onfinish = () => el.remove(); return a; }
   function tag(text, x, y, cls, key, ms = 1600) { x = clamp(x, 96, innerWidth - 96); y = Math.max(y, 150); const el = piece(`<span class="fxtag ${cls}">${text}</span>`, x, y, key, 'ctr'); fly(el, [{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-130%) scale(1.08)', opacity: 1, offset: .18 }, { transform: 'translate(-50%,-150%) scale(1)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-190%) scale(.96)', opacity: 0 }], { duration: ms }); return el; }
   function sparks(x, y, n, colors, key, spread = 90) { if (reduced()) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, d = spread * (.4 + Math.random() * .8), c = colors[i % colors.length];
     const el = piece(`<i class="spark" style="background:${c}"></i>`, x, y, key); fly(el, [{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 30}px) scale(.3)`, opacity: 0 }], { duration: 700 + Math.random() * 500 }); } }
@@ -6613,12 +6717,13 @@ const Celebrate = (() => {
   // ---- the hole in one
   function safeTop() { const p = document.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)'; document.body.append(p); const v = parseFloat(getComputedStyle(p).paddingTop) || 0; p.remove(); return v; }
   // the tee shot, seen from behind the tee: up from the bottom and away (smaller as it goes), onto the green, one hop, round the lip, and in. Returns when it drops.
-  function teeShot(key, cup, delay) { const ball = piece('<i class="fxball"></i>', 0, 0, key), sh = piece('<i class="fxshadow"></i>', 0, 0, key);
-    const x0 = innerWidth * .68, y0 = innerHeight + 30, L = { x: cup.x - 48, y: cup.y + 3 }, B = { x: cup.x - 22, y: cup.y + 2 }, top = Math.max(40, cup.y - 240);
+  // from: where it is struck (Santa's tee, Christmas), else from the bottom of the screen
+  function teeShot(key, cup, delay, from) { const ball = piece('<i class="fxball"></i>', 0, 0, key), sh = piece('<i class="fxshadow"></i>', 0, 0, key);
+    const x0 = from ? from.x : innerWidth * .68, y0 = from ? from.y : innerHeight + 30, s0 = from ? 1.1 : 1.8, L = { x: cup.x - 48, y: cup.y + 3 }, B = { x: cup.x - 22, y: cup.y + 2 }, top = Math.max(40, cup.y - 240);
     const T = [1150, 280, 190, 400, 170], tot = T.reduce((p, q) => p + q), F = [], S = []; let t = 0;
     const at = (x, y, s, o, so, gy = y) => { F.push({ offset: t / tot, transform: `translate(${(x - 7).toFixed(1)}px,${(y - 7).toFixed(1)}px) scale(${s.toFixed(3)})`, opacity: o }); S.push({ offset: t / tot, transform: `translate(${(x - 7).toFixed(1)}px,${(gy - 3).toFixed(1)}px) scale(${s.toFixed(3)})`, opacity: so }); };
     const hgt = (y0 + L.y) / 2 - top;
-    for (let i = 0; i <= 26; i++) { const k = i / 26, gx = x0 + (L.x - x0) * k, gy = y0 + (L.y - y0) * k; t = k * T[0]; at(gx, gy - hgt * 4 * k * (1 - k), 1.8 - 1.16 * k, 1, k < .55 ? 0 : (k - .55) / .45 * .9, gy); }
+    for (let i = 0; i <= 26; i++) { const k = i / 26, gx = x0 + (L.x - x0) * k, gy = y0 + (L.y - y0) * k; t = k * T[0]; at(gx, gy - hgt * 4 * k * (1 - k), s0 - (s0 - .64) * k, 1, k < .55 ? 0 : (k - .55) / .45 * .9, gy); }
     for (let i = 1; i <= 8; i++) { const k = i / 8, x = L.x + (B.x - L.x) * k, gy = L.y + (B.y - L.y) * k; t = T[0] + k * T[1]; at(x, gy - 15 * 4 * k * (1 - k), .64 - .03 * k, 1, .9, gy); }
     for (let i = 1; i <= 4; i++) { const k = i / 4; t = T[0] + T[1] + k * T[2]; at(B.x + (cup.x - 10 - B.x) * k, B.y + (cup.y + 1 - B.y) * k, .61, 1, .9 * (1 - k)); }
     for (let i = 1; i <= 12; i++) { const k = i / 12, th = Math.PI - k * 1.25 * Math.PI; t = T[0] + T[1] + T[2] + k * T[3]; at(cup.x + 10 * Math.cos(th), cup.y + 1 + 4 * Math.sin(th), .6, 1, 0); }
@@ -6654,8 +6759,11 @@ const Celebrate = (() => {
     let row = App.cur.name === 'board' && $(`.lbx[data-team="${CSS.escape(String(teamId))}"] .lbr`), pl = false;
     if (App.cur.name === 'board' && !row) { const t = Store.team(teamId), h = t && t.holes[parseInt(key) - 1], en = h && h.entries.find(x => x.key === key);
       row = en && en.slot ? $(`.lbr[data-flip="${CSS.escape('p' + teamId + ':' + en.slot)}"]`) : null; pl = !!row; }
+    // the team's row is out of sight (further down, or under the dock): its line in the match card, where there is one in sight; neither: off
+    let m = '', off = false; if (row && !pl) { const dk = $('#dock .btn'), top = safeTop(), bot = dk && dk.offsetHeight ? dk.getBoundingClientRect().top : innerHeight, seen = x => { const r = x.getBoundingClientRect(); return r.top >= top && r.bottom <= bot; };
+      if (!seen(row)) { const id = String(teamId), ml = [...document.querySelectorAll('.match')].find(x => x.dataset.l === id || x.dataset.r === id); if (ml && seen(ml)) { m = ml.dataset.l === id ? 'l' : 'r'; row = ml; } else off = true; } }
     const el = e || row;
-    if (!el) return { x: innerWidth / 2, y: innerHeight * .42, kind: 'mid' }; const b = el.getBoundingClientRect(); return { x: e ? b.left + b.width / 2 : b.left + b.width * .5, y: clamp(b.top + b.height / 2, 120, innerHeight - 140), kind: e ? 'score' : 'row', pl, l: b.left, r: b.right }; }
+    if (!el) return { x: innerWidth / 2, y: innerHeight * .42, kind: 'mid' }; const b = el.getBoundingClientRect(); return { x: b.left + b.width * (m === 'l' ? .25 : m === 'r' ? .75 : .5), y: clamp(b.top + b.height / 2, 120, innerHeight - 140), kind: e ? 'score' : 'row', pl, off, foot: b.bottom, l0: b.left, l: m === 'r' ? b.left + b.width / 2 : b.left, r: m === 'l' ? b.left + b.width / 2 : b.right, h: b.height }; }
 
   const acts = {
     birdie(a, key, trio) { trio = trio && !a.pl;   // a team's run of birdies is not one player's: no "3 in a row!" on a player's row
@@ -6712,7 +6820,7 @@ const Celebrate = (() => {
         const g = pet(piece(Cast.green(), gx, gy, key, 'fxgreen'), putt); g._soft = 1;   // big and still: a tap on Back or a hole number under it still works
         fly(g, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .05 }, { transform: 'scale(1)', opacity: 1, offset: .075 }, { transform: 'scale(1)', opacity: 1, offset: .93 }, { transform: 'scale(.92)', opacity: 0 }], { duration: D, easing: 'linear' });
         fly(words, [{ opacity: 1, transform: 'translate(-50%,-50%)' }, { opacity: 1, transform: 'translate(-50%,-50%)', offset: .93 }, { opacity: 0, transform: 'translate(-50%,-62%)' }], { duration: D, easing: 'linear' });
-        const drop = teeShot(key, cup, 320), plaque = words.firstElementChild; if (xm()) santaTee(key, 320);
+        const tee = xm() ? santaTee(a, key, top + U) : null, drop = teeShot(key, cup, 320, tee && tee.ball), plaque = words.firstElementChild; if (tee) tee.stay(drop);
         // the plaque pops up as the ball drops, the letters fall into it one by one, then the line
         plaque.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, delay: drop, fill: 'both', easing: 'cubic-bezier(.3,.7,.4,1)' });
         [...plaque.querySelectorAll('strong i')].forEach((l, j) => l.animate([{ transform: 'translateY(-60px) rotate(-14deg) scale(.6)', opacity: 0 }, { transform: 'translateY(6px) rotate(3deg) scale(1.08,.92)', opacity: 1, offset: .62 }, { transform: 'translateY(-3px) scale(.98,1.03)', opacity: 1, offset: .82 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: drop + 120 + j * 42, fill: 'both', easing: 'cubic-bezier(.3,.7,.4,1)' }));
@@ -6721,9 +6829,9 @@ const Celebrate = (() => {
           g.firstElementChild.animate([{ transform: 'none' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(3px,-1px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'none' }], { duration: 280 });
           ring(cup, key, 0); ring(cup, key, 150); sparks(cup.x, cup.y, 34, ['var(--gold-fill)', '#fff', '#F2B233'], key, 100);
           const rain = ['#E9C465', '#D4432E', '#49C79D', '#2A6DA4', '#A98BFF', '#FF9F43']; for (let i = 0; i < 5; i++) setTimeout(() => words.isConnected && sparks(40 + Math.random() * (W - 80), 110 + Math.random() * H * .4, 22, rain, key, 110), 400 + i * 450);
-          (xm() ? sleighPast : flyPast)(key, top + 8); }, drop); }
+          if (xm()) sleighPast(key, top + U, words); else flyPast(key, top + 8); }, drop); }
       if (o.ask && o.players) setTimeout(() => { if (!words.isConnected) return; const c = piece(`<div class="fxask"><span class="label">Whose tee shot?</span><div>${o.players.map((p, i) => `<button class="btn btn--sm" data-act="ace-who" data-t="${esc(o.teamId)}" data-h="${o.hole}" data-w="${i + 1}" data-n="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`, W / 2, top + 212, key, 'ctr live');   // in the block the scan kept clear of the score pads
-        c.style.transform = 'translate(-50%,-50%)'; c.animate([{ transform: 'translate(-50%,-30%)', opacity: 0 }, { transform: 'translate(-50%,-50%)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.3,.7,.4,1)' }); setTimeout(() => c.remove(), 9000); }, reduced() ? 600 : 3300); },
+        c.style.transform = 'translate(-50%,-50%)'; c.animate([{ transform: 'translate(-50%,-30%)', opacity: 0 }, { transform: 'translate(-50%,-50%)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.3,.7,.4,1)' }); let n = 0; (function tick() { if (!c.isConnected) return; if ($('#modal').hidden && ++n > 18) return c.remove(); setTimeout(tick, 500); })(); }, reduced() ? 600 : 3300); },   // its 9 s count only while no panel lies over it
     booger(a, key, over) { if (reduced()) return; const big = over >= 3, n = over === 1 ? 1 : over === 2 ? 2 : over === 3 ? 4 : 5, name = ['', 'Bogey', 'Double bogey', 'Triple bogey', 'Quadruple bogey'][over] || '+' + over;
       const nose = piece(Cast.nose(), a.x - 37, a.y - 50, key); fly(nose, [{ transform: 'translateY(40px) scale(.3)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1, offset: .08 }, { transform: 'translateY(-4px) scale(1.04,.94)', offset: .14 }, { transform: 'translateY(6px) scale(.9,1.14)', offset: .17 }, { transform: 'translateY(0) scale(1)', offset: .22 }, { transform: 'translateY(0) scale(1)', opacity: 1, offset: .8 }, { transform: 'translateY(30px) scale(.6)', opacity: 0 }], { duration: 3000 });
       vib(over === 1 ? 20 : over === 2 ? [20, 40, 20] : [30, 40, 30, 40, 90]);
@@ -6770,15 +6878,22 @@ const Celebrate = (() => {
       fly(el, F, { duration: 1700, delay: i * 90, easing: 'linear' }); }
     sparks(c.x, c.y, 22, XC, key, 80);
     route(sl, [c, { x: c.x - d * 10, y: c.y - 20 }, { x: c.x + d * 140, y: c.y - 180 }, { x: c.x + d * 480, y: c.y - 400 }], { ms: 1300, ease: easeIn, bob: 2, beat: 200, face: d }).onfinish = () => sl.remove(); }
-  // the hole in one: Santa hits it. He's at the tee (the bottom of the screen) as the ball goes, and jumps for joy as it drops
-  function santaTee(key, drop) { const W = innerWidth, H = innerHeight, x0 = W * .68, s = 84, k = s / 72, el = piece(Xmas.golfer(s), x0 - 4 - 59 * k, H + 2 - 84 * k, key), sw = el.querySelector('.xg-sw'), own = el.querySelector('svg > circle:last-child');
+  // the hole in one: Santa hits it. He's on his tee in the open under the score (below y0, the plaque and its green; no room there: on
+  // the dock's button; none there either: null, and the ball comes up from the bottom) as the ball goes, and jumps for joy as it drops. ball: where it is struck
+  // no open ground (the power-ups' card, or a short phone): on the edge of the dock's button, as far right as he covers nothing to tap. null: nowhere
+  function dockSpot(w, h) { const dk = $('#dock .btn'); if (!dk || !dk.offsetHeight) return null; const foot = dk.getBoundingClientRect().top - 2, R = [...document.querySelectorAll('#view button, #view a[href], #view input, #view select')].map(e => e.getBoundingClientRect()).filter(r => r.height && r.bottom > foot - h && r.top < foot);
+    for (let x = innerWidth - w - 4; x >= 4; x -= 6) if (!R.some(r => r.right > x && r.left < x + w)) return { x, foot }; return null; }
+  function santaTee(a, key, y0) { const W = innerWidth, s = 84, k = s / 72, B = room(a), open = B.t + B.h - Math.max(B.t, y0) >= 84 * k + 26, spot = open ? null : dockSpot(s, 84 * k); if (!open && !spot) return null; const foot = open ? B.t + B.h - 6 : spot.foot, x0 = spot ? spot.x + 4 + 59 * k : W * .68, el = piece(Xmas.golfer(s), x0 - 4 - 59 * k, foot - 84 * k, key), sw = el.querySelector('.xg-sw'), own = el.querySelector('svg > circle:last-child');
     if (own) own.remove();   // his ball is the tee shot's
-    fly(el, [{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none', offset: .04 }, { opacity: 1, transform: 'none', offset: .9 }, { opacity: 0, transform: 'translateY(26px)' }], { duration: drop + 1900, easing: 'ease-out' });
     if (sw) sw.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-150deg)', offset: .45, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: 'rotate(8deg)', offset: .6 }, { transform: 'rotate(118deg)' }], { duration: 560, fill: 'forwards', easing: 'cubic-bezier(.3,.6,.4,1)' });
-    setTimeout(() => { const g = el.firstElementChild; if (el.isConnected && g) g.animate([{ transform: 'none' }, { transform: 'translateY(-24px)', offset: .4 }, { transform: 'none', offset: .7 }, { transform: 'translateY(-12px)', offset: .85 }, { transform: 'none' }], { duration: 900 }); }, drop); }
-  // and the sleigh flies past to salute it (tap it for presents)
-  function sleighPast(key, y) { const W = innerWidth, el = pet(piece(Xmas.team(true, 170), 0, 0, key), presents);
-    route(el, [{ x: -190, y: y + 50 }, { x: W * .35, y }, { x: W * .7, y: y + 18 }, { x: W + 200, y: y - 50 }], { ms: 3400, delay: 300, bob: 4, beat: 220, tilt: .6, face: 1 }).onfinish = () => el.remove(); }
+    return { ball: { x: x0 - 4 + 2 * k, y: foot - 4 * k }, stay(drop) { const T = drop + 1900, o = t => t / T, off = `translateY(${spot ? -16 : 26}px)`;   // never down over the button he stands on
+     
+      fly(el, [{ opacity: 0, transform: off }, { opacity: 1, transform: 'none', offset: o(100) }, { opacity: 1, transform: 'none', offset: o(T - 260) }, { opacity: 0, transform: off }], { duration: T, easing: 'ease-out' });
+      setTimeout(() => { const g = el.firstElementChild; if (el.isConnected && g) g.animate([{ transform: 'none' }, { transform: 'translateY(-24px)', offset: .4 }, { transform: 'none', offset: .7 }, { transform: 'translateY(-12px)', offset: .85 }, { transform: 'none' }], { duration: 900 }); }, drop); } }; }
+  // and the sleigh flies past to salute it (tap it for presents): below y0 in the open, else in a band that only covers words, else behind the
+  // plaque; so never across the plaque's words or over the score pads
+  function sleighPast(key, y0, words) { const W = innerWidth, wide = b => b.h >= 100, B = bands('#view .sheet > *, #view .ent', y0).find(wide) || bands('#view button, #view input, #view select, #view a[href]', y0).find(wide), y = B ? B.t + Math.min(60, B.h / 2) - 4 : y0 - 256, el = pet(piece(Xmas.team(true, 170), 0, 0, key), presents); el._soft = 1; if (!B) words.before(el);
+    route(el, [{ x: -190, y: y + 40 }, { x: W * .35, y }, { x: W * .7, y: y + 14 }, { x: W + 200, y: y - 50 }], { ms: 3400, delay: 300, bob: 4, beat: 220, tilt: .6, face: 1 }).onfinish = () => el.remove(); }
   // ---- Santa's golf, the cracker, the stocking and the reindeer (9 Dec 2026, the creator: "have Santa do a putt on a green … falls in the
   // hole if you get a birdie", "be more creative", "work on the coal side", "reindeer are cool, play around with them") ----
   // the screen's free bands from y0 down, clear of `sel`, the dock and any cast already up ([{t, h}]). A green or stocking still opening
@@ -6798,6 +6913,12 @@ const Celebrate = (() => {
   function skyHang(s) { const hs = $('#view .hstrip'); if (!hs) return null; const f = hs.getBoundingClientRect().top - 22, y = f - 20 - 58 * s / 44, x = innerWidth - 64;   // f: the coal's floor, its bounce and spin clear of the strip
     if (y < safeTop() + 24) return null;
     return [...document.querySelectorAll('#view button, #view input, #view select, #view a[href]')].some(e => { const b = e.getBoundingClientRect(); return b.height && b.right > x - 44 && b.left < x + 44 && b.top < f && b.bottom > 0; }) ? null : { x, y, floor: f }; }
+  // no room for Santa's stage under the score (the power-ups' card is there, or the phone is short): the header's own sky, right of the back
+  // button and above the holes, over the hole's number for as long as it plays (the strip's ring still shows the hole). On no button. null: none
+  function skyRoom() { const hs = $('#view .hstrip'); if (!hs || $('#fx .xstg')) return null;   // one scene there at a time (two birdies saved together)
+    const t = safeTop(), b = hs.getBoundingClientRect().top; let l = 16;
+    for (const e of document.querySelectorAll('#view button, #view a[href]')) { const r = e.getBoundingClientRect(); if (r.height && r.bottom > t && r.top < b - 4) { if (r.left > innerWidth / 2) return null; l = Math.max(l, r.right + 8); } }
+    return b - t >= 128 && innerWidth - l >= 240 ? { t, h: b - t + 4, l } : null; }
   // his green: in the open under the score's card, up to half as big again and as big as the room allows; else in a spare band, at least .6
   // the size. wide: room it needs on its left (px at full size); under: room it would like under it (below: it got it); ms: how long it stays.
   // null: nowhere to put it without covering a button (the plain celebration plays)
@@ -6826,7 +6947,7 @@ const Celebrate = (() => {
       for (let i = 1; i <= 6; i++) { const k = i / 6; at(t + k * 240, L.x + (H.x - L.x) * k, L.y + (H.y - L.y) * k - 56 * S * k * (1 - k)); } t += 240;
       for (let i = 1; i <= 6; i++) { const k = i / 6, e = 1 - (1 - k) * (1 - k); at(t + k * 360, H.x + (E.x - H.x) * e, H.y + (E.y - H.y) * e); } t += 360; }
     else { for (let i = 1; i <= 18; i++) { const k = i / 18, e = 1 - Math.pow(1 - k, 1.7); at(t + k * 900, B.x + (E.x - B.x) * e, B.y + (E.y - B.y) * e + 5 * S * Math.sin(Math.PI * e)); } t += 900; }
-    for (let i = 1; i <= 8; i++) { const k = i / 8, th = Math.PI - k * 1.2 * Math.PI; at(t + k * 220, cup.x + 7 * S * Math.cos(th), cup.y + S + 2.6 * S * Math.sin(th)); } t += 220;
+    for (let i = 1; i <= 8; i++) { const k = i / 8, th = Math.PI - Math.min(1, k / .62) * 1.1 * Math.PI, r = Math.min(1, (1 - k) / .38); at(t + k * 220, cup.x + 7 * S * r * Math.cos(th), cup.y + S + 2.6 * S * r * Math.sin(th), .45 + .55 * r); } t += 220;   // round the lip, then it sinks in
     at(t + 60, cup.x, cup.y + S, .3, 0);
     fly(ball, R.map(([q, x, y, s, o]) => ({ offset: q / (t + 60), transform: `translate(${(x - 4).toFixed(1)}px,${(y - 4).toFixed(1)}px) scale(${s.toFixed(2)})`, opacity: o })), { duration: t + 60, easing: 'linear' });
     return t; }
@@ -6846,7 +6967,7 @@ const Celebrate = (() => {
   const reindeer = (s, key) => pet(piece(`<div class="xrdb">${Xmas.deer(s)}</div>`, 0, 0, key), leap);
   // three in a row: three reindeer gallop past in a row
   function deerRow(y, key, delay, S = 1) { const W = innerWidth, c = Math.min(S, 1.3), gap = Math.round(54 * c);
-    for (let i = 0; i < 3; i++) { const el = reindeer(Math.round(46 * c), key), x0 = -50 - i * gap, x1 = W + 50 + (2 - i) * gap;
+    for (let i = 0; i < 3; i++) { const el = reindeer(Math.round(46 * c), key); el._soft = 1; const x0 = -50 - i * gap, x1 = W + 50 + (2 - i) * gap;
       route(el, [{ x: x0, y: y + 6 }, { x: (x0 + x1) / 2, y: y - 6 }, { x: x1, y }], { ms: 2600, delay, bob: 5, beat: 150, tilt: .25, face: 1 }).onfinish = () => el.remove(); } }
   // the eagle's cracker at C: two reindeer gallop in, one on each end, and pull. BANG! They tumble over and run off, and the paper
   // crown flies out onto Santa's head (if he's gone, it just pops)
@@ -6894,7 +7015,7 @@ const Celebrate = (() => {
     (function wait() { if ($('#fx .xgreen, #fx .xstk') && ++n < 40) return setTimeout(wait, 250); go(); })(); }
   // Santa stands on the score; the sleigh swoops down, he hops in, and away they go (an albatross: a loop-the-loop, and presents).
   // The albatross, and an eagle on the leaderboard
-  function sleighPick(a, key, loop) { if (reduced()) return tag(loop ? 'Albatross!' : 'Eagle!', a.x, a.y, loop ? 'blue' : 'gold', key);
+  function sleighPick(a, key, loop) { if (a.off) return; if (reduced()) return tag(loop ? 'Albatross!' : 'Eagle!', a.x, a.y, loop ? 'blue' : 'gold', key);
     const k = a.kind === 'row' ? .8 : 1, d = side(a.x), at = { x: a.x, y: a.y - 32 * k }, sa = pet(piece(Xmas.santa(44 * k), 0, 0, key), flip);
     route(sa, [{ x: a.x, y: a.y + 6 }, { x: a.x, y: at.y - 40 }, at], { ms: 520, bob: 0, tilt: 0, land: true, ease: easeOut, s: q => Math.min(1, .3 + q * 2.2), op: q => Math.min(1, q * 5) }).onfinish = () => { if (sa.isConnected && pets.has(sa)) { hoho(sa, 1); note(at.x, at.y - 44 * k, key, '!'); } };
     const W = Math.round(150 * k), sl = pet(piece(Xmas.team(false, W), 0, 0, key), presents), meet = { x: at.x + d * W * .3, y: at.y - 6 * k }; sl._s = sa;   // the sleigh is the back of the team: its seat comes down on Santa
@@ -6907,11 +7028,48 @@ const Celebrate = (() => {
       route(sl, P, { ms: loop ? 2600 : 1700, ease: easeIn, bob: 3, beat: 200, free: !!loop, face: d }).onfinish = () => sl.remove();
       if (loop) for (let i = 0; i < 4; i++) present(clamp(a.x + (i - 1.5) * 56, 30, innerWidth - 30), a.y + 40, key, { x: c.x, y: c.y - 60 }, 900 + i * 180); };
     vib(20); }
+  // a birdie's stage (22 Dec 2026, the creator picked it): in the open space under the score a moonlit Christmas Eve rises, Santa slides in and
+  // putts, and as it drops the word lands in gold letters, he twirls his putter and jumps, and his sleigh crosses the sky. Three in a row: the
+  // same, with the three reindeer galloping by. false: no room for it (his plain green plays)
+  function eveStage(a, key, trio) { if (!$('#modal').hidden) return true; let R = room(a), L = 16; if (R.h < 136) { R = skyRoom(); if (!R) return false; L = R.l; }
+    // S: the scene's scale across; U: its people's and letters', smaller where the room is low (a 360 x 780 phone)
+    const W = innerWidth, w = Math.min(W - L - 16, 420), h = Math.min(R.h - 16, 236), S = w / 358, U = Math.min(S, h / 184), x = Math.round((W + L - 16 - w) / 2), y = Math.round(R.t + (R.h - h) / 2 - 2), D = 5600, el = piece(Xmas.stage(w, h, trio ? '3 in a row!' : 'Birdie!'), x, y, key, 'xgreen xstage'), q = s => el.querySelector(s);
+    el._box = { top: y, bottom: y + h, height: h };   // the room it takes (bands)
+    fly(el, [{ transform: 'translateY(40px) scale(.92)', opacity: 0, easing: 'cubic-bezier(.2,.8,.2,1)' }, { transform: 'none', opacity: 1, offset: .08 }, { transform: 'none', opacity: 1, offset: .94 }, { transform: 'translateY(24px) scale(.96)', opacity: 0 }], { duration: D, easing: 'linear' });
+    q('.xs-moon').animate([{ transform: 'translateY(30px)' }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    const cup = { x: x + 262 * S, y: y + h - 46 * S }, B = { x: x + 118 * S, y: cup.y + 4 * S }, sa = xgolfer(B, key, 240, 1.7 * U), body = sa.firstElementChild, hit = 1100, ball = piece('<i class="fxball xpb"></i>', 0, 0, key);
+    body.getAnimations().forEach(q => q.cancel());   // he slides in on the snow, not down from above
+    body.animate([{ transform: `translateX(${-74 * S}px) rotate(-10deg)`, opacity: 0 }, { transform: 'rotate(5deg)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 640, delay: 200, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
+    swing(sa, hit); const drop = xroll(ball, B, cup, 500, hit, false, S);
+    // the ball's glow behind it as it rolls
+    { const r = ball.getAnimations()[0], K = r.effect.getKeyframes().map(({ offset, transform, opacity }) => ({ offset, transform, opacity: opacity * .4 })); for (let i = 1; i <= 2; i++) { const g = piece('<i class="fxball xpb xtr"></i>', 0, 0, key); fly(g, K.map(k => ({ ...k, opacity: k.offset * (drop + 60) < hit - 40 ? 0 : k.opacity / i })), { duration: drop + 60, delay: 42 * i, easing: 'linear' }); } }
+    setTimeout(() => { if (!el.isConnected) return; holed({ g: el, cup }, key); vib(trio ? [35, 40, 35] : [20, 30, 60]);
+      [...el.querySelectorAll('.xs-word i')].forEach((l, j) => l.animate([{ transform: 'translateY(-34px) rotate(-12deg) scale(.5)', opacity: 0 }, { transform: 'translateY(4px) rotate(2deg) scale(1.08,.94)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: 60 + j * 48, fill: 'both', easing: 'cubic-bezier(.3,.7,.4,1)' }));
+      q('.xs-fly').animate([{ transform: `translate(${-90 * U}px,${34 * U}px) rotate(-8deg)` }, { transform: `translate(${w * .45}px,${15 * U}px) rotate(-3deg)`, offset: .5 }, { transform: `translate(${w + 20}px,${-6 * U}px) rotate(-6deg)` }], { duration: 2800, delay: 200, fill: 'both', easing: 'linear' });
+      if (trio) deerRow(y + h - 24 * S, key, 500, U);
+      if (!pets.has(sa)) return;   // tapped: he's off on his backflip
+      const sw = sa.querySelector('.xg-sw'), J = Math.min(1, U);
+      sw && sw.animate([{ transform: 'rotate(-6deg)' }, { transform: 'rotate(-150deg)', offset: .22, easing: 'linear' }, { transform: 'rotate(-508deg)', offset: .8, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'rotate(-485deg)' }], { duration: 720, delay: 60, fill: 'forwards' });   // one quick twirl: the putter is inside his picture, which is drawn again on every frame of it
+      body.animate([{ transform: 'none' }, { transform: 'scale(1.08,.9)', offset: .14 }, { transform: `translateY(${-22 * J}px) scale(.95,1.06)`, offset: .45 }, { transform: `translateY(${-25 * J}px) rotate(4deg)`, offset: .55 }, { transform: 'scale(1.09,.9)', offset: .86 }, { transform: 'none' }], { duration: 580, iterations: 2, delay: 760, easing: 'ease-in-out' }); }, drop);
+    setTimeout(() => { if (!sa.isConnected || !pets.has(sa)) return; pets.delete(sa); body.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(24px)', opacity: 0 }], { duration: D * .06, fill: 'forwards' }).onfinish = () => sa.remove(); }, D * .94);
+    return true; }
+  // the watchers' leaderboard: Santa's sleigh skims along the foot of the team's row, a ribbon of snow behind it, pulls up at its total and is away
+  // over the edge. Tap it for presents
+  function rowSled(a, key) { const L = a.l0 ?? a.l, b = a.foot || a.y + a.h / 2, y = b - 21, x1 = a.r - 60, X = x1 - L,   // on a match's line: up to its own pair's side
+      el = pet(piece(`<div class="xsl">${Xmas.sled(62)}<i class="xpuff"></i></div>`, 0, 0, key), presents), tr = piece('<i class="xtrail"></i>', L + 8, b - 5, key);
+    tr.style.transformOrigin = '0 50%'; tr.firstElementChild.style.width = Math.max(40, X - 16) + 'px';
+    fly(tr, [{ transform: 'scaleX(0)', opacity: 1, easing: 'cubic-bezier(.2,.5,.4,1)' }, { transform: 'none', opacity: 1, offset: .5 }, { transform: 'none', opacity: 0 }], { duration: 2600, delay: 120, easing: 'linear' });
+    route(el, [{ x: L - 60, y: y - 4 }, { x: L + X * .36, y: y + 1 }, { x: L + X * .75, y }, { x: x1, y }], { ms: 1300, ease: easeOut, bob: 1.4, beat: 170, tilt: .5, face: 1, land: true }).onfinish = () => { if (!el.isConnected || !pets.has(el)) return; el.classList.add('there'); note(x1, y - 24, key, 'Ho ho ho!'); sparks(x1 + 26, y + 10, 9, ['#fff', '#CFE2F1', '#E9C465'], key, 40);
+      el.firstElementChild.animate([{ transform: 'none' }, { transform: 'rotate(-14deg)', offset: .3 }, { transform: 'rotate(-14deg)', offset: .7 }, { transform: 'none' }], { duration: 700 });
+      setTimeout(() => { if (!el.isConnected || !pets.has(el)) return; pets.delete(el); const c = mid(el); stop(el);
+        route(el, [c, { x: c.x - 12, y: c.y }, { x: c.x + 60, y: c.y - 24 }, { x: c.x + 200, y: c.y - 120 }], { ms: 900, ease: easeIn, bob: 0, face: 1, tilt: 1 }).onfinish = () => el.remove(); }, 820); }; }
   const xacts = {
     birdie(a, key, trio) { trio = trio && !a.pl;
       if (reduced()) { if (trio) tag('3 in a row!', a.x, a.y, 'red', key); return; }
-      if (a.kind === 'row') { rowSanta(a, key, trio); if (trio) deerRow(a.y + 2, key, 500); return; }
-      // Santa putts on a snowy green: the ball takes a little borrow, goes round the lip and drops; up goes his putter and he jumps for joy.
+      if (a.kind === 'row') { if (a.off) return; if (!trio) return rowSled(a, key);   // off: the message names the pair instead (play)
+        rowSanta(a, key, trio); deerRow(a.y + 2, key, 500); return; }
+      if (eveStage(a, key, trio)) return;
+      // no room for the stage: Santa putts on a snowy green. The ball takes a little borrow, goes round the lip and drops; up goes his putter and he jumps for joy.
       // Three in a row: three reindeer gallop past in a row. Then off he hops.
       const G = xgreen(a, key, 4200, 0, trio ? 40 : 0); if (!G) return acts.birdie(a, key, trio);
       const S = G.S, B = { x: G.x + 54 * S, y: G.y + 73 * S }, sa = xgolfer(B, key, 240, S), hit = 1100, ball = piece('<i class="fxball xpb"></i>', 0, 0, key);
@@ -6967,20 +7125,23 @@ const Celebrate = (() => {
         fly(hd, [{ transform: 'translateY(0)' }, { transform: 'translateY(-54px)', offset: .16 }, { transform: 'translateY(-54px)', offset: .84 }, { transform: 'translateY(0)' }], { duration: 2300, easing: 'ease-in-out' });
         hd.firstElementChild.animate([{ transform: 'none' }, { transform: 'rotate(-14deg)', offset: .3 }, { transform: 'rotate(12deg)', offset: .48 }, { transform: 'rotate(-12deg)', offset: .66 }, { transform: 'rotate(9deg)', offset: .82 }, { transform: 'none' }], { duration: 1150, delay: 480 }); }, pour + 640); },
   };
-  function run(kind, teamId, key, extra, mine) { const a = anchor(teamId, key); if (kind === 'birdie' && a.kind === 'mid' && !(mine && App.cur.name === 'score')) return; pick(kind)(a, teamId + key, extra); }
+  function run(kind, teamId, key, extra, mine) { if (!$('#modal').hidden) return; const a = anchor(teamId, key);   // another phone's, over an open panel: play()'s message says it
+    if (kind === 'birdie' && a.kind === 'mid' && !(mine && App.cur.name === 'score')) return; pick(kind)(a, teamId + key, extra); }
 
   // what to play for a score, once the tapping has stopped
-  function play(teamId, key, mine) {
-    const t = Store.team(teamId); if (!t || document.hidden) return; const hole = parseInt(key), h = t.holes[hole - 1], e = h && h.entries.find(x => x.key === key); if (!e || e.gross == null || h.chipLost) return;   // a hole lost in a chip-off: no birdie alert (Engine)
+  function play(teamId, key, mine, t0 = Date.now()) { const busy = !$('#modal').hidden, unseen = () => busy || App.cur.name !== 'board' || (xm() && anchor(teamId, key).off);   // nothing on the screen to mark: a message says who
+    const t = Store.team(teamId); if (!t || (document.hidden && !(busy && mine))) return; const hole = parseInt(key), h = t.holes[hole - 1], e = h && h.entries.find(x => x.key === key); if (!e || e.gross == null || h.chipLost) return;   // a hole lost in a chip-off: no birdie alert (Engine)
+    // (22 Dec 2026) our own score with a panel open over it (a power-up, the list of teams): it plays when the panel closes; a birdie or a bogey is dropped after 20 s, an eagle or better waits
+    if (busy && mine) { if (e.level >= 2 || Date.now() - t0 < 20000) setTimeout(() => play(teamId, key, true, t0), 400); return; }
     const id = teamId + key + ':' + e.gross; if (seen.has(id)) return; seen.add(id);
     const lv = e.level, over = e.gross - h.par;
     if (lv === 3) { const sc = Store.s.scores[teamId] || {}, w = sc[hole + 'w']; run('ace', teamId, key, { team: t.name, teamId, hole, par: h.par, who: e.slot ? e.label : (w ? t.players[w - 1].name : ''), ask: mine && !e.slot && !w, players: t.players.map(p => p.name) }); }
     else if (lv === 4) run('albatross', teamId, key);
     else if (lv === 2) run('eagle', teamId, key);
-    else if (lv === 1) { const st = Board.streak(t), had = runs.get(teamId) || 0, trio = st >= 3 && st > had; if (st >= 3) runs.set(teamId, Math.max(had, st)); run('birdie', teamId, key, trio, mine); if (!mine && App.cur.name !== 'board') toast(`<b>${esc(t.name)}</b> · birdie on ${hole}`, { icon: 'star' }); }
+    else if (lv === 1) { const st = Board.streak(t), had = runs.get(teamId) || 0, trio = st >= 3 && st > had; if (st >= 3) runs.set(teamId, Math.max(had, st)); run('birdie', teamId, key, trio, mine); if ((!mine || App.cur.name === 'board') && unseen()) toast(`<b>${esc(t.name)}</b> · birdie on ${hole}`, { icon: 'star' }); }
     else if (mine && over > 0 && e.gross > 0 && App.cur.name === 'score' && !$('.fxsplat, .xsnowb, .xstk')) run('booger', teamId, key, over);
-    if (lv >= 2) { const st = Board.streak(t), had = runs.get(teamId) || 0; if (st >= 3 && st > had) { runs.set(teamId, st); const scr = App.cur.name, was = e.gross; setTimeout(() => { const t2 = Store.team(teamId), e2 = t2 && t2.holes[hole - 1].entries.find(x => x.key === key); if (document.hidden || App.cur.name !== scr || !e2 || e2.gross !== was || Board.streak(t2) < 3) return; const a = anchor(teamId, key); if (!a.pl) tag(st + ' in a row!', a.x, a.y, 'red', teamId + key); }, lv === 2 ? 2700 : 6700); }
-      if (!mine && App.cur.name !== 'board') toast(`<b>${esc(t.name)}</b> · ${['', '', 'eagle', 'HOLE IN ONE', 'albatross'][lv]} on ${hole}`, { icon: 'star' }); }
+    if (lv >= 2) { const st = Board.streak(t), had = runs.get(teamId) || 0; if (st >= 3 && st > had) { runs.set(teamId, st); const scr = App.cur.name, was = e.gross; setTimeout(() => { const t2 = Store.team(teamId), e2 = t2 && t2.holes[hole - 1].entries.find(x => x.key === key); if (document.hidden || App.cur.name !== scr || !e2 || e2.gross !== was || Board.streak(t2) < 3) return; const a = anchor(teamId, key); if (!a.pl && !a.off) tag(st + ' in a row!', a.x, a.y, 'red', teamId + key); }, lv === 2 ? 2700 : 6700); }
+      if ((!mine || App.cur.name === 'board') && unseen()) toast(`<b>${esc(t.name)}</b> · ${['', '', 'eagle', 'HOLE IN ONE', 'albatross'][lv]} on ${hole}`, { icon: 'star' }); }
   }
   // before: the result just before the change. Only a change that finishes the round or our card celebrates: on the live records the
   // app starts before the round has arrived, so what was already finished when it opened is not known from reset() alone
@@ -7017,14 +7178,15 @@ const Celebrate = (() => {
   function simple(level, over, el, info) { if (!el) return; const b = el.getBoundingClientRect(), a = { x: b.left + b.width / 2, y: clamp(b.top + b.height / 2, 120, innerHeight - 140), kind: 'score' };
     if (level === 1) acts.birdie(a, 'b30'); else if (level === 2) acts.eagle(a, 'b30'); else if (level === 3) acts.ace(a, 'b30', info || { hole: '' }); else if (level >= 4) acts.albatross(a, 'b30'); else if (over > 0) acts.booger(a, 'b30', over); }
   // the demo sheet's "show a celebration"
-  function demo(kind) { const row = $('.lbx .lbr') || $('.ent-pts'), b = row ? row.getBoundingClientRect() : null, a = b ? { x: b.left + b.width / 2, y: clamp(b.top + b.height / 2, 140, innerHeight - 160), kind: $('.ent-pts') ? 'score' : 'row', l: b.left, r: b.right } : { x: innerWidth / 2, y: innerHeight * .45, kind: 'score' };
+  function demo(kind) { const row = $('.lbx .lbr') || $('.ent-pts'), b = row ? row.getBoundingClientRect() : null, a = b ? { x: b.left + b.width / 2, y: clamp(b.top + b.height / 2, 140, innerHeight - 160), kind: $('.ent-pts') ? 'score' : 'row', l: b.left, r: b.right, h: b.height } : { x: innerWidth / 2, y: innerHeight * .45, kind: 'score' };
     if (kind === 'confetti') return confetti(); if (kind === 'trio') return pick('birdie')(a, 'demo', true); if (kind === 'booger') return pick('booger')({ ...a, kind: 'score' }, 'demo', 2);
     if (kind === 'bogey' || kind === 'triple') return pick('booger')({ ...a, kind: 'score' }, 'demo', kind === 'bogey' ? 1 : 3); if (kind === 'banner') return xbanner();
     if (kind === 'ace') return acts.ace(a, 'demo', { team: 'Dana & Marco', who: 'Marco', hole: 6, par: 3 }); pick(kind)(a, 'demo'); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) sweep(); else later(); });   // held Christmas scores wait for the phone to be opened
   function sweep() { const f = fx(); if (f) f.innerHTML = ''; pets.clear(); }
+  const clear = () => { if (!$('#fx .fxace, #fx .fxask')) sweep(); };   // for a panel over the score: all but a hole in one and its "Whose tee shot?"
   const drop = key => $$(`#fx [data-for="${CSS.escape(String(key))}"]`).forEach(el => el.remove());
-  return { sweep, drop, confetti, tag, sparks, anchor, play, simple, demo, reset() { seen.clear(); runs.clear(); doneCards.clear(); held.clear(); const r = Store.result(); roundDone = r.complete; r.teams.forEach(t => { if (t.finished) doneCards.add(t.id); }); }, mark(r) { roundDone = r.complete; } };
+  return { sweep, clear, drop, confetti, tag, sparks, anchor, play, simple, demo, reset() { seen.clear(); runs.clear(); doneCards.clear(); held.clear(); const r = Store.result(); roundDone = r.complete; r.teams.forEach(t => { if (t.finished) doneCards.add(t.id); }); }, mark(r) { roundDone = r.complete; } };
 })();
 App.act('ace-who', el => { const sc = Store.s.scores[el.dataset.t]; if (sc) { sc[el.dataset.h + 'w'] = +el.dataset.w; Store.save(); } const l = $('[data-aceline]'); if (l) l.innerHTML = `<b>${esc(el.dataset.n)}</b> · ${esc((Store.team(el.dataset.t) || {}).name || '')} · Hole ${el.dataset.h}`; el.closest('.fxp').remove(); });
 
@@ -7107,7 +7269,7 @@ ${who ? `<ellipse cx="34" cy="24" rx="10" ry="7.5" fill="${RED}"/><circle cx="34
 <path d="M8 20c-2-9 3-14 8-14s9 5 7 14z" fill="#7A5230"/><rect x="10" y="3" width="8" height="7" rx="1" fill="${GREEN}" transform="rotate(-12 14 6.5)"/><path d="M14 3v7" stroke="${GOLD}" stroke-width="1.6" transform="rotate(-12 14 6.5)"/>
 <path d="M6 22h48c6 0 8 6 6 12l-4 6H14c-6 0-10-6-8-18z" fill="${RED}"/><path d="M7 30h52" stroke="${GOLD}" stroke-width="2.2"/><path d="M6 22c-4-8 0-14 6-12" stroke="${RED}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="12" cy="10" r="2.4" fill="${GOLD}"/></g>`;
   // the team: two reindeer pulling the sleigh, to the right
-  const team = (who = true, s = 150) => `<svg class="xteam" width="${s}" height="${Math.round(s * 56 / 214)}" viewBox="0 -8 214 56">${sleighG(who)}<path d="M60 26C90 30 110 24 136 25M60 26c40 6 70 2 98-1" stroke="#6E4528" stroke-width="1.2" fill="none"/>${deerG(78, 2, 0)}${deerG(140, -2, -.14)}</svg>`;
+  const team = (who = true, s = 150, still = false) => `<svg class="xteam" width="${s}" height="${Math.round(s * 56 / 214)}" viewBox="0 -8 214 56">${sleighG(who)}<path d="M60 26C90 30 110 24 136 25M60 26c40 6 70 2 98-1" stroke="#6E4528" stroke-width="1.2" fill="none"/>${deerG(78, 2, 0, { still })}${deerG(140, -2, -.14, { still })}</svg>`;
   // a present (.xg-lid pops off)
   const gift = (s = 30, c = GREEN, r = GOLD) => `<svg class="xgift" width="${s}" height="${s}" viewBox="0 0 40 40"><rect x="5" y="17" width="30" height="21" rx="2" fill="${c}"/><rect x="18" y="17" width="4" height="21" fill="${r}"/><g class="xg-lid"><rect x="3" y="11" width="34" height="8" rx="2" fill="${c}"/><rect x="3" y="11" width="34" height="8" rx="2" fill="#fff" opacity=".14"/><rect x="18" y="11" width="4" height="8" fill="${r}"/><path d="M20 11c-6-9-12-5-8-1 2 2 6 1 8 1 2 0 6 1 8-1 4-4-2-8-8 1z" fill="${r}"/></g></svg>`;
   // (21 Dec 2026, the creator: "put a drunken Santa on it somewhere", then "have him actually sitting down, leaning up against his golf bag … the drink
@@ -7150,6 +7312,18 @@ ${bottle(203, 168, 84)}<path d="M150 140h22l-2.2 20q-.5 4-4.4 4h-8.8q-3.9 0-4.4-
 <ellipse class="xpg-cup" cx="128" cy="70" rx="6.4" ry="2.6" fill="#0B2A1E"/><path d="M121.6 70a6.4 2.6 0 0 0 12.8 0" stroke="#fff" stroke-opacity=".7" stroke-width="1" fill="none"/>
 <g class="xpg-pin"><path d="M128 70V13c0-7.5 9-7.5 9 0" stroke="#F8F5EE" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M128 70V13c0-7.5 9-7.5 9 0" stroke="${RED}" stroke-width="2.8" fill="none" stroke-dasharray="3.2 3.2"/>
 <g class="xpg-flag"><path d="M128.6 16l23 7.5-23 7.5z" fill="${RED}"/><path d="M128.6 16l23 7.5-23 7.5z" fill="#fff" opacity=".12"/><circle cx="151.6" cy="23.5" r="2.6" fill="${FUR}"/></g></g></svg>`; };
+  // ---- Santa's stage (22 Dec 2026, the creator picked it): a moonlit Christmas Eve on the course, w x h, for a birdie. The green (its cup at
+  // 262 of 358 across, 46 up from the bottom) is .xpg as his other green; Santa and the ball are the celebration's own pieces on top (70-celebrate.js)
+  const pine = (x, y, k, lit) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0-46l13 18H7l11 15H9L22 2h-44L-9-13h-9L-7-28h-6z" fill="#0E3B33"/><path d="M0-46l5 7c-3 3-8 2-10 0zM7-28l6 8c-7 4-19 4-26 0l6-8c5 3 9 3 14 0zM9-13l8 9c-9 5-25 5-34 0l8-9c6 4 12 4 18 0z" fill="#EAF3FA" opacity=".9"/><rect x="-3" y="2" width="6" height="7" fill="#4A2F1E"/>${lit ? `<g class="xs-tw"><circle cx="-6" cy="-22" r="1.7" fill="#FFD460"/><circle cx="7" cy="-9" r="1.7" fill="#FF6A5E"/><circle cx="-10" cy="-3" r="1.7" fill="#62B5FF"/></g><path d="M0-54l2 5 5 .4-4 3.4 1.4 5L0-43l-4.4 2.8L-3-45l-4-3.4 5-.6z" fill="#FFE08A"/>` : ''}</g>`;
+  const stage = (w, h, word) => { const H = Math.round(h * 358 / w), S = w / 358, U = Math.min(S, h / 184),
+    // the moon, and the words in what is left between his putter and it (a long word in a low room: and the flag)
+    M = Math.round(46 * Math.min(1, S)), long = word.length > 8, low = long && U < S, fs = long ? Math.min(43 * U, (low ? .36 * w : .56 * w - M - 6) / 3.55) : 54 * U, st = Array.from({ length: 34 }, (_, i) => `<circle cx="${((i * 73.7) % 358).toFixed(1)}" cy="${((i * 41.3) % (H * .55)).toFixed(1)}" r="${(.5 + (i % 4) * .28).toFixed(2)}" opacity="${(.4 + (i % 5) * .14).toFixed(2)}"/>`).join('');
+    return `<div class="xstg" style="width:${w}px;height:${h}px"><svg class="xs-bg" viewBox="0 0 358 ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="xsa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1A44"/><stop offset=".55" stop-color="#33306E"/><stop offset="1" stop-color="#B0688A"/></linearGradient><linearGradient id="xsb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6FAFD"/><stop offset="1" stop-color="#BCD0E4"/></linearGradient></defs><rect width="358" height="${H}" fill="url(#xsa)"/><g fill="#fff">${st}</g>
+<path d="M0 ${H - 74}L44 ${H - 112}L70 ${H - 92}L118 ${H - 142}L160 ${H - 98}L190 ${H - 116}L236 ${H - 76}L280 ${H - 104}L322 ${H - 78}L358 ${H - 96}V${H}H0z" fill="#3C3B78"/><path d="M118 ${H - 142}L160 ${H - 98}L190 ${H - 116}L236 ${H - 76}L190 ${H - 60}L130 ${H - 70}z" fill="#2B2B60"/>${[[118, 142, 1], [44, 112, .7], [190, 116, .62], [280, 104, .62]].map(([x, y, k]) => `<path transform="translate(${x} ${H - y}) scale(${k})" d="M0 0l15 15.7-6-1.6-5 5.4-5-5-5 4.4-3.4-4.2-6.4 1.5z" fill="#E6EFF8"/>`).join('')}
+<path d="M0 ${H - 60}c50-22 96-20 150-8 70 14 130-18 208 2v70H0z" fill="#8FA9CC"/>${pine(30, H - 52, .82)}${pine(58, H - 46, 1.05, 1)}${pine(326, H - 50, 1.12, 1)}${pine(298, H - 56, .72)}<path d="M0 ${H - 44}c60-18 120-10 180-6 70 4 120-10 178-2v54H0z" fill="url(#xsb)"/></svg>
+<i class="xs-moon" style="width:${M}px;height:${M}px"></i><div class="xs-fly">${team(true, Math.round(84 * U), true)}</div><i class="xsnow"></i><div class="xs-word serif" style="left:${long ? 37 : 33}%;right:${low ? '27%' : `calc(7% + ${M + 4}px)`};font-size:${fs.toFixed(1)}px">${[...word].map(c => c === ' ' ? ' ' : `<i>${esc(c)}</i>`).join('')}</div>
+<svg class="xpg xs-green" style="left:${(129 * S).toFixed(1)}px;top:${(h - 75 * S).toFixed(1)}px" width="${(179 * S).toFixed(1)}" height="${(46.8 * S).toFixed(1)}" viewBox="0 0 180 47" aria-hidden="true"><ellipse cx="90" cy="27" rx="88" ry="17" fill="#fff"/><ellipse cx="90" cy="27" rx="80" ry="13.5" fill="#2E8B57"/><ellipse cx="90" cy="26" rx="76" ry="11.6" fill="#4DB277"/><ellipse cx="133" cy="28.8" rx="6.6" ry="2.5" fill="#07231A"/><g class="xpg-pin"><path d="M133 28.8V-32c0-7.5 9-7.5 9 0" stroke="#F8F5EE" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M133 28.8V-32c0-7.5 9-7.5 9 0" stroke="${RED}" stroke-width="2.8" fill="none" stroke-dasharray="3.2 3.2"/><path class="xpg-flag" d="M133.6-29l24 7.5-24 7.5z" fill="${RED}"/></g></svg></div>`; };
+  const sled = (s = 62) => `<svg class="xsled" width="${s}" height="${Math.round(s * 48 / 74)}" viewBox="0 0 74 48" aria-hidden="true">${sleighG(true)}</svg>`;
   // a little snowdrift for Santa to stand in
   const drift = (w = 84) => `<svg class="xdrift" width="${w}" height="${Math.round(w * 24 / 84)}" viewBox="0 0 84 24" aria-hidden="true"><path d="M2 22c2-9 10-12 17-9 3-8 15-10 21-3 6-6 17-5 21 3 8-3 18 1 21 9z" fill="#F4F7FA"/><path d="M2 22c2-9 10-12 17-9 3-8 15-10 21-3 6-6 17-5 21 3 8-3 18 1 21 9" stroke="#D5E3EE" stroke-width="1.4" fill="none"/><path d="M14 22h58" stroke="#D5E3EE" stroke-width="2" stroke-linecap="round"/></svg>`;
   // a reindeer side on, facing right, galloping on the spot (its legs: .xd-lb, .xd-lf); its mouth is at (65, 12) of 72 x 52
@@ -7171,21 +7345,24 @@ ${bottle(203, 168, 84)}<path d="M150 140h22l-2.2 20q-.5 4-4.4 4h-8.8q-3.9 0-4.4-
   // a reindeer looking over the edge of the card
   const deerHead = () => `<svg class="xdeer" viewBox="0 0 64 60" aria-hidden="true"><path d="M24 17c-3-6-8-9-12-10M18 11l-3-6M14 8.4l-6-1M40 17c3-6 8-9 12-10M46 11l3-6M50 8.4l6-1" stroke="#D4B486" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="25" rx="7" ry="3.6" fill="${DEER}" transform="rotate(25 16 25)"/><ellipse cx="48" cy="25" rx="7" ry="3.6" fill="${DEER}" transform="rotate(-25 48 25)"/><ellipse cx="32" cy="33" rx="13" ry="15.5" fill="${DEER}"/><ellipse cx="32" cy="43" rx="9" ry="7.2" fill="#C79A6E"/><ellipse cx="32" cy="38.8" rx="4.4" ry="3.3" fill="#2A1A14"/><circle cx="30.6" cy="37.8" r="1.1" fill="#fff" opacity=".5"/><g class="eye"><circle cx="26.2" cy="28.4" r="2.1" fill="#1A120D"/><circle cx="37.8" cy="28.4" r="2.1" fill="#1A120D"/></g><circle cx="26.9" cy="27.7" r=".7" fill="#fff"/><circle cx="38.5" cy="27.7" r=".7" fill="#fff"/><path d="M17 55c8 5 22 5 30 0l2 6H15z" fill="${GREEN}"/><path d="M19 56.6c7 3.6 19 3.6 26 0" stroke="${RED}" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/></svg>`;
   // tinsel with fairy lights and baubles, for the top edge of a card (9 Dec 2026, the creator: "the string of lights … spruce it up"): the bulbs
-  // glow (a halo each) and a sparkle chases along them, the tinsel shimmers, red bows where it's pinned up, and the baubles catch the light
+  // glow (a halo each) and a sparkle chases along them, the tinsel shimmers, red bows where it's pinned up, and the baubles catch the light.
+  // (22 Dec 2026) the string is one still picture; each colour's glow, with its share of the shimmer and one bauble's glint, is a layer that
+  // only fades (.xlit, one after the other: the light runs along), and each bauble a layer that only swings (.xbal). Moving parts inside one
+  // picture had the phone draw the whole string again on every frame (a slow phone 70-80% busy on the Events screen, now under 20%)
   function garland(cls = '') {
     const W = 340, sc = 4, half = W / sc / 2, id = 'xgar', q = x => { const i = Math.floor(x / (W / sc)), u = (x - i * W / sc) / (W / sc); return 5 + 4 * 17 * u * (1 - u); };   // each loop sags 17
     let d = 'M0 5'; for (let i = 0; i < sc; i++) d += ` Q${i * W / sc + half} 39 ${(i + 1) * W / sc} 5`;
     const cols = ['#FF5A4F', '#FFD460', '#5BE38F', '#62B5FF'], N = 16;   // the glows' ids are fixed (xgar0-3): the same in every garland, so a redraw matches the last
     const defs = cols.map((c, j) => `<radialGradient id="${esc(id + j)}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".4" stop-color="${c}" stop-opacity=".38"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
-    const lights = Array.from({ length: N }, (_, i) => { const x = +(11 + i * 21.2).toFixed(1), y = +q(x).toFixed(1), j = i % 4, chase = (i * .15 - 2.4).toFixed(2);   // the sparkle runs left to right, one bulb every .15 s
-      return `<g class="xlit" style="animation-delay:${((-i * .37) % 1.6).toFixed(2)}s"><circle class="xhalo" cx="${x}" cy="${y + 9}" r="9.5" fill="url(#${esc(id + j)})" style="animation-delay:${chase}s"/><rect x="${x - 1.9}" y="${y + .4}" width="3.8" height="3.6" rx=".8" fill="#1D4E34"/>
+    const glow = [[], [], [], []], lights = Array.from({ length: N }, (_, i) => { const x = +(11 + i * 21.2).toFixed(1), y = +q(x).toFixed(1), j = i % 4; glow[j].push(`<circle cx="${x}" cy="${y + 9}" r="12" fill="url(#${esc(id + j)})"/>`);
+      return `<g><rect x="${x - 1.9}" y="${y + .4}" width="3.8" height="3.6" rx=".8" fill="#1D4E34"/>
 <path d="M${x} ${y + 3.8}c-2.9 0-3.5 3-3.2 5.2.3 2.6 1.7 4.4 3.2 4.4s2.9-1.8 3.2-4.4c.3-2.2-.3-5.2-3.2-5.2z" fill="${cols[j]}"/><ellipse cx="${x - 1}" cy="${y + 7}" rx=".9" ry="1.7" fill="#fff" opacity=".75"/></g>`; }).join('');
     const balls = Array.from({ length: sc }, (_, i) => { const x = i * W / sc + half, c = ['#E23B32', GOLD, '#D9DEE2', '#3F86D6'][i % 4];
-      return `<g class="xbal" style="transform-origin:${x}px 22px;animation-delay:${-i * .6}s"><path d="M${x} 22v5" stroke="${GOLD}" stroke-width="1.2"/><rect x="${x - 2.4}" y="25.6" width="4.8" height="3" rx=".8" fill="${GOLD}"/><circle cx="${x}" cy="34" r="6.6" fill="${c}"/>
-<path d="M${x - 6.2} 34.6c4 1.8 8.4 1.8 12.4 0" stroke="#fff" stroke-opacity=".4" stroke-width="1.2" fill="none"/><circle cx="${x - 2.2}" cy="31.8" r="1.8" fill="#fff" opacity=".55"/><path class="xglint" style="animation-delay:${(i * .9).toFixed(1)}s" d="M${x + 3} 26.8l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" fill="#fff"/></g>`; }).join('');
+      glow[i].push(`<path d="M${x + 3} 24.8l1.2 4.1 4.1 1.2-4.1 1.2-1.2 4.1-1.2-4.1-4.1-1.2 4.1-1.2z" fill="#fff"/>`);
+      return `<svg class="xbal" viewBox="0 0 ${W} 46" style="transform-origin:${(x / W * 100).toFixed(2)}% 47.8%;animation-delay:${(-i * .6).toFixed(1)}s"><path d="M${x} 22v5" stroke="${GOLD}" stroke-width="1.2"/><rect x="${x - 2.4}" y="25.6" width="4.8" height="3" rx=".8" fill="${GOLD}"/><circle cx="${x}" cy="34" r="6.6" fill="${c}"/>
+<path d="M${x - 6.2} 34.6c4 1.8 8.4 1.8 12.4 0" stroke="#fff" stroke-opacity=".4" stroke-width="1.2" fill="none"/><circle cx="${x - 2.2}" cy="31.8" r="1.8" fill="#fff" opacity=".55"/></svg>`; }).join('');
     const bows = [1, 2, 3].map(i => { const x = i * W / sc; return `<g><path d="M${x} 5c-3.4-5.4-10.4-5.8-10.4-1 0 4.6 6.4 4.2 10.4 1zM${x} 5c3.4-5.4 10.4-5.8 10.4-1 0 4.6-6.4 4.2-10.4 1z" fill="#D63A31"/><path d="M${x} 5l-4 8.6 2.6-.6 1 2.2zM${x} 5l4 8.6-2.6-.6-1 2.2z" fill="#B8281F"/><circle cx="${x}" cy="5" r="2.4" fill="${GOLD}"/></g>`; }).join('');
-    return `<svg class="xgar ${cls}" viewBox="0 0 ${W} 46" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs>${defs}</defs>${balls}<path d="${d}" stroke="#1F6B45" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#2F8F5B" stroke-width="3.4" fill="none" stroke-dasharray="1 3.4" stroke-linecap="round"/><path d="${d}" stroke="${GOLD}" stroke-width="2.2" fill="none" stroke-dasharray=".1 5.2" stroke-linecap="round"/>
-<path class="xshim" d="${d}" stroke="#FFF1B0" stroke-width="2.6" fill="none" stroke-dasharray="6 91" stroke-linecap="round" opacity=".9"/>${lights}${bows}</svg>`;
+    return `<div class="xgar ${cls}" aria-hidden="true">${balls}<svg viewBox="0 0 ${W} 46"><path d="${d}" stroke="#1F6B45" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#2F8F5B" stroke-width="3.4" fill="none" stroke-dasharray="1 3.4" stroke-linecap="round"/><path d="${d}" stroke="${GOLD}" stroke-width="2.2" fill="none" stroke-dasharray=".1 5.2" stroke-linecap="round"/>${lights}${bows}</svg>${glow.map((g, j) => `<svg class="xlit" viewBox="0 0 ${W} 46" style="animation-delay:${(j * .6 - 2.4).toFixed(1)}s">${j ? '' : `<defs>${defs}</defs>`}<path d="${d}" stroke="#FFF1B0" stroke-width="2.6" fill="none" stroke-dasharray="6 91" stroke-dashoffset="${-24 * j}" stroke-linecap="round" opacity=".9"/>${g.join('')}</svg>`).join('')}</div>`;
   }
   // a hat on the first letter (9 Dec 2026, the creator: one hat, on the C only)
   const hats = text => { const [w, ...rest] = String(text).split(' '); return (w ? `<span class="xw"><span class="xh">${esc(w[0])}</span>${esc(w.slice(1))}</span>` : '') + (rest.length ? ' ' + esc(rest.join(' ')) : ''); };
@@ -7204,19 +7381,25 @@ ${bottle(203, 168, 84)}<path d="M150 140h22l-2.2 20q-.5 4-4.4 4h-8.8q-3.9 0-4.4-
 <path d="${capOn(P(58, 92), P(38, 122), P(82, 124), 11)}"/><path d="${capOn(P(18, 104), P(0, 118), P(38, 122), 8)}"/></g>
 <g transform="translate(236.5 176.5) rotate(-12) scale(.3)">${hat().replace('<svg class="xhat " viewBox="0 0 48 40" aria-hidden="true">', '').replace('</svg>', '')}</g>
 <g class="xpalm">${[[44.4, 236], [44.2, 229], [44.6, 222], [45, 215], [45.6, 208]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="1.6" fill="${['#FF5A4F', '#FFD460', '#5BE38F', '#62B5FF', '#FF5A4F'][i]}"/>`).join('')}</g></svg>`;
+  let eveKept = null;
   // called on every draw (App.sky): dress the picture on the event's screen and through the event's round, and take it all off after
   function sky() {
-    const app = $('#app'), sk = $('#sky'), art = sk && sk.firstElementChild, round = on(), dress = round || dayHere();
+    const app = $('#app'), sk = $('#sky'), art = sk && sk.firstElementChild, round = on(), dress = round || dayHere(), root = document.documentElement;
     if (app) app.classList.toggle('xmas', round);
+    // on the live records the app starts before the round has arrived: until then the sky stays as the page opened it
+    if (dress || Store.arrived) {
+    if (root.hasAttribute('data-eve') !== dress) { root.toggleAttribute('data-eve', dress); Theme.apply(); }   // the night sky (30-festive.css), and the phone's own bar over it
+    if (round !== eveKept) { eveKept = round; try { if (round) localStorage.setItem('gs-eve', '1'); else localStorage.removeItem('gs-eve'); } catch { } }   // so the next opening starts with the night sky (shell.html)
+    }
     if (!art) return;
     const has = art.querySelector('.sky-xmas');
-    if (dress && !has) { art.insertAdjacentHTML('beforeend', SKY()); sk.insertAdjacentHTML('beforeend', `<div class="sky-snow">${snow()}</div><div class="sky-sleigh">${team(true, 104)}</div>`); }
+    if (dress && !has) { art.insertAdjacentHTML('beforeend', SKY()); sk.insertAdjacentHTML('beforeend', `<div class="sky-snow">${snow()}</div><div class="sky-sleigh"><i class="xglit"></i>${team(true, 104)}</div>`); }
     else if (!dress && has) { has.remove(); sk.querySelectorAll('.sky-snow,.sky-sleigh').forEach(e => e.remove()); }
   }
   // the hat as a picture, for the Live pill and the title's first letter (CSS), so the title's text stays whole
   try { document.documentElement.style.setProperty('--xhat', `url("data:image/svg+xml,${encodeURIComponent(hat().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}")`); } catch { }
 
-  return { on, isX, hat, hats, santa, tipsy, golfer, team, gift, coal, deerHead, garland, snow, card, sky, green, drift, deer, cracker, crown, stocking, splat };
+  return { on, isX, hat, hats, santa, tipsy, golfer, team, gift, coal, deerHead, garland, snow, card, sky, green, drift, deer, cracker, crown, stocking, splat, stage, sled };
 })();
 
 // ---- the event's screen: a little tee at the bottom. Tap it and Santa has a swing (now and then it goes in) ----
@@ -7272,6 +7455,7 @@ App.act('demo-fx', el => { closeSheet(true); setTimeout(() => Celebrate.demo(el.
 
 // ---- 90-boot.js ----
 // ---------- start ----------
+if (location.search === '?new') try { history.replaceState(history.state, '', location.pathname + location.hash); } catch { }   // the update button's mark (68-shell.js), done with
 Store.load();
 if (Store.s.setup.unlocked) { Store.s.setup.unlocked = false; Store.save(); }   // closing the app counts as leaving Setup
 Celebrate.reset();
