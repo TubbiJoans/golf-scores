@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-zJ8yOG48GvLW3XgJNadOGHkK2/1lg7jvpLSsfxnK9XA=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-3as0U3wFDqzq1Zcg7Su4iICkRGzTmlnd0S5spl+44YM=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -263,6 +263,7 @@ label.field>select.input{pointer-events:none}label.field:has(>select.input:not(:
 /* tee chips wear their tee's colour, like the blocks on the tee; the chosen one gets a ring (outline, so it never fights the white chip's edge) */
 .chip.tee-black{background:#1b1f1d;color:#fff;box-shadow:none}.chip.tee-blue{background:#2A6DA4;color:#fff;box-shadow:none}.chip.tee-white{background:#fff;color:#0D1F19;box-shadow:inset 0 0 0 1.5px var(--line2)}.chip.tee-yellow{background:#E9C465;color:#2B2006;box-shadow:none}.chip.tee-red,.chip.tee-redm{background:#D4432E;color:#fff;box-shadow:none}
 .chip.tee-gold{background:#C9A447;color:#2B2006;box-shadow:none}.chip.tee-green{background:#2B7A4B;color:#fff;box-shadow:none}.chip.tee-silver{background:#C3CBD0;color:#0D1F19;box-shadow:none}.chip.tee-orange{background:#E8833A;color:#2B1406;box-shadow:none}
+.daytees{display:grid;grid-template-columns:1fr 1fr;gap:10px}.daytees em{font:600 13px var(--sans);color:var(--ink2);text-align:right}.dt{display:flex;align-items:center;gap:8px;min-width:0;padding:11px 13px;border-radius:14px;font:600 14px var(--sans)}.dt b{margin-left:auto;font:700 16px var(--sans)}.dt-white{background:#fff;color:#0D1F19;box-shadow:inset 0 0 0 1.5px var(--line2)}.dt-red{background:#D4432E;color:#fff}@media (max-width:374px){.dt svg{display:none}}
 [data-theme=dark] .chip.tee-black{box-shadow:inset 0 0 0 1.5px #44544D}
 .chip[class*=" tee-"].on{outline:2.5px solid var(--green);outline-offset:2.5px;font-weight:800}.chip[class*=" tee-"].on::before{content:"✓";font-weight:800}
 /* Break 30's ladies' tee: the yellow markers, moved onto the fairway (mowing stripes). Not a tee-* class: a handicap tee's
@@ -2411,7 +2412,7 @@ const Events = (() => {
       ['Hole 1', 'Mulled wine at Chantal’s by hole 1', 'Mulled wine at Chantal’s'], ['Hole 1', 'Group photos and closest to the Christmas tree chipping on hole 1', 'Photos, then chip to the Christmas tree'],
       ['2:00', 'Shotgun start from your group’s tee', 'Shotgun start from your tee'], ['Hole 5', 'Nibbles and refreshments at Fred’s by the hole 5 tees, courtesy of Fred and Emma', 'Nibbles and drinks at Fred’s'], ['6:00', 'Dinner and prizes at the Yacht Club', 'Dinner and prizes at the Yacht Club']],
     tee: 'white',   // the men's tee that linking sets (22 Dec 2026): a new round keeps the last one's otherwise, and the strokes come from it
-    tees: '9 holes. Men off the white tees, ladies off the red tees.',   // (22 Dec 2026, the creator)
+    holes: 9, tees: [['Men', 'White', '⚪'], ['Ladies', 'Red', '🔴']],   // (22 Dec 2026, the creator) who plays off what, colour coded on the event's screen, the Rules sheet and the message
     play: ['A 2-ball scramble over 9 holes, your pair against the other pair on your tee, as match play.', 'Both tee off. Pick the best shot and both play from there, every shot.',
       'Use at least 3 drives from each player.', 'Pick and place within a club length, same lie, no nearer the hole.', 'The lower net score wins the hole. Pairs rank by their result, then the winning margin: 1st and 2nd go to the biggest wins.',
       'In a three against a pair, one sits out each hole in turn, and the three plays two of its three power-ups.',   // (22 Dec 2026, the creator)
@@ -4799,7 +4800,7 @@ function rulesSheet(fmt, round) {
       ${rd.teams.filter(t => t.players.length === 3).map(t => `<p class="num">${t.players.map((p, j) => `${esc(p.name)} ${sitHoles(fm, rd, j).join(', ')}`).join(' · ')}</p>`).join('')}</div>` : ''}
     ${rd.teams.length ? `<div class="card rule"><b>Today’s playing handicaps</b>${rd.teams.map(t => `<div class="alw"><span>${esc(Engine.teamName(t))}</span><b>${(ph[t.id] || []).map(x => (parts.length > 1 ? (Engine.format(x.f) || {}).short + ' ' : '') + (x.holes ? 'ball ' + x.holes.slice(0, 3).map(showHcp).join(' / ') + ' (holes 1–3, then again)' : x.ball != null ? 'ball ' + showHcp(x.ball) : (x.ph || []).map(showHcp).join(' / '))).join(' · ')}</b></div>`).join('')}
       <p class="hint">9-hole course handicap from the tee ratings, then the format’s allowance. Strokes go on the hardest holes first, by stroke index (a plus handicap gives them back on the easiest).</p></div>` : ''}
-    <div class="card rule"><b>Marks</b><div class="legend">${[[-2, 'Eagle'], [-1, 'Birdie'], [1, 'Bogey'], [2, 'Double']].map(([k, n]) => `<span class="r${k}"><i>${Art.mark(k)}</i>${n}</span>`).join('')}</div></div>${(g => g ? dayExtras(g) : '')(Events.gdayOf(rd))}`);
+    <div class="card rule"><b>Marks</b><div class="legend">${[[-2, 'Eagle'], [-1, 'Birdie'], [1, 'Bogey'], [2, 'Double']].map(([k, n]) => `<span class="r${k}"><i>${Art.mark(k)}</i>${n}</span>`).join('')}</div></div>${(g => g ? dayTees(g) + dayExtras(g) : '')(Events.gdayOf(rd))}`);
 }
 App.act('rules', () => rulesSheet());
 
@@ -5914,7 +5915,7 @@ App.screen('day', params => {
   const done = r ? r.teams.filter(t => t.finished).length : 0, res = n.past ? ` data-p='${esc(JSON.stringify({ past: n.past.id }))}'` : '';
   const top = n.kind === 'live' || n.kind === 'drawn' ? `<div class="card status"><div><span class="label">${n.kind === 'live' ? '<i class="dot-live"></i> Live' : 'Teams drawn'}</span><b class="serif">${n.kind === 'live' ? esc(gdayLead(r)) : plural(r.teams.length, 'team')}</b><small>${done} of ${r.teams.length} teams in</small></div><button class="btn btn--sm" data-go="board">Leaderboard</button></div>`
     : n.kind === 'final' ? `<div class="card status won"><div><span class="label">${r.winner ? 'Winners' : 'Final'}</span><b class="serif">${esc(r.winner ? winName(r.winner) : '')}</b><small>${r.winner ? (r.winner.unit != null ? esc(r.teams[0].line) : esc(r.winner.display || r.teams[0].display) + ' ' + (r.unit === 'pts' && String(r.winner.display || r.teams[0].display) === '1' ? 'pt' : unitOf(r.winner, r))) + ' · ' : ''}${plural(r.teams.length, 'team')}</small></div><button class="btn btn--sm btn--gold" data-go="results"${res}>Results</button></div>` : '';
-  const rules = `<div class="card rule"><span class="label">How it’s played</span><b>${esc(f.name)}</b><p>${esc(f.how)}</p><ul>${Engine.rulesFor(g.fmt, four, false).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+  const rules = `${dayTees(g)}<div class="card rule"><span class="label">How it’s played</span><b>${esc(f.name)}</b><p>${esc(f.how)}</p><ul>${Engine.rulesFor(g.fmt, four, false).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     ${[g.size === 2 ? 2 : 4, 3].map(k => { const a = Engine.allowFor(g.fmt, k, four); return a ? `<div class="alw"><span>${k === 2 ? 'Pairs' : k === 4 ? 'Teams of four' : 'Teams of three'}</span><b>${esc(a.text)}</b><em></em></div>` : ''; }).join('')}</div>
     ${dayExtras(g)}`;
   const set = me.org && (linked || Events.gdayNear(s.today) === g) && n.kind !== 'final' && n.kind !== 'over', off = me.org && n.kind === 'final' && n.past;
@@ -5923,6 +5924,8 @@ App.screen('day', params => {
     dock: off ? `<button class="btn btn--quiet" data-act="day-off" data-id="${esc(n.past.id)}">Move to Past rounds</button>` : !set ? '' : linked ? `<button class="btn" data-go="setup">${Art.icon('setup')} Open Setup</button>` : `<button class="btn" data-act="day-setup" data-id="${esc(g.id)}">${Art.icon('setup')} Set up the round</button>` };
 });
 // (20 Dec 2026) the Christmas Scramble's day: when to be there, the drives each, the prizes and the power-ups (folded: the hat decides)
+// (22 Dec 2026, the creator) the tees, a block in each tee's own colour
+const dayTees = g => g.tees ? `<div class="card daytees"><span class="label">Tees</span><em>${g.holes} holes</em>${g.tees.map(([who, tee]) => `<div class="dt dt-${tee.toLowerCase()}">${Art.icon('tee')}<span>${esc(who)}</span><b>${esc(tee)}</b></div>`).join('')}</div>` : '';
 const dayExtras = g => [g.meet || g.drives ? `<div class="card rule"><span class="label">On the day</span><ul>${g.meet ? `<li>Be at the club by ${esc(time12(g.meet))}, shotgun at ${esc(time12(g.time))}.</li>` : ''}${g.drives ? `<li>Use at least ${g.drives} drives from each player.</li>` : ''}
     ${g.prizeText ? `<li>Prizes: ${esc(g.prizeText)}.</li>` : ''}</ul></div>` : '',
   g.power ? `<details class="card rule pux"><summary><span class="label">Power-ups</span><b>Drawn on the day · put in the app for you</b></summary><ul>${Events.POWERUPS.map(x => `<li><b>${esc(x.n)}</b>: ${esc(x.d)}</li>`).join('')}</ul></details>` : ''].join('');
@@ -5932,7 +5935,7 @@ const xTime = t => t ? time12(t) : '';
 function xDayText(g) {
   const L = [`🎄 *${g.name}* · ${g.note}, ${niceDate(g.date, true)}`];
   if (g.day) { L.push('', '*The day*'); g.day.forEach(([t, x]) => L.push(`• ${/:/.test(t) ? `*${t}* ` : ''}${x}`)); }
-  if (g.tees) L.push('', '*Tees* ⛳', g.tees);
+  if (g.tees) L.push('', '*Tees* ⛳', `${g.holes} holes`, ...g.tees.map(([who, tee, dot]) => `${dot} ${who}: ${tee.toLowerCase()} tees`));
   if (g.play) { L.push('', '*How it’s played*'); g.play.forEach(x => L.push(`• ${x}`)); }
   if (g.power) L.push('', '*Power-ups* ⚡', 'Everyone draws one from the hat on the day, and it’s put in the app for you: nothing to set up. Use it once: say so and tap it in the app before the shot. For the Chip-off, tap who won afterwards.');
   if (g.prizeText) L.push('', '*Prizes* 🏆', g.prizeText.charAt(0).toUpperCase() + g.prizeText.slice(1) + '.');
