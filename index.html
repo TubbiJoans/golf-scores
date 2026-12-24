@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-KI7H13wHQCagIBHrdCYk8GL3VjKrneXoqG64GxHUogg=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-98C3y9pqJYesNPJa09T+xk/RWfWp8pbOuvHpBZTFVro=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5395,7 +5395,7 @@ App.act('su-draw', () => { const s = Store.s, su = s.setup; if (suLocked()) retu
   const fun = funIds(), ids = su.ticks.filter(id => !fun.has(id));   // a tag-along isn't drawn (11 Dec 2026)
   if (ids.length < 2) return toast('Tick at least 2 players'); if (su.size === 4 && ids.length < 5) return toast('Teams of four need at least 5 players');
   const teams = Engine.draw(ids.map(Store.player).filter(Boolean), { size: su.size, balance: !!su.even, apart: apartNames(), round: s.round, as: Live.PLAYS });
-  su.draft = teams.map(t => t.map(p => p.id)); const bad = teams.map(t => breaksApart(t.map(p => p.first))).find(Boolean);
+  su.draft = teams.map(t => t.map(p => p.id)); su.draftAt = null; const bad = teams.map(t => breaksApart(t.map(p => p.first))).find(Boolean);
   if (bad) toast(`${bad[0]} and ${bad[1]} can’t be kept apart with so few players.`, { icon: 'info' });
   SU.swap = null; Store.save();
   if ($('#part-teams.open')) App.refresh(); else suGo('teams'); });   // drawing again leaves the page where it is
@@ -5419,16 +5419,17 @@ App.act('su-swap', el => { const s = Store.s, su = s.setup, t = +el.dataset.t, k
 App.act('su-use', el => { const s = Store.s, su = s.setup; if (!suWriteOk()) return; if (hasScores() && !armed(el, 'Tap again')) { toast('This round already has scores. New teams start a new card.'); return; }
   const fun = funIds(), old = su.draft.flat().map(Store.player).filter(p => p && fun.has(p.id));
   if (old.length) { su.draft = null; Store.save(); toast(`Draw again: ${esc(old.map(p => p.first).join(' & '))} now tag${old.length === 1 ? 's' : ''} along.`, { icon: 'info' }); return suGo('who'); }
-  const teams = su.draft.map((ids, i) => ({ id: Store.live ? Live.newId() : 'ABCDEFGHIJKLMNOP'[i], name: '', start: null, wave: 0, players: ids.filter(id => !fun.has(id)).map(Store.player).filter(Boolean).map(p => ({ pid: p.id, name: p.first, hcp: p.hcp, lady: p.lady })) })).filter(t => t.players.length);
+  const teams = su.draft.map((ids, i) => ({ id: Store.live ? Live.newId() : 'ABCDEFGHIJKLMNOP'[i], name: '', start: (ownDay() && su.draftAt && su.draftAt[i]) || null, wave: 0, players: ids.filter(id => !fun.has(id)).map(Store.player).filter(Boolean).map(p => ({ pid: p.id, name: p.first, hcp: p.hcp, lady: p.lady })) })).filter(t => t.players.length);
   // (8 Dec 2026, the fairness review) a draw of fours with a pair in it (5 players: a three and a pair) plays as pairs, so the three sits out in turn
   const size = su.size === 4 && teams.some(t => t.players.length === 2) ? 2 : su.size;
   const ev = gdayNowOf(); if (ev && (s.archivedAs || s.today > ev.date)) { s.round.ev = null; if (s.round.title === ev.name) s.round.title = Live.DEF.title; }   // (9 Dec 2026) the event's card keeps its own round
   const own = ownDay(), lone = own && teams.find(t => t.players.length < 2); if (lone) return toast(`${esc(lone.players[0].name)} has no partner: paste again with them on a pair’s line, three names on a line.`, { icon: 'info', ms: 6000 });   // (20 Dec 2026, the tester) a team of one would pause the round
   if (own && teams.length % 2) return toast(`${plural(teams.length, 'team')}: one would have no match. Paste again with a pair’s two players put with two other pairs, three names on a line.`, { icon: 'info', ms: 6000 });
-  s.round.teams = placeTags(own ? pairGroups(teams) : Engine.assignStarts(teams, { apart: apartNames(), perTee: 4 }), funToday().map(p => p.first)); s.round.tsize = size; s.round.three = size === 4 ? 'best2' : 'turn'; s.round.rv = 12; s.round.hcv = 4; s.round.date = s.today;
-  s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null; su.draft = null; su.teeDone = false; su.fmtDone = false; su.rolled = null; Celebrate.reset(); Crown.reset();
+  const held = own && teams.every(t => t.start && teams.filter(x => x.start === t.start).length === 2);   // (24 Dec 2026, the creator) the pasted draw gave the holes
+  s.round.teams = placeTags(held ? teams : own ? pairGroups(teams) : Engine.assignStarts(teams.map(t => ({ ...t, start: null })), { apart: apartNames(), perTee: 4 }), funToday().map(p => p.first)); s.round.tsize = size; s.round.three = size === 4 ? 'best2' : 'turn'; s.round.rv = 12; s.round.hcv = 4; s.round.date = s.today;
+  s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null; su.draft = null; su.draftAt = null; su.teeDone = false; su.fmtDone = false; su.rolled = null; Celebrate.reset(); Crown.reset();
   if (own) { s.round.format = Engine.makeFormat(own.fmt); su.fmtDone = true; }   // the event's own format: nothing to roll
-  Store.save(); toast(own ? 'Pairs saved, two to a hole. Next, where they start.' : 'Teams saved. Next, where they start.', { icon: 'check' }); suGo('tee'); });
+  Store.save(); toast(held ? 'Pairs saved on the holes in your list.' : own ? 'Pairs saved, two to a hole. Next, where they start.' : 'Teams saved. Next, where they start.', { icon: 'check' }); suGo('tee'); });
 App.act('su-tee', (el, ev) => { const s = Store.s, rd = s.round, tb = ev.target.closest('.tb'), h = +el.dataset.h; if (suLocked()) return;
   if (tb && !SU.moving) { if (hasScores() && !s.setup.unlocked) return toast('Once anyone has scored, starting holes stay put.', { icon: 'info' }); SU.moving = tb.dataset.team; return App.refresh(); }
   if (!SU.moving) return; const t = rd.teams.find(x => x.id === SU.moving); SU.moving = null; if (!t || t.start === h) return App.refresh();
@@ -5776,18 +5777,22 @@ function pairGroups(teams) {   // (20 Dec 2026) threes play threes: they come fi
 App.act('pp-mix', el => { const s = Store.s; if (suLocked() || !suWriteOk()) return; if (hasScores()) return toast('Scores are in, so the groups stay.', { icon: 'info' });
   if (!armed(el, 'Tap again to mix the groups')) return;
   const tg = tagNames(s.round.teams); s.round.teams = placeTags(pairGroups(s.round.teams.filter(t => t.players.length)), tg); s.sharedAt = null; Store.save(); toast('New groups drawn.', { icon: 'check' }); App.refresh(); });
-App.act('pp-open', () => openSheet(`<h3>Paste the pairs</h3><p class="muted">One pair a line, like Bradley &amp; Chantal. A name on its own gets a partner at random.</p>
+App.act('pp-open', () => openSheet(`<h3>Paste the pairs</h3><p class="muted">One pair a line, like Bradley &amp; Chantal. A name on its own gets a partner at random. Put “Hole 1” above two pairs to start them there.</p>
   <textarea class="input" id="wa-in" rows="8" placeholder="Bradley &amp; Chantal&#10;Fred &amp; Emma&#10;…"></textarea><div id="wa-out"></div>
   <div class="btnrow"><button class="btn btn--quiet" data-act="wa-paste">${Art.icon('paste', 'sm')} Paste</button><button class="btn" data-act="pp-go">Use these pairs</button></div>`));
 // a line's names: "Bradley & Chantal", "1. Bradley and Chantal (18)", "Bradley / Chantal", "Bradley, Chantal"; WhatsApp's "[date] Name:" and *bold* dropped
+// (24 Dec 2026, the creator) a line "Hole 3" (or "⛳ *Hole 3*", "Hole 3 · 2:00 PM") gives the starting hole of the pairs under it: {hole}; "Hole 3: Bradley & Chantal" is both
+const HOLE_LINE = /^[^\p{L}\p{N}]*(?:group\s*\d{1,2}[^\p{L}\p{N}]*)?(?:start(?:ing)?\s+)?(?:hole|tee)[^\p{L}\p{N}]*(?:no[^\p{L}\p{N}]*)?(\d{1,2})(?!\d)[\s:.,·|()\-–]*(?:\d{1,2}[:.]\d{2}\s*(?:[ap]m)?[\s:.,·|()\-–]*)?(.*)$/iu;
 function pairLines(txt) {
   return String(txt || '').split(/\r\n|\r|\n|\u2028|\u2029/).map(l => l.replace(/^\s*\[[^\]]{4,40}\]\s*[^:]{1,40}:\s*/, '').replace(/[*_~`]/g, '').replace(/\(\s*[\d.+-]*\s*\)/g, ' ')
     .replace(/^\s*(?:\d{1,2}\s*[.):\-–]|[-•·▪◦]|\p{Extended_Pictographic}|\uFE0F)+\s*/u, '').replace(/\s+/g, ' ').trim())
-    .filter(Boolean).map(l => l.split(new RegExp(WSPLIT.source + '|\\s*,\\s*|\\s+with\\s+', 'iu')).map(x => x.replace(/\s+[+-]?\d+(?:\.\d)?$/, '').trim()).filter(Boolean));   // "Bradley 19": the handicap dropped
+    .filter(Boolean).flatMap(l => { const m = HOLE_LINE.exec(l); return m ? [{ hole: +m[1] }, m[2].trim()].filter(Boolean) : [l]; })
+    .map(l => l.hole != null ? l : l.split(new RegExp(WSPLIT.source + '|\\s*,\\s*|\\s+with\\s+', 'iu')).map(x => x.replace(/\s+[+-]?\d+(?:\.\d)?$/, '').trim()).filter(Boolean));   // "Bradley 19": the handicap dropped
 }
 App.act('pp-go', () => { const su = Store.s.setup, out = $('#wa-out'), fun = funIds(), say = m => { if (out) out.innerHTML = `<p class="hint bad">${m}</p>`; };
-  const pairs = [], singles = [], seen = new Set(), probs = [];
+  const pairs = [], singles = [], seen = new Set(), probs = [], at = []; let hole = null;   // at: each pair's hole, when the text gives them
   for (const parts of pairLines($('#wa-in') && $('#wa-in').value)) {
+    if (parts.hole != null) { hole = parts.hole; continue; }
     const got = parts.map(n => ({ n, m: matchName(n) })); if (!got.some(x => x.m)) { if (parts.length > 1) probs.push(`“${esc(parts.join(' & '))}” aren’t on the players list`); continue; }   // a heading ("Christmas pairs:") matches nobody: skipped; a pair of strangers is said
     const ids = [];
     for (const { n, m } of got) {
@@ -5795,7 +5800,13 @@ App.act('pp-go', () => { const su = Store.s.setup, out = $('#wa-out'), fun = fun
       if (!m.p) { probs.push(m.maybe ? `“${esc(n)}”: is it ${esc(pkeyOf(m.c[0]))}? Write the full name` : `“${esc(n)}” could be ${esc(m.c.map(pkeyOf).join(' or '))}`); continue; }
       if (seen.has(m.p.id)) { probs.push(`${esc(m.p.first)} is on the list twice`); continue; }
       seen.add(m.p.id); if (!fun.has(m.p.id)) ids.push(m.p.id); }
-    if (ids.length > 3) probs.push(`${esc(ids.map(id => Store.player(id).first).join(', '))}: two or three to a team`); else if (ids.length >= 2) pairs.push(ids); else if (ids.length === 1) singles.push(ids[0]);   // three names on a line: a three (20 Dec 2026)
+    if (ids.length > 3) probs.push(`${esc(ids.map(id => Store.player(id).first).join(', '))}: two or three to a team`); else if (ids.length >= 2) { pairs.push(ids); at.push(hole); } else if (ids.length === 1) singles.push(ids[0]);   // three names on a line: a three (20 Dec 2026)
+  }
+  const holes = at.some(h => h != null);   // a prize line at the end ("Hole 6: nearest the pin") has no pair under it
+  if (holes && !probs.length) {   // two teams on every hole named, everyone in a pair: else say so, never a quiet random draw
+    singles.forEach(id => probs.push(`${esc(Store.player(id).first)} has no partner`));
+    pairs.forEach((ids, i) => { if (at[i] == null) probs.push(`${esc(ids.map(id => Store.player(id).first).join(' & '))}: no hole above them`); });
+    [...new Set(at)].filter(h => h != null).sort((a, b) => a - b).forEach(h => { const n = at.filter(x => x === h).length; if (h < 1 || h > 9) probs.push(`Hole ${h}: the holes are 1 to 9`); else if (n !== 2) probs.push(`Hole ${h} has ${plural(n, 'pair')}: every hole needs two`); });
   }
   if (probs.length) return say(probs.join('<br>'));
   const sg = mixUp(singles), odd = sg.length % 2 ? sg.pop() : null, all = pairs.concat(sg.reduce((a, id, i) => (i % 2 ? a[a.length - 1].push(id) : a.push([id]), a), []));
@@ -5803,8 +5814,8 @@ App.act('pp-go', () => { const su = Store.s.setup, out = $('#wa-out'), fun = fun
   let joined = null; if (odd) { const twos = all.filter(x => x.length === 2), ok = twos.filter(x => !breaksApart(x.concat(odd).map(id => Store.player(id).first))); joined = (ok.length ? ok : twos)[Math.floor(Math.random() * (ok.length ? ok : twos).length)]; if (joined) joined.push(odd); else return say(`${esc(Store.player(odd).first)} has no pair to join: put them on a pair’s line, three names on a line.`); }
   if (!all.length) return say('No pairs found in that text.');
   tagRules().forEach(([a, b]) => { if (seen.has(b.id)) seen.add(a.id); });   // Saif comes with Bradley's group whether or not the paste names him
-  su.ticks = [...seen]; su.size = 2; su.draft = all; SU.swap = null; Store.save(); closeSheet(true);
-  const n3 = all.filter(x => x.length === 3).length; toast(`${plural(all.length, 'team')}${n3 ? ` (${n3} of three)` : ''}${sg.length ? `, ${sg.length / 2} paired at random` : ''}.${joined ? ` ${esc(Store.player(odd).first)} joins ${esc(joined.slice(0, 2).map(id => Store.player(id).first).join(' & '))}: tap ${esc(Store.player(odd).first)}, then Move here, to change it.` : ''}${all.length % 2 ? ' One team has no match: put a pair’s two players with two other pairs, three names on a line.' : ''}`, { icon: 'check', ms: 4000 }); suGo('teams'); });
+  su.ticks = [...seen]; su.size = 2; su.draft = all; su.draftAt = holes ? at : null; SU.swap = null; Store.save(); closeSheet(true);
+  const n3 = all.filter(x => x.length === 3).length; toast(`${plural(all.length, 'team')}${holes ? ` on ${plural(new Set(at).size, 'hole')}` : ''}${n3 ? ` (${n3} of three)` : ''}${sg.length ? `, ${sg.length / 2} paired at random` : ''}.${joined ? ` ${esc(Store.player(odd).first)} joins ${esc(joined.slice(0, 2).map(id => Store.player(id).first).join(' & '))}: tap ${esc(Store.player(odd).first)}, then Move here, to change it.` : ''}${all.length % 2 ? ' One team has no match: put a pair’s two players with two other pairs, three names on a line.' : ''}`, { icon: 'check', ms: 4000 }); suGo('teams'); });
 
 // the event's tools under its card in Setup: power-ups given after the hat draw, and the prize winners
 function evTools(g) {
