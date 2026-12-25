@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-98C3y9pqJYesNPJa09T+xk/RWfWp8pbOuvHpBZTFVro=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-zvLYuTQcLZwcRq4Z2HhgpCPTX5bvXtRvQBLIgRf2E2s=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -406,6 +406,9 @@ table.sc{border-collapse:collapse;width:100%;font:600 13px var(--sans)}
 .sbox{flex:1;display:flex;align-items:center;gap:8px;height:44px;border-radius:14px;background:var(--card2);padding:0 12px;color:var(--ink3);box-shadow:inset 0 0 0 1px var(--line);min-width:0}.sbox input{flex:1;min-width:0;border:0;background:none;outline:0;font:600 16px var(--sans);color:var(--ink)}
 .srow .chip,.optrow .chip,.pad2 .chip{height:44px}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.mk:empty{display:none}
+.mk li{display:grid;grid-template-columns:24px 1fr auto 1fr;gap:8px;align-items:center;min-height:40px;padding:6px 10px;border-radius:12px;background:var(--card2);font:700 14px/1.25 var(--sans)}.mk li b{font-size:18px;color:var(--ink2)}.mk li i{font:600 12px var(--sans);color:var(--ink3)}.mk li span{min-width:0;overflow-wrap:anywhere}
+.frow>.ibtn{flex:none}.frow>.ibtn.on{background:var(--mint);color:var(--ink)}
 #wa-out{display:flex;flex-direction:column;gap:10px}
 #la-teams .chip{white-space:normal;height:auto;min-height:44px;padding:8px 14px;text-align:left}
 .pchip{display:flex;align-items:center;gap:8px;height:48px;padding:0 10px;border-radius:14px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);text-align:left;min-width:0;transition:background .2s}
@@ -3701,7 +3704,7 @@ const Store = (() => {
     s.club.players.forEach(p => { const want = Live.eclId({ n: String(p.first || ''), l: String(p.last || '') }); if (!want || p.id === want) return;
       const from = p.id; p.id = want;
       const swap = x => Array.isArray(x) ? x.map(v => v === from ? want : swap(v)) : x;
-      s.setup.ticks = swap(s.setup.ticks); if (s.setup.draft) s.setup.draft = swap(s.setup.draft); s.setup.last = swap(s.setup.last || []);
+      s.setup.ticks = swap(s.setup.ticks); if (s.setup.draft) s.setup.draft = swap(s.setup.draft); if (s.setup.mk) s.setup.mk = swap(s.setup.mk); s.setup.last = swap(s.setup.last || []);
       s.round.teams.forEach(t => t.players.forEach(q => { if (q.pid === from) q.pid = want; })); });
   }
   function sync() {
@@ -3833,7 +3836,7 @@ const Store = (() => {
   const hold = (dev, uid) => uid ? { dev, uid, at: Date.now() } : { dev, at: Date.now() };
 
   function load() { if (LIVE) loadLive(); else loadDemo(); }
-  function save() { if (!LIVE) return saveDemo(); cache = null; savePhone(); sync(); }
+  function save() { if (!LIVE) return saveDemo(); cache = null; fixIds(); savePhone(); sync(); }   // ids first: the phone never keeps a new player's stand-in id (25 Dec 2026, review)
 
   // this login's handicap record, its scores and the courses, as last read (hcMine): kept on this phone, live modes only
   const HCK = 'fg-next-hc', hcSig = p => JSON.stringify([p && p.hi, p && p.n, p && p.updated]);
@@ -3968,7 +3971,7 @@ const Store = (() => {
       const ids = LIVE ? [...new Set(Object.keys(L.sh.scores).concat(Object.keys(L.sh.claims)))] : [];
       const g = Events.gdayOf(s.round, s.round.date), title = g && s.round.title === g.name ? Live.DEF.title : s.round.title;   // an event's round: the next one is a plain Friday
       s.round = { ...s.round, id: 'r-' + s.today + '-' + uid(), teams: [], format: null, teeTime: '', arch: null, ev: null, pu: {}, prz: {}, title }; s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null;
-      s.setup = { ...s.setup, open: 'who', ticks: [], draft: null, rolled: null, teeDone: false, fmtDone: false, unlocked: false, ...(g && s.setup.size === g.size ? { size: 2 } : {}) };
+      s.setup = { ...s.setup, open: 'who', ticks: [], draft: null, draftAt: null, mk: null, mkH: null, rolled: null, teeDone: false, fmtDone: false, unlocked: false, ...(g && s.setup.size === g.size ? { size: 2 } : {}) };
       if (LIVE) { const doc = { ...(L.roundDoc || Live.roundTo(s.round, L.raw)), pairs: [], title }; delete doc.tsize; delete doc.ev; delete doc.pu; delete doc.prz; if (g && g.time && doc.time === g.time) doc.time = ''; const evf = f => !!(f && f.segs && f.segs.some(x => (Engine.format(x.f) || {}).event)); if (evf(doc.fmt)) delete doc.fmt;   // (20 Dec 2026, review) an event's own format stays with the event
         if (!Live.fmtOK(doc.fmt) && L.fmtDoc && Live.fmtOK(L.fmtDoc.fmt) && !evf(L.fmtDoc.fmt)) doc.fmt = L.fmtDoc.fmt;
         L.pend = {}; L.off = {}; L.carry = []; L.want = null; L.restored = []; keepHeld(); L.sh.scores = {}; L.sh.claims = {}; L.roundDoc = doc; setRound(); savePhone(); run(db.removeAllPairs(doc, ids)); cache = null; return; }
@@ -5296,7 +5299,7 @@ function teamsMessage() {
 
 const partBody = {
   who() { const s = Store.s, su = s.setup, q = SU.search.toLowerCase(), list = s.club.players.slice().sort((a, b) => a.first.localeCompare(b.first));
-    if (ownDay()) return `<button class="btn btn--block" data-act="pp-open">${Art.icon('paste')} Paste the pairs</button>`;   // (20 Dec 2026) the players chose their partners
+    if (ownDay()) return mkBody(q, list);   // (20 Dec 2026) the players chose their partners: tapped in here, or pasted
     return `<div class="chips"><button class="chip" data-act="su-paste">${Art.icon('paste', 'sm')} Paste the WhatsApp list</button>${su.last.length ? `<button class="chip" data-act="su-last">${Art.icon('undo', 'sm')} Same as last week · ${su.last.length}</button>` : ''}</div>
       <div class="srow"><label class="sbox">${Art.icon('search', 'sm')}<input id="su-q" placeholder="Search" value="${esc(SU.search)}" data-in="su-search" autocomplete="off"></label><button class="chip" data-act="su-all">All</button><button class="chip" data-act="su-none">None</button></div>
       <div class="pgrid" id="pgrid">${list.filter(p => !q || (p.first + ' ' + p.last).toLowerCase().includes(q)).map(p => `<button class="pchip ${su.ticks.includes(p.id) ? 'on' : ''}" data-act="su-tick" data-id="${esc(p.id)}" aria-pressed="${su.ticks.includes(p.id)}"><i>${Art.icon('check', 'sm')}</i><span>${esc(p.first)} ${esc(p.last)}</span><small class="num">${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</small></button>`).join('')}</div>
@@ -5427,7 +5430,7 @@ App.act('su-use', el => { const s = Store.s, su = s.setup; if (!suWriteOk()) ret
   if (own && teams.length % 2) return toast(`${plural(teams.length, 'team')}: one would have no match. Paste again with a pair’s two players put with two other pairs, three names on a line.`, { icon: 'info', ms: 6000 });
   const held = own && teams.every(t => t.start && teams.filter(x => x.start === t.start).length === 2);   // (24 Dec 2026, the creator) the pasted draw gave the holes
   s.round.teams = placeTags(held ? teams : own ? pairGroups(teams) : Engine.assignStarts(teams.map(t => ({ ...t, start: null })), { apart: apartNames(), perTee: 4 }), funToday().map(p => p.first)); s.round.tsize = size; s.round.three = size === 4 ? 'best2' : 'turn'; s.round.rv = 12; s.round.hcv = 4; s.round.date = s.today;
-  s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null; su.draft = null; su.draftAt = null; su.teeDone = false; su.fmtDone = false; su.rolled = null; Celebrate.reset(); Crown.reset();
+  s.scores = {}; s.claims = {}; s.feed = []; s.archivedAs = null; s.sharedAt = null; su.draft = null; su.draftAt = null; su.mk = null; su.mkH = null; su.teeDone = false; su.fmtDone = false; su.rolled = null; Celebrate.reset(); Crown.reset();
   if (own) { s.round.format = Engine.makeFormat(own.fmt); su.fmtDone = true; }   // the event's own format: nothing to roll
   Store.save(); toast(held ? 'Pairs saved on the holes in your list.' : own ? 'Pairs saved, two to a hole. Next, where they start.' : 'Teams saved. Next, where they start.', { icon: 'check' }); suGo('tee'); });
 App.act('su-tee', (el, ev) => { const s = Store.s, rd = s.round, tb = ev.target.closest('.tb'), h = +el.dataset.h; if (suLocked()) return;
@@ -5500,7 +5503,7 @@ function gdayLink(el, id) {
   rd.ev = g.id; rd.title = g.name; s.sharedAt = null;
   let redraw = false;
   if (fresh) { const f = Engine.makeFormat(g.fmt); s.setup.size = g.size; s.setup.evSized = g.id; if (g.time) rd.teeTime = g.time; if (g.tee) rd.tee = g.tee; s.setup.rolled = null; s.setup.fmtDone = false; if (!rd.teams.length || !Engine.suits(f, rd, keepPairs())) rd.format = f; else redraw = true; }
-  Store.save(); toast(`Linked to the ${esc(g.name)}.${fresh && g.time ? ' Tee-off ' + esc(time12(g.time)) + '.' : ''}${fresh && (!rd.teams.length || redraw) ? (g.own ? ' Paste the pairs.' : ' Draw the teams as fours.') : ''}`, { icon: 'check' }); return true;
+  Store.save(); toast(`Linked to the ${esc(g.name)}.${fresh && g.time ? ' Tee-off ' + esc(time12(g.time)) + '.' : ''}${fresh && (!rd.teams.length || redraw) ? (g.own ? ' Next, the pairs.' : ' Draw the teams as fours.') : ''}`, { icon: 'check' }); return true;
 }
 App.act('su-day', el => { if (gdayLink(el, el.dataset.id)) App.refresh(); });
 const evOnly = f => !!(f && f.segs && f.segs.some(x => (Engine.format(x.f) || {}).event)) && !ownDay();   // an event-only format on a day that isn't the event's
@@ -5698,7 +5701,7 @@ App.act('la-join', el => { if (suLocked() || !suWriteOk()) return; const s = Sto
       if (h) t.start = h; else { t.start = null; rd.teams = Engine.assignStarts(rd.teams, { apart: apartNames(), perTee: 4, fixed: true }); }
       const now = rd.teams.find(x => x.id === t.id); if (now.start !== was || (now.wave || 0) !== ww) moved = ` They now start on hole ${now.start}${now.wave ? ' (2nd group)' : ''}.`; } }
   const tm = lateTag(rd, tg, rd.teams.find(x => x.id === t.id) || t); lateDone(`${lateNames(add)} join${add.length === 1 ? 's' : ''} team ${rd.teams.findIndex(x => x.id === t.id) + 1}.${moved}${tm ? ' ' + tm : ''}`); });
-App.act('su-keep-teams', () => { Store.s.setup.draft = null; SU.swap = null; Store.save(); App.refresh(); });
+App.act('su-keep-teams', () => { Store.s.setup.draft = null; Store.s.setup.mk = null; SU.swap = null; Store.save(); App.refresh(); });
 
 // ---- the club: players, organisers, the card, finishing ----
 const rosterKey = () => JSON.stringify(SU.roster.filter(p => p.first).map(p => [p.id, p.first, p.last, p.hcp, !!p.lady]));   // what Save players would change
@@ -5777,6 +5780,62 @@ function pairGroups(teams) {   // (20 Dec 2026) threes play threes: they come fi
 App.act('pp-mix', el => { const s = Store.s; if (suLocked() || !suWriteOk()) return; if (hasScores()) return toast('Scores are in, so the groups stay.', { icon: 'info' });
   if (!armed(el, 'Tap again to mix the groups')) return;
   const tg = tagNames(s.round.teams); s.round.teams = placeTags(pairGroups(s.round.teams.filter(t => t.players.length)), tg); s.sharedAt = null; Store.save(); toast('New groups drawn.', { icon: 'check' }); App.refresh(); });
+// ---- (25 Dec 2026, the creator: "make the Teams entering part like it was before … so I can add people that I want and I can add a guest")
+// the event's Who's in without a paste: tap two players and they're a pair, two pairs to a hole in that order; tapped again they come out and
+// the next one tapped takes the place. su.mk: the pairs so far, su.mkH: each two pairs' hole. With neither, the list starts from the draft, else the saved teams.
+// mkR: the saved teams this list was started from; changed since (a swap, a late arrival, another phone), the list starts again from them
+const mkKey = () => Store.s.round.teams.map(t => [t.id, t.start, ...t.players.map(p => p.name)].join()).join('|');
+function mkNow() { const s = Store.s, su = s.setup, ok = a => a.map(ids => ids.filter(id => Store.player(id))); if (su.mk && su.mkR === mkKey()) return { pairs: ok(su.mk), holes: su.mkH || [] };
+  const src = su.draft ? su.draft.map((ids, i) => ({ ids, h: su.draftAt ? su.draftAt[i] : null })) : s.round.teams.map(t => ({ ids: t.players.map(p => p.pid), h: t.wave ? null : t.start }));
+  if (src.some(t => t.ids.length > 3)) return { pairs: [], holes: [] };   // teams of four from before the link: a fresh start
+  const full = t => t.h && src.filter(x => x.h === t.h).length === 2, a = src.filter(full).sort((x, y) => x.h - y.h);   // whole holes in order, the two pairs side by side; anyone else after them
+  return { pairs: ok([...a, ...src.filter(t => !full(t))].map(t => t.ids)), holes: [...new Set(a.map(t => t.h))] }; }
+const mkHoles = (n, holes) => { const out = holes.slice(0, n), free = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(h => !holes.includes(h)); while (out.length < n) out.push(free.length ? free.shift() : null); return out; };
+const mkFun = () => { const f = funIds(), on = new Set(funToday().map(p => p.id)); if (!(Store.s.setup.mk && Store.s.setup.mkR === mkKey()) && !Store.s.setup.draft) tagNames(Store.s.round.teams).forEach(n => { const p = byFirst(n); if (p && f.has(p.id)) on.add(p.id); }); return on; };
+function mkSave(m, fun) { const su = Store.s.setup; while (m.pairs.length && !m.pairs[m.pairs.length - 1].length) m.pairs.pop();
+  su.mk = m.pairs; su.mkH = m.holes; su.mkR = mkKey(); su.draft = null; su.draftAt = null;   // started from that draft: one list at a time
+  su.ticks = [...m.pairs.flat(), ...fun]; Store.save(); }
+function mkPut(m, id) { const t = m.pairs.find(x => x.length < 2); t ? t.push(id) : m.pairs.push([id]); }
+const mkList = m => { const G = Math.ceil(m.pairs.length / 2), hs = mkHoles(G, m.holes), nm = ids => !ids || !ids.length ? '…' : ids.map(id => esc(sugOf(Store.player(id), Store.s.club.players))).join(' &amp; ') + (ids.length < 2 ? ' &amp; …' : '');
+  return Array.from({ length: G }, (_, g) => `<li><b class="serif num">${hs[g] || '–'}</b><span>${nm(m.pairs[2 * g])}</span><i>v</i><span>${nm(m.pairs[2 * g + 1])}</span></li>`).join(''); };
+const mkBtn = n => `${Art.icon('check')} Use these pairs · ${n} playing`;
+function mkBody(q, list) { const m = mkNow(), on = new Set([...m.pairs.flat(), ...mkFun()]), n = m.pairs.flat().length;
+  return `<div class="chips"><button class="chip" data-act="pp-open">${Art.icon('paste', 'sm')} Paste the pairs</button><button class="chip" data-act="mk-guest">${Art.icon('plus', 'sm')} Add a guest</button></div>
+    <p class="hint">Tap two players to pair them. Two pairs to a hole.</p><ol class="mk" id="mk">${mkList(m)}</ol>
+    <div class="srow"><label class="sbox">${Art.icon('search', 'sm')}<input id="su-q" placeholder="Search" value="${esc(SU.search)}" data-in="su-search" autocomplete="off"></label><button class="chip" data-act="mk-none">None</button></div>
+    <div class="pgrid" id="pgrid">${list.map(p => `<button class="pchip ${on.has(p.id) ? 'on' : ''}" data-act="mk-tap" data-id="${esc(p.id)}" aria-pressed="${on.has(p.id)}" ${q && !(p.first + ' ' + p.last).toLowerCase().includes(q) ? 'hidden' : ''}><i>${Art.icon('check', 'sm')}</i><span>${esc(p.first)} ${esc(p.last)}</span><small class="num">${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}</small></button>`).join('')}</div>
+    <button class="btn btn--block" data-act="mk-go" ${n < 4 ? 'disabled' : ''}>${mkBtn(n)}</button>`; }
+App.act('mk-tap', el => { if (suLocked()) return; const id = el.dataset.id; if (!Store.player(id)) return App.refresh(); const m = mkNow(), fun = mkFun(), y = el.getBoundingClientRect().top; let on = false;
+  if (funIds().has(id)) { on = !fun.delete(id); if (on) fun.add(id); }   // a tag-along comes with their player, never in a pair
+  else { const t = m.pairs.find(x => x.includes(id)); if (t) t.splice(t.indexOf(id), 1); else { mkPut(m, id); on = true; } }
+  mkSave(m, fun); const now = mkNow(), n = now.pairs.flat().length, b = $('[data-act="mk-go"]');
+  $('#mk').innerHTML = mkList(now); el.classList.toggle('on', on); el.setAttribute('aria-pressed', on); if (b) { b.disabled = n < 4; b.innerHTML = mkBtn(n); }
+  const d = el.getBoundingClientRect().top - y; if (d) scrollBy({ top: d, behavior: 'instant' }); });   // the list above grew: the players stay under the finger
+App.act('mk-none', el => { if (suLocked() || !armed(el, 'Tap again')) return; mkSave({ pairs: [], holes: [] }, []); App.refresh(); });
+App.act('mk-guest', () => { if (suLocked()) return; openSheet(`<h3>Add a guest</h3><div class="frow"><input class="input" id="mk-nm" placeholder="First name" autocomplete="off" maxlength="40"><input class="input num" id="mk-hc" placeholder="Hcp" inputmode="decimal"><button class="ibtn" data-act="mk-lady" aria-pressed="false" aria-label="Lady, plays off Red">♀</button></div>
+  <button class="btn btn--block" data-act="mk-add">Add</button>`, { dirty: () => !!($('#mk-nm') && $('#mk-nm').value.trim()) }); });
+App.act('mk-lady', el => el.setAttribute('aria-pressed', el.classList.toggle('on')));
+App.act('mk-add', el => { if (!suWriteOk()) return; const nm = $('#mk-nm').value.replace(/\s+/g, ' ').trim(); if (!nm) return toast('Type their name first');
+  const m = mkNow(), fun = mkFun(), inn = new Set([...m.pairs.flat(), ...fun]), hit = matchName(nm); let p = hit && hit.p, made = false;
+  if (p && (inn.has(p.id) || funIds().has(p.id))) { const k = Live.fold(nm), fun = funIds().has(p.id), same = Live.fold(pkeyOf(p)) === k;   // never two of exactly the same name (one id), nor a second Saif
+    if (fun || same || el.dataset.sure !== k) { el.dataset.sure = k; return toast(`${esc(pkeyOf(p))} is already ${inn.has(p.id) ? 'in' : 'on the players list'}.${fun ? '' : same ? ' If this is someone else, add a letter of their surname.' : ' If this is someone else, tap Add again.'}`, { icon: 'info', ms: 5000 }); }
+    p = null; }
+  if (!p) { if (addAsk(el, nm, inn)) return; const h = Engine.parseHcp($('#mk-hc').value); if (h == null) return toast(`${esc(nm)} needs a handicap. Type it in the Hcp box.`);
+    p = addPlayer(nm, h); if (!p) return; made = true; p.lady = $('[data-act="mk-lady"]').classList.contains('on'); }
+  const typed = Engine.parseHcp($('#mk-hc').value), lady = $('[data-act="mk-lady"]').classList.contains('on'), kept = !made && ((typed != null && typed !== p.hcp) || (lady && !p.lady));   // already on the list: their own handicap stays
+  mkPut(m, p.id); mkSave(m, fun); closeSheet(true); toast(kept ? `${esc(pkeyOf(p))} is in, as listed: ${showHcp(p.hcp)}${p.lady ? ' ♀' : ''}. Change it in Players &amp; handicaps.` : `${esc(made ? p.first : pkeyOf(p))} is in.`, { icon: 'check', ms: kept ? 5000 : 2500 }); App.refresh(); });
+// the pairs become the draft: whole holes stay as they are, a pair left alone on a hole meets the next one left alone, one player left over makes a three
+App.act('mk-go', () => { if (suLocked()) return; const su = Store.s.setup, m = mkNow(), fun = mkFun(), one = m.pairs.filter(t => t.length === 1), nm = ids => ids.map(id => esc(Store.player(id).first));
+  if (one.length > 1) return toast(`${nm(one.flat()).join(', ')}: no partner yet.`, { icon: 'info', ms: 4000 });
+  const G = Math.ceil(m.pairs.length / 2), hs = mkHoles(G, m.holes), all = [], at = [], left = [];
+  for (let g = 0; g < G; g++) { const two = [m.pairs[2 * g], m.pairs[2 * g + 1]].filter(t => t && t.length > 1); if (two.length === 2) { all.push(...two); at.push(hs[g], hs[g]); } else if (two.length) left.push([two[0], hs[g]]); }
+  left.forEach(([t], i) => { all.push(t.slice()); at.push(left[i - i % 2][1]); });
+  const T = all.map(t => t.slice());
+  if (T.length % 2) return toast(one.length ? `${nm(one[0])[0]}: no partner yet. To play threes, paste the pairs with three names on a line.` : `${plural(T.length, 'pair')}: one would have no match. Add a pair or take one out.`, { icon: 'info', ms: 6000 });
+  let add = ''; if (one.length) { const id = one[0][0], twos = T.filter(t => t.length === 2), ok = twos.filter(t => !breaksApart(t.concat(id).map(x => Store.player(x).first))), pick = (ok.length ? ok : twos), t = pick[Math.floor(Math.random() * pick.length)]; if (!t) return toast(`${nm([id])[0]}: no partner yet.`, { icon: 'info' });
+    add = ` ${nm([id])[0]} joins ${nm(t).join(' &amp; ')}: tap ${nm([id])[0]}, then Move here, to change it.`; t.push(id); }
+  su.ticks = [...T.flat(), ...fun]; su.size = 2; su.draft = T; su.draftAt = at.every(Boolean) ? at : null; su.mk = null; su.mkH = null; SU.swap = null; Store.save(); toast(`${plural(T.length, 'team')} on ${plural(new Set(at).size, 'hole')}.${add}`, { icon: 'check', ms: add ? 5000 : 2500 }); suGo('teams'); });
+
 App.act('pp-open', () => openSheet(`<h3>Paste the pairs</h3><p class="muted">One pair a line, like Bradley &amp; Chantal. A name on its own gets a partner at random. Put “Hole 1” above two pairs to start them there.</p>
   <textarea class="input" id="wa-in" rows="8" placeholder="Bradley &amp; Chantal&#10;Fred &amp; Emma&#10;…"></textarea><div id="wa-out"></div>
   <div class="btnrow"><button class="btn btn--quiet" data-act="wa-paste">${Art.icon('paste', 'sm')} Paste</button><button class="btn" data-act="pp-go">Use these pairs</button></div>`));
@@ -5814,7 +5873,7 @@ App.act('pp-go', () => { const su = Store.s.setup, out = $('#wa-out'), fun = fun
   let joined = null; if (odd) { const twos = all.filter(x => x.length === 2), ok = twos.filter(x => !breaksApart(x.concat(odd).map(id => Store.player(id).first))); joined = (ok.length ? ok : twos)[Math.floor(Math.random() * (ok.length ? ok : twos).length)]; if (joined) joined.push(odd); else return say(`${esc(Store.player(odd).first)} has no pair to join: put them on a pair’s line, three names on a line.`); }
   if (!all.length) return say('No pairs found in that text.');
   tagRules().forEach(([a, b]) => { if (seen.has(b.id)) seen.add(a.id); });   // Saif comes with Bradley's group whether or not the paste names him
-  su.ticks = [...seen]; su.size = 2; su.draft = all; su.draftAt = holes ? at : null; SU.swap = null; Store.save(); closeSheet(true);
+  su.ticks = [...seen]; su.size = 2; su.draft = all; su.draftAt = holes ? at : null; su.mk = null; su.mkH = null; SU.swap = null; Store.save(); closeSheet(true);
   const n3 = all.filter(x => x.length === 3).length; toast(`${plural(all.length, 'team')}${holes ? ` on ${plural(new Set(at).size, 'hole')}` : ''}${n3 ? ` (${n3} of three)` : ''}${sg.length ? `, ${sg.length / 2} paired at random` : ''}.${joined ? ` ${esc(Store.player(odd).first)} joins ${esc(joined.slice(0, 2).map(id => Store.player(id).first).join(' & '))}: tap ${esc(Store.player(odd).first)}, then Move here, to change it.` : ''}${all.length % 2 ? ' One team has no match: put a pair’s two players with two other pairs, three names on a line.' : ''}`, { icon: 'check', ms: 4000 }); suGo('teams'); });
 
 // the event's tools under its card in Setup: power-ups given after the hat draw, and the prize winners
