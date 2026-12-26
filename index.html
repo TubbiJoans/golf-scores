@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-eyXcXZhBpckDeVULqgWi5XbWI1ACD20PcbQ7kg/eMUs=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-rn/F0ndGXgfev0c2qQmiyA64u9ufKQp4Xh8oUpP2P2g=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4745,6 +4745,11 @@ function matchLine(m) { const A = Store.team(m.a), Z = Store.team(m.b), side = m
 App.screen('board', () => {
   const s = Store.s, r = Store.result(), me = Store.me(), mine = Store.myTeam(), mt = mine && Store.team(mine);
   const view = Board.view(r), crown = Crown.holder(r, view);
+  // (26 Dec 2026, the creator) an organiser whose own card is complete had no way back into scoring, to fill in or put right another pair's card:
+  // the list of teams opens over the board, and the one picked opens its card. Not once the round is archived
+  // In match play a pair with all nine in isn't "finished" until its opponents' card is in too: that card is just the one to fill in
+  const cardIn = !!mt && (mt.finished || (r.kind === 'match' && mt.holes.every(h => h.entered)));
+  const other = me.org && !r.paused && !s.archivedAs && r.started && (r.complete || cardIn) ? `<button class="btn btn--quiet ${r.complete ? 'btn--block' : ''}" data-act="team-sheet">${Art.icon('pencil')} Score another team</button>` : '';
   let body = '';
   if (!r.teams.length) body = `<div class="empty">${Art.icon('flag', 'lg')}<h2 class="serif">No teams yet</h2><p class="muted">${me.org ? 'Draw them in Setup.' : 'The organiser draws the teams in Setup.'}</p>${me.org ? '<button class="btn" data-go="setup">Open Setup</button>' : ''}</div>`;
   else {
@@ -4775,11 +4780,11 @@ App.screen('board', () => {
           <span class="lb-tot serif num">${esc(t.display)}<small>${unitOf(t, r)}</small></span></button>${open ? teamCard(t, r) : ''}</div>`; }).join('')}</div>`;
     }
     const g = Events.gdayOf(Store.s.round, Store.s.round.date);   // an event's round: its card, not Past rounds (9 Dec 2026)
-    body += `<div class="btnrow"><button class="btn btn--quiet" data-go="results">${Art.icon('medal', 'sm')} Results</button>${g ? `<button class="btn btn--quiet" data-go="day" data-p='${esc(JSON.stringify({ id: g.id }))}'>${Art.icon('events', 'sm')} ${esc(g.short || g.name)}</button>` : `<button class="btn btn--quiet" data-go="past">${Art.icon('past', 'sm')} Past rounds</button>`}</div>`;
+    body += `<div class="btnrow"><button class="btn btn--quiet" data-go="results">${Art.icon('medal', 'sm')} Results</button>${g ? `<button class="btn btn--quiet" data-go="day" data-p='${esc(JSON.stringify({ id: g.id }))}'>${Art.icon('events', 'sm')} ${esc(g.short || g.name)}</button>` : `<button class="btn btn--quiet" data-go="past">${Art.icon('past', 'sm')} Past rounds</button>`}</div>${r.complete ? other : ''}`;
   }
   const dock = !r.teams.length ? '' : r.complete ? `<button class="btn btn--gold" data-go="results">${Art.icon('medal')} Results</button>`
-    : mt && !mt.finished ? `<button class="btn" data-go="score">${Art.icon('pencil')} Score hole ${mt.next}</button>`
-    : !mt ? `<button class="btn btn--quiet" data-go="score">${Art.icon('pencil')} ${me.signedIn ? 'Pick your team' : 'Sign in to score'}</button>` : '';
+    : mt && !mt.finished && !(other && cardIn) ? `<button class="btn" data-go="score">${Art.icon('pencil')} Score hole ${mt.next}</button>`
+    : !mt ? `<button class="btn btn--quiet" data-go="score">${Art.icon('pencil')} ${me.signedIn ? 'Pick your team' : 'Sign in to score'}</button>` : other;
   return {
     scene: { size: 'mid', kicker: (r.started && !r.complete ? '<i class="dot-live"></i> Live' : r.complete ? 'Final' : 'Leaderboard') + (Events.gdayOf(Store.s.round, Store.s.round.date) ? ' · ' + esc(Events.gdayOf(Store.s.round, Store.s.round.date).name) : ''), title: esc(r.fmt ? r.fmt.name : 'Leaderboard'), sub: r.fmt ? esc(fmtLine(r.fmt)) : '', plain: 'Leaderboard',
       right: r.teams.length ? `<button class="gbtn" data-act="rules" aria-label="Rules">${Art.icon('info')}</button>` : '' },
@@ -4892,12 +4897,14 @@ App.screen('score', () => {
 App.act('signin', () => signInSheet());
 // the name an asker gives, remembered on the phone (the live app's gs-my-name)
 const myName = () => { try { return String(JSON.parse(localStorage.getItem('gs-my-name')) || ''); } catch { return ''; } };
-App.act('claim', el => { const id = el.dataset.id, s = Store.s, by = s.claims[id] === 'free' ? null : s.claims[id], me = Store.me(), t = Store.team(id);
+let listAt = 0;   // when the list of teams opened over the leaderboard: a double tap on its button must not land on a team (26 Dec 2026, the tester)
+App.act('claim', el => { if (Date.now() - listAt < 600) return; const id = el.dataset.id, s = Store.s, by = s.claims[id] === 'free' ? null : s.claims[id], me = Store.me(), t = Store.team(id);
   if (by && by !== Store.holder()) { const nm = myName() || (me.player ? me.player.first + ' ' + me.player.last : '');
     return openSheet(`<h3>${esc(t.name)}</h3><p class="muted">Another phone is scoring this team. One phone per team, so nobody changes someone else’s card.</p>
     ${Store.live ? `<label class="field"><span>Your name</span><input class="input" id="ask-name" maxlength="30" autocomplete="name" value="${esc(nm)}"></label>
     <button class="btn btn--block" data-act="ask-take" data-id="${esc(id)}">Ask to take over</button><p class="hint">Their phone gets a message to accept or decline. If their phone has died, ask an organiser to free the team.</p>` : `<button class="btn btn--block" data-act="ask-take" data-id="${esc(id)}">Ask to take over</button>`}${me.org ? `<button class="btn btn--danger btn--block" data-act="free" data-id="${esc(id)}">Free this team</button>` : ''}`); }
-  Store.askCancel(); Store.claim(id); Score.hole = null; closeSheet(true); App.refresh('in'); });
+  Store.askCancel(); Store.claim(id); Score.hole = null; closeSheet(true);
+  if (App.cur.name !== 'score') App.go('score'); else App.refresh('in'); });   // picked from the leaderboard (Score another team): the panel's own step is taken back first, so Back has no dead press
 App.act('ask-take', el => { if (!Store.live) { closeSheet(); return toast('Asked. Their phone decides.', { icon: 'check' }); }   // the demo is one phone: nobody to answer
   const n = ($('#ask-name') ? $('#ask-name').value : myName()).trim().slice(0, 30);
   if (!n) { toast('Type your name so they know who is asking'); const f = $('#ask-name'); if (f) f.focus(); return; }
@@ -4923,7 +4930,7 @@ App.act('req-yes', () => { const q = Store.answer(true); $('#treq').hidden = tru
   Score.team = null; Score.hole = null; toast(`You handed ${esc(t ? t.name : 'the team')} over to the other phone.`, { icon: 'check', ms: 4500 }); App.refresh(); });
 App.act('req-no', () => { const q = Store.answer(false); $('#treq').hidden = true; if (q) toast('Declined. They’ve been told.'); });
 App.act('free', el => { if (!armed(el, 'Tap again to free the team')) return; const t = Store.team(el.dataset.id); Store.free(el.dataset.id); closeSheet(); toast(`${esc(t ? t.name : 'The team')} is free. The new scorer can pick it now.`); App.refresh(); });
-App.act('team-sheet', () => { const r = Store.result(), mine = Store.myTeam(); Celebrate.clear();
+App.act('team-sheet', () => { listAt = App.cur.name === 'score' ? 0 : Date.now(); const r = Store.result(), mine = Store.myTeam(); Celebrate.clear();
   openSheet(`<h3>Scoring for</h3><div class="list">${r.teams.slice().sort((a, b) => a.id.localeCompare(b.id)).map(t => { const by = Store.s.claims[t.id] === 'free' ? null : Store.s.claims[t.id];
     return `<button class="row" data-act="claim" data-id="${esc(t.id)}"><span class="row-main"><span class="row-t">${esc(t.name)}</span><span class="row-s">${t.id === mine ? 'This phone' : by ? 'On another phone' : 'Free'}</span></span>${t.id === mine ? Art.icon('check') : ''}</button>`; }).join('')}</div>`); });
 App.act('hole', el => { const t = Store.team(Score.team), to = +el.dataset.n; if (!t || to === Score.hole) return; const d = Score.dir(t, Score.hole, to); Score.hole = to; Score.more.clear(); Celebrate.sweep(); App.refresh(d).then(() => window.scrollTo({ top: 0 })); });
