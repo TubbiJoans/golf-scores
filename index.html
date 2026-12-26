@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-RFZYkhE1W/R4y7U1CmS9vBeLxm9MmzDy1wub1zsZuCw=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-2M3FCxB/4Mya1NdRJFt4XzRTaAbbWD8QybCAFiAsmB8=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -387,6 +387,8 @@ table.sc{border-collapse:collapse;width:100%;font:600 13px var(--sans)}
 .medal.m1{background:var(--gold-fill);color:var(--on-gold);box-shadow:none}.medal.m2{background:#CBD3D0;color:#1b2622;box-shadow:none}.medal.m3{background:#D9A77A;color:#2b1a08;box-shadow:none}
 .awards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.awards .card{display:flex;flex-direction:column;gap:2px;padding:14px}.awards b{font-size:22px;line-height:1.1}.awards small{color:var(--ink2);font-size:13px}
 .pic{width:100%;border-radius:16px;box-shadow:var(--sh2)}
+/* the results line under its picture: three lines at most here (the whole line is sent), so Share stays on a small phone's screen */
+.pic+.hint{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .row.past{padding-right:10px}.row.past .row-main{text-align:left;padding:2px 0}
 
 /* ---- setup ---- */
@@ -5107,11 +5109,14 @@ function drawPrizes(g, won, y, W, sans) {
 // Match play (26 Dec 2026, the creator: "still show who came where", "Make it very clear"): one list read straight down, first to last, each pair
 // with its result in plain words (beat, drew with, lost to and who). Only when every team is in a match
 const matchPic = r => r.kind === 'match' && !!(r.matches || []).length && r.teams.every(t => r.matches.some(m => m.a === t.id || m.b === t.id));
+// a pair's result and its place in words: the picture and the line sent with it both read these, so they can't disagree (26 Dec 2026, the creator)
+const matchWord = (r, t) => { const m = r.matches.find(m => m.a === t.id || m.b === t.id), o = (r.teams.find(x => x.id === (m.a === t.id ? m.b : m.a)) || {}).name || '', up = m.lead === t.id, one = !m.singles.length;
+  if (m.final) return !m.lead ? 'drew with ' + o : !up ? 'lost to ' + o : `beat ${o} ${one ? m.short : m.a === t.id ? m.short : m.short.split(' – ').reverse().join(' – ')}`;
+  return !m.thru ? 'v ' + o : !m.lead ? 'level with ' + o : one ? (up ? m.short + ' on ' : m.short.replace('up', 'down') + ' to ') + o : (up ? 'ahead of ' : 'behind ') + o; };
+// tied pairs show the places they share ("8–10", not "T8": "Where's 10 place?", the creator, 26 Dec 2026), so no number looks missing; a shared first is 1
+const matchPlace = (r, t) => { const n = r.teams.filter(x => x.started && x.place === t.place).length; return !t.started || t.place === 1 || n < 2 ? t.placeText.replace('T', '') : `${t.place}–${t.place + n - 1}`; };
 function drawMatchPicture(r, rd) {
-  const W = 1080, n = r.teams.length, RH = n > 12 ? 68 : n > 8 ? 80 : 92, serif = "'Instrument Serif',Georgia,serif", sans = "'Hanken Grotesk',system-ui,sans-serif", at = id => r.teams.findIndex(t => t.id === id);
-  const word = t => { const m = r.matches.find(m => m.a === t.id || m.b === t.id), o = (r.teams[at(m.a === t.id ? m.b : m.a)] || {}).name || '', up = m.lead === t.id, one = !m.singles.length;
-    if (m.final) return !m.lead ? 'drew with ' + o : !up ? 'lost to ' + o : `beat ${o} ${one ? m.short : m.a === t.id ? m.short : m.short.split(' – ').reverse().join(' – ')}`;
-    return !m.thru ? 'v ' + o : !m.lead ? 'level with ' + o : one ? (up ? m.short + ' on ' : m.short.replace('up', 'down') + ' to ') + o : (up ? 'ahead of ' : 'behind ') + o; };
+  const W = 1080, n = r.teams.length, RH = n > 12 ? 68 : n > 8 ? 80 : 92, serif = "'Instrument Serif',Georgia,serif", sans = "'Hanken Grotesk',system-ui,sans-serif";
   // the Friday match formats have no winner on the board (kind 'none'): the picture names the pair in first place, as it always has
   const ones = r.teams.filter(t => t.started && t.place === 1).map(t => t.name), win = r.complete && r.winner && (r.winner.kind !== 'none' ? r.winner : { names: ones, text: `${ones.length} teams share first`, countback: ones.length === 1 && r.teams.some(t => t.started && t.place > 1 && t.total === r.teams[0].total && (t.up || 0) === (r.teams[0].up || 0)) }), secs = win && win.names.length === 1 ? r.teams.filter(t => t.place === 2) : [], sec = secs.length && secs.length < 3 ? secs : [];
   const head = win ? (win.names.length > 2 ? win.text : win.names.join(' and ')) : r.teams[0].name, won = przWon(rd), top = sec.length ? 1010 : 860;
@@ -5122,13 +5127,11 @@ function drawMatchPicture(r, rd) {
   g.fillStyle = '#E9C465'; g.font = `700 28px ${sans}`; g.fillText(win ? (win.names.length > 1 ? 'SHARED FIRST' : 'WINNERS') : 'LEADING', 64, 690); big(head, 800, 112, 54);
   if (sec.length) { g.fillStyle = '#CFE3DA'; g.font = `700 28px ${sans}`; g.fillText((sec.length > 1 ? 'SHARED SECOND' : 'SECOND') + (win.countback ? ', ON COUNTBACK' : ''), 64, 880); big(sec.map(t => t.name).join(' and '), 956, 72, 40); }
   const fit = (t, x, y, room, w, col, fs) => { const f = () => { g.font = `${w} ${fs}px ${sans}`; }; f(); while (g.measureText(t).width > room && fs > 22) { fs--; f(); } g.fillStyle = col; g.fillText(t, x, y, room); };
-  // tied pairs show the places they share ("8–10", not "T8": "Where's 10 place?", the creator, 26 Dec 2026), so no number looks missing; a shared first is 1
-  const pt = t => { const n = r.teams.filter(x => x.started && x.place === t.place).length; return !t.started || t.place === 1 || n < 2 ? t.placeText.replace('T', '') : `${t.place}–${t.place + n - 1}`; };
   g.fillStyle = '#E9C465'; g.font = `700 28px ${sans}`; g.fillText(r.complete ? 'FINAL PLACES' : 'PLACES SO FAR', 64, top + 50);
-  g.font = `400 46px ${serif}`; const nx = 76 + Math.max(50, ...r.teams.map(t => g.measureText(pt(t)).width)) + 26;
+  g.font = `400 46px ${serif}`; const nx = 76 + Math.max(50, ...r.teams.map(t => g.measureText(matchPlace(r, t)).width)) + 26;
   let y = top + 80;
-  r.teams.forEach(t => { const b = y + (RH - 12) / 2, w = word(t), first = t.place === 1 && t.started; g.fillStyle = first ? 'rgba(233,196,101,.16)' : 'rgba(255,255,255,.07)'; rbox(g, 48, y, W - 96, RH - 12, 18); g.fill();
-    g.fillStyle = first ? '#E9C465' : '#CFE3DA'; g.font = `400 46px ${serif}`; g.fillText(pt(t), 76, b + 15);
+  r.teams.forEach(t => { const b = y + (RH - 12) / 2, w = matchWord(r, t), first = t.place === 1 && t.started; g.fillStyle = first ? 'rgba(233,196,101,.16)' : 'rgba(255,255,255,.07)'; rbox(g, 48, y, W - 96, RH - 12, 18); g.fill();
+    g.fillStyle = first ? '#E9C465' : '#CFE3DA'; g.font = `400 46px ${serif}`; g.fillText(matchPlace(r, t), 76, b + 15);
     const all = 1004 - nx - 28; g.font = `700 32px ${sans}`; const nw = Math.min(g.measureText(t.name).width, all * .48); fit(t.name, nx, b + 11, nw, 700, '#fff', 32);
     g.textAlign = 'right'; fit(w, 1004, b + 10, all - nw, 600, w.startsWith('beat') ? '#E9C465' : '#CFE3DA', 28); g.textAlign = 'left'; y += RH; });
   drawPrizes(g, won, y, W, sans);
@@ -5177,11 +5180,13 @@ function drawPicture(r, rd) {
   g.textAlign = 'right'; g.fillText('tubbijoans.github.io/golf-scores', W - 64, H - 44); g.textAlign = 'left';   // the address, as the live picture (brief B 6.12)
   return c;
 }
+// the line sent with the picture: the picture's own top three, in its own words and places
+const picLine = r => { const top = ((r.board === 'players-first' || r.board === 'players') && r.players ? r.players : r.teams).slice(0, 3); return `${r.complete ? 'Final results' : 'Results so far'}: ` + top.map((x, i) => matchPic(r) ? `${matchPlace(r, x)}. ${x.name} ${matchWord(r, x)}` : `${x.started ? x.placeText : i + 1}. ${x.name} ${x.unit != null ? x.line : x.display}`).join(', '); };
 App.act('pic', el => {
   const { r, rd, past } = resultsFor(el.dataset.past ? { past: el.dataset.past } : {});
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => {
-    const c = drawPicture(r, rd), url = c.toDataURL('image/png'), top = ((r.board === 'players-first' || r.board === 'players') && r.players ? r.players : r.teams).slice(0, 3);
-    const line = `${r.complete ? 'Final results' : 'Results so far'}: ` + top.map((x, i) => `${i + 1}. ${x.name} ${x.unit != null ? x.line : x.display}`).join(', ');
+    const c = drawPicture(r, rd), url = c.toDataURL('image/png');
+    const line = picLine(r);
     openSheet(`<h3>The results picture</h3><img class="pic" src="${url}" alt="${esc(line)}"><p class="hint">${esc(line)}</p>
       <button class="btn btn--block ${past ? '' : 'btn--gold'}" data-act="pic-share" ${past ? 'data-past="1"' : ''}>${Art.icon('share')} ${past ? 'Share' : r.complete ? 'Share and archive the round' : 'Share'}</button>${!past && !r.complete ? '<p class="hint">The round is archived when it is shared after every team has finished.</p>' : ''}`);
     App.pic = { c, line, live: !past, blob: pngBlob(c, url) };   // made now, so the tap on Share shares at once
