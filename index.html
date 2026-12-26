@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-rn/F0ndGXgfev0c2qQmiyA64u9ufKQp4Xh8oUpP2P2g=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-VHM6PigiW8upoqZcIV4rK7kdAjsFbR091VHG9fUsiXw=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5106,7 +5106,8 @@ function drawPicture(r, rd) {
   const cp = two ? Math.max(0, np - 20) : 0, ct = two ? Math.max(0, r.teams.length - 10) : 0;
   const cut = [cp ? plural(cp, 'more player') : '', ct ? plural(ct, 'more team') : ''].filter(Boolean).join(' and ');
   const foot = (two ? [best('Best team', r.teams), best('Best individual', r.players), cut ? cut + ' in the app' : '', ...rest] : hl.slice(0, 2).map(h => `${h.label}: ${h.name}${h.text ? ' · ' + h.text : ''}`)).filter(Boolean).slice(0, 5);
-  const H = 880 + boards.reduce((t, b) => t + (b[0] ? 64 : 0) + b[1].length * RH, 0) + foot.length * 44 + 140;
+  const won = przWon(rd), PH = won.length ? 72 + won.length * 62 + 16 : 0;   // the event's prize winners, under the board (26 Dec 2026, the creator)
+  const H = 880 + boards.reduce((t, b) => t + (b[0] ? 64 : 0) + b[1].length * RH, 0) + PH + foot.length * 44 + 140;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   pictureBack(g, W, H);
   const serif = "'Instrument Serif',Georgia,serif", sans = "'Hanken Grotesk',system-ui,sans-serif";
@@ -5127,6 +5128,12 @@ function drawPicture(r, rd) {
       g.font = `400 ${Math.round(58 * k2)}px ${serif}`; g.textAlign = 'right'; const xu = unitOf(x, r), sf = g.font; g.font = `600 24px ${sans}`; const uw = !xu ? 0 : xu === r.unit ? 60 : Math.max(60, g.measureText(xu).width + 14); g.font = sf;   // room for the word as wide as it is (the Christmas Scramble's "halved"); pts, net and skins keep their 60
       g.fillText(x.display + (xu ? ' ' : ''), W - 76 - uw, y + 60 * k2); g.font = `600 24px ${sans}`; g.fillStyle = '#CFE3DA'; if (xu) g.fillText(xu, W - 76, y + 58 * k2); g.textAlign = 'left'; y += RH; });
   });
+  if (won.length) {
+    g.fillStyle = '#E9C465'; g.font = `700 28px ${sans}`; g.fillText('PRIZES', 64, y + 50);
+    won.forEach((z, i) => { const b = y + 72 + i * 62 + 38; g.fillStyle = '#CFE3DA'; g.font = `600 32px ${sans}`; g.fillText(`${z.t} · hole ${z.h}`, 64, b, 560);
+      g.fillStyle = '#fff'; g.font = `700 36px ${sans}`; g.textAlign = 'right'; g.fillText(z.name, W - 64, b, 370); g.textAlign = 'left'; });
+    y += PH;
+  }
   g.fillStyle = '#CFE3DA'; g.font = `600 26px ${sans}`;
   foot.forEach((line, i) => g.fillText(line, 64, y + 44 + i * 44, W - 128));
   g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText(rd.course, 64, H - 44, W / 2 - 80);
