@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-VHM6PigiW8upoqZcIV4rK7kdAjsFbR091VHG9fUsiXw=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-RFZYkhE1W/R4y7U1CmS9vBeLxm9MmzDy1wub1zsZuCw=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5095,18 +5095,60 @@ function pictureBack(g, W, H, panel) {
 // The results picture: 1080 wide, drawn on the phone. Winner large enough to read as a WhatsApp thumbnail.
 // A round with a players' board and a teams' board shows both, the format's own first, a little tighter, then the best team and the best
 // individual and the rest of the highlights, one a line (8 Dec 2026, the creator). Other rounds: the one board, eight rows, as before.
+// The prize winners of the round's event, one a line; returns where the block ends
+const PRZ_H = n => n ? 72 + n * 62 + 16 : 0;
+function drawPrizes(g, won, y, W, sans) {
+  if (!won.length) return y;
+  g.fillStyle = '#E9C465'; g.font = `700 28px ${sans}`; g.fillText('PRIZES', 64, y + 50);
+  won.forEach((z, i) => { const b = y + 72 + i * 62 + 38; g.fillStyle = '#CFE3DA'; g.font = `600 32px ${sans}`; g.fillText(`${z.t} · hole ${z.h}`, 64, b, 560);
+    g.fillStyle = '#fff'; g.font = `700 36px ${sans}`; g.textAlign = 'right'; g.fillText(z.name, W - 64, b, 370); g.textAlign = 'left'; });
+  return y + PRZ_H(won.length);
+}
+// Match play (26 Dec 2026, the creator: "still show who came where", "Make it very clear"): one list read straight down, first to last, each pair
+// with its result in plain words (beat, drew with, lost to and who). Only when every team is in a match
+const matchPic = r => r.kind === 'match' && !!(r.matches || []).length && r.teams.every(t => r.matches.some(m => m.a === t.id || m.b === t.id));
+function drawMatchPicture(r, rd) {
+  const W = 1080, n = r.teams.length, RH = n > 12 ? 68 : n > 8 ? 80 : 92, serif = "'Instrument Serif',Georgia,serif", sans = "'Hanken Grotesk',system-ui,sans-serif", at = id => r.teams.findIndex(t => t.id === id);
+  const word = t => { const m = r.matches.find(m => m.a === t.id || m.b === t.id), o = (r.teams[at(m.a === t.id ? m.b : m.a)] || {}).name || '', up = m.lead === t.id, one = !m.singles.length;
+    if (m.final) return !m.lead ? 'drew with ' + o : !up ? 'lost to ' + o : `beat ${o} ${one ? m.short : m.a === t.id ? m.short : m.short.split(' – ').reverse().join(' – ')}`;
+    return !m.thru ? 'v ' + o : !m.lead ? 'level with ' + o : one ? (up ? m.short + ' on ' : m.short.replace('up', 'down') + ' to ') + o : (up ? 'ahead of ' : 'behind ') + o; };
+  // the Friday match formats have no winner on the board (kind 'none'): the picture names the pair in first place, as it always has
+  const ones = r.teams.filter(t => t.started && t.place === 1).map(t => t.name), win = r.complete && r.winner && (r.winner.kind !== 'none' ? r.winner : { names: ones, text: `${ones.length} teams share first`, countback: ones.length === 1 && r.teams.some(t => t.started && t.place > 1 && t.total === r.teams[0].total && (t.up || 0) === (r.teams[0].up || 0)) }), secs = win && win.names.length === 1 ? r.teams.filter(t => t.place === 2) : [], sec = secs.length && secs.length < 3 ? secs : [];
+  const head = win ? (win.names.length > 2 ? win.text : win.names.join(' and ')) : r.teams[0].name, won = przWon(rd), top = sec.length ? 1010 : 860;
+  const H = top + 80 + n * RH + PRZ_H(won.length) + 124, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  pictureBack(g, W, H); g.textBaseline = 'alphabetic';
+  const big = (t, y, fs, min) => { g.fillStyle = '#fff'; g.font = `400 ${fs}px ${serif}`; while (g.measureText(t).width > W - 124 && fs > min) { fs -= 4; g.font = `400 ${fs}px ${serif}`; } g.fillText(t, 60, y, W - 124); };
+  g.fillStyle = '#fff'; g.font = `700 30px ${sans}`; g.fillText(`${niceDate(rd.date, true).toUpperCase()}  ·  ${r.fmt.name.toUpperCase()}`, 64, 96); g.font = `400 104px ${serif}`; g.fillText(pictureTitle(rd), 60, 200);
+  g.fillStyle = '#E9C465'; g.font = `700 28px ${sans}`; g.fillText(win ? (win.names.length > 1 ? 'SHARED FIRST' : 'WINNERS') : 'LEADING', 64, 690); big(head, 800, 112, 54);
+  if (sec.length) { g.fillStyle = '#CFE3DA'; g.font = `700 28px ${sans}`; g.fillText((sec.length > 1 ? 'SHARED SECOND' : 'SECOND') + (win.countback ? ', ON COUNTBACK' : ''), 64, 880); big(sec.map(t => t.name).join(' and '), 956, 72, 40); }
+  const fit = (t, x, y, room, w, col, fs) => { const f = () => { g.font = `${w} ${fs}px ${sans}`; }; f(); while (g.measureText(t).width > room && fs > 22) { fs--; f(); } g.fillStyle = col; g.fillText(t, x, y, room); };
+  // tied pairs show the places they share ("8–10", not "T8": "Where's 10 place?", the creator, 26 Dec 2026), so no number looks missing; a shared first is 1
+  const pt = t => { const n = r.teams.filter(x => x.started && x.place === t.place).length; return !t.started || t.place === 1 || n < 2 ? t.placeText.replace('T', '') : `${t.place}–${t.place + n - 1}`; };
+  g.fillStyle = '#E9C465'; g.font = `700 28px ${sans}`; g.fillText(r.complete ? 'FINAL PLACES' : 'PLACES SO FAR', 64, top + 50);
+  g.font = `400 46px ${serif}`; const nx = 76 + Math.max(50, ...r.teams.map(t => g.measureText(pt(t)).width)) + 26;
+  let y = top + 80;
+  r.teams.forEach(t => { const b = y + (RH - 12) / 2, w = word(t), first = t.place === 1 && t.started; g.fillStyle = first ? 'rgba(233,196,101,.16)' : 'rgba(255,255,255,.07)'; rbox(g, 48, y, W - 96, RH - 12, 18); g.fill();
+    g.fillStyle = first ? '#E9C465' : '#CFE3DA'; g.font = `400 46px ${serif}`; g.fillText(pt(t), 76, b + 15);
+    const all = 1004 - nx - 28; g.font = `700 32px ${sans}`; const nw = Math.min(g.measureText(t.name).width, all * .48); fit(t.name, nx, b + 11, nw, 700, '#fff', 32);
+    g.textAlign = 'right'; fit(w, 1004, b + 10, all - nw, 600, w.startsWith('beat') ? '#E9C465' : '#CFE3DA', 28); g.textAlign = 'left'; y += RH; });
+  drawPrizes(g, won, y, W, sans);
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `600 26px ${sans}`; g.fillText(rd.course, 64, H - 44, W / 2 - 80); g.textAlign = 'right'; g.fillText('tubbijoans.github.io/golf-scores', W - 64, H - 44); g.textAlign = 'left';
+  return c;
+}
 function drawPicture(r, rd) {
+  if (matchPic(r)) return drawMatchPicture(r, rd);
   const top = (r.board === 'players-first' || r.board === 'players') && r.players ? r.players : r.teams, two = !!r.players && (r.board === 'players-first' || r.board === 'teams-first'), W = 1080;
   const np = r.players ? r.players.length : 0, many = np > 12;   // a big field: tighter rows still, up to 20 players and 10 teams
   const PB = ['INDIVIDUALS', r.players ? r.players.slice(0, 20) : []], TB = ['TEAMS', r.teams.slice(0, 10)];
-  const boards = two ? (r.board === 'players-first' ? [PB, TB] : [TB, PB]) : [['', top.slice(0, 8)]];
-  const RH = two ? (many ? 66 : 80) : 96, BH = two ? (many ? 56 : 68) : 82, u = r.unit ? ' ' + r.unit : '';
+  const boards = two ? (r.board === 'players-first' ? [PB, TB] : [TB, PB]) : [['', top.slice(0, top === r.teams ? 20 : 8)]];   // every team, not the first eight (26 Dec 2026, the creator)
+  const n1 = two ? 0 : boards[0][1].length;   // one board: over 8 rows they tighten, over 12 more so, as the two-board picture's
+  const RH = two ? (many ? 66 : 80) : n1 > 12 ? 66 : n1 > 8 ? 80 : 96, BH = two ? (many ? 56 : 68) : n1 > 12 ? 56 : n1 > 8 ? 68 : 82, u = r.unit ? ' ' + r.unit : '';
   const best = (label, list) => { const w = list.filter(x => x.place === 1 && x.started); return w.length ? `${label}: ${w.map(x => x.name).join(', ')}${w.length > 1 ? ' (tied)' : ''} · ${w[0].display}${u}` : ''; };
   const hl = r.highlights || [], rest = hl.slice(r.second ? 1 : 0).map(h => `${h.label}: ${h.name}${h.text ? ' · ' + h.text : ''}`);
   const cp = two ? Math.max(0, np - 20) : 0, ct = two ? Math.max(0, r.teams.length - 10) : 0;
   const cut = [cp ? plural(cp, 'more player') : '', ct ? plural(ct, 'more team') : ''].filter(Boolean).join(' and ');
   const foot = (two ? [best('Best team', r.teams), best('Best individual', r.players), cut ? cut + ' in the app' : '', ...rest] : hl.slice(0, 2).map(h => `${h.label}: ${h.name}${h.text ? ' · ' + h.text : ''}`)).filter(Boolean).slice(0, 5);
-  const won = przWon(rd), PH = won.length ? 72 + won.length * 62 + 16 : 0;   // the event's prize winners, under the board (26 Dec 2026, the creator)
+  const won = przWon(rd), PH = PRZ_H(won.length);   // the event's prize winners, under the board (26 Dec 2026, the creator)
   const H = 880 + boards.reduce((t, b) => t + (b[0] ? 64 : 0) + b[1].length * RH, 0) + PH + foot.length * 44 + 140;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   pictureBack(g, W, H);
@@ -5128,12 +5170,7 @@ function drawPicture(r, rd) {
       g.font = `400 ${Math.round(58 * k2)}px ${serif}`; g.textAlign = 'right'; const xu = unitOf(x, r), sf = g.font; g.font = `600 24px ${sans}`; const uw = !xu ? 0 : xu === r.unit ? 60 : Math.max(60, g.measureText(xu).width + 14); g.font = sf;   // room for the word as wide as it is (the Christmas Scramble's "halved"); pts, net and skins keep their 60
       g.fillText(x.display + (xu ? ' ' : ''), W - 76 - uw, y + 60 * k2); g.font = `600 24px ${sans}`; g.fillStyle = '#CFE3DA'; if (xu) g.fillText(xu, W - 76, y + 58 * k2); g.textAlign = 'left'; y += RH; });
   });
-  if (won.length) {
-    g.fillStyle = '#E9C465'; g.font = `700 28px ${sans}`; g.fillText('PRIZES', 64, y + 50);
-    won.forEach((z, i) => { const b = y + 72 + i * 62 + 38; g.fillStyle = '#CFE3DA'; g.font = `600 32px ${sans}`; g.fillText(`${z.t} · hole ${z.h}`, 64, b, 560);
-      g.fillStyle = '#fff'; g.font = `700 36px ${sans}`; g.textAlign = 'right'; g.fillText(z.name, W - 64, b, 370); g.textAlign = 'left'; });
-    y += PH;
-  }
+  y = drawPrizes(g, won, y, W, sans);
   g.fillStyle = '#CFE3DA'; g.font = `600 26px ${sans}`;
   foot.forEach((line, i) => g.fillText(line, 64, y + 44 + i * 44, W - 128));
   g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText(rd.course, 64, H - 44, W / 2 - 80);
