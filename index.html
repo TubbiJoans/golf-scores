@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-zvLYuTQcLZwcRq4Z2HhgpCPTX5bvXtRvQBLIgRf2E2s=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-eyXcXZhBpckDeVULqgWi5XbWI1ACD20PcbQ7kg/eMUs=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -235,7 +235,7 @@ label.field>select.input{pointer-events:none}label.field:has(>select.input:not(:
 /* ---- shared bits ---- */
 .hint{font:500 13px/1.4 var(--sans);color:var(--ink2)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.btnrow{display:flex;gap:10px}.btnrow>*{flex:1}.btnrow.stack{flex-direction:column}.btnrow>.fit{flex:none;width:56px;padding:0}
+.btnrow{display:flex;gap:10px}.btnrow>*{flex:1}.btnrow.stack{flex-direction:column}.btnrow.stack>*{flex:none}.btnrow>.fit{flex:none;width:56px;padding:0}
 /* under 360 px a row's buttons (not the take-over and install cards', which stay equal) take their labels' widths and shrink, taking a
    label onto two lines, only if the row won't fit, so it never runs past the phone's edge (Copy ran off the share sheet at 320 px, and
    Setup's "Use these teams": 13 Dec 2026, the tester); short labels stay on one line, as before; wider phones are as before */
@@ -5022,6 +5022,7 @@ App.screen('results', params => {
     scene: { size: 'mid', kicker: `${niceDate(rd.date, true)} · ${esc(roundName(rd, r))}`, title: r.complete ? (r.winner && r.winner.kind !== 'none' ? esc(r.winner.text) : 'Final results') : 'Results so far', sub: r.complete && r.winner && r.winner.countback ? 'On countback: last 3 holes, then last 6, then the 9th' : esc(rd.course), plain: 'Results', p: r.complete ? 1 : undefined },
     body: `
       <div class="podium">${[1, 0, 2].map(i => pod[i] ? `<div class="pd p${pod[i].place}"><b class="serif num">${esc(pod[i].display)}${pod[i].unit ? `<small>${esc(pod[i].unit)}</small>` : ''}</b><span>${esc(pod[i].name)}</span><i class="serif">${pod[i].tied ? 'T' : ''}${pod[i].place}</i></div>` : '<div></div>').join('')}</div>
+      ${przCards(rd)}
       ${r.board === 'players' && r.players ? `<div class="list">${rows(r.players, true)}</div>` : `${playersFirst ? `<div class="sec-h"><h2>Players</h2></div><div class="list">${rows(r.players, true)}</div><div class="sec-h"><h2>Teams</h2></div>` : ''}
       <div class="list">${rows(r.teams, false)}</div>`}
       ${!playersFirst && r.players ? `<div class="sec-h"><h2>Players</h2></div><div class="list">${rows(r.players, true)}</div>` : ''}
@@ -5034,8 +5035,15 @@ App.screen('results', params => {
 
 // (20 Dec 2026) the Christmas Scramble's results for WhatsApp: the board, the matches, the prizes and the power-ups played. Prizes are
 // entered here at the end (or under the event's card in Setup); a past round's prizes stay as they were saved
-function evText(r, rd, scores) {
+function evText(r, rd, scores, past) {
   const g = Events.gdayOf(rd); if (!g) return '';
+  const won = r.complete && g.placed ? przWon(rd) : [];
+  if (won.length) {   // (26 Dec 2026, the creator: "just give me a short message saying who won and what") the round over and prizes in: the winners only, and the way to the rest
+    const W = [`🎄 *${g.name}: the winners* 🎄`, ''], at = n => r.teams.filter(t => t.started && t.place === n).map(t => t.name).join(', '), a = at(1), b = at(2);
+    if (a) W.push(`🥇 1st: *${a}*`); if (b) W.push(`🥈 2nd: *${b}*${r.winner && r.winner.countback ? ' (on countback)' : ''}`);
+    W.push('', ...won.map(z => `${z.k[0] === 'n' ? '📍' : '🏌️'} ${z.t}, hole ${z.h}: *${z.name}*`), '', 'Full results: ' + appLink(past ? 'events' : 'results'));
+    return W.join('\n');
+  }
   const L = [`🎄 *${g.name}* · ${g.note}`, '', `🏆 *${r.complete ? 'Final results' : 'Results so far'}*`];
   r.teams.forEach(t => L.push(`${t.started ? (t.tied ? 'T' : '') + t.place : '–'}. ${t.name}: ${t.unit != null ? t.line : t.display + (r.unit === 'pts' ? (t.display === '1' ? ' pt' : ' pts') : r.unit ? ' ' + r.unit : '') + (t.line ? ' · ' + t.line : '')}`));   // the Christmas Scramble: the margin in words (won 3 & 2, 2 up ...)
   if (r.matches && r.matches.length) { L.push('', '*The matches*'); r.matches.forEach(m => L.push(`Hole ${m.start}${m.wave ? ' (2nd group)' : ''}: ${m.aName} v ${m.bName}, ${m.state}`)); }
@@ -5046,9 +5054,12 @@ function evText(r, rd, scores) {
   L.push('', 'Scores: ' + appLink('board'));
   return L.join('\n');
 }
+// the prize winners entered so far, in the event's order; and their cards on Results, for everyone (26 Dec 2026, the creator)
+const przWon = rd => { const g = Events.gdayOf(rd), prz = rd.prz || {}; return ((g && g.prizes) || []).filter(z => prz[z.k]).map(z => ({ ...z, name: prz[z.k] })); };
+const przCards = rd => { const won = przWon(rd); return won.length ? `<div class="sec-h"><h2>Prizes</h2></div><div class="awards prz">${won.map(z => `<div class="card"><span class="label">${esc(z.t)}</span><b class="serif">${esc(z.name)}</b><small>Hole ${z.h}</small></div>`).join('')}</div>` : ''; };
 function evRes(r, rd, past) {
   const g = Events.gdayOf(rd); if (!g || !g.prizes) return '';
-  const msg = evText(r, rd, past ? past.scores : Store.s.scores), won = g.prizes.filter(z => rd.prz && rd.prz[z.k]).length;
+  const msg = evText(r, rd, past ? past.scores : Store.s.scores, past), won = g.prizes.filter(z => rd.prz && rd.prz[z.k]).length;
   return `<div class="btnrow stack">${past ? '' : `<button class="btn btn--quiet" data-act="pz-open">${Art.icon('medal', 'sm')} Prizes · ${won}/${g.prizes.length}</button>`}<a class="btn btn--wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${Art.icon('chat')} Results to WhatsApp</a></div>`;
 }
 
