@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-kUxKVqJ81CvCeoLCFBv/83UpVdJjotutttfBTqu40uk=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-uR3gqwpce+cx1V+I6V+u24hfXfyaOJ+fSZy4cPdd89c=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -516,7 +516,7 @@ button.gpill{position:relative;height:36px}button.gpill::after{content:"";positi
 /* a third's points in their own mint pill, apart from its hole range (the creator, 8 Dec 2026: "needs to be noticeable") */
 .res .row-s:has(.th3){line-height:1.9}.res .th3{white-space:nowrap;margin-right:8px}
 .res .th3 b{display:inline-block;min-width:26px;margin-left:3px;padding:0 7px;border-radius:99px;background:var(--mint);color:var(--mint-ink);font:800 13px/20px var(--sans);text-align:center;font-variant-numeric:tabular-nums}.res .th3 b.no{background:var(--card2);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
-.lbr .row-t{line-height:1.2}
+.lbr .row-t{line-height:1.2}.lbr .nw{white-space:nowrap}
 .fxace{background:linear-gradient(180deg,#123F30,#082419);border-radius:24px;padding:16px 16px 14px;box-shadow:inset 0 0 0 2px #C9A447,0 0 0 4px rgba(8,36,26,.92),0 20px 44px -16px rgba(0,0,0,.6)}   /* a plaque: the gold words need a dark ground on the light page */
 .fxace strong{color:#F6D77E;text-shadow:0 2px 0 #9A7414,0 3px 0 #5E450A}.fxace>span{background:rgba(255,255,255,.14)}
 .screen--mid .scene::after{background:linear-gradient(180deg,var(--scene-shade),rgba(8,30,24,.2) 72%,transparent)}
@@ -2286,7 +2286,7 @@ const Events = (() => {
       date: v.date, place: 0, tied: false, placeText: '', broken: v.broken, finished: true, dateText: v.dateText, v: `${v.total} v ${v.number}`,
       s: v.s, a: v.a, b: v.b, pairKey: v.pairKey, week: v.week, sub: `${v.dateText} · Break ${v.number}` }));
     rows.forEach((r, i) => { const p = order[i - 1]; r.place = p && p.margin === order[i].margin && b30CmpCb(p, order[i]) === 0 ? rows[i - 1].place : i + 1; });
-    rows.forEach(r => { r.tied = rows.some(o => o !== r && o.place === r.place); r.placeText = (r.tied ? '=' : '') + r.place; });
+    rows.forEach(r => { r.countback = rows.some(o => o.place !== r.place && o.margin === r.margin); r.tied = rows.some(o => o !== r && o.place === r.place); r.placeText = (r.tied ? '=' : '') + r.place; });
     return rows;
   }
   const pairsOf = (rows, k = 'pair') => { const seen = new Set(), out = []; rows.forEach(r => { if (!seen.has(r.pairKey)) { seen.add(r.pairKey); out.push(r[k]); } }); return out; };
@@ -2392,12 +2392,12 @@ const Events = (() => {
     if (wk) {
       const seen = new Set();
       const firsts = wk.winners.filter(x => !seen.has(x.pairKey) && seen.add(x.pairKey));
-      L.push('', `🏆 *${wk.title}*: ${firsts.map(x => plain(x.show)).join(' and ')}, ${wk.winners[0].marginText} (${wk.winners[0].v})`);   // the first card only, as the live b30Msg
+      L.push('', `🏆 *${wk.title}*: ${firsts.map(x => plain(x.show)).join(' and ')}, ${wk.winners[0].marginText} (${wk.winners[0].v}${wk.winners[0].countback ? ', on countback' : ''})`);   // the first card only, as the live b30Msg
     }
     // the picture's own rows (27 Dec 2026: it ranked the pairs while the message ranked the players, so the places differed)
     if (r.ranked.length) {
       L.push('', `👑 *${final ? 'Final standings' : 'Leaders'}* (furthest under)`);
-      r.ranked.slice(0, TOP).forEach(x => L.push(`${x.placeText}. ${plain(x.show)} ${x.marginText} (${x.v})`));
+      r.ranked.slice(0, TOP).forEach(x => L.push(`${x.placeText}. ${plain(x.show)} ${x.marginText} (${x.v}${x.countback ? ', on countback' : ''})`));
       if (r.ranked.length > TOP) L.push(`…and ${many(r.ranked.length - TOP, 'more card')} in the app`);
     }
     L.push('', 'Ties are split on countback. Full table: ' + linkTo(link, '#b30'));
@@ -6233,7 +6233,7 @@ App.screen('b30', () => {
   const pa = B30.a && Store.player(B30.a), pb = B30.b && Store.player(B30.b), nb = pa && pb ? Events.b30Number(pa, pb) : null;
   const mine = me.player && (B30.a === me.player.id || B30.b === me.player.id), why = nb && me.player ? Events.canStart(B30.a, B30.b, s.b30, s.today) : '';
   const myLive = me.player && s.b30.find(a => Events.b30View(a, s.today).kind === 'live' && (a.a.pid === me.player.id || a.b.pid === me.player.id));   // in play: started today
-  const brow = x => `<div class="lbr ${x.place === 1 ? 'lead' : ''}"><span class="lb-pl serif num">${esc(x.placeText)}</span><span class="row-main"><span class="row-t">${esc(x.pair)}</span><span class="row-s">${niceDate(x.date, true)} · ${x.total} v ${x.number}</span></span><span class="lb-tot serif num ${x.broken ? 'gold' : ''}">${Math.abs(x.margin)}<small>${x.margin < 0 ? 'under' : x.margin > 0 ? 'over' : 'level'}</small></span></div>`;
+  const brow = x => `<div class="lbr ${x.place === 1 ? 'lead' : ''}"><span class="lb-pl serif num">${esc(x.placeText)}</span><span class="row-main"><span class="row-t">${esc(x.pair)}</span><span class="row-s">${niceDate(x.date, true)} · <span class="nw">${x.total} v ${x.number}</span>${x.countback ? ' · <span class="nw">on countback</span>' : ''}</span></span><span class="lb-tot serif num ${x.broken ? 'gold' : ''}">${Math.abs(x.margin)}<small>${x.margin < 0 ? 'under' : x.margin > 0 ? 'over' : 'level'}</small></span></div>`;
   const ranked = d.ranked || d.board, tabs = { board: () => ranked.map(brow).join(''),
     players: () => d.players.map(p => `<div class="lbr"><span class="lb-pl serif num">${esc(p.placeText)}</span><span class="row-main"><span class="row-t">${esc(p.name)}</span><span class="row-s">best with ${esc(p.best.partner)} · ${plural(p.attempts, 'attempt')}</span></span><span class="lb-tot serif num">${Math.abs(p.best.margin)}<small>${p.best.margin < 0 ? 'under' : p.best.margin > 0 ? 'over' : 'level'}</small></span></div>`).join(''),
     weeks: () => d.weeks.map(w => `<span class="label wk">${esc(w.label)}</span>${w.rows.map(brow).join('')}`).join(''),
@@ -6274,7 +6274,7 @@ function drawB30(d, today) {
   g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.font = `700 30px ${sans}`; g.fillText(`${final ? 'FINAL RESULTS' : 'UPDATE ' + niceDate(today, true).toUpperCase()}  ·  2-BALL SCRAMBLE`, 64, 96);
   g.font = `400 104px ${serif}`; g.fillText('Break 30', 60, 200);
   if (top) {   // the leader, large: the pair, how far over or under, the card
-    g.fillStyle = '#F6EBCB'; g.font = `700 28px ${sans}`; g.fillText(`${final ? 'WINNER' : 'LEADER'}${L && L.tied ? 'S · TIED' : ''}`, 64, 690);
+    g.fillStyle = '#F6EBCB'; g.font = `700 28px ${sans}`; g.fillText(`${final ? 'WINNER' : 'LEADER'}${L && L.tied ? 'S · TIED' : all.some(o => o.pairKey !== top.pairKey && o.margin === top.margin) ? ' · ON COUNTBACK' : ''}`, 64, 690);   // level with another pair, not with a card of their own
     let w = L ? L.shows.join(', ') : top.show, fs = 112; g.fillStyle = '#fff'; g.font = `400 ${fs}px ${serif}`;
     while (g.measureText(w).width > W - 330 && fs > 54) { fs -= 6; g.font = `400 ${fs}px ${serif}`; }
     if (g.measureText(w).width > W - 330 && L) w = L.short; g.fillText(w, 60, 800, W - 330);
@@ -6285,7 +6285,7 @@ function drawB30(d, today) {
   rows.forEach((x, i) => { g.fillStyle = i === 0 ? 'rgba(233,196,101,.16)' : 'rgba(255,255,255,.07)'; rbox(g, 48, y, W - 96, BH, 22); g.fill();
     g.fillStyle = x.place === 1 ? '#E9C465' : '#CFE2EE'; g.font = `400 54px ${serif}`; g.fillText(x.placeText, 76, y + 68, 84);
     g.fillStyle = '#fff'; g.font = `700 36px ${sans}`; g.fillText(x.show, 170, y + 48, W - 170 - 260);
-    g.fillStyle = '#CFE2EE'; g.font = `600 24px ${sans}`; g.fillText(`${niceDate(x.date, true)} · ${x.total} v ${x.number}`, 170, y + 84, W - 170 - 260);
+    g.fillStyle = '#CFE2EE'; g.font = `600 24px ${sans}`; g.fillText(`${niceDate(x.date, true)} · ${x.total} v ${x.number}${x.countback ? ' · on countback' : ''}`, 170, y + 84, W - 170 - 260);
     g.textAlign = 'right'; g.fillText(word(x.margin), W - 76, y + 66); g.fillStyle = x.broken ? '#E9C465' : '#fff'; g.font = `400 58px ${serif}`; g.fillText(String(Math.abs(x.margin)), W - 76 - 96, y + 70); g.textAlign = 'left';
     y += RH; });
   g.fillStyle = '#CFE2EE'; g.font = `600 26px ${sans}`; foot.forEach((line, i) => g.fillText(line, 64, y + 44 + i * 44, W - 128));
