@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-DV2K1Ktd/2wX8kbtu3M28qH4GpJn6EcaZVvalhx82oo=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-kUxKVqJ81CvCeoLCFBv/83UpVdJjotutttfBTqu40uk=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2203,6 +2203,8 @@ const Events = (() => {
     return { players: rows.length, cards: add(rows.map(r => r.n)), net, gross, final,
       leaders: { net: eclLeader(net, 'net', final), gross: eclLeader(gross, 'gross', final) } };
   }
+  // how many rows a shared picture and its message list: one number for both, as they go out together (27 Dec 2026)
+  const TOP = 8;
   // 2.29-2.30
   function eclecticMessage(cards, players, seasonInfo, todayIso, link) {
     const S = seasonInfo && typeof seasonInfo === 'object' ? seasonInfo : season(todayIso), final = S.status === 'final';
@@ -2212,8 +2214,8 @@ const Events = (() => {
     const table = (rows, kind) => {
       const placed = rows.filter(r => r.placed);
       if (!placed.length) { L.push('No full cards yet'); return; }
-      placed.slice(0, 10).forEach(r => L.push(`${r.placeText}. ${plain(r.name)} ${fmt(kind === 'net' ? r.net : r.gross)}${r.countback ? ' (on countback)' : ''}`));
-      if (placed.length > 10) L.push(`…and ${placed.length - 10} more in the app`);
+      placed.slice(0, TOP).forEach(r => L.push(`${r.placeText}. ${plain(r.name)} ${fmt(kind === 'net' ? r.net : r.gross)}${r.countback ? ' (on countback)' : ''}`));
+      if (placed.length > TOP) L.push(`…and ${placed.length - TOP} more in the app`);
     };
     L.push('', '🏆 *Net* (best holes minus 25% of handicap)'); table(e.net, 'net');
     L.push('', '⛳ *Gross* (best score on each hole)'); table(e.gross, 'gross');
@@ -2280,18 +2282,22 @@ const Events = (() => {
   const byAge = (x, y) => cmpText(x.date, y.date) || cmpText(String(x.id == null ? '' : x.id), String(y.id == null ? '' : y.id));
   function b30Rank(done) {
     const order = done.slice().sort((x, y) => (x.margin - y.margin) || b30CmpCb(x, y) || byAge(x, y));
-    const rows = order.map(v => ({ id: v.id, pair: v.pair, total: v.total, number: v.number, margin: v.margin, marginText: v.marginText,
+    const rows = order.map(v => ({ id: v.id, pair: v.pair, show: v.show || v.pair, total: v.total, number: v.number, margin: v.margin, marginText: v.marginText,
       date: v.date, place: 0, tied: false, placeText: '', broken: v.broken, finished: true, dateText: v.dateText, v: `${v.total} v ${v.number}`,
       s: v.s, a: v.a, b: v.b, pairKey: v.pairKey, week: v.week, sub: `${v.dateText} · Break ${v.number}` }));
     rows.forEach((r, i) => { const p = order[i - 1]; r.place = p && p.margin === order[i].margin && b30CmpCb(p, order[i]) === 0 ? rows[i - 1].place : i + 1; });
     rows.forEach(r => { r.tied = rows.some(o => o !== r && o.place === r.place); r.placeText = (r.tied ? '=' : '') + r.place; });
     return rows;
   }
-  const pairsOf = rows => { const seen = new Set(), out = []; rows.forEach(r => { if (!seen.has(r.pairKey)) { seen.add(r.pairKey); out.push(r.pair); } }); return out; };
+  const pairsOf = (rows, k = 'pair') => { const seen = new Set(), out = []; rows.forEach(r => { if (!seen.has(r.pairKey)) { seen.add(r.pairKey); out.push(r[k]); } }); return out; };
 
   function break30(attempts, todayIso) {
     const today = day(todayIso), status = b30Status(today), final = status === 'final';
     const views = arr(attempts).filter(a => a && typeof a === 'object').map(a => b30View(a, today));
+    // the pair as the picture and its message both name it: first names, and the surname's letter where two players share a first name
+    const who = Object.create(null); views.forEach(v => [v.a, v.b].forEach(p => { (who[whoOf(p)] = who[whoOf(p)] || new Set()).add(keyOf(p)); }));
+    const showOf = p => whoOf(p) + (who[whoOf(p)].size > 1 && p.last ? ' ' + String(p.last).trim() : '');
+    views.forEach(v => { v.show = `${showOf(v.a)} & ${showOf(v.b)}`; });
     const done = views.filter(v => v.kind === 'done'), dnf = views.filter(v => v.kind === 'dnf'), inPlay = views.filter(v => v.kind === 'live').sort(byAge);
     const ranked = b30Rank(done);
     // standing + ' · ' + need reads as rule 3.14 at every stage: "Just teed off", "22 thru 5 · needs 11 or better in 4", "Finished · 2 over"
@@ -2306,6 +2312,7 @@ const Events = (() => {
           short: pairs[0], lines: [{ pair: top[0].pair, text: top[0].v }], note: '', rows: top }
       : { pairs, text: `${top[0].marginText} each · level on countback too`, tied: true, title: `${final ? 'Winners' : 'Leaders'} · ${pairs.length} pairs tied`,
           short: `${pairs.length} pairs tied`, lines: top.map(r => ({ pair: r.pair, text: r.v })), note: `${top[0].marginText} each · level on countback too`, rows: top };
+    if (leader) { leader.shows = pairsOf(top, 'show'); if (!leader.tied) leader.short = leader.shows[0]; }
     // 3.21 Players: best first by their furthest-under card; partners on one card share a place
     const seen = new Map();
     ranked.forEach(r => [[r.a, r.b], [r.b, r.a]].forEach(([me, other]) => {
@@ -2379,23 +2386,19 @@ const Events = (() => {
   // 3.29
   function break30Message(attempts, todayIso, link) {
     const r = break30(attempts, todayIso), final = r.status === 'final', L = [];
-    // players by their list names (first name and short surname), as the live message (b30Pn, idx:2172)
-    const fullP = p => p ? ([p.name, p.last].map(x => x == null ? '' : String(x).trim()).filter(Boolean).join(' ') || whoOf(p)) : '?';
-    const fullPair = x => x && x.a && x.b ? `${fullP(x.a)} & ${fullP(x.b)}` : x.pair, fullBy = {};
-    arr(attempts).forEach(a => a && [a.a, a.b].forEach(p => { if (p && p.pid != null) fullBy[p.pid] = fullP(p); }));
     L.push(`🎯 *Break 30* · ${final ? 'final results' : 'update ' + dm(todayIso)}`);
     L.push(`${many(r.broken.attempts, 'attempt')} · ${r.broken.times ? 'broken ' + many(r.broken.times, 'time') : 'not broken yet'}`);
-    if (r.board.length) { L.push('', '📋 *The board*'); r.board.forEach(b => L.push(`${plain(fullPair(b))}: ${b.total} (Break ${b.number}), ${b.dateText}`)); }
     const wk = r.weeks.find(w => w.winners.length);
     if (wk) {
       const seen = new Set();
       const firsts = wk.winners.filter(x => !seen.has(x.pairKey) && seen.add(x.pairKey));
-      L.push('', `🏆 *${wk.title}*: ${firsts.map(x => plain(fullPair(x))).join(' and ')}, ${wk.winners[0].marginText} (${wk.winners[0].v})`);   // the first card only, as the live b30Msg
+      L.push('', `🏆 *${wk.title}*: ${firsts.map(x => plain(x.show)).join(' and ')}, ${wk.winners[0].marginText} (${wk.winners[0].v})`);   // the first card only, as the live b30Msg
     }
-    if (r.players.length) {
+    // the picture's own rows (27 Dec 2026: it ranked the pairs while the message ranked the players, so the places differed)
+    if (r.ranked.length) {
       L.push('', `👑 *${final ? 'Final standings' : 'Leaders'}* (furthest under)`);
-      r.players.slice(0, 10).forEach(p => L.push(`${p.placeText}. ${plain(fullBy[p.pid] || p.name)} ${p.best.marginText}`));
-      if (r.players.length > 10) L.push(`…and ${r.players.length - 10} more in the app`);
+      r.ranked.slice(0, TOP).forEach(x => L.push(`${x.placeText}. ${plain(x.show)} ${x.marginText} (${x.v})`));
+      if (r.ranked.length > TOP) L.push(`…and ${many(r.ranked.length - TOP, 'more card')} in the app`);
     }
     L.push('', 'Ties are split on countback. Full table: ' + linkTo(link, '#b30'));
     return L.join('\n');
@@ -2456,7 +2459,7 @@ const Events = (() => {
   const gdayNear = today => GDAYS.find(g => { const n = (utc(g.date) - utc(today)) / 864e5; return n >= 0 && n <= 2; }) || null;
 
   return { ECL, B30, PAR, SI, season, seasonOf, eclectic, eclecticMessage,
-    b30Status, b30Number, weekOf, break30, canStart, weekUsed, break30Message, b30View, marginText, GDAYS, HELD, POWERUPS, powerup, gday, gdayOf, gdayNear, gdayPut };
+    TOP, b30Status, b30Number, weekOf, break30, canStart, weekUsed, break30Message, b30View, marginText, GDAYS, HELD, POWERUPS, powerup, gday, gdayOf, gdayNear, gdayPut };
 })();
 
 // ---- 12-whs.js ----
@@ -6175,10 +6178,10 @@ App.act('ecl-share', el => { if (eclMaking) return; const y = +el.dataset.y, t =
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { eclMaking = false; let c = null; try { c = drawEcl(e.data, e.season, t); } catch { }
     shareSheet('Eclectic update', msg, c ? pngBlob(c) : null, 'eclectic'); }); });   // no full card yet, or the picture failed to draw: the update as before
 // (22 Dec 2026, the creator: "add a shareable events card that goes with the WhatsApp message for the Eclectic as well") the Eclectic's picture,
-// 1080 wide, as Break 30's: the net and gross leaders large, then both tables side by side (eight each, as the app ranks them)
+// 1080 wide, as Break 30's: the net and gross leaders large, then both tables side by side (Events.TOP rows each, as the app ranks them, and "on countback" wherever the message says it)
 function drawEcl(d, season, today) {
   const T = [['net', d.net], ['gross', d.gross]].map(([k, rows]) => ({ k, L: d.leaders[k], all: rows.filter(r => r.placed) })); if (!T[0].all.length) return null;
-  const W = 1080, M = 48, GAP = 24, CW = (W - 2 * M - GAP) / 2, RH = 84, BH = 74, final = d.final, n = Math.min(8, T[0].all.length), more = T[0].all.length - n, val = (r, k) => String(k === 'net' ? r.net : r.gross);
+  const W = 1080, M = 48, GAP = 24, CW = (W - 2 * M - GAP) / 2, RH = 84, BH = 74, final = d.final, n = Math.min(Events.TOP, T[0].all.length), more = T[0].all.length - n, val = (r, k) => String(k === 'net' ? r.net : r.gross);
   const foot = `${plural(d.players, 'player')} · ${plural(d.cards, 'card')}${more ? ` · ${more} more in the app` : ''}`;
   const H = 1034 + n * RH + 150, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   const serif = "'Instrument Serif',Georgia,serif", sans = "'Hanken Grotesk',system-ui,sans-serif", soft = '#DCCDE8', gold = '#E9C465';
@@ -6189,7 +6192,8 @@ function drawEcl(d, season, today) {
   T.forEach(({ k, L, all }, i) => { const x = M + i * (CW + GAP), IN = 26, w = CW - 2 * IN;
     // the leader: the name, the score in gold
     rbox(g, x, 652, CW, 290, 28); g.fillStyle = 'rgba(233,196,101,.16)'; g.fill();
-    g.fillStyle = '#F6EBCB'; g.font = `700 26px ${sans}`; g.fillText(`${k.toUpperCase()} ${final ? 'WINNER' : 'LEADER'}${L.names.length > 1 ? 'S · TIED' : ''}`, x + IN, 704, w);
+    const lab = `${k.toUpperCase()} ${final ? 'WINNER' : 'LEADER'}${L.names.length > 1 ? 'S · TIED' : ''}${L.note === 'on countback' ? ' · ON COUNTBACK' : ''}`; let ls = 26;
+    g.fillStyle = '#F6EBCB'; g.font = `700 ${ls}px ${sans}`; while (g.measureText(lab).width > w && ls > 18) g.font = `700 ${--ls}px ${sans}`; g.fillText(lab, x + IN, 704, w);
     let who = L.who, fs = 76; g.fillStyle = '#fff'; g.font = `400 ${fs}px ${serif}`; while (g.measureText(who).width > w && fs > 46) { fs -= 5; g.font = `400 ${fs}px ${serif}`; }
     if (g.measureText(who).width > w && L.names.length > 1) who = L.short; g.fillText(who, x + IN - 2, 786, w);
     const v = val(all[0], k); g.fillStyle = gold; g.font = `400 128px ${serif}`; g.fillText(v, x + IN - 4, 912, w - 110); const vw = Math.min(g.measureText(v).width, w - 110);
@@ -6199,7 +6203,8 @@ function drawEcl(d, season, today) {
     all.slice(0, n).forEach((r, j) => { const y = 1026 + j * RH; rbox(g, x, y, CW, BH, 20); g.fillStyle = r.place === 1 ? 'rgba(233,196,101,.16)' : 'rgba(255,255,255,.07)'; g.fill();
       g.fillStyle = r.place === 1 ? gold : soft; g.font = `400 42px ${serif}`; g.fillText(r.placeText, x + 22, y + 51, 58);
       g.textAlign = 'right'; g.fillStyle = r.place === 1 ? gold : '#fff'; g.font = `400 48px ${serif}`; g.fillText(val(r, k), x + CW - 22, y + 53, 120); g.textAlign = 'left';
-      g.fillStyle = '#fff'; g.font = `700 32px ${sans}`; g.fillText(r.name, x + 90, y + 49, CW - 90 - 22 - 120 - 14); }); });
+      g.fillStyle = '#fff'; g.font = `700 32px ${sans}`; g.fillText(r.name, x + 90, y + (r.countback ? 41 : 49), CW - 90 - 22 - 120 - 14);
+      if (r.countback) { g.fillStyle = soft; g.font = `600 20px ${sans}`; g.fillText('on countback', x + 90, y + 64); } }); });
   const y = 1026 + n * RH; g.fillStyle = soft; g.font = `600 26px ${sans}`; g.fillText(foot, 64, y + 40, W - 128);
   g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText('Jebel Sifah', 64, H - 44, W / 2 - 80);
   g.textAlign = 'right'; g.fillText('tubbijoans.github.io/golf-scores', W - 64, H - 44); g.textAlign = 'left';
@@ -6252,14 +6257,14 @@ App.act('b30-a', el => { B30.a = el.value || null; App.refresh(); });
 App.act('b30-b', el => { B30.b = el.value || null; App.refresh(); });
 App.act('b30-tab', el => { Store.s.prefs.b30 = el.dataset.t; Store.save(); App.refresh(); });
 let b30Making = false;   // a second tap while the picture is made does nothing (one sheet, and no picture freed while it loads)
-App.act('b30-share', () => { if (b30Making) return; const t = Store.today(), msg = Events.break30Message(Store.s.b30, t, appLink('b30')); b30Making = true;
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { b30Making = false; let c = null; try { c = drawB30(Store.break30(), t); } catch { }
+App.act('b30-share', () => { if (b30Making) return; const t = Store.today(), d = Store.break30(), msg = Events.break30Message(Store.s.b30, t, appLink('b30')); b30Making = true;   // both from the same moment: a card may arrive while the fonts load
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { b30Making = false; let c = null; try { c = drawB30(d, t); } catch { }
     if (!c) return shareSheet('Break 30 update', msg);   // the picture failed to draw: the update as before
     shareSheet('Break 30 update', msg, pngBlob(c)); }); });   // the PNG made at once (pngBlob, 63-results.js); null: the text update
 // (13 Dec 2026, the creator: "Add a shareable card with the WhatsApp message for the break 30") the Break 30 picture, 1080 wide, as the results
-// picture: the leader large, then the board as the app shows it (eight cards), the attempts, the address. Sent with the update as its caption.
+// picture: the leader large, then the board as the app shows it (Events.TOP cards, the same rows as its message), the attempts, the address. Sent with the update as its caption.
 function drawB30(d, today) {
-  const all = d.ranked || d.board, rows = all.slice(0, 8), more = all.length - rows.length, L = d.leader, top = L ? L.rows[0] : rows[0], final = d.status === 'final';
+  const all = d.ranked || d.board, rows = all.slice(0, Events.TOP), more = all.length - rows.length, L = d.leader, top = L ? L.rows[0] : rows[0], final = d.status === 'final';
   const W = 1080, BH = 104, RH = 118, word = m => m < 0 ? 'under' : m > 0 ? 'over' : 'level';
   const foot = [`${plural(d.broken.attempts, 'attempt')} · ${d.broken.times ? 'broken ' + plural(d.broken.times, 'time') : 'not broken yet'}`, more ? plural(more, 'more card') + ' in the app' : ''].filter(Boolean);
   const H = 920 + rows.length * RH + foot.length * 44 + 140, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
@@ -6270,7 +6275,7 @@ function drawB30(d, today) {
   g.font = `400 104px ${serif}`; g.fillText('Break 30', 60, 200);
   if (top) {   // the leader, large: the pair, how far over or under, the card
     g.fillStyle = '#F6EBCB'; g.font = `700 28px ${sans}`; g.fillText(`${final ? 'WINNER' : 'LEADER'}${L && L.tied ? 'S · TIED' : ''}`, 64, 690);
-    let w = L ? L.pairs.join(', ') : top.pair, fs = 112; g.fillStyle = '#fff'; g.font = `400 ${fs}px ${serif}`;
+    let w = L ? L.shows.join(', ') : top.show, fs = 112; g.fillStyle = '#fff'; g.font = `400 ${fs}px ${serif}`;
     while (g.measureText(w).width > W - 330 && fs > 54) { fs -= 6; g.font = `400 ${fs}px ${serif}`; }
     if (g.measureText(w).width > W - 330 && L) w = L.short; g.fillText(w, 60, 800, W - 330);
     g.fillStyle = '#E9C465'; g.font = `400 150px ${serif}`; g.textAlign = 'right'; g.fillText(String(Math.abs(top.margin)), W - 64, 806);
@@ -6279,7 +6284,7 @@ function drawB30(d, today) {
   let y = 900;
   rows.forEach((x, i) => { g.fillStyle = i === 0 ? 'rgba(233,196,101,.16)' : 'rgba(255,255,255,.07)'; rbox(g, 48, y, W - 96, BH, 22); g.fill();
     g.fillStyle = x.place === 1 ? '#E9C465' : '#CFE2EE'; g.font = `400 54px ${serif}`; g.fillText(x.placeText, 76, y + 68, 84);
-    g.fillStyle = '#fff'; g.font = `700 36px ${sans}`; g.fillText(x.pair, 170, y + 48, W - 170 - 260);
+    g.fillStyle = '#fff'; g.font = `700 36px ${sans}`; g.fillText(x.show, 170, y + 48, W - 170 - 260);
     g.fillStyle = '#CFE2EE'; g.font = `600 24px ${sans}`; g.fillText(`${niceDate(x.date, true)} · ${x.total} v ${x.number}`, 170, y + 84, W - 170 - 260);
     g.textAlign = 'right'; g.fillText(word(x.margin), W - 76, y + 66); g.fillStyle = x.broken ? '#E9C465' : '#fff'; g.font = `400 58px ${serif}`; g.fillText(String(Math.abs(x.margin)), W - 76 - 96, y + 70); g.textAlign = 'left';
     y += RH; });
