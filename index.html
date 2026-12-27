@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-2M3FCxB/4Mya1NdRJFt4XzRTaAbbWD8QybCAFiAsmB8=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-DV2K1Ktd/2wX8kbtu3M28qH4GpJn6EcaZVvalhx82oo=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -538,6 +538,8 @@ button.gpill{position:relative;height:36px}button.gpill::after{content:"";positi
 .inst .ih{display:flex;align-items:center;gap:12px}.inst .ih img{width:44px;height:44px;border-radius:11px;flex:none}
 .inst .ih div{display:flex;flex-direction:column;gap:2px;min-width:0}.inst .ih b{font-size:15px;line-height:1.25}.inst .ih small{font-size:13px;color:var(--ink2);line-height:1.3}
 .inst ol{margin:0 0 0 20px;display:flex;flex-direction:column;gap:6px;font-size:14px}.inst .btnrow{display:flex;gap:10px}.inst .btnrow .btn{flex:1}.inst .hint{margin:0}.inst .linkbtn{min-height:44px;align-self:flex-start}
+.inst .ih small{min-height:2.6em}.inst .btn.wait{opacity:.55;pointer-events:none}
+.inst .ik{width:22px;height:22px;vertical-align:-5px;margin:0 4px 0 2px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.inst .big{gap:10px;font-size:16px;line-height:1.45;margin-left:0;padding-left:24px}.inst .big small{font-size:13px;color:var(--ink2)}.inst .nw{white-space:nowrap}
 .inst .lnk{user-select:all;font-size:13px;word-break:break-all;background:var(--paper,rgba(0,0,0,.04));padding:8px 10px;border-radius:10px}
 .appup p{margin:0 0 10px;font-size:14px}
 /* the menu's round card: hole numbers per team (done green, to play faint, the current one circled) */
@@ -5049,15 +5051,15 @@ function evText(r, rd, scores, past) {
   const won = r.complete && g.placed ? przWon(rd) : [];
   if (won.length) {   // (26 Dec 2026, the creator: "just give me a short message saying who won and what") the round over and prizes in: the winners only, and the way to the rest
     const W = [`🎄 *${g.name}: the winners* 🎄`, ''], at = n => r.teams.filter(t => t.started && t.place === n).map(t => t.name).join(', '), a = at(1), b = at(2);
-    if (a) W.push(`🥇 1st: *${a}*`); if (b) W.push(`🥈 2nd: *${b}*${r.winner && r.winner.countback ? ' (on countback)' : ''}`);
+    if (a) W.push(`🥇 1st: *${a}*`); if (b) W.push(`🥈 2nd: *${b}*${onCb(r) ? ' (on countback)' : ''}`);
     W.push('', ...won.map(z => `${z.k[0] === 'n' ? '📍' : '🏌️'} ${z.t}, hole ${z.h}: *${z.name}*`), '', 'Full results: ' + appLink(past ? 'events' : 'results'));
     return W.join('\n');
   }
   const L = [`🎄 *${g.name}* · ${g.note}`, '', `🏆 *${r.complete ? 'Final results' : 'Results so far'}*`];
-  r.teams.forEach(t => L.push(`${t.started ? (t.tied ? 'T' : '') + t.place : '–'}. ${t.name}: ${t.unit != null ? t.line : t.display + (r.unit === 'pts' ? (t.display === '1' ? ' pt' : ' pts') : r.unit ? ' ' + r.unit : '') + (t.line ? ' · ' + t.line : '')}`));   // the Christmas Scramble: the margin in words (won 3 & 2, 2 up ...)
+  r.teams.forEach(t => L.push(`${matchPic(r) ? matchPlace(r, t) : t.started ? (t.tied ? 'T' : '') + t.place : '–'}. ${t.name}: ${t.unit != null ? t.line : t.display + (r.unit === 'pts' ? (t.display === '1' ? ' pt' : ' pts') : r.unit ? ' ' + r.unit : '') + (t.line ? ' · ' + t.line : '')}`));   // the Christmas Scramble: the margin in words (won 3 & 2, 2 up ...)
   if (r.matches && r.matches.length) { L.push('', '*The matches*'); r.matches.forEach(m => L.push(`Hole ${m.start}${m.wave ? ' (2nd group)' : ''}: ${m.aName} v ${m.bName}, ${m.state}`)); }
   const prz = rd.prz || {}, at = n => r.complete && g.placed ? r.teams.filter(t => t.started && t.place === n).map(t => t.name) : [], p1 = at(1), p2 = at(2);   // 1st and 2nd prizes, once the round is complete
-  if (p1.length || (g.prizes && g.prizes.some(z => prz[z.k]))) { L.push('', '*Prizes*'); if (p1.length) L.push(`🥇 1st: *${p1.join(', ')}*`); if (p2.length) L.push(`🥈 2nd: *${p2.join(', ')}*`); (g.prizes || []).forEach(z => { if (prz[z.k]) L.push(`${z.k[0] === 'n' ? '📍' : '🏌️'} ${z.t}, hole ${z.h}: *${prz[z.k]}*`); }); }
+  if (p1.length || (g.prizes && g.prizes.some(z => prz[z.k]))) { L.push('', '*Prizes*'); if (p1.length) L.push(`🥇 1st: *${p1.join(', ')}*`); if (p2.length) L.push(`🥈 2nd: *${p2.join(', ')}*${onCb(r) ? ' (on countback)' : ''}`); (g.prizes || []).forEach(z => { if (prz[z.k]) L.push(`${z.k[0] === 'n' ? '📍' : '🏌️'} ${z.t}, hole ${z.h}: *${prz[z.k]}*`); }); }
   const pus = rd.teams.flatMap(t => { const f = evFacts(rd, scores, t.id); return f ? f.pus.filter(u => u.at) : []; }).sort((a, b) => a.at - b.at);
   if (pus.length) { L.push('', '*Power-ups played*'); pus.forEach(u => L.push(`⚡ ${u.name}: ${u.x.n}, hole ${u.at}${u.on ? ' on ' + u.on : ''}`)); }
   L.push('', 'Scores: ' + appLink('board'));
@@ -5115,10 +5117,13 @@ const matchWord = (r, t) => { const m = r.matches.find(m => m.a === t.id || m.b 
   return !m.thru ? 'v ' + o : !m.lead ? 'level with ' + o : one ? (up ? m.short + ' on ' : m.short.replace('up', 'down') + ' to ') + o : (up ? 'ahead of ' : 'behind ') + o; };
 // tied pairs show the places they share ("8–10", not "T8": "Where's 10 place?", the creator, 26 Dec 2026), so no number looks missing; a shared first is 1
 const matchPlace = (r, t) => { const n = r.teams.filter(x => x.started && x.place === t.place).length; return !t.started || t.place === 1 || n < 2 ? t.placeText.replace('T', '') : `${t.place}–${t.place + n - 1}`; };
+// the Friday match formats have no winner on the board (kind 'none'): the picture names the pair in first place, as it always has
+const matchWin = r => { const ones = r.teams.filter(t => t.started && t.place === 1).map(t => t.name); return r.complete && r.winner && (r.winner.kind !== 'none' ? r.winner : { names: ones, text: `${ones.length} teams share first`, countback: ones.length === 1 && r.teams.some(t => t.started && t.place > 1 && t.total === r.teams[0].total && (t.up || 0) === (r.teams[0].up || 0)) }); };
+// first place decided on countback: the picture, its line and the WhatsApp message all say so from here (three or more in second: the picture names none of them, so nobody says it)
+const onCb = r => !!(r.complete && (matchPic(r) ? matchWin(r).countback && r.teams.filter(t => t.place === 2).length < 3 : r.winner && r.winner.countback));
 function drawMatchPicture(r, rd) {
   const W = 1080, n = r.teams.length, RH = n > 12 ? 68 : n > 8 ? 80 : 92, serif = "'Instrument Serif',Georgia,serif", sans = "'Hanken Grotesk',system-ui,sans-serif";
-  // the Friday match formats have no winner on the board (kind 'none'): the picture names the pair in first place, as it always has
-  const ones = r.teams.filter(t => t.started && t.place === 1).map(t => t.name), win = r.complete && r.winner && (r.winner.kind !== 'none' ? r.winner : { names: ones, text: `${ones.length} teams share first`, countback: ones.length === 1 && r.teams.some(t => t.started && t.place > 1 && t.total === r.teams[0].total && (t.up || 0) === (r.teams[0].up || 0)) }), secs = win && win.names.length === 1 ? r.teams.filter(t => t.place === 2) : [], sec = secs.length && secs.length < 3 ? secs : [];
+  const win = matchWin(r), secs = win && win.names.length === 1 ? r.teams.filter(t => t.place === 2) : [], sec = secs.length && secs.length < 3 ? secs : [];
   const head = win ? (win.names.length > 2 ? win.text : win.names.join(' and ')) : r.teams[0].name, won = przWon(rd), top = sec.length ? 1010 : 860;
   const H = top + 80 + n * RH + PRZ_H(won.length) + 124, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   pictureBack(g, W, H); g.textBaseline = 'alphabetic';
@@ -5181,7 +5186,7 @@ function drawPicture(r, rd) {
   return c;
 }
 // the line sent with the picture: the picture's own top three, in its own words and places
-const picLine = r => { const top = ((r.board === 'players-first' || r.board === 'players') && r.players ? r.players : r.teams).slice(0, 3); return `${r.complete ? 'Final results' : 'Results so far'}: ` + top.map((x, i) => matchPic(r) ? `${matchPlace(r, x)}. ${x.name} ${matchWord(r, x)}` : `${x.started ? x.placeText : i + 1}. ${x.name} ${x.unit != null ? x.line : x.display}`).join(', '); };
+const picLine = r => { const top = ((r.board === 'players-first' || r.board === 'players') && r.players ? r.players : r.teams).slice(0, 3); return `${r.complete ? 'Final results' : 'Results so far'}: ` + top.map((x, i) => (matchPic(r) ? `${matchPlace(r, x)}. ${x.name} ${matchWord(r, x)}` : `${x.placeText}. ${x.name} ${x.unit != null ? x.line : x.display}`) + (i === 1 && onCb(r) ? ' (on countback)' : '')).join(', '); };
 App.act('pic', el => {
   const { r, rd, past } = resultsFor(el.dataset.past ? { past: el.dataset.past } : {});
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => {
@@ -6697,42 +6702,62 @@ App.act('hc-csave', async () => { readCourse(); const errs = courseErrors(HC.cou
 // Both as the live app (brief B 8.4, 8.7-8.9; app/index.html 3148, 3398, 3416-3467), drawn at the top of the screen's sheet.
 const Shell = (() => {
   const UA = navigator.userAgent;
+  let evt = null, steps = false, update = false, forced = false, triedNow = false, gone = false, late = false;
   const isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isAndroid = /Android/.test(UA), isSamsung = /SamsungBrowser/.test(UA), iosOther = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS/.test(UA);
+  const isAndroid = /Android/.test(UA) || (/X11; Linux/.test(UA) && navigator.maxTouchPoints > 1),   // a tablet that asks for computer pages drops "Android"
+     isSamsung = /SamsungBrowser/.test(UA), iosOther = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|Brave|YaBrowser|DuckDuckGo|Ddg\//.test(UA);
   const inApp = /WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|; wv\)/.test(UA) || (isIOS && !/Safari\//.test(UA));
+  const BR = ((navigator.userAgentData || {}).brands || []).map(b => b.brand);   // Brave and others whose name is only here
+  // Android browsers other than Chrome (none but some can install by themselves: then beforeinstallprompt comes and Install app shows)
+  const otherBrowser = isAndroid && (isSamsung || !/Chrome\//.test(UA) || /EdgA|OPR\/|OPT\/|OPX\/|Firefox|MiuiBrowser|HuaweiBrowser|HonorBrowser|HeyTapBrowser|VivoBrowser|UCBrowser|DuckDuckGo|YaBrowser|Silk\/|Whale\/|Vivaldi|Puffin|PHX\/|HiBrowser|MZBrowser|Focus\/|[Bb]ing|Version\/[\d.]+ .*Chrome\//.test(UA) || (BR.length > 0 && !BR.includes('Google Chrome')));
+  const isPad = isIOS && !/iPhone|iPod/.test(UA), safari = +(/Version\/(\d+)/.exec(UA) || [])[1] || 0;   // since Safari 26 the version is only true here, not in "iPhone OS"
   const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch { return false; } };
   const appUrl = () => location.origin + location.pathname;
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };   // the live app's keys (JSON), so a choice carries over
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
-  const off = () => standalone() || !!get('gs-inst-done') || Date.now() - (+get('gs-inst-later') || 0) < 3 * 864e5;
+  const ses = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch { } return null; };
+  // the install link (…/golf-scores/?install), one link for everyone: the card shows even after "Not now", until it is dismissed or installed
+  if (/[?&]install(?=[=&]|$)/.test(location.search)) {   // other apps add their own bits to a link (?install&fbclid=…)
+     ses('gs-inst-force', '1'); forced = true; try { history.replaceState(history.state, '', location.pathname + location.hash); } catch { } }
+  const tried = () => triedNow || ses('gs-inst-tried') === '1', force = () => forced || ses('gs-inst-force') === '1', unforce = () => { forced = false; ses('gs-inst-force', ''); };
+  const off = () => standalone() || gone || !force() && (!!get('gs-inst-done') || Date.now() - (+get('gs-inst-later') || 0) < 3 * 864e5);
   const SCREENS = ['home', 'board', 'events', 'ecl', 'b30'];
-  let evt = null, steps = false, update = false;
-  addEventListener('beforeinstallprompt', e => { if (!isAndroid || off()) return; e.preventDefault(); evt = e; place(); });
-  addEventListener('appinstalled', () => { evt = null; put('gs-inst-done', 1); place(); });
+  let waiting = otherBrowser && !inApp && !/Firefox/.test(UA);   // a moment for the browser's own install prompt: the card is there at its full height, only its button waits, so nothing moves under a thumb
+  if (waiting) setTimeout(() => { waiting = false; place(); }, 1500);
+  addEventListener('beforeinstallprompt', e => { if (!isAndroid || off()) return; e.preventDefault(); evt = e; late = steps; waiting = false; place(); });   // late: Chrome only offers it after half a minute on a first visit
+  addEventListener('appinstalled', () => { evt = null; gone = true; unforce(); put('gs-inst-done', 1); place(); });
 
+  // one thing to do per phone (26 Dec 2026, the creator: "so simple for them just to install it"): Install app where the browser can do it, Open in
+  // Chrome in every other Android browser, the phone's own steps on an iPhone. The other ways in only show once the button has been tried.
+  const ik = d => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const IOS_SHARE = ik('<path d="M12 15V3.5M8 7l4-3.5L16 7"/><path d="M8.5 10.5H6v10h12v-10h-2.5"/>'), PLUS = ik('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>');
+  const DOTS = ik('<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.4"/>');
   function card() {
-    const u = appUrl(), host = location.host + location.pathname;
+    const u = appUrl() + '?install', host = u.replace(/^https?:\/\//, '');
     const copy = `<button class="btn btn--quiet" data-inst="copy">Copy link</button>`, later = `<button class="btn btn--quiet" data-inst="later">Not now</button>`;
-    const skip = `<button class="linkbtn" data-inst="later">${isIOS ? 'Already added, or just watching? Not now' : 'Not now, just watching'}</button>`;
+    const skip = `<button class="linkbtn" data-inst="later">${isIOS ? 'Already added? Not now' : 'Not now, just watching'}</button>`;
     let sub = 'Then it opens like an app, straight to the scores.', body;
-    if (inApp && isAndroid) {
-      sub = 'This app’s built-in viewer can’t add it. Open it in Chrome first.';
+    if (isAndroid && (inApp || otherBrowser)) {   // its own install prompt turns the one button into Install app; the rest stays, so nothing moves
+      const own = evt && otherBrowser;
       const intent = `intent://${host}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u)};end`;
-      body = `<div class="btnrow"><a class="btn" href="${esc(intent)}" target="_blank" rel="noopener">Open in Chrome</a>${copy}</div>
-        <p class="hint">Nothing happened? Tap <b>⋮</b> and choose <b>Open in Chrome</b> (or <b>Open in browser</b>), or copy the link and paste it into Chrome.</p>${skip}`;
+      if (!own) sub = 'It installs from Chrome. One tap takes you there.';
+      body = `<div class="btnrow">${own ? '<button class="btn" data-inst="install">Install app</button>' : `<a class="btn${waiting ? ' wait' : ''}" ${waiting ? 'aria-disabled="true"' : `href="${esc(intent)}"`} data-inst="out"${inApp ? ' target="_blank" rel="noopener"' : ''}>Open in Chrome</a>`}</div>
+        ${tried() ? `<p class="hint"><b>Didn’t open?</b> Copy the link, open Chrome and paste it at the top.</p><div class="btnrow">${copy}</div>
+        <p class="hint">${inApp ? 'Or tap <b>⋮</b> and choose <b>Open in browser</b>.' : isSamsung ? 'No Chrome? Tap <b>≡</b> at the bottom right, then <b>Add page to</b>, then <b>Home screen</b>.' : 'No Chrome? Open this browser’s menu and tap <b>Add to Home screen</b> (or <b>Install</b>).'}</p>` : ''}${skip}`;
     } else if (inApp && isIOS) {
-      sub = 'This app’s built-in viewer can’t add it. Open it in Safari first.';
-      body = `<div class="btnrow"><a class="btn" href="x-safari-${esc(u)}">Open in Safari</a>${copy}</div>
-        <p class="hint">Nothing happened? Tap <b>⋯</b> or the compass icon and choose <b>Open in Safari</b>, or copy the link and paste it into Safari.</p>${skip}`;
-    } else if (iosOther) {
-      body = `<ol><li>Tap <b>Share</b> ⬆ in the address bar (or in the <b>⋯</b> menu).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>${skip}`;
+      sub = 'It installs from Safari. One tap takes you there.';
+      body = `<div class="btnrow"><a class="btn" href="x-safari-${esc(u)}" data-inst="out">Open in Safari</a></div>
+        ${tried() ? `<p class="hint"><b>Didn’t open?</b> Tap <b>⋯</b> or the compass icon and choose <b>Open in Safari</b>, or copy the link and paste it into Safari.</p><div class="btnrow">${copy}</div>` : ''}${skip}`;
     } else if (isIOS) {
-      body = `<ol><li>Tap <b>⋯</b> at the bottom, then <b>Share</b> ⬆<br><small>(older iPhones: just tap <b>Share</b> ⬆)</small></li><li>Tap <b>Add to Home Screen</b> (scroll down if you don’t see it), then <b>Add</b>.</li></ol>
-        <p class="hint">No “Add to Home Screen”? Tap the compass icon first to open this in Safari.</p>${skip}`;
-    } else if (isSamsung && !evt) {
-      body = `<ol><li>Tap <b>≡</b> at the bottom right.</li><li>Tap <b>Add page to</b>, then <b>Home screen</b>.</li></ol>${skip}`;
+      const share = iosOther ? `Tap <span class="nw">${IOS_SHARE}<b>Share</b></span> in the address bar <small>(or in the ${DOTS} menu)</small>`
+        : isPad ? `Tap <span class="nw">${IOS_SHARE}<b>Share</b></span> at the top right`
+        : safari >= 26 ? `Tap ${DOTS} next to the address bar, then <span class="nw">${IOS_SHARE}<b>Share</b></span>`
+        : `Tap <span class="nw">${IOS_SHARE}<b>Share</b></span> at the bottom of the screen`;
+      body = `<ol class="big"><li>${share}</li><li>Scroll down and tap <span class="nw">${PLUS}<b>Add to Home Screen</b></span></li><li>Tap <b>Add</b> at the top right</li></ol>
+        <p class="hint">${iosOther ? `Not there? Copy the link and paste it into Safari.</p><div class="btnrow">${copy}</div>` : 'Not there? Tap the compass icon first to open this in Safari.</p>'}${skip}`;
     } else {
-      body = `<div class="btnrow"><button class="btn" data-inst="install">Install app</button>${later}</div>${steps ? `<ol><li>Tap <b>⋮</b> at the top right.</li><li>Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Install</b> / <b>Add</b>.</li></ol>
+      if (late && evt) sub = '<b>Ready now: tap Install app.</b>';
+      body = `<div class="btnrow"><button class="btn" data-inst="install">Install app</button>${later}</div>${steps ? `<ol class="big"><li>Tap <b>⋮</b> at the top right.</li><li>Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Install</b> / <b>Add</b>.</li></ol>
         <p class="hint">No such option? Tap <b>⋮</b> → <b>Open in Chrome</b> first.</p>` : ''}`;
     }
     return `<div class="ih"><img src="icon-192.png" alt=""><div><b>Add Golf Scores to your home screen</b><small>${sub}</small></div></div>${body}`;
@@ -6755,13 +6780,14 @@ const Shell = (() => {
     const b = e.target.closest('[data-inst]'); if (!b) return; const k = b.dataset.inst;
     if (k === 'reload') { try { if (!location.search) history.replaceState(history.state, '', location.pathname + '?new' + location.hash); } catch { } return location.reload(); }   // ?new: sw.js waits longer for the newest page (90-boot.js takes it off)
     if (k === 'install') {
-      if (evt) { const ev = evt; ev.prompt().catch(() => { }); const r = await ev.userChoice.catch(() => null); evt = null; if (r && r.outcome === 'accepted') put('gs-inst-done', 1); else steps = true; }
+      if (evt) { const ev = evt; ev.prompt().catch(() => { }); const r = await ev.userChoice.catch(() => null); evt = null; if (r && r.outcome === 'accepted') { gone = true; unforce(); put('gs-inst-done', 1); } else steps = true; }
       else steps = true;   // no install prompt from this browser: the menu steps instead
       place();
-    } else if (k === 'later') { put('gs-inst-later', Date.now()); place(); }
-    else if (k === 'copy') { let ok = false; try { await navigator.clipboard.writeText(appUrl()); ok = true; } catch { }
+    } else if (k === 'out') { if (waiting) return; ses('gs-inst-tried', '1'); setTimeout(() => { triedNow = true; place(); }, 1500); }   // still here (or back again): the other ways in show too
+    else if (k === 'later') { unforce(); put('gs-inst-later', Date.now()); gone = !get('gs-inst-later'); place(); }   // gone: a phone that can't store the choice
+    else if (k === 'copy') { let ok = false; try { await navigator.clipboard.writeText(appUrl() + '?install'); ok = true; } catch { }
       if (ok) toast('Link copied. Open ' + (isIOS ? 'Safari' : 'Chrome') + ', tap the address bar and paste.', { ms: 4200 });
-      else if (!$('#inst .lnk')) { $('#inst').insertAdjacentHTML('beforeend', `<span class="lnk">${esc(appUrl())}</span>`); toast('Press and hold the link to copy it', { ms: 3500 }); } }
+      else if (!$('#inst .lnk')) { $('#inst').insertAdjacentHTML('beforeend', `<span class="lnk">${esc(appUrl() + '?install')}</span>`); toast('Press and hold the link to copy it', { ms: 3500 }); } }
   });
   // the page itself, offline (the live app's service worker, sw.js beside the page)
   if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
