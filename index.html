@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-BSSd2L8746HyMwfNBS42dbRu5Gb3BoP8lRgpQc1IyaE=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-nFvhoBzxHFbdT87c+KT7IqsF5zN3Ft0PeUaKxeTwVb0=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5418,7 +5418,7 @@ const partBody = {
     return `<div class="tees">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(h => { const ts = per(h), n = sum(ts.map(t => t.players.length));
         return `<button class="teebox ${ts.length ? 'has' : ''} ${SU.moving ? 'target' : ''}" data-act="su-tee" data-h="${h}"><span class="serif num">${h}</span><small>par ${rd.par[h - 1]}</small>
           ${ts.map(t => `<span class="tb ${SU.moving === t.id ? 'sel' : ''}" data-team="${esc(t.id)}">${esc(t.players.map(p => p.name).join(' · ') + tagText(t))}</span>`).join('')}${n ? `<em class="num">${n}</em>` : ''}</button>`; }).join('')}</div>
-      <p class="hint">${ownDay() ? (SU.moving ? 'Now tap the pair to swap with.' : 'Tap a pair, then another pair to swap them.') : SU.moving ? 'Now tap the hole they start on.' : 'Tap a team, then a hole, to move it. Never more than four on a tee.'}</p>
+      <p class="hint">${ownDay() ? (SU.moving ? 'Now tap the pair to swap with.' : 'Tap a pair, then another pair to swap them.') : SU.moving ? 'Now tap the hole they start on.' : (rd.format && rd.format.key === 'bbb') ? 'Tap a team, then a hole, to move it. Two teams on each hole.' : 'Tap a team, then a hole, to move it. Never more than four on a tee.'}</p>
       ${ownDay() && !hasScores() ? `<button class="linkbtn tap44" data-act="pp-mix">${Art.icon('shuffle', 'sm')} Mix the groups again</button>` : ''}
       <div class="fcol"><label class="field"><span>Tee-off</span><input class="input" type="time" id="su-time" value="${esc(rd.teeTime)}" data-ch="su-time"></label>
         <div class="field"><span>Men’s tee</span><div class="chips">${Engine.MENS_TEES.map(k => `<button class="chip tee-${k} ${rd.tee === k ? 'on' : ''}" data-act="su-mtee" data-k="${k}">${esc(Engine.TEES[k].name)}</button>`).join('')}</div></div></div>
@@ -5541,7 +5541,8 @@ App.act('su-tee', (el, ev) => { const s = Store.s, rd = s.round, tb = ev.target.
       bad = breaksApart([...tw, ...t.players.map(p => p.name)]) || breaksApart([...ow, ...o.players.map(p => p.name)]); if (bad) { toast(`${bad[0]} and ${bad[1]} can’t start on the same tee.`, { icon: 'info' }); return App.refresh(); }
     [t.start, o.start] = [o.start, t.start]; [t.wave, o.wave] = [o.wave, t.wave]; s.sharedAt = null; Store.save(); toast(`${esc(Engine.teamName(t))} and ${esc(Engine.teamName(o))} swapped.`, { icon: 'check' }); return App.refresh(); }
   const there = rd.teams.filter(x => x.start === h && x.id !== t.id), n = sum(there.map(x => x.players.length)) + t.players.length;
-  if (there.length && n > 4) { toast('Never more than four players on a tee.', { icon: 'info' }); return App.refresh(); }
+  const threes = rd.format && rd.format.key === 'bbb' && there.length === 1 && there[0].players.length === 3 && t.players.length === 3;   // (1 Jan 2027, the creator) Bingo Bango Bongo needs another team on the hole: a three plays a three
+  if (there.length && n > 4 && !threes) { toast('Never more than four players on a tee.', { icon: 'info' }); return App.refresh(); }
   const bad = breaksApart([...there.flatMap(x => x.players.map(p => p.name)), ...t.players.map(p => p.name)]); if (bad) { toast(`${bad[0]} and ${bad[1]} can’t start on the same tee.`, { icon: 'info' }); return App.refresh(); }
   t.start = h; t.wave = 0; s.sharedAt = null; Store.save(); toast(`${esc(Engine.teamName(t))} now start on hole ${h}.`, { icon: 'check' }); App.refresh(); });
 App.act('su-time', el => { if (!suWriteOk()) return App.refresh(); Store.s.round.teeTime = el.value; Store.s.sharedAt = null; Store.save(); });
