@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-uR3gqwpce+cx1V+I6V+u24hfXfyaOJ+fSZy4cPdd89c=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAiN9BDe7rNMkeFZ+Az7pM8kFoqQJ1FLUUcCH/mX8dQ=' 'sha256-9IDX30duItPVRIIify+8HSQM+dgJsjK+Vk33KbmztNo=' 'sha256-aKfpL+/5F7aVc4xAcrtVe5nytfji4iUZcnOp77BI83c=' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://golf-scores-sifah.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C97C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -969,11 +969,13 @@ const Engine = (() => {
         'Wolf and partner win: 2 points each. The others win: 3 points each.', 'Lone Wolf wins: 4 points. Lone Wolf loses: 1 point to each of the others.', 'A tied hole scores nothing. ' + WIN],
       sizes: [2, 3, 4], entry: 'each', count: 'all', kind: 'wolf', mixable: false, board: 'players', each: { 2: 100, 3: 100, 4: 100 },   // players only (8 Dec 2026, the creator: "Yes Wolf too")
       allow: { 2: al('100% each', O), 3: al('100% each', O), 4: al('100% each', O) } },
-    { id: 'bbb', name: 'Bingo Bango Bongo', short: 'Bingo Bango', how: 'Three points a hole: first on, closest, first in.',
-      rules: ['Three points on every hole, open to anyone in your tee group.', 'Bingo: the first ball on the green.', 'Bango: once every ball is on the green, the one closest to the pin.',
-        'Bongo: the first ball in the hole.', 'The player furthest from the hole always plays next, so everyone gets a fair chance.', 'No handicap strokes. ' + WIN],
-      sizes: [2, 3, 4, 5], entry: 'each', count: 'all', kind: 'bbb', mixable: false, board: 'players', none: true,   // players only (8 Dec 2026, the creator: "Bingo Bango is based on individual")
-      allow: { 2: al('no strokes', ''), 3: al('no strokes', ''), 4: al('no strokes', ''), 5: al('no strokes', '') } },
+    // (1 Jan 2027, the creator: "change it to 2 pair scramble instead of individual") pairs, one scramble ball each; BBB1 below is the game before that
+    { id: 'bbb', name: 'Bingo Bango Bongo', short: 'Bingo Bango', how: 'A scramble in pairs. Three points a hole: first on, closest, first in.',
+      rules: ['Your pair plays a scramble: both tee off, pick the best shot and both play from there, every shot until the ball is holed.',
+        'Three points on every hole, between the pairs in your tee group.', 'Bingo: the first pair on the green.', 'Bango: once every pair is on the green, the pair closest to the pin.',
+        'Bongo: the first pair in the hole.', 'The pair furthest from the hole always plays next, so everyone gets a fair chance.', 'No handicap strokes. ' + WIN],
+      sizes: [2, 3], entry: 'ball', ball: 'Scramble ball', count: 'ball', kind: 'bbb', mixable: false, board: 'teams', none: true,
+      allow: { 2: al('no strokes', ''), 3: al('no strokes', '') } },
     { id: 'scr4', name: '4-Person Scramble', short: '4-Scramble', how: 'Everyone plays every shot from the best ball.',
       rules: [SCR1, SCR2, SCR3, ONE, WIN],
       sizes: [2, 3, 4, 5], entry: 'ball', ball: 'Team ball', count: 'ball', kind: 'pts', mixable: true, board: 'teams',
@@ -1001,6 +1003,14 @@ const Engine = (() => {
       sizes: [2, 3], entry: 'ball', ball: 'Scramble ball', count: 'ball', kind: 'match', mixable: false, board: 'teams', match: 'scrm', event: true,
       allow: { 2: al('35% low + 15% high; the higher pair gets the difference', R), 3: al('25% low + 15% middle + 5% high against a three; against a pair, the two who play each hole, as a pair', O) } }
   ];
+  // Bingo Bango Bongo as it was played until 2026: everyone for themselves. Kept so a round from then still reads as it was scored
+  const BBB1 = { id: 'bbb', name: 'Bingo Bango Bongo', short: 'Bingo Bango', how: 'Three points a hole: first on, closest, first in.',
+      rules: ['Three points on every hole, open to anyone in your tee group.', 'Bingo: the first ball on the green.', 'Bango: once every ball is on the green, the one closest to the pin.',
+        'Bongo: the first ball in the hole.', 'The player furthest from the hole always plays next, so everyone gets a fair chance.', 'No handicap strokes. ' + WIN],
+      sizes: [2, 3, 4, 5], entry: 'each', count: 'all', kind: 'bbb', mixable: false, board: 'players', none: true,   // players only (8 Dec 2026, the creator: "Bingo Bango is based on individual")
+      allow: { 2: al('no strokes', ''), 3: al('no strokes', ''), 4: al('no strokes', ''), 5: al('no strokes', '') } };
+  BBB1.ball = '';
+  const defOf = (id, round) => id === 'bbb' && !(round && String(round.date || '') >= '2027-01-01') ? BBB1 : BY[id];
   const BY = {};
   FORMATS.concat(EVENTF).forEach(f => { BY[f.id] = f; if (f.ball == null) f.ball = ''; });
   const FOURS = ['scr4', 'sh4', 'b1of4', 'b2of4'];
@@ -1062,14 +1072,14 @@ const Engine = (() => {
   };
   // the rules the rules card (and the teams message) shows for a format in this round; mix: as a part of a mix
   function rulesFor(id, round, mix) {
-    const fd = format(id);
+    const fd = round && format(id) ? defOf(id, round) : format(id);
     if (!fd) return [];
     const r = R3[id], has3 = !!round && Array.isArray(round.teams) && round.teams.some(t => t && Array.isArray(t.players) && t.players.length === 3);
     const sits = !!r && has3 && sitsOut(fd, round, 3);
     const w = !r || !has3 ? null : sits && r.turn ? r.turn : round.three === 'all' ? r.all : r.two;
     const out = fd.rules.map((x, i) => w && i === r.at ? w : x);
     if (sits && r.plus && fairOn(round)) out.splice(r.at + 1, 0, r.plus);   // right after the rule it belongs to
-    if (fd.kind === 'bbb') { const b = bbbScale(round); if (b) out.splice(out.length - 1, 0, 'Tee groups differ in size, so points count as in a four-ball: ' + b.say + '.'); }
+    if (fd.kind === 'bbb') { const p = fd.entry === 'ball', b = p ? pairScale(round) : bbbScale(round); if (b) out.splice(out.length - 1, 0, `Tee groups differ in size, so points count as ${p ? 'with two pairs in a group' : 'in a four-ball'}: ` + b.say + '.'); }
     return mix ? out.map(x => x.replace(`: ${PTS}.`, '.').replace(`, ${PTS}.`, '.')).filter(x => x !== WIN) : out;   // a part of a mix (MIX says these)
   }
   // (8 Dec 2026, the fairness review) Bingo Bango Bongo shares three points a hole within a tee group, so a three-ball player averages 9 points
@@ -1088,6 +1098,16 @@ const Engine = (() => {
     gs.forEach(g => g.ids.forEach(id => { by[id] = g.n; }));
     const say = ns.filter(n => n !== 4).map(n => 'a ' + (['', 'one', 'two', 'three', 'four', 'five', 'six'][n] || n) + '-ball’s at ' + frac(n / 4)).join(', ');
     return { by, say };
+  }
+
+  // the same for pairs: three points shared by three pairs count 1½ times, a pair out on its own at ½. { by: team id -> its factor, say } or null
+  function pairScale(round) {
+    if (!fairOn(round)) return null;
+    const gs = groups(round).filter(g => g.teams.length), ns = [...new Set(gs.map(g => g.teams.length))].sort((a, b) => a - b);
+    if (ns.length < 2) return null;
+    const by = {};
+    gs.forEach(g => g.teams.forEach(id => { by[id] = g.teams.length / 2; }));
+    return { by, say: ns.filter(n => n !== 2).map(n => (n === 1 ? 'a pair on its own at ' : (n === 3 ? 'three' : n) + ' pairs at ') + frac(n / 2)).join(', ') };
   }
 
   function houseFormat() {
@@ -1306,7 +1326,7 @@ const Engine = (() => {
   }
   function teamPh(fd, vals, opp, tab) {
     const n = vals.length, t3 = tab && n === 3 && own(tab, fd.id) ? tab[fd.id] : null;   // a team of three's own figures in this round (see T3, T3F, L3)
-    if (fd.none) return { ph: vals.map(() => 0) };
+    if (fd.none) return fd.entry === 'ball' ? { ball: 0 } : { ph: vals.map(() => 0) };
     if (fd.each) { const pct = (t3 && t3.each) || nearest(fd.each, n); return { ph: vals.map(v => rnd(v * pct / 100)) }; }
     if (fd.w) {
       if (!n) return { ball: 0 };
@@ -1343,7 +1363,7 @@ const Engine = (() => {
     round = round && typeof round === 'object' ? round : {};
     const par = cardPar(round), siv = cardSi(round), rk = ranks(siv);
     const fmt = normFormat(round.format);
-    const fds = fmt.segs.map(s => BY[s.f]);
+    const fds = fmt.segs.map(s => defOf(s.f, round));
     const segOf = [];
     fmt.segs.forEach((s, k) => s.holes.forEach(h => { segOf[h - 1] = k; }));
     const raw = teamsOf(round), grps = groups(round), gOf = {};
@@ -1667,6 +1687,7 @@ const Engine = (() => {
       }) };
     }
     let bbb = null;
+    const duo = kind === 'bbb' && fd0.entry === 'ball', psc = duo ? pairScale(round) : null;   // the pairs' scramble: a point goes to the pair, whichever of the two is named
     if (kind === 'bbb') {
       bbb = { byGroup: grps.map(g => {
         const gp = groupPlayers(g), ts = gp.ts, P = gp.P, first = ts[0];
@@ -1675,8 +1696,10 @@ const Engine = (() => {
           const settled = picks.every(Boolean), some = picks.some(Boolean);
           let note = 'Pick who won each of the three points.';
           if (settled) {
-            P.forEach(p => { p.t.holes[i].entries[p.j].pts = picks.filter(r => r === p.ref).length; });
-            note = ['Bingo', 'Bango', 'Bongo'].map((w, k) => w + ' ' + P.find(p => p.ref === picks[k]).name).join(' · ');
+            const of = k => P.find(p => p.ref === picks[k]);
+            if (duo) ts.forEach(t => { const e = t.holes[i].entries[0]; e.pts = [0, 1, 2].filter(k => of(k).t === t).length; e.shown = String(e.pts); e.unit = 'pts'; });
+            else P.forEach(p => { p.t.holes[i].entries[p.j].pts = picks.filter(r => r === p.ref).length; });
+            note = ['Bingo', 'Bango', 'Bongo'].map((w, k) => w + ' ' + (duo ? of(k).t : of(k)).name).join(' · ');
           }
           ts.forEach(t => { const h = t.holes[i]; h.note = note; h.done = settled; h.picked = some; h.total = settled ? sum(h.entries.map(e => e.pts)) : null; });
           return { n, picks, settled, note };
@@ -1697,20 +1720,20 @@ const Engine = (() => {
         t.up = t.m ? t.m.up : 0; t.sooner = t.m ? t.m.sooner : 0;
         t.finished = t.m ? t.m.over : (t.ps.length > 0 && H.every(h => h.entered));
       } else {
-        t.total = sum(H.map(h => h.total));
+        t.total = sum(H.map(h => h.total)) * (psc ? psc.by[t.id] || 1 : 1);
         t.finished = t.ps.length > 0 && H.every(h => h.done);
       }
       t.display = kind === 'stroke' ? (t.started ? sgn(t.total) : '–')
         : kind === 'parbogey' ? (t.total > 0 ? '+' + t.total : String(t.total))
         : scrm ? margin(t).big
         : kind === 'match' ? (!t.m ? '–' : fd0.id === 'mp1' ? halves(t.total) : t.up > 0 ? t.up + ' UP' : t.up < 0 ? (-t.up) + ' DN' : 'A/S')
-        : String(t.total);
+        : psc ? frac(t.total) : String(t.total);
       t.line = kind === 'match' ? (t.m ? t.m.line : 'No opponent')
         : kind === 'parbogey' ? (!t.started ? '' : t.total > 0 ? t.total + ' up on the course' : t.total < 0 ? (-t.total) + ' down on the course' : 'Level on the course') : '';
       t.thirds = [0, 1, 2].map(j => {
         const hs = H.slice(j * 3, j * 3 + 3), k = segOf[j * 3], ph = t.phs[k];
-        return { label: single ? 'Holes ' + (j * 3 + 1) + '–' + (j * 3 + 3) : fds[k].short, total: hs.some(h => h.total != null) ? sum(hs.map(h => h.total)) : null,
-          gets: fds[k].entry === 'ball' ? (ph.holes ? [0, 1, 2].map(i => phText(ph.holes[j * 3 + i])).join(' / ') : phText(ph.ball)) :   // a three against a pair: hole by hole (20 Dec 2026, the review)
+        return { label: single ? 'Holes ' + (j * 3 + 1) + '–' + (j * 3 + 3) : fds[k].short, total: hs.some(h => h.total != null) ? sum(hs.map(h => h.total)) * (psc ? psc.by[t.id] || 1 : 1) : null,
+          gets: duo ? '' : fds[k].entry === 'ball' ? (ph.holes ? [0, 1, 2].map(i => phText(ph.holes[j * 3 + i])).join(' / ') : phText(ph.ball)) :   // a three against a pair: hole by hole (20 Dec 2026, the review)
             ph.ph.map(phText).join(' / ') };
       });
       // the hole the team is on, and where Enter scores should open
@@ -1736,7 +1759,7 @@ const Engine = (() => {
         t.proj = rnd(p);
       }
       t.birdies = sum(H.map(h => h.chipLost ? 0 : h.entries.filter(e => e.gross != null && (e.counts || e.out) && e.level > 0).length));   // not a hole lost in a chip-off
-      t.cb = cbKeys(H.map(h => h.total || 0));
+      t.cb = cbKeys(H.map(h => (h.total || 0) * (psc ? psc.by[t.id] || 1 : 1)));
     });
 
     // ----- standings, countback and places (as the screens do them) -----
@@ -4876,8 +4899,9 @@ App.screen('score', () => {
   let extra = '';
   if (wh) { const wolf = names.find(x => x.k === wh.wolf) || {};
     extra += `<div class="card grp"><span class="label">Wolf · ${esc(wolf.name || '')}</span><div class="chips">${names.filter(x => x.k !== wh.wolf).map(x => `<button class="chip ${wh.choice === x.k ? 'on' : ''}" data-act="grp" data-t="${gKey}" data-k="${n}x" data-v="${x.k}">${esc(x.name)}</button>`).join('')}<button class="chip ${wh.choice === 'lone' ? 'on' : ''}" data-act="grp" data-t="${gKey}" data-k="${n}x" data-v="lone">Lone wolf</button></div></div>`; }
-  if (r.kind === 'bbb') { const sc = s.scores[gKey] || {};
-    extra += `<div class="card grp">${[['p1', 'Bingo', 'first on the green'], ['p2', 'Bango', 'closest to the pin'], ['p3', 'Bongo', 'first in the hole']].map(([k, a, b]) => `<span class="label">${a} · ${b}</span><div class="chips">${names.map(x => `<button class="chip ${sc[n + k] === x.k ? 'on' : ''}" data-act="grp" data-t="${gKey}" data-k="${n}${k}" data-v="${x.k}">${esc(x.name)}</button>`).join('')}</div>`).join('')}</div>`; }
+  if (r.kind === 'bbb') { const sc = s.scores[gKey] || {}, duo = r.board === 'teams';   // pairs (since 1 Jan 2027): a chip for each pair, kept under its first player, so a phone on an older version still reads it
+    const who = duo ? (gFirst ? gFirst.teams : [mine]).map(id => Store.team(id)).filter(Boolean).map(x => ({ k: x.id + ':' + x.players[0].slot, name: x.name, id: x.id })) : names, on = (v, x) => duo ? String(v || '').startsWith(x.id + ':') : v === x.k;
+    extra += `<div class="card grp">${[['p1', 'Bingo', 'first on the green'], ['p2', 'Bango', 'closest to the pin'], ['p3', 'Bongo', 'first in the hole']].map(([k, a, b]) => `<span class="label">${a} · ${b}</span><div class="chips">${who.map(x => `<button class="chip ${on(sc[n + k], x) ? 'on' : ''}" data-act="grp" data-t="${gKey}" data-k="${n}${k}" data-v="${on(sc[n + k], x) ? sc[n + k] : x.k}">${esc(x.name)}</button>`).join('')}</div>`).join('')}</div>`; }
   extra += evScore(t, n, mine, gFirst);
   const body = `
     <div class="sc-top"><button class="chip team-chip" data-act="team-sheet">${Art.icon('people', 'sm')}<span class="tc-n">${esc(t.name)}</span>${Art.icon('down', 'sm')}</button>
